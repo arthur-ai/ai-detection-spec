@@ -1,0 +1,48 @@
+{
+  "description": "Mistral Vibe on Windows through Vibe Desktop's setup and its two winget packages, with the CLI run once.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=1",
+    "nmh": ">=1",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=3",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "mistral-vibe"
+    ],
+    "forbid": [
+      "craft-agents",
+      "open-webui"
+    ]
+  },
+  "require_rows": [
+    {
+      "kind": "uninstall",
+      "id": "102a3a1f-fbe2-52e4-bb21-8e6b977cc08e",
+      "extra": "Vibe"
+    },
+    {
+      "kind": "uninstall",
+      "id": "MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe"
+    },
+    {
+      "kind": "uninstall",
+      "id": "MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe"
+    },
+    {
+      "kind": "file",
+      "id": "C:\\Users\\runneradmin\\.vibe\\"
+    }
+  ],
+  "why": "Mistral Vibe has four witnesses here: Vibe Desktop's key, the key winget writes for each of its two portable packages, and ~\\.vibe, which the CLI writes when run. require_rows holds each, so removing one value leaves the others to find it and the row's absence still fails the run. craft-agents and open-webui are forbidden because their Uninstall keys are electron-builder GUIDs too, derived the same way from another bundle id, so a change to either reruns this scenario.",
+  "known_gaps": [
+    "winget's packages are portable: their files are under %LOCALAPPDATA%\\Microsoft\\WinGet, which no Windows branch reads, so each package's Uninstall key is its only witness.",
+    "Vibe Desktop's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml); launching the app writes no ~\\.vibe, so a signed-out user's desktop-only install is unseen."
+  ]
+}

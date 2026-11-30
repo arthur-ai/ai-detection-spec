@@ -1,0 +1,30 @@
+{
+  "description": "Vibe Desktop, Mistral's app for its Vibe agent, from the cask `mistral-vibe-app`, on macOS, installed and not run.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=1",
+    "app": ">=1",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "mistral-vibe"
+    ]
+  },
+  "why": "The app has two witnesses, its bundle id and its cask token, and neither the CLI's formula nor ~/.vibe is on this host, so must_contain names both, for 13's reason: must_find alone would pass with either broken. The bundle id keeps Le Chat's name, ai.mistral.lechat.desktop.",
+  "must_contain": [
+    "ai.mistral.lechat.desktop",
+    "\"id\": \"mistral-vibe-app\""
+  ],
+  "known_gaps": [
+    "The cask declares Apple silicon only, so an Intel Mac has no Homebrew route to the app; whether Mistral ships an Intel build was not established."
+  ]
+}

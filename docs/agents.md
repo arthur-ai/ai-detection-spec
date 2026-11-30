@@ -9,9 +9,9 @@
 Every AI agent this repo finds, every identifier it is matched on,
 and the CI test behind each one.
 
-![agents](https://img.shields.io/badge/agents-71-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-232-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-232%2F232-2E7D57)
+![agents](https://img.shields.io/badge/agents-72-1D4E89)
+![identifiers](https://img.shields.io/badge/identifiers-242-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-232%2F242-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-232-2E7D57)
 
 </div>
@@ -19,7 +19,7 @@ and the CI test behind each one.
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 232 of 232. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**Every identifier is proved by a real install in CI** — 232 of 242. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -32,7 +32,9 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-# Agents (71)
+> **This number is a floor.** `123-windows-mistral-vibe`, `124-windows-pinvou-agent`, `125-linux-pinvou-agent`, `26-mistral-vibe-app`, `27-pinvou-agent` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
+
+# Agents (72)
 
 Software that acts on the user's behalf. This is what the catalog is for.
 
@@ -76,7 +78,7 @@ Operates on a codebase, usually with shell access.
 | **Letta** | macOS, Linux | **`letta-code`**, **`@letta-ai/letta-code`**, **`letta`**, **`letta/letta`**, **`https://github.com/letta-ai/letta-code`**, **`~/.letta`** | 21-cli-agents-homebrew, 72-linux-python-agents, 79-linux-image, 96-linux-cli-agents-npm |
 | **Maki** | macOS, Linux | **`maki`**, **`~/.local/bin/maki`** | 22-cli-agents-homebrew-more, 98-linux-installers-more |
 | **MastraCode** | Linux | **`mastracode`** | 97-linux-cli-agents-npm-more |
-| **Mistral Vibe** | macOS, Linux | **`mistral-vibe`**, **`mistral-vibe`**, **`~/.vibe`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more |
+| **Mistral Vibe** | macOS, Linux, Windows | ai.mistral.lechat.desktop ⚠, **`mistral-vibe`**, mistral-vibe-app ⚠, **`mistral-vibe`**, **`~/.vibe`**, 102a3a1f-fbe2-52e4-bb21-8e6b977cc08e, MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe, MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe | 123-windows-mistral-vibe, 21-cli-agents-homebrew, 26-mistral-vibe-app, 93-linux-cli-agents-more |
 | **Momentic Mo** | macOS, Linux, Windows | **`qa`** | 115-linux-npm-codewhale-qa, 120-windows-craft-octomind-npm, 19-craft-codewhale-octomind |
 | **Muse Code** | macOS, Linux | **`muse-code`**, **`~/.local/bin/muse`** | 14-meta-muse, 21-cli-agents-homebrew, 84-linux-installers |
 | **Octomind** | macOS, Linux, Windows | **`octomind`**, **`ghcr.io/muvon/octomind`**, **`~/.local/bin/octomind`**, **`~/AppData/Local/octomind/bin/octomind.exe`** | 119-linux-codewhale-octomind, 120-windows-craft-octomind-npm, 19-craft-codewhale-octomind, 79-linux-image |
@@ -106,6 +108,7 @@ General-purpose, and often bridged to messaging.
 | **Manus** | macOS | **`im.manus.desktop`**, **`manus`** | 15-manus |
 | **Muse for Mac** | macOS | **`com.meta.endo`** | 14-meta-muse |
 | **OpenClaw** | macOS, Linux | **`ai.openclaw.mac`**, **`com.clawdbot.mac`**, **`openclaw`**, **`ai.openclaw.`**, **`openclaw`**, **`clawdbot`**, **`moltbot`**, **`~/.openclaw`** | 50-autonomous, 55-openclaw-npm, 56-openclaw-retired-names, 57-clawdbot-era, 60-persistence, 82-linux-running |
+| **Pinvou Agent** | macOS, Linux, Windows | com.pinvou.pinvou3, ~/.pinvou3, pinvou3, pinvou3.desktop, pinvou3 | 124-windows-pinvou-agent, 125-linux-pinvou-agent, 27-pinvou-agent |
 
 ## AI browser
 
@@ -143,6 +146,23 @@ A chat client that can run tools on the machine, for example through MCP.
 | **Perplexity** | macOS | **`ai.perplexity.macv3`**, **`perplexity`** | 11-perplexity-desktop |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
+
+## ⚠️ Identifiers that did not pass
+
+Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
+
+| agent | route | identifier | state | reached by |
+|---|---|---|---|---|
+| Mistral Vibe | bundle id | `ai.mistral.lechat.desktop` | did not appear | 21-cli-agents-homebrew |
+| Mistral Vibe | homebrew | `mistral-vibe-app` | did not appear | 21-cli-agents-homebrew |
+| Mistral Vibe | uninstall_keys | `102a3a1f-fbe2-52e4-bb21-8e6b977cc08e` | no test | -- |
+| Mistral Vibe | uninstall_keys | `MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe` | no test | -- |
+| Mistral Vibe | uninstall_keys | `MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe` | no test | -- |
+| Pinvou Agent | bundle id | `com.pinvou.pinvou3` | no test | -- |
+| Pinvou Agent | state dir | `~/.pinvou3` | no test | -- |
+| Pinvou Agent | deb_packages | `pinvou3` | no test | -- |
+| Pinvou Agent | desktop_ids | `pinvou3.desktop` | no test | -- |
+| Pinvou Agent | uninstall_keys | `pinvou3` | no test | -- |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 

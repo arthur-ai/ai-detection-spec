@@ -1767,6 +1767,60 @@ check("...while a local build, repositories a value prefixes and Octomind's repo
        "ghcr.io/muvon/octomind-tap:latest", "https://github.com/muvon/octomind"} <= set(_u),
       f"got {_c}")
 
+# THE 2026-11-30 DISCOVERY PASS, read off probe runs 46485669897 and 46487616191. Vibe
+# Desktop's cask sits beside the CLI's formula and keeps Le Chat's bundle id; winget's keys
+# carry the package and its source, and the ACP package's id extends the CLI's. Pinvou's
+# values carry its generation, `3`, which the bare name and its binary's name do not.
+_c, _u = _claims(_kind("brew", "mistral-vibe-app", "mistral-vibe", "mistral", "vibe",
+                       "mistral-vibe-app-beta"))
+check("Vibe Desktop's cask and the CLI's formula both resolve to Mistral Vibe",
+      _c == {"mistral-vibe-app": "mistral-vibe", "mistral-vibe": "mistral-vibe"}, f"got {_c}")
+check("...and `mistral`, `vibe` and a token the cask's prefixes claim nothing",
+      {"mistral", "vibe", "mistral-vibe-app-beta"} <= set(_u), f"got {_c}")
+_c, _u = _claims(_kind("app", "ai.mistral.lechat.desktop", "ai.mistral.lechat",
+                       "ai.mistral.lechat.desktop.helper", "com.pinvou.pinvou3",
+                       "com.pinvou.pinvou", "com.pinvou.pinvou3.helper"))
+check("Vibe Desktop and Pinvou Agent are their bundle ids",
+      _c == {"ai.mistral.lechat.desktop": "mistral-vibe", "com.pinvou.pinvou3": "pinvou-agent"},
+      f"got {_c}")
+check("...and ids they prefix, or that prefix them, claim nothing",
+      {"ai.mistral.lechat", "ai.mistral.lechat.desktop.helper", "com.pinvou.pinvou",
+       "com.pinvou.pinvou3.helper"} <= set(_u), f"got {_c}")
+_c, _u = _claims(_kind("uninstall", "102a3a1f-fbe2-52e4-bb21-8e6b977cc08e",
+                       "MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe",
+                       "MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe",
+                       "pinvou3", "MistralAI.MistralVibe", "Vibe 1.6.0", "pinvou", "pinvou3 1.0.2"))
+check("Vibe Desktop's key, winget's two Mistral Vibe keys and Pinvou's key resolve to them",
+      _c == {"102a3a1f-fbe2-52e4-bb21-8e6b977cc08e": "mistral-vibe",
+             "MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe": "mistral-vibe",
+             "MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe": "mistral-vibe",
+             "pinvou3": "pinvou-agent"}, f"got {_c}")
+check("...and winget's id without its source, a display name and a bare `pinvou` claim nothing",
+      {"MistralAI.MistralVibe", "Vibe 1.6.0", "pinvou", "pinvou3 1.0.2"} <= set(_u), f"got {_c}")
+import uuid as _uuid_mv
+_mv = next(a for a in _cat["agents"] if a["id"] == "mistral-vibe")
+check("Vibe Desktop's GUID key is electron-builder's UUIDv5 of the bundle id Mistral Vibe lists",
+      {k for k in _mv["uninstall_keys"] if "_" not in k and "." not in k} == {
+          str(_uuid_mv.uuid5(_uuid_mv.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), b))
+          for b in _mv["bundle_ids"]}, f"got {_mv['uninstall_keys']}")
+_c, _u = _claims(_kind("deb", "pinvou3", "pinvou", "pinvou3-tauri")
+                 + _kind("desktop", "pinvou3.desktop", "pinvou3-tauri.desktop", "pinvou.desktop"))
+check("Pinvou's package and .desktop entry resolve to it",
+      _c == {"pinvou3": "pinvou-agent", "pinvou3.desktop": "pinvou-agent"}, f"got {_c}")
+check("...and its binary's name, or the bare name, claim nothing on either route",
+      {"pinvou", "pinvou3-tauri", "pinvou3-tauri.desktop", "pinvou.desktop"} <= set(_u),
+      f"got {_c}")
+_c, _u = _claims(_kind("file", "/home/dana/.pinvou3/", "C:\\Users\\dana\\.pinvou3\\",
+                       "/home/dana/.pinvou/", "/home/dana/.vibe/", "C:\\Users\\dana\\.vibe\\",
+                       "/home/dana/.local/share/com.pinvou.pinvou3/"))
+check("~/.pinvou3 and ~/.vibe resolve to their agents on Linux and Windows",
+      _c == {"/home/dana/.pinvou3/": "pinvou-agent", "C:\\Users\\dana\\.pinvou3\\": "pinvou-agent",
+             "/home/dana/.vibe/": "mistral-vibe", "C:\\Users\\dana\\.vibe\\": "mistral-vibe"},
+      f"got {_c}")
+check("...and ~/.pinvou and Pinvou's Tauri data directory are evidence, not values",
+      {"/home/dana/.pinvou/", "/home/dana/.local/share/com.pinvou.pinvou3/"} <= set(_u),
+      f"got {_c}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in agents.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.

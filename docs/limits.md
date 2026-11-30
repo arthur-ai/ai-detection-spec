@@ -103,6 +103,9 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 121-windows-codewhale-installers | winget's package is portable: its files are under %LOCALAPPDATA%\Microsoft\WinGet, which no Windows branch reads, so its Uninstall key is its only witness. |
 | 122-linux-codewhale-pre-rename | npm's deepseek-tui is a deprecation notice with no binary from 0.8.41 on. The npm route compares the name alone, so a machine holding only the notice is reported as Codewhale; the row's `ver` is what tells it from 0.8.39 and earlier. |
 | 122-linux-codewhale-pre-rename | 0.8.39's binary needs glibc 2.39, so this scenario skips on a distro below it, where npm cannot install the package either. |
+| 123-windows-mistral-vibe | winget's packages are portable: their files are under %LOCALAPPDATA%\Microsoft\WinGet, which no Windows branch reads, so each package's Uninstall key is its only witness. |
+| 123-windows-mistral-vibe | Vibe Desktop's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml); launching the app writes no ~\.vibe, so a signed-out user's desktop-only install is unseen. |
+| 124-windows-pinvou-agent | The install itself, under C:\Program Files\pinvou3, is outside every directory the Windows file branch reads; the key is per machine, so unlike a per-user key it is read whoever is signed in. |
 | 13-desktop-apps-more | Trae and Trae CN were read off their dmgs' Info.plist rather than a local install: the VM this was developed in had no IPv4 route to their CDNs. CI is the first real install of both. |
 | 13-desktop-apps-more | Sign-in gated, like 10: nothing exercises behaviour that appears once a user signs in. |
 | 14-meta-muse | `~/.local/bin/muse` claims the launcher only. muse-bin-<version> beside it is read as unmatched evidence, not as a value: the launcher is always written with it, so the agent is found anyway, and claiming every `muse-<something>` would claim other vendors' tools. |
@@ -120,6 +123,7 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 20-cli-agents, 71-linux-cli-agents | The shim's `ver` is checked for presence, not against the installed release: the shim's path names no release, and the release changes with every install, so expected.json cannot hold it. A join onto the wrong versions/ file would pass. |
 | 23-kiro-cli-app-era | The bundle id only. The app is installed and never launched, so the LaunchAgent the cask's old uninstall stanza named, com.amazon.codewhisperer.launcher, is unverified and not in the catalog. |
 | 24-warp-open-webui | Sign-in gated: neither app is launched, so nothing exercises what each writes once used. |
+| 26-mistral-vibe-app | The cask declares Apple silicon only, so an Intel Mac has no Homebrew route to the app; whether Mistral ships an Intel build was not established. |
 | 40-browser | The planted extension is unreferenced by construction, so the sideloaded token is exercised only by 45-claude-extension. |
 | 45-claude-extension | Chrome for Testing registers the extension, because branded Chrome 137 and later refuse --load-extension. Branded Chrome's own install, update and ExtensionInstallForcelist paths are untested, and whether the policy needs an MDM-delivered profile on macOS is UNVERIFIED. |
 | 55-openclaw-npm | The gateway runs with --allow-unconfigured --auth none, which is not how a real deployment runs it: enough to open the listener and keep the process this scenario asserts running, with no channel connected and no model reachable. |
@@ -175,6 +179,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 98-linux-installers-more | Maki's, Devin CLI's and Oh My Pi's Windows installers are not exercised; Warp's and Kilo's are 110-windows-installers-more's. |
 | 99-linux-prime-agent | The installer refuses glibc below 2.35, so the scenario exits 3 on Rocky 9 and Amazon Linux 2023. |
 | 99-linux-prime-agent | The Windows installer (install.ps1) is not exercised. |
+
+`26-mistral-vibe-app` needs macOS 13 or newer, so CI skips it on older runners rather than failing it. Its `requires.json` carries the reason.
 
 `14-meta-muse` needs macOS 14 or newer, so CI skips it on older runners rather than failing it. Its `requires.json` carries the reason.
 
