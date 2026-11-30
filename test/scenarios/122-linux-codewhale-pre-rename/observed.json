@@ -1,0 +1,35 @@
+{
+  "scenario": "122-linux-codewhale-pre-rename",
+  "identifiers": [
+    {
+      "agent": "codewhale",
+      "route": "npm",
+      "value": "deepseek-tui",
+      "agent_version": "0.8.39",
+      "platform": "linux",
+      "os": "fedora-41",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "npm",
+      "value": "deepseek-tui",
+      "agent_version": "0.8.39",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "npm",
+      "value": "deepseek-tui",
+      "agent_version": "0.8.39",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46459721907"
+    }
+  ]
+}

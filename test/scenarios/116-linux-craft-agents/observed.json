@@ -1,0 +1,95 @@
+{
+  "scenario": "116-linux-craft-agents",
+  "identifiers": [
+    {
+      "agent": "craft-agents",
+      "route": "binaries",
+      "value": "~/.local/bin/craft-agents",
+      "platform": "linux",
+      "os": "amzn-2023",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "binaries",
+      "value": "~/.local/bin/craft-agents",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "binaries",
+      "value": "~/.local/bin/craft-agents",
+      "platform": "linux",
+      "os": "fedora-41",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "binaries",
+      "value": "~/.local/bin/craft-agents",
+      "platform": "linux",
+      "os": "rocky-9.9",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "binaries",
+      "value": "~/.local/bin/craft-agents",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "state_dirs",
+      "value": "~/.craft-agent",
+      "platform": "linux",
+      "os": "amzn-2023",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "state_dirs",
+      "value": "~/.craft-agent",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "state_dirs",
+      "value": "~/.craft-agent",
+      "platform": "linux",
+      "os": "fedora-41",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "state_dirs",
+      "value": "~/.craft-agent",
+      "platform": "linux",
+      "os": "rocky-9.9",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "state_dirs",
+      "value": "~/.craft-agent",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46459721907"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "aider",
@@ -17,7 +17,79 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "image_labels",
+      "value": "https://github.com/Hmbown/Codewhale",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "image_labels",
+      "value": "https://github.com/Hmbown/Codewhale",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "image_labels",
+      "value": "https://github.com/codewhale-hq/Codewhale",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "image_labels",
+      "value": "https://github.com/codewhale-hq/Codewhale",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "images",
+      "value": "ghcr.io/codewhale-hq/codewhale",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "images",
+      "value": "ghcr.io/codewhale-hq/codewhale",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "images",
+      "value": "ghcr.io/hmbown/codewhale",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "images",
+      "value": "ghcr.io/hmbown/codewhale",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46459721907"
     },
     {
       "agent": "goose",
@@ -26,7 +98,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "goose",
@@ -35,7 +107,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "goose",
@@ -44,7 +116,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "goose",
@@ -53,7 +125,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "hermes",
@@ -62,7 +134,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "hermes",
@@ -71,7 +143,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "letta",
@@ -80,7 +152,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "letta",
@@ -89,7 +161,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "letta",
@@ -98,7 +170,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "letta",
@@ -107,7 +179,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "letta-server",
@@ -116,7 +188,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "letta-server",
@@ -125,7 +197,25 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
+    },
+    {
+      "agent": "octomind",
+      "route": "images",
+      "value": "ghcr.io/muvon/octomind",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "octomind",
+      "route": "images",
+      "value": "ghcr.io/muvon/octomind",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46459721907"
     },
     {
       "agent": "open-webui",
@@ -134,7 +224,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "open-webui",
@@ -143,7 +233,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "open-webui",
@@ -152,7 +242,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "open-webui",
@@ -161,7 +251,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "openhands",
@@ -170,7 +260,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "openhands",
@@ -179,7 +269,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "openhands",
@@ -188,7 +278,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "openhands",
@@ -197,7 +287,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "openhands",
@@ -206,7 +296,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "openhands",
@@ -215,7 +305,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "swe-agent",
@@ -224,7 +314,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45441458366"
+      "run": "46459721907"
     },
     {
       "agent": "swe-agent",
@@ -233,7 +323,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45441458366"
+      "run": "46459721907"
     }
   ]
 }

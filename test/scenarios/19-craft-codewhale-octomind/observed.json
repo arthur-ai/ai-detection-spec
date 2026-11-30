@@ -1,0 +1,105 @@
+{
+  "scenario": "19-craft-codewhale-octomind",
+  "identifiers": [
+    {
+      "agent": "codewhale",
+      "route": "homebrew",
+      "value": "codewhale",
+      "agent_version": "0.10.4",
+      "platform": "darwin",
+      "os": "15.8.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "codewhale",
+      "route": "homebrew",
+      "value": "codewhale",
+      "agent_version": "0.10.4",
+      "platform": "darwin",
+      "os": "26.7.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "bundle_ids",
+      "value": "com.lukilabs.craft-agent",
+      "agent_version": "0.16.2",
+      "platform": "darwin",
+      "os": "15.8.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "bundle_ids",
+      "value": "com.lukilabs.craft-agent",
+      "agent_version": "0.16.2",
+      "platform": "darwin",
+      "os": "26.7.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "homebrew",
+      "value": "craft-agents",
+      "agent_version": "0.16.2",
+      "platform": "darwin",
+      "os": "15.8.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "homebrew",
+      "value": "craft-agents",
+      "agent_version": "0.16.2",
+      "platform": "darwin",
+      "os": "26.7.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "momentic-qa",
+      "route": "npm",
+      "value": "qa",
+      "agent_version": "0.38.0",
+      "platform": "darwin",
+      "os": "15.8.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "momentic-qa",
+      "route": "npm",
+      "value": "qa",
+      "agent_version": "0.38.0",
+      "platform": "darwin",
+      "os": "26.7.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "octomind",
+      "route": "homebrew",
+      "value": "octomind",
+      "agent_version": "0.76.6",
+      "platform": "darwin",
+      "os": "15.8.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "octomind",
+      "route": "homebrew",
+      "value": "octomind",
+      "agent_version": "0.76.6",
+      "platform": "darwin",
+      "os": "26.7.2",
+      "arch": "arm64",
+      "run": "46459721907"
+    }
+  ]
+}

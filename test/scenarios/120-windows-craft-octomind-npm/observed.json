@@ -1,0 +1,62 @@
+{
+  "scenario": "120-windows-craft-octomind-npm",
+  "identifiers": [
+    {
+      "agent": "codewhale",
+      "route": "npm",
+      "value": "codewhale",
+      "agent_version": "0.10.4",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "binaries",
+      "value": "~/AppData/Local/Craft Agents/bin/craft-agents.cmd",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "state_dirs",
+      "value": "~/.craft-agent",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "uninstall_keys",
+      "value": "61dc82ee-e3b9-557b-98c4-20b9178a0f78",
+      "agent_version": "0.16.2",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "momentic-qa",
+      "route": "npm",
+      "value": "qa",
+      "agent_version": "0.38.0",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "46459721907"
+    },
+    {
+      "agent": "octomind",
+      "route": "binaries",
+      "value": "~/AppData/Local/octomind/bin/octomind.exe",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "46459721907"
+    }
+  ]
+}
