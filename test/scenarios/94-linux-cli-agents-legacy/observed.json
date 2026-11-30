@@ -5,31 +5,31 @@
       "agent": "amp",
       "route": "npm",
       "value": "@sourcegraph/amp",
-      "agent_version": "0.0.1795449633-g4295dd",
+      "agent_version": "0.0.1796054441-g594c87",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "amp",
       "route": "npm",
       "value": "@sourcegraph/amp",
-      "agent_version": "0.0.1795449633-g4295dd",
+      "agent_version": "0.0.1796054441-g594c87",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "amp",
       "route": "npm",
       "value": "@sourcegraph/amp",
-      "agent_version": "0.0.1795449633-g4295dd",
+      "agent_version": "0.0.1796054441-g594c87",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "amp",
@@ -45,61 +45,61 @@
       "agent": "amp",
       "route": "npm",
       "value": "@sourcegraph/amp",
-      "agent_version": "0.0.1795449633-g4295dd",
+      "agent_version": "0.0.1796054441-g594c87",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "amp",
       "route": "npm",
       "value": "@sourcegraph/amp",
-      "agent_version": "0.0.1795449633-g4295dd",
+      "agent_version": "0.0.1796054441-g594c87",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "amp",
       "route": "npm",
       "value": "@sourcegraph/amp",
-      "agent_version": "0.0.1795449633-g4295dd",
+      "agent_version": "0.0.1796054441-g594c87",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "factory-droid",
       "route": "npm",
       "value": "droid",
-      "agent_version": "1.17.2",
+      "agent_version": "1.23.0",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "factory-droid",
       "route": "npm",
       "value": "droid",
-      "agent_version": "1.17.2",
+      "agent_version": "1.23.0",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "factory-droid",
       "route": "npm",
       "value": "droid",
-      "agent_version": "1.17.2",
+      "agent_version": "1.23.0",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "factory-droid",
@@ -115,31 +115,31 @@
       "agent": "factory-droid",
       "route": "npm",
       "value": "droid",
-      "agent_version": "1.17.2",
+      "agent_version": "1.23.0",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "factory-droid",
       "route": "npm",
       "value": "droid",
-      "agent_version": "1.17.2",
+      "agent_version": "1.23.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "factory-droid",
       "route": "npm",
       "value": "droid",
-      "agent_version": "1.17.2",
+      "agent_version": "1.23.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -148,7 +148,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -157,7 +157,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -166,7 +166,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -184,7 +184,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -193,7 +193,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -202,7 +202,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -212,7 +212,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -222,7 +222,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -232,7 +232,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -252,7 +252,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -262,7 +262,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "junie",
@@ -272,7 +272,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -281,7 +281,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -290,7 +290,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -299,7 +299,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -317,7 +317,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -326,7 +326,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -335,7 +335,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -344,7 +344,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -353,7 +353,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -362,7 +362,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -380,7 +380,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -389,7 +389,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kimi-code",
@@ -398,7 +398,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     }
   ]
 }

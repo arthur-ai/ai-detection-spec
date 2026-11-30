@@ -5,31 +5,31 @@
       "agent": "augment",
       "route": "npm",
       "value": "@augmentcode/auggie",
-      "agent_version": "1.2.2",
+      "agent_version": "1.2.3",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "augment",
       "route": "npm",
       "value": "@augmentcode/auggie",
-      "agent_version": "1.2.2",
+      "agent_version": "1.2.3",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "augment",
       "route": "npm",
       "value": "@augmentcode/auggie",
-      "agent_version": "1.2.2",
+      "agent_version": "1.2.3",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "augment",
@@ -45,31 +45,31 @@
       "agent": "augment",
       "route": "npm",
       "value": "@augmentcode/auggie",
-      "agent_version": "1.2.2",
+      "agent_version": "1.2.3",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "augment",
       "route": "npm",
       "value": "@augmentcode/auggie",
-      "agent_version": "1.2.2",
+      "agent_version": "1.2.3",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "augment",
       "route": "npm",
       "value": "@augmentcode/auggie",
-      "agent_version": "1.2.2",
+      "agent_version": "1.2.3",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -78,7 +78,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -87,7 +87,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -96,7 +96,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -114,7 +114,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -123,7 +123,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -132,7 +132,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -141,7 +141,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -150,7 +150,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -159,7 +159,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -177,7 +177,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -186,7 +186,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
@@ -195,37 +195,37 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "cline",
       "route": "npm",
       "value": "cline",
-      "agent_version": "3.0.75",
+      "agent_version": "3.0.76",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "cline",
       "route": "npm",
       "value": "cline",
-      "agent_version": "3.0.75",
+      "agent_version": "3.0.76",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "cline",
       "route": "npm",
       "value": "cline",
-      "agent_version": "3.0.75",
+      "agent_version": "3.0.76",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "cline",
@@ -241,61 +241,61 @@
       "agent": "cline",
       "route": "npm",
       "value": "cline",
-      "agent_version": "3.0.75",
+      "agent_version": "3.0.76",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "cline",
       "route": "npm",
       "value": "cline",
-      "agent_version": "3.0.75",
+      "agent_version": "3.0.76",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "cline",
       "route": "npm",
       "value": "cline",
-      "agent_version": "3.0.75",
+      "agent_version": "3.0.76",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
       "route": "npm",
       "value": "@openai/codex",
-      "agent_version": "0.171.0",
+      "agent_version": "0.172.0",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
       "route": "npm",
       "value": "@openai/codex",
-      "agent_version": "0.171.0",
+      "agent_version": "0.172.0",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
       "route": "npm",
       "value": "@openai/codex",
-      "agent_version": "0.171.0",
+      "agent_version": "0.172.0",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
@@ -311,31 +311,31 @@
       "agent": "codex-cli",
       "route": "npm",
       "value": "@openai/codex",
-      "agent_version": "0.171.0",
+      "agent_version": "0.172.0",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
       "route": "npm",
       "value": "@openai/codex",
-      "agent_version": "0.171.0",
+      "agent_version": "0.172.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
       "route": "npm",
       "value": "@openai/codex",
-      "agent_version": "0.171.0",
+      "agent_version": "0.172.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
@@ -344,7 +344,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
@@ -353,7 +353,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
@@ -362,7 +362,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
@@ -380,7 +380,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
@@ -389,7 +389,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "codex-cli",
@@ -398,7 +398,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "continue",
@@ -408,7 +408,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "continue",
@@ -418,7 +418,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "continue",
@@ -428,7 +428,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "continue",
@@ -448,7 +448,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "continue",
@@ -458,7 +458,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "continue",
@@ -468,37 +468,37 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "copilot-cli",
       "route": "npm",
       "value": "@github/copilot",
-      "agent_version": "1.0.114",
+      "agent_version": "1.0.117",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "copilot-cli",
       "route": "npm",
       "value": "@github/copilot",
-      "agent_version": "1.0.114",
+      "agent_version": "1.0.117",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "copilot-cli",
       "route": "npm",
       "value": "@github/copilot",
-      "agent_version": "1.0.114",
+      "agent_version": "1.0.117",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "copilot-cli",
@@ -514,31 +514,31 @@
       "agent": "copilot-cli",
       "route": "npm",
       "value": "@github/copilot",
-      "agent_version": "1.0.114",
+      "agent_version": "1.0.117",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "copilot-cli",
       "route": "npm",
       "value": "@github/copilot",
-      "agent_version": "1.0.114",
+      "agent_version": "1.0.117",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "copilot-cli",
       "route": "npm",
       "value": "@github/copilot",
-      "agent_version": "1.0.114",
+      "agent_version": "1.0.117",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "gemini-cli",
@@ -548,27 +548,27 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "gemini-cli",
       "route": "npm",
       "value": "@google/gemini-cli",
-      "agent_version": "0.70.0",
+      "agent_version": "0.71.1",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "gemini-cli",
       "route": "npm",
       "value": "@google/gemini-cli",
-      "agent_version": "0.70.0",
+      "agent_version": "0.71.1",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "gemini-cli",
@@ -584,61 +584,61 @@
       "agent": "gemini-cli",
       "route": "npm",
       "value": "@google/gemini-cli",
-      "agent_version": "0.70.0",
+      "agent_version": "0.71.1",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "gemini-cli",
       "route": "npm",
       "value": "@google/gemini-cli",
-      "agent_version": "0.70.0",
+      "agent_version": "0.71.1",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "gemini-cli",
       "route": "npm",
       "value": "@google/gemini-cli",
-      "agent_version": "0.70.0",
+      "agent_version": "0.71.1",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kilo-code",
       "route": "npm",
       "value": "@kilocode/cli",
-      "agent_version": "7.8.32",
+      "agent_version": "7.8.40",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kilo-code",
       "route": "npm",
       "value": "@kilocode/cli",
-      "agent_version": "7.8.32",
+      "agent_version": "7.8.40",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kilo-code",
       "route": "npm",
       "value": "@kilocode/cli",
-      "agent_version": "7.8.32",
+      "agent_version": "7.8.40",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kilo-code",
@@ -654,31 +654,31 @@
       "agent": "kilo-code",
       "route": "npm",
       "value": "@kilocode/cli",
-      "agent_version": "7.8.32",
+      "agent_version": "7.8.40",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kilo-code",
       "route": "npm",
       "value": "@kilocode/cli",
-      "agent_version": "7.8.32",
+      "agent_version": "7.8.40",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "kilo-code",
       "route": "npm",
       "value": "@kilocode/cli",
-      "agent_version": "7.8.32",
+      "agent_version": "7.8.40",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "opencode",
@@ -688,7 +688,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "opencode",
@@ -698,7 +698,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "opencode",
@@ -708,7 +708,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "opencode",
@@ -728,7 +728,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "opencode",
@@ -738,7 +738,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "opencode",
@@ -748,7 +748,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     }
   ]
 }

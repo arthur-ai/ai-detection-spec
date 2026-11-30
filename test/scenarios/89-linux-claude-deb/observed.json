@@ -5,31 +5,31 @@
       "agent": "claude-code",
       "route": "deb_packages",
       "value": "claude-code",
-      "agent_version": "2.1.323-1",
+      "agent_version": "2.1.326-1",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
       "route": "deb_packages",
       "value": "claude-code",
-      "agent_version": "2.1.323-1",
+      "agent_version": "2.1.326-1",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "45229382214"
+      "run": "46463941412"
     },
     {
       "agent": "claude-code",
       "route": "deb_packages",
       "value": "claude-code",
-      "agent_version": "2.1.323-1",
+      "agent_version": "2.1.326-1",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "45229382214"
+      "run": "46463941412"
     }
   ]
 }
