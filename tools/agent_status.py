@@ -761,11 +761,14 @@ def markdown(data):  # noqa: C901
         # every covered identifier and describing only the real-install ones. It then read
         # "Every identifier is proved ... 232 of 242" on PR #182, because a branch that adds
         # identifiers renders this before their first recorded run, and --pending-ok keeps
-        # that build green. The numbers are badge_for's, as every badge's are.
+        # that build green. The shortfall is worded neutrally because this page cannot tell
+        # an identifier waiting for its first run from one a run did not produce; only the
+        # gate's --pending-ok and --reported can. The numbers are badge_for's, as every
+        # badge's are.
         ((f"**Every identifier is proved by a real install in CI** — {covered} of "
           f"{coverable}." if covered == coverable else
           f"**{covered} of {coverable} identifiers are proved by a real install in CI.** "
-          f"The other {coverable - covered} wait for their first recorded run: observations "
+          f"The other {coverable - covered} are not yet proved by a real install: observations "
           f"are recorded only on main, so an identifier a change adds is counted once its "
           f"scenario runs there, and a scenario run that does not produce it fails the "
           f"build.")
