@@ -10,8 +10,8 @@ Every AI agent this repo finds, every identifier it is matched on,
 and the CI test behind each one.
 
 ![agents](https://img.shields.io/badge/agents-71-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-232-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-232%2F232-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-236-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-232%2F236-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-232-2E7D57)
 
 </div>
@@ -19,7 +19,7 @@ and the CI test behind each one.
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 232 of 232. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**232 of 236 identifiers are proved by a real install in CI.** The other 4 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -31,6 +31,8 @@ review.
 Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
+
+> **This number is a floor.** `126-windows-antigravity-cli`, `127-linux-antigravity-mise`, `28-antigravity-mise` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
 
 # Agents (71)
 
@@ -45,7 +47,7 @@ Operates on a codebase, usually with shell access.
 | **aider** | macOS, Linux, Windows | **`aider`**, **`aider-chat`**, **`paulgauthier/aider`**, **`~/.aider`** | 106-windows-python-agents, 21-cli-agents-homebrew, 25-python-agents, 72-linux-python-agents, 79-linux-image |
 | **Amazon Q Developer** | macOS, Linux | **`amazonwebservices.amazon-q-vscode`**, **`plugin-amazonq`** | 30-ide-agents, 85-linux-vscode-agents, 86-linux-jetbrains-agents |
 | **Amp** | Linux | **`@ampcode/cli`**, **`@sourcegraph/amp`** | 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
-| **Google Antigravity** | macOS, Linux | **`com.google.antigravity`**, **`com.google.antigravity-ide`**, **`antigravity`**, **`antigravity-ide`**, **`antigravity-cli`**, **`~/.local/bin/agy`** | 10-desktop-apps, 21-cli-agents-homebrew, 84-linux-installers |
+| **Google Antigravity** | macOS, Linux, Windows | **`com.google.antigravity`**, **`com.google.antigravity-ide`**, **`antigravity`**, **`antigravity-ide`**, **`antigravity-cli`**, **`~/.local/bin/agy`**, ~/AppData/Local/agy/bin/agy.exe ⚠, ~/.local/share/mise/installs/antigravity-cli ⚠, ~/.local/share/mise/installs/agy ⚠, Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe | 10-desktop-apps, 126-windows-antigravity-cli, 127-linux-antigravity-mise, 21-cli-agents-homebrew, 28-antigravity-mise, 84-linux-installers |
 | **Augment Code** | macOS, Linux | **`@augmentcode/auggie`**, **`augment.vscode-augment`** | 20-cli-agents, 71-linux-cli-agents, 85-linux-vscode-agents |
 | **BLACKBOX AI** | macOS, Linux | **`blackboxapp.blackbox`**, **`blackboxapp.blackboxagent`** | 30-ide-agents, 85-linux-vscode-agents |
 | **Claude Code** | macOS, Linux, Windows | **`@anthropic-ai/claude-code`**, **`anthropic.claude-code`**, **`~/.claude`**, **`~/.local/bin/claude`**, **`~/.local/bin/claude.exe`**, **`~/.local/share/claude/versions/`**, **`~/.local/bin/claude.exe`**, **`claude-code`**, **`claude-code`** | 101-windows-cli-agents, 102-windows-claude-native, 103-windows-vscode-agents, 20-cli-agents, 21-cli-agents-homebrew, 71-linux-cli-agents, 83-linux-claude-running, 85-linux-vscode-agents, 89-linux-claude-deb, 91-linux-claude-rpm |
@@ -143,6 +145,17 @@ A chat client that can run tools on the machine, for example through MCP.
 | **Perplexity** | macOS | **`ai.perplexity.macv3`**, **`perplexity`** | 11-perplexity-desktop |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
+
+## ⚠️ Identifiers that did not pass
+
+Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
+
+| agent | route | identifier | state | reached by |
+|---|---|---|---|---|
+| Google Antigravity | binary | `~/AppData/Local/agy/bin/agy.exe` | did not appear | 10-desktop-apps, 21-cli-agents-homebrew, 84-linux-installers |
+| Google Antigravity | binary | `~/.local/share/mise/installs/antigravity-cli` | did not appear | 10-desktop-apps, 21-cli-agents-homebrew, 84-linux-installers |
+| Google Antigravity | binary | `~/.local/share/mise/installs/agy` | did not appear | 10-desktop-apps, 21-cli-agents-homebrew, 84-linux-installers |
+| Google Antigravity | uninstall_keys | `Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe` | no test | -- |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 
