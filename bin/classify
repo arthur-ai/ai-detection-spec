@@ -31,7 +31,7 @@ CATALOG_SCHEMA = ROOT / "schema" / "catalog.schema.json"
 # WHAT THIS MATCHER READS. A catalog document names its version in `format`, the authoring
 # form in `version`, and either one this matcher does not read is refused (SPEC.md 10): an
 # error the operator sees, never a catalog matched in part.
-FORMATS = frozenset({"ai-detection-spec/0.2"})
+FORMATS = frozenset({"ai-detection-spec/0.3"})
 # Bumped with the format when matching changes: a matcher that predates Windows home roots
 # would read this catalog and report every Windows path unmatched.
 CATALOG_VERSION = 4
@@ -180,6 +180,12 @@ class Registry:
         if unknown:
             raise ValueError(f"routes.yaml: unknown match mode: {'; '.join(unknown)}. This "
                              f"matcher implements {', '.join(sorted(MATCH_MODES))}")
+        reserved = [f"{n} declares {r['kind']!r}" for n, r in self.routes.items()
+                    if r.get("kind") in RESERVED_KINDS]
+        if reserved:
+            raise ValueError(f"routes.yaml: a reserved kind (SPEC.md 4.3): {'; '.join(reserved)}. "
+                             f"Rows of kind {', '.join(sorted(RESERVED_KINDS))} are never "
+                             f"compared with a route")
         self.retired = {n for n, r in self.routes.items() if r.get("retired")}
         # A route that reads ANOTHER route's catalog values. `container_images` matches the
         # same repository names as `images` and differs only in the row kind it arrives on,
@@ -508,6 +514,11 @@ SCAN_KIND = "scan"
 # marker for the same reason: left to the route loop it would be DROPPED, and counted as
 # evidence the catalog forgot to register rather than as what was asked for.
 SERVER_KIND = "mcp"
+# NO ROUTE MAY DECLARE EITHER KIND (SPEC.md 4.3). Both are taken out before the route loop,
+# so a route of either kind could never be compared with a row: a catalog carrying one would
+# match less than it says, in silence. Refused where routes are read, as an unknown match
+# mode is. test/test_conformance.py holds this to the catalog schema's list.
+RESERVED_KINDS = frozenset({SCAN_KIND, SERVER_KIND})
 # AN EXTENSION ROW'S `extra` IS ITS BROWSER, then at most one provenance token: `unreferenced`
 # (on disk, never loaded) or `sideloaded:<sha256>` (registered, not from the Web Store). A
 # token ending in `:` carries a value. osquery/test/lint.sh holds these to the tokens the
@@ -820,7 +831,7 @@ EVENT_FIELDS = (
 # channel for arbitrary text out of a machine we are supposed to be describing in counts.
 # Anything unrecognised becomes "other" -- which is itself a finding worth seeing. These are
 # the schema's outcomes other than `ok`, by head; test/test_telemetry.py holds the copy equal.
-GAP_REASONS = ("absent", "no-cache", "error", "unhealthy", "timeout", "unreadable")
+GAP_REASONS = ("absent", "no-cache", "error", "unhealthy", "timeout", "unreadable", "requires")
 OTHER = "other"
 
 
@@ -1229,11 +1240,20 @@ def _run(state, started):
             # branch for. It means the branch ran and failed -- a missing table, a bad
             # query, a permission wall -- not that a daemon was unreachable.
             detail = f"the {branch} query ran and failed{at}"
+        elif reason == "unhealthy:incomplete":
+            detail = (f"the {branch} source answered with part of what it covers; what it "
+                      f"did not list is unknown")
         elif reason.startswith("unhealthy:"):
             detail = f"what answers{at or ' there'} answered {reason.split(':', 1)[1]}"
         elif reason.startswith("timeout:"):
             detail = (f"whatever answers{at or ' there'} accepted the connection and then "
                       f"stalled; gave up at {reason.split(':', 1)[1]}s")
+        elif reason.startswith("requires:"):
+            # Nothing was looked at, for want of something the scan needs: the MCP branch
+            # without the osquery extension that provides its table. Named, because the
+            # fix is an install rather than a repair.
+            detail = (f"this scan needs {reason.split(':', 1)[1]}, which is not on this "
+                      f"machine{at}")
         elif reason.startswith("unreadable:"):
             # `absent` was the only word a machine with no Docker socket could get, so a
             # Podman host read as one with no containers. The runtime is named because the
@@ -1316,7 +1336,7 @@ def _measure(raw, rows, findings, unmatched, gaps, scans, absences, dropped, age
     from a vocabulary this file declares.
     """
     kind_platforms = _kind_platforms(routes)
-    known = set(kind_platforms) | {SCAN_KIND}
+    known = set(kind_platforms) | RESERVED_KINDS
     counts = defaultdict(int)
     for row in rows:
         kind = row.get("kind")

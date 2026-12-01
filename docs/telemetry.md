@@ -77,9 +77,9 @@ is omitted rather than sent as zero.
 | `scan_rows` | scan markers reporting `ok` |
 | `payload_bytes` | the payload's size as read |
 | `payload_packed_bytes` | the same after gzip -9 and base64, as `osquery/tools/measure_payload.py` computes: what a single-text-value channel pays. The 30KB budget it is judged against is this project's convention, not a platform limit |
-| `kinds_seen` | the row kinds present, sorted. A kind outside the route vocabulary is `other` |
+| `kinds_seen` | the row kinds present, sorted. A kind outside the route vocabulary and the reserved kinds `scan` and `mcp` is `other` |
 | `deep_scan` | whether the container branch was attempted, including when it failed |
-| `gap_reasons` | the non-`ok` outcomes present, by their first word: `absent`, `no-cache`, `error`, `unhealthy`, `timeout`, `unreadable`, or `other`. Absences are included despite the name |
+| `gap_reasons` | the non-`ok` outcomes present, by their first word: `absent`, `no-cache`, `error`, `unhealthy`, `timeout`, `unreadable`, `requires`, or `other`. Absences are included despite the name |
 | `gap_unhealthy_code` | the HTTP code an unhealthy daemon answered with |
 | `gap_timeout_seconds` | the bound a timed-out source gave up at |
 | `stale_branches` | sources last read over 24 hours ago |
