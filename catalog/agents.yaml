@@ -399,7 +399,7 @@ agents:
   - id: antigravity
     name: Google Antigravity
     classification: Coding agent
-    platforms: [darwin, linux]
+    platforms: [darwin, linux, windows]
     bundle_ids: [com.google.antigravity, com.google.antigravity-ide]
     # antigravity-cli is binary-only: it links /opt/homebrew/bin/agy, a path no route reads,
     # so the cask token is its macOS witness. Read off a probe run on 2026-10-29, CI run
@@ -409,7 +409,17 @@ agents:
     # Google's installer, antigravity.google/cli/install.sh, writes the binary here and
     # nothing else under the home. Read off the same probe run on Ubuntu 24.04, a 231MB ELF.
     # Proved in 84-linux-installers.
-    binaries: ["~/.local/bin/agy"]
+    #
+    # WINDOWS, per user, both read off probe run 46563319771 on windows-2025 (winget 1.5.20;
+    # install.ps1 wrote the same 246657264 bytes) and installed by 126-windows-antigravity-cli.
+    # antigravity.google/cli/install.ps1 copies agy.exe to %LOCALAPPDATA%\agy\bin\ (its
+    # --dir moves it), read by filesystem-windows.sql's per-user launcher branch; its staging
+    # copy under %LOCALAPPDATA%\antigravity\ is removed.
+    binaries: ["~/.local/bin/agy", "~/AppData/Local/agy/bin/agy.exe"]
+    # winget's Google.AntigravityCLI is a portable package: the same agy.exe under
+    # WinGet\Packages\ and a Links\agy.exe alias, where no query reads, and this key
+    # (DisplayName "Antigravity CLI").
+    uninstall_keys: [Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe]
 
   - id: aider
     name: aider

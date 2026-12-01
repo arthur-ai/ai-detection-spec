@@ -632,6 +632,7 @@ jobs:
           - 118-windows-opera-neon-idle
           - 120-windows-craft-octomind-npm
           - 121-windows-codewhale-installers
+          - 126-windows-antigravity-cli
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}
     steps:
       - uses: actions/checkout@v4

@@ -103,6 +103,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 121-windows-codewhale-installers | winget's package is portable: its files are under %LOCALAPPDATA%\Microsoft\WinGet, which no Windows branch reads, so its Uninstall key is its only witness. |
 | 122-linux-codewhale-pre-rename | npm's deepseek-tui is a deprecation notice with no binary from 0.8.41 on. The npm route compares the name alone, so a machine holding only the notice is reported as Codewhale; the row's `ver` is what tells it from 0.8.39 and earlier. |
 | 122-linux-codewhale-pre-rename | 0.8.39's binary needs glibc 2.39, so this scenario skips on a distro below it, where npm cannot install the package either. |
+| 126-windows-antigravity-cli | Installed, never run, and never signed in: what agy writes on first use is not read here. |
+| 126-windows-antigravity-cli | winget's copy of agy.exe, under %LOCALAPPDATA%\Microsoft\WinGet\Packages\, and its Links\agy.exe alias are read by no query; its key is the witness. |
 | 13-desktop-apps-more | Trae and Trae CN were read off their dmgs' Info.plist rather than a local install: the VM this was developed in had no IPv4 route to their CDNs. CI is the first real install of both. |
 | 13-desktop-apps-more | Sign-in gated, like 10: nothing exercises behaviour that appears once a user signs in. |
 | 14-meta-muse | `~/.local/bin/muse` claims the launcher only. muse-bin-<version> beside it is read as unmatched evidence, not as a value: the launcher is always written with it, so the agent is found anyway, and claiming every `muse-<something>` would claim other vendors' tools. |
