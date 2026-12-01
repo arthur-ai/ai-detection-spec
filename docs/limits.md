@@ -107,6 +107,10 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 123-windows-mistral-vibe | winget's packages are portable: their files are under %LOCALAPPDATA%\Microsoft\WinGet, which no Windows branch reads, so each package's Uninstall key is its only witness. |
 | 123-windows-mistral-vibe | Vibe Desktop's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml); launching the app writes no ~\.vibe, so a signed-out user's desktop-only install is unseen. |
 | 124-windows-pinvou-agent | The install itself, under C:\Program Files\pinvou3, is outside every directory the Windows file branch reads; the key is per machine, so unlike a per-user key it is read whoever is signed in. |
+| 126-windows-antigravity-cli | Installed, never run, and never signed in: what agy writes on first use is not read here. |
+| 126-windows-antigravity-cli | winget's copy of agy.exe, under %LOCALAPPDATA%\Microsoft\WinGet\Packages\, and its Links\agy.exe alias are read by no query; its key is the witness. |
+| 127-linux-antigravity-mise, 28-antigravity-mise | Only mise's default data directory is read: MISE_DATA_DIR or XDG_DATA_HOME moves the installs where the query does not look. |
+| 127-linux-antigravity-mise | A mise install of another backend's spelling, such as `mise use aqua:google-antigravity/antigravity-cli`, gets a directory named for that spelling, which is not a value. Only the registry name and its alias were installed here. |
 | 13-desktop-apps-more | Trae and Trae CN were read off their dmgs' Info.plist rather than a local install: the VM this was developed in had no IPv4 route to their CDNs. CI is the first real install of both. |
 | 13-desktop-apps-more | Sign-in gated, like 10: nothing exercises behaviour that appears once a user signs in. |
 | 14-meta-muse | `~/.local/bin/muse` claims the launcher only. muse-bin-<version> beside it is read as unmatched evidence, not as a value: the launcher is always written with it, so the agent is found anyway, and claiming every `muse-<something>` would claim other vendors' tools. |

@@ -69,6 +69,12 @@ SELECT 'file', path, '', path, '', '' FROM file
      OR path LIKE '/home/%/.local/share/uv/tools/%/'
      OR path LIKE '/root/.local/pipx/venvs/%/'
      OR path LIKE '/root/.local/share/uv/tools/%/'
+UNION ALL
+-- MISE TOOLS, a tool directory while a version is under it, as in filesystem.sql.
+SELECT DISTINCT 'file', t, '', t, '', '' FROM (
+  SELECT regex_match(path, '^(.*/installs/[^/]+/)[^/]+/$', 1) AS t FROM file
+   WHERE path LIKE '/home/%/.local/share/mise/installs/%/%/'
+      OR path LIKE '/root/.local/share/mise/installs/%/%/')
 -- KNOWN GAP: `npx`/`bunx` runs, as in filesystem.sql.
 
 UNION ALL
