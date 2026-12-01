@@ -8,7 +8,26 @@
 -- osquery_registry first and reports `unreadable:no-extension` instead.
 
 -- from mcp.sql
-WITH m AS MATERIALIZED (
+WITH descriptive(words) AS (VALUES
+  ('recorded projects lie outside '),
+  ('recorded projects are on another host '),
+  ('recorded project locations were not usable '),
+  ('recorded projects are marked untrusted '),
+  ('a settings file recording which project servers are approved '),
+  ('a plugin version is present in the cache but is not '),
+  ('it could not be established whether this cached plugin '),
+  ('the command name in this entry '),
+  ('this server''s name could not be published safely '),
+  ('the project path in this entry''s location '),
+  ('the endpoint in this entry '),
+  ('environment variable names in this entry '),
+  ('this entry supplies an HTTP header value literally '),
+  ('the package this entry launches '),
+  ('the account identity the roster supplied '),
+  ('this entry passes an option '),
+  ('accounts with no usable home directory ')
+),
+m AS MATERIALIZED (
   SELECT 'mcp' AS kind, s.server_name AS id, s.pinned_version AS ver, s.source_path AS loc,
          json_object('client', s.client, 'transport', s.transport,
                      'launcher', s.command_basename, 'manager', s.package_manager,
@@ -16,11 +35,20 @@ WITH m AS MATERIALIZED (
                      'state', CASE WHEN s.disabled = 1 THEN 'disabled'
                                    ELSE s.approval_state END,
                      'complete', s.scan_complete) AS extra,
-         CASE WHEN s.scan_complete = 0 AND s.warning NOT LIKE 'recorded project%'
-               AND (u.directory LIKE '/home/%' OR u.directory LIKE '/Users/%'
-                    OR u.directory = '/root')
-              THEN 'incomplete' ELSE '' END AS perms
-    FROM mcp_servers s LEFT JOIN users u ON CAST(u.uid AS TEXT) = s.user_id
+         CASE WHEN s.scan_complete = 1 OR d.words IS NOT NULL THEN ''
+              WHEN u.uid IS NULL OR u.directory LIKE '/home/%' OR u.directory LIKE '/Users/%'
+                   OR u.directory = '/root' THEN 'incomplete'
+              ELSE '' END AS perms
+    FROM mcp_servers s
+    LEFT JOIN users u ON CAST(u.uid AS TEXT) = s.user_id
+    LEFT JOIN descriptive d
+           ON s.server_name = '' AND substr(s.warning, 1, length(d.words)) = d.words
+),
+unread AS (
+  SELECT f.path FROM file f
+   WHERE f.path LIKE '/home/%' AND f.type = 'directory'
+     AND f.path NOT IN ('/home/lost+found/', '/home/linuxbrew/')
+     AND rtrim(f.path, '/') NOT IN (SELECT rtrim(directory, '/') FROM users)
 )
 SELECT 'mcp' AS kind, id AS id, ver AS ver, loc AS loc, extra AS extra, '' AS perms
   FROM m
@@ -28,4 +56,5 @@ SELECT 'mcp' AS kind, id AS id, ver AS ver, loc AS loc, extra AS extra, '' AS pe
 UNION ALL
 SELECT 'scan', 'mcp', CAST(strftime('%s','now') AS TEXT), '',
        CASE WHEN c.n > 0 THEN 'unhealthy:incomplete' ELSE 'ok' END, ''
-  FROM (SELECT count(*) AS n FROM m WHERE perms != '') c;
+  FROM (SELECT (SELECT count(*) FROM m WHERE perms != '')
+             + (SELECT count(*) FROM unread) AS n) c;

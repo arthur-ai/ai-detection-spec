@@ -4,12 +4,12 @@
     python3 osquery/test/test_mcp_sql.py                     # SKIPs without osqueryi
     python3 osquery/test/test_mcp_sql.py --require-osqueryi  # ci.yml's runtime jobs
 
-No CI job loads the Mac Admins extension outside the two MCP scenarios, so the artifact
+No CI job loads the Mac Admins extension except the two MCP scenario runs, so the artifact
 cannot run here as shipped. This replaces its one `FROM mcp_servers s` with a table of the
 same columns holding rows shaped as v1.5.5 writes them, and its one `FROM file f` with the
 directories a case needs, then asserts the marker each case must produce in core osqueryi.
 Each replacement must happen exactly once, so a query that changes shape fails here rather
-than testing something else. The real table runs in the scenarios that install it.
+than testing something else. The real table runs where a scenario installs the extension.
 
 The cases are the ones that went wrong or were measured. The empty-account row read `ok`
 in the first draft of the query, and so did a project in cloud storage, because a sentence
@@ -153,6 +153,7 @@ def main():
         ("a home under /home that no account declares, as an LDAP user's",
          [server], ["/home/ghost-ldap-user/"], "unhealthy:incomplete"),
         ("/home/lost+found is not a home", [server], ["/home/lost+found/"], "ok"),
+        ("/home/linuxbrew, Homebrew's prefix, is not a home", [server], ["/home/linuxbrew/"], "ok"),
     ]
     print("\nthe marker, case by case")
     for label, rows, dirs, want in cases:

@@ -39,9 +39,10 @@ ok 2026-08-31T20:30:29Z rows=775 apps=ok browser=ok containers=absent filesystem
 ```
 
 The values are the spec's scan outcomes ([SPEC.md §5.2](../../SPEC.md#52-scan-markers)):
-`ok`, `absent`, `unreadable:<runtime>`, `unhealthy:<reason>`, `timeout:<seconds>`, `error`,
-`no-cache`. The payload carries the same outcome as one dated `kind=scan` row per branch, so a
-consumer with only the JSON knows which branches ran and when.
+`ok`, `absent`, `unreadable:<runtime>`, `requires:<what>`, `unhealthy:<reason>`,
+`timeout:<seconds>`, `error`, `no-cache`. The payload carries the same outcome as one dated
+`kind=scan` row per branch, so a consumer with only the JSON knows which branches ran and when.
+`--extension PATH` adds an `mcp` branch ([mcp.md](mcp.md)).
 
 - **The first token is `degraded` when any branch failed to look**, meaning anything other
   than `ok` or `absent`. `absent` is a fact about the machine, such as no Docker or no systemd

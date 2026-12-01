@@ -392,8 +392,9 @@ $ gh run list --workflow=release.yml --limit=1
 $ gh release view v<X.Y.Z> --json assets --jq '[.assets[].name]'
 ```
 
-**22 assets**, and a missing one is a broken release: `discovery-darwin.sql`,
-`discovery-linux.sql`, `discovery-windows.sql`, `discovery-deep.sql`, `ai-detection-spec.conf`,
+**23 assets**, and a missing one is a broken release: `discovery-darwin.sql`,
+`discovery-linux.sql`, `discovery-windows.sql`, `discovery-deep.sql`, `discovery-mcp.sql`,
+`ai-detection-spec.conf`,
 `signatures.sql`, `agents-darwin.sql`, `agents-linux.sql`, `agents-windows.sql`,
 `fleet-policies.yml`, `discover`, `discover.ps1`, `container-scan`,
 `classify`, `agents.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,

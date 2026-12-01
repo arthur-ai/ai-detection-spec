@@ -11,24 +11,82 @@ agents, and never as one.
 Core osquery cannot read these files. Measured on 5.24.0, no table returns a file's
 contents: `augeas` loads no lens for the paths, `curl` refuses `file://`, and `yara` returns
 offsets. The rows come from the `mcp_servers` table of the
-[Mac Admins osquery extension](https://github.com/macadmins/osquery-extension), v1.5.5 or
-later, which is a second binary on the endpoint. Its
-[README](https://github.com/macadmins/osquery-extension/blob/main/tables/mcp_servers/README.md)
+[Mac Admins osquery extension](https://github.com/macadmins/osquery-extension), a second
+binary on the endpoint. Its
+[README](https://github.com/macadmins/osquery-extension/blob/v1.5.5/tables/mcp_servers/README.md)
 says which files it reads and how it bounds the read.
 
-Load it one of two ways:
+**This binding is built and tested against v1.5.5, and only v1.5.5.** Later commits to the
+table change its columns and its completeness rules, and `osquery/queries/mcp.sql` reads both.
+The release has one asset, `macadmins_extension.zip`, whose SHA-256 GitHub records as
+`08a456b6c280ed220e4545ee6467726b4eff9d0f845085c73578bad2bf471f17`. Inside it:
 
-- osquery's own autoload: the binary's path in `/etc/osquery/extensions.load`;
-- `osquery/bin/discover --extension PATH`, which implies `--mcp`.
+| platform | file |
+|---|---|
+| macOS, both architectures | `macadmins_extension/darwin/macadmins_extension.ext` |
+| Linux | `macadmins_extension/linux/macadmins_extension.amd64.ext`, `.arm64.ext` |
+| Windows | `macadmins_extension/windows/macadmins_extension.amd64.ext.exe`, which this binding does not use |
 
-osquery refuses an extension that a user other than root could have written.
+Install the file owned by root, mode 755, in a directory only root can write, such as
+`/usr/local/osquery-ext/macadmins_extension.ext`. osquery refuses an extension that a user
+other than root could have written. `install_macadmins_extension` in `test/lib/guest.sh`
+does exactly this for the CI scenarios.
+
+On macOS the binary is signed with the Mac Admins Developer ID (Team ID `T4SK8ZXCXG`) and is
+not notarized. Gatekeeper checks only quarantined files, and an MDM package install adds no
+quarantine flag, so it runs. A binary-authorization tool such as Santa, or an EDR allow-list,
+must allow that Team ID or the file's hash.
+
+## Load it
+
+- **`osquery/bin/discover --extension PATH`**, which implies `--mcp`. Prefer this.
+- Or osquery's autoload file: `/var/osquery/extensions.load` on macOS,
+  `/etc/osquery/extensions.load` on Linux, listing the path, and `--mcp`. The same file loads
+  it into any `osqueryd` the machine runs.
+
+Run it on the scheduled writer, with the bundle or a clone:
+
+```console
+$ ./ai-detection-spec-darwin.sh --write /var/lib/ai-detection-spec/inventory.json \
+      --status /var/lib/ai-detection-spec/status.txt \
+      --extension /usr/local/osquery-ext/macadmins_extension.ext
+```
+
+`--cache` refuses `--mcp`: it runs no query, so the flag belongs on the `--write` that fills
+the cache.
+
+## On a managed Mac: Full Disk Access
+
+macOS privacy protection (TCC) guards `~/Documents`, `~/Desktop`, `~/Downloads`, iCloud Drive
+and other apps' data, even from root. Repositories, and their `.mcp.json` files, often sit
+there. The extension never uses a grant of its own: macOS charges each read to the program
+responsible for it. Measured on macOS 26.6.2:
+
+| what starts the scan | whose grant counts |
+|---|---|
+| a terminal | the terminal app's |
+| a LaunchDaemon running `/bin/bash`, which runs `osqueryi` | osquery's, `io.osquery.agent` |
+| a program that is not Apple's, such as the `jamf` agent | that program's. Measured with `python3` standing in; not measured under `jamf` itself |
+
+So a scan from a Jamf policy probably inherits the `jamf` agent's Full Disk Access, and a
+scan from your own LaunchDaemon needs a Privacy Preferences Policy Control (PPPC) profile
+granting osquery `SystemPolicyAllFiles`. In Jamf Pro that is Configuration Profiles, then
+Privacy Preferences Policy Control, with the identifier `io.osquery.agent` and the code
+requirement `codesign -dr - /opt/osquery/lib/osquery.app` prints.
+
+Without a grant, a refused file is a gap, not a clean machine. Measured in a macOS 26.6.2 VM
+with SIP on, from a root LaunchDaemon: the extension reported the refused `.mcp.json` as a
+warning row ("this configuration file could not be read", `reason=denied`), the servers in
+readable files were still reported, and the marker read `unhealthy:incomplete`.
 
 ## What leaves the machine
 
 `osquery/queries/mcp.sql` selects the columns, on top of the extension's own redaction: the
-server's name, the client, the transport, the launcher's name, the package, a remote
-server's scheme, host and port, whether the client would load it, and the file that
-declares it. It selects no environment variable, name or value, no argument and no header.
+server's name, the client, the transport, the launcher's name, the package and the version
+pinned on it, a remote server's scheme, host and port, whether the client would load it, and
+the file that declares it. It selects no environment variable, name or value, no other
+argument and no header. The CI scenarios plant a secret in each of those places and assert
+none reaches the payload.
 
 A name the extension cannot publish safely arrives as `[redacted:<file>]`. Measured: a
 server named `internal tools` did, for the space in it.
@@ -39,21 +97,32 @@ Every `--mcp` run emits a `kind=scan` row with `id=mcp`:
 
 | `extra` | meaning |
 |---|---|
-| `ok` | the table was read |
-| `unhealthy:incomplete` | it was read, and the extension says a user's configuration was not listed in full |
-| `unreadable:no-extension` | `--mcp` was asked for and osqueryi has no `mcp_servers` table |
-| `timeout:30` | the read did not finish |
-| `error` | the read failed |
+| `ok` | the table was read, and it says every account's configuration was listed in full |
+| `unhealthy:incomplete` | the table was read, and some account's configuration was not listed in full |
+| `requires:mcp_servers` | `--mcp` was asked for, and osqueryi has no `mcp_servers` table |
+| `timeout:30` | the read did not finish within 30s |
+| `error` | the read failed, with the table present |
+
+`unhealthy:incomplete` covers what the extension reports as lost: a file it could not read
+or parse, a project list it could not read, a project in cloud storage, an account it ran out
+of time for, and an account list it could not get at all. It also covers a directory under
+`/home` that no local account owns, because the extension reads local accounts only, so an
+LDAP, SSSD or AD user's home is never scanned. A recorded project outside the user's home is
+not a loss: the extension does not look there by design. `osquery/queries/mcp.sql` has the
+rule, and `osquery/test/test_mcp_sql.py` holds each case.
+
+The extension's own time limit for the whole scan is set to 20s, below the branch's 30s
+bound, so a slow machine reports what was read and `unhealthy:incomplete` rather than
+`timeout:30` and nothing. Set `MACADMINS_EXTENSION_WALK_TIMEOUT` to override it.
 
 Without `--mcp` there is no marker: a fleet that never deployed the extension has not failed
 to look.
 
 ## Not built
 
-- **Windows.** `osquery/bin/discover.ps1` has no `--mcp`, and `mcp.sql` is `platform: posix`.
-- **The pack and the bundle.** `osquery/dist/discovery-mcp.sql` is not in
-  `osquery/dist/ai-detection-spec.conf`, where a machine without the extension would report a
-  failed query on every run, and `osquery/tools/bundle.py` does not ship it yet.
-- **A scenario.** No CI scenario installs the extension, so nothing here has run against a
-  real client's configuration. It was run in a container against fixture files for Claude
-  Desktop, Cursor and Codex.
+- **Windows.** `osquery/bin/discover.ps1` has no `--mcp`, `mcp.sql` is `platform: posix`, and
+  the extension's Windows build has no Authenticode signature.
+- **An Extension Attribute for the servers.** `--names` prints agents and the status line,
+  which carries `mcp=`; the server rows are in the payload only.
+- **Clients the extension does not read**, servers registered by VS Code extensions,
+  connectors configured in a cloud account, and configuration passed on a command line.

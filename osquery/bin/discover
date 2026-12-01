@@ -30,11 +30,12 @@
 # the rows every other branch had already produced.
 #
 # --mcp is opt-in because it needs a table core osquery does not have: `mcp_servers`, from
-# the Mac Admins osquery extension, loaded by osquery's own autoload or by --extension PATH.
-# Asked for without the extension, it says `mcp=unreadable:no-extension`, a gap. Not asked
+# the Mac Admins osquery extension, loaded by --extension PATH or by osquery's own autoload.
+# Asked for without the extension, it says `mcp=requires:mcp_servers`, a gap. Not asked
 # for, it says nothing, because a fleet that never deployed the extension has not failed
-# to look. It composes with every mode but --cache, whose file already holds the answer.
-# It adds about 7.7s (queries/COST.md), so it belongs with --write, not in a 10s budget.
+# to look. It composes with every mode but --cache, whose file already holds the answer,
+# and is refused there. It adds about 5s (queries/COST.md), so it belongs with --write,
+# not in a 10s budget.
 #
 # --deep is opt-in because it talks to a daemon. A deep failure never costs the base rows:
 # they print, with a kind=scan marker saying why the container half is missing, and the exit
@@ -97,6 +98,7 @@ PACK="${DISCOVER_PACK:-$ROOT/dist/ai-detection-spec.conf}"
 #
 #   globals    PLATFORM BASE DEEP_SCAN MCP_SCAN MCP_EXT MCP_SQL CACHE_PATH WRITE STATUS PACK
 #              SCAN_ARGS NAMES SIGS SUMMARY_NAMES SUMMARY_STATUS
+#              MACADMINS_EXTENSION_WALK_TIMEOUT
 #   functions  usage need_osqi payload_cte status_sql names_sql summary names_line
 #              mcp_marker mcp_scan
 #
@@ -141,6 +143,11 @@ done
 # which made it reachable only once that mode had already been entered.
 [ -z "$CACHE_PATH" ] || [ -z "$WRITE" ] || {
   echo "discover: --cache and --write are opposite ends of the same pipe; pick one" >&2; exit 1; }
+# Refused rather than ignored: --cache runs nothing, so --mcp there would print the file
+# with no MCP rows unless the --write that filled it had them, and say nothing about it.
+[ -z "$CACHE_PATH" ] || [ "$MCP_SCAN" = 0 ] || {
+  echo "discover: --cache runs no query, so --mcp belongs on the --write that fills the" \
+       "cache" >&2; exit 1; }
 
 # bin/container-scan owns every candidate path; ask it rather than keeping a second list.
 # It lends the JSON helpers too -- json_str, json_row and osq_run. The name understates the
@@ -256,40 +263,35 @@ mcp_marker() {
 # The MCP server rows and their marker, as one JSON array. ALWAYS a marker, never nothing:
 # `[]` here would read as a machine whose clients have no servers configured.
 #
-# THE TABLE IS ASKED FOR BEFORE THE QUERY RUNS. Without the extension the artifact fails
-# with "no such table", which osqueryi reports as exit 1 and "[\n\n]". That is `error`,
-# and `error` would be true of every machine the extension was never deployed to, so the
-# registry is read first and a missing table is named: `unreadable:no-extension`.
+# ONE osqueryi WHEN IT WORKS. Loading the extension costs about 3.7s per osqueryi start
+# (queries/COST.md), and asking the registry first paid it twice. So the query runs first,
+# and only a failure pays for a second start, to ask the registry why: no `mcp_servers`
+# table is `requires:mcp_servers`, a gap that names what to install, and a table that is
+# there and failed anyway is `error`. Reading osqueryi's "no such table" text instead would
+# save the second start and tie the outcome to SQLite's wording.
 #
 # osqueryi IS TOLD TO WAIT FOR THE EXTENSION, by name. An extension registers its tables
 # after osqueryi starts, and a statement on stdin runs at once: measured on 5.24.0, the
-# registry query answered 0 with the extension given on the command line and loading.
-# --extensions_require holds the shell until that extension is up and exits non-zero when
-# it does not arrive, so both "not there" answers below mean the same thing.
+# query failed with "no such table" in 0.46s with the extension given on the command line
+# and still loading. --extensions_require holds the shell for up to --extensions_timeout,
+# then runs the statement anyway. With no extension configured at all it does not wait.
 #
-# Bounded like every --write branch. The extension has its own budget for the whole scan
-# (MACADMINS_EXTENSION_WALK_TIMEOUT), and a bound here covers an extension that ignores it.
+# THE EXTENSION'S OWN BUDGET IS SET BELOW THIS BRANCH'S 30s KILL. Its default is 60s for
+# the whole scan (MACADMINS_EXTENSION_WALK_TIMEOUT, a Go duration), so on a slow machine
+# the kill fired first and discarded every row: `timeout:30`. At 20s the extension stops
+# itself, returns what it read and a warning for each account it did not finish, and the
+# marker says `unhealthy:incomplete`. osqueryi starts the extension with its own
+# environment, so `local -x` reaches it and ends with this function. A value the
+# deployment set wins.
 mcp_scan() {
-  local ext have guard
+  local -x MACADMINS_EXTENSION_WALK_TIMEOUT="${MACADMINS_EXTENSION_WALK_TIMEOUT:-20s}"
+  local ext have guard err
   # Never empty, so it needs no ${a[@]+...} guard under bash 3.2.
   ext=(--extensions_require macadmins_extension --extensions_timeout 10)
   [ -z "$MCP_EXT" ] || ext+=(--extension "$MCP_EXT")
   [ -s "$MCP_SQL" ] || {
     echo "discover: no $MCP_SQL (in a clone, run osquery/tools/build.py)" >&2
     mcp_marker error "$MCP_SQL"; return 1; }
-  guard="$(mktemp "${TMPDIR:-/tmp}/discover.mcp.XXXXXX")" || { mcp_marker error; return 1; }
-  printf "SELECT count(*) AS n FROM osquery_registry WHERE registry='table' AND name='mcp_servers';\n" > "$guard"
-  have=0
-  if run_bounded 30 "$guard" "$osqi" "${ext[@]}" --csv --header=false; then
-    have="$BOUNDED_OUT"
-  fi
-  rm -f "$guard"
-  if [ "$have" != 1 ]; then
-    echo "discover: --mcp needs the mcp_servers table, which the Mac Admins osquery" \
-         "extension provides and this osqueryi has not loaded (--extension PATH, or" \
-         "osquery's extensions autoload)." >&2
-    mcp_marker unreadable:no-extension "$MCP_EXT"; return 3
-  fi
   if run_bounded 30 "$MCP_SQL" "$osqi" "${ext[@]}" --json; then
     printf '%s\n' "$BOUNDED_OUT"; return 0
   fi
@@ -297,8 +299,22 @@ mcp_scan() {
     echo "discover: the MCP branch did not complete (no answer in 30s)" >&2
     mcp_marker timeout:30; return 2
   fi
+  err="$BOUNDED_ERR"
+  guard="$(mktemp "${TMPDIR:-/tmp}/discover.mcp.XXXXXX")" || { mcp_marker error; return 1; }
+  printf "SELECT count(*) AS n FROM osquery_registry WHERE registry='table' AND name='mcp_servers';\n" > "$guard"
+  have=""
+  if run_bounded 30 "$guard" "$osqi" "${ext[@]}" --csv --header=false; then
+    have="$BOUNDED_OUT"
+  fi
+  rm -f "$guard"
+  if [ "$have" = 0 ]; then
+    echo "discover: --mcp needs the mcp_servers table, which the Mac Admins osquery" \
+         "extension provides and this osqueryi has not loaded (--extension PATH, or" \
+         "osquery's extensions autoload; osquery/docs/mcp.md)." >&2
+    mcp_marker requires:mcp_servers "$MCP_EXT"; return 3
+  fi
   echo "discover: the MCP branch did not complete" >&2
-  [ -z "$BOUNDED_ERR" ] || printf '%s\n' "$BOUNDED_ERR" | sed 's/^/  osqueryi: /' >&2
+  [ -z "$err" ] || printf '%s\n' "$err" | sed 's/^/  osqueryi: /' >&2
   mcp_marker error; return 1
 }
 

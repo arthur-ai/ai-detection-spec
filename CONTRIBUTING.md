@@ -174,6 +174,7 @@ that need osquery measure the platform they run on:
 
 ```console
 $ python3 osquery/test/test_match_sql.py   # the rendered SQL against bin/classify; SKIPs without osqueryi
+$ python3 osquery/test/test_mcp_sql.py     # the MCP marker against fixture extension rows; SKIPs without osqueryi
 $ osquery/tools/measure.py --check         # cost bands
 $ sudo osquery/test/docker_states.sh       # every Docker daemon state, the guard and the bound
 $ sudo python3 osquery/tools/check_pack.py # every pack query returns rows
