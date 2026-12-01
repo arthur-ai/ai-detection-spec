@@ -11,6 +11,16 @@ composed into `osquery/dist/discovery-deep.sql` instead. `expensive` covers two 
 query such as `python_packages` at 15.6s, and an **unbounded** one, `docker_images` against a
 wedged daemon, which needs a process around it that can be killed.
 
+`extension` is not a band. It marks a query whose table core osquery does not have, composed
+alone into `osquery/dist/discovery-mcp.sql` and run only by `osquery/bin/discover --mcp`.
+`measure.py` skips it by name, because no CI runner loads the extension. `mcp.sql` is
+**unmeasured on a real machine**. In a Debian container on Linux x86_64, osquery 5.24.0 with
+the Mac Admins extension v1.5.5, against a fixture home declaring eight servers:
+**3.85s, 3.85s, 3.85s**, where a bare `osqueryi` start took 0.22s. The time is flat, so it is
+osqueryi waiting for the extension and not the scan. `osquery/bin/discover --mcp` pays it
+twice, once to ask whether the table is there and once to read it: about 7.7s, which does
+not fit beside the base inventory in a 10s synchronous budget. Use it with `--write`.
+
 The gate fires at **2x the declared band**. It exists to catch a query that blocks, and a gate
 at the band itself flaps: `apps.sql` measured 0.81s and 1.14s on consecutive runs of one
 commit.

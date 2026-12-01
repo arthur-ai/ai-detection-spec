@@ -97,12 +97,13 @@ def result(classify, vector):
     if said != [(rows[i]["id"], int(rows[i]["ver"])) for i in ok]:
         ok = [f"bin/classify reported scans {said}"]
     unmatched = idx(out.get("unmatched", []))
-    seen = set(unmatched) | set(gap) | set(absent) | set(ok) | {
+    servers = idx(out.get("servers", []))
+    seen = set(unmatched) | set(gap) | set(absent) | set(ok) | set(servers) | {
         i for i, a in enumerate(matches) if a}
     dropped = [i for i in range(len(rows)) if i not in seen]
     if len(dropped) != out.get("dropped", 0):
         dropped = [f"bin/classify counted {out.get('dropped', 0)} dropped"]
-    got.update(matches=matches, unmatched=unmatched, dropped=dropped,
+    got.update(matches=matches, unmatched=unmatched, dropped=dropped, servers=servers,
                scans=ok, absences=absent, gaps=gap, findings=findings)
     return got
 
@@ -114,7 +115,8 @@ def _finding(f):
 
 
 def compare(got, expect,
-            keys=("matches", "unmatched", "dropped", "scans", "absences", "gaps", "findings")):
+            keys=("matches", "unmatched", "dropped", "servers", "scans", "absences", "gaps",
+                  "findings")):
     """Where a matcher's result differs from a vector's expectation, as short strings.
     Only the members the vector states are compared, and only those in `keys`."""
     problems = []

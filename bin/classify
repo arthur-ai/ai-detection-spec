@@ -503,6 +503,11 @@ def tool_names(*paths):
 # row that exists to stop a wedged daemon reading as an empty machine, swallowed by the
 # matcher one hop after surviving the scan.
 SCAN_KIND = "scan"
+# A server row (SPEC.md 5.3): an MCP server a client is configured to use. A server is not an
+# agent (SPEC.md 3), so no route declares this kind either, and it is handled beside the scan
+# marker for the same reason: left to the route loop it would be DROPPED, and counted as
+# evidence the catalog forgot to register rather than as what was asked for.
+SERVER_KIND = "mcp"
 # AN EXTENSION ROW'S `extra` IS ITS BROWSER, then at most one provenance token: `unreferenced`
 # (on disk, never loaded) or `sideloaded:<sha256>` (registered, not from the Web Store). A
 # token ending in `:` carries a value. osquery/test/lint.sh holds these to the tokens the
@@ -660,7 +665,8 @@ def classify(rows, catalog, routes=None):
     may pass a pre-loaded `routes` so a tool classifying many payloads does not re-read
     the file. Left optional so the existing two-argument call keeps working.
 
-    Returns `(findings, unmatched, gaps, scans, absences, dropped)`. `dropped` is returned
+    Returns `(findings, unmatched, gaps, scans, absences, dropped, servers)`. `servers` is
+    last so that a caller indexing the first six still reads what it did. `dropped` is returned
     rather than left to the caller's arithmetic: this loop is the only place that knows a
     row fell off it, and a reconciliation that forgets `absences` reads them as dropped.
     """
@@ -669,6 +675,7 @@ def classify(rows, catalog, routes=None):
     kind_routes = registry.kind_routes
     tool_kinds = {registry.routes[r]["kind"] for r in registry.bridged()}
     findings, unmatched, gaps, scans, absences, dropped = defaultdict(list), [], [], [], [], []
+    servers = []
 
     for row in rows:
         kind, ident, loc = row.get("kind"), row.get("id", ""), row.get("loc", "")
@@ -687,6 +694,13 @@ def classify(rows, catalog, routes=None):
                 absences.append(row)
             else:
                 gaps.append(row)
+            continue
+
+        if kind == SERVER_KIND:
+            # Reported as it arrived and never offered to an identifier: an agent whose
+            # identifier happened to equal a server's name would otherwise be found on a
+            # machine that only has the server configured.
+            servers.append(row)
             continue
 
         # A pipx/uv tool directory names its package. Try that before the path globs,
@@ -739,7 +753,7 @@ def classify(rows, catalog, routes=None):
         else:
             dropped.append(row)
 
-    return findings, unmatched, gaps, scans, absences, dropped
+    return findings, unmatched, gaps, scans, absences, dropped, servers
 
 
 # --- TELEMETRY -----------------------------------------------------------------------
@@ -1101,7 +1115,8 @@ def _run(state, started):
     # DROPPED IS COUNTED AND SAID, not only sent in telemetry. A row whose kind no route
     # declares can never match, and a kind missing from a catalog is how every
     # browser-extension row once vanished without a trace (SPEC.md 6.1).
-    findings, unmatched, gaps, scans, absences, dropped = classify(rows, catalog, routes)
+    findings, unmatched, gaps, scans, absences, dropped, servers = classify(
+        rows, catalog, routes)
     # ONE clock reading for the whole report. time.time() used to be called three times
     # per scan row inside a comprehension, so two rows in one payload could straddle a
     # second boundary and date themselves differently from the same scan.
@@ -1152,6 +1167,10 @@ def _run(state, started):
             # consumer ask for it instead of believing it.
             **({"unmatched": unmatched} if args.show_unmatched else {}),
             **({"dropped": len(dropped)} if dropped else {}),
+            # The rows themselves, unchanged and in input order (SPEC.md 6.1). Omitted when
+            # there are none, which is not a claim that no server is configured: only an
+            # `ok` scan marker for the source that reads them says it looked.
+            **({"servers": servers} if servers else {}),
             # `gaps` is not subject to that argument and is never hidden behind a flag.
             # It is not a computed absence but a positive report that a branch could not
             # look, and a consumer that treats findings as complete while a gap is open
@@ -1273,6 +1292,15 @@ def _run(state, started):
         if all(h.get("superseded") for h, _ in hits):
             print("    Every identifier that matched belongs to an earlier release. "
                   "This machine has not updated.")
+
+    # After the agents and apart from them. A server is something an agent uses, and
+    # printing one among the findings would count it as an agent found.
+    if servers:
+        print(f"\nMCP servers configured ({len(servers)}). These are not agents:")
+        for row in servers:
+            print(f"    {row.get('id','')}")
+            if row.get("loc"):
+                print(f"            {row['loc']}")
 
     if args.show_unmatched and unmatched:
         print(f"\nUnmatched ({len(unmatched)} rows no signature claimed):")

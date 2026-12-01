@@ -71,6 +71,11 @@ These classes fail the test:
 | a model runner | it serves models; an agent is what drives one |
 | a completion engine | it suggests, and the user accepts |
 
+A server that an agent calls for its tools, such as a Model Context Protocol server, fails
+the test as well: it is what an agent can reach, not something that acts. A binding MAY report
+the servers a client is configured to use, as server rows (§5.3). A matcher reports them apart
+from the agents and MUST NOT count one as an agent found.
+
 A catalog declares its own classification vocabulary, with a definition for each term (§4.2).
 This version does not fix that vocabulary.
 
@@ -185,10 +190,47 @@ unix seconds. `loc` MAY say where the source was looked for. `extra` is the outc
 5. A binding does not judge staleness. A reader computes a marker's age from `ver` and applies
    its own threshold.
 
+### 5.3 Server rows
+
+A row of kind `mcp` reports one Model Context Protocol server that a client on the machine is
+configured to use. It is not evidence for an agent (§3).
+
+| member | |
+|---|---|
+| `id` | REQUIRED. The server's name, as the client's configuration gives it |
+| `loc` | The configuration file that declares the server |
+| `ver` | The version the configuration pins, and empty when it pins none. Never the version installed |
+| `extra` | A JSON object, as a string, of what the binding established about the server |
+
+The members of `extra`, each a string unless said otherwise and each empty when it does not
+apply:
+
+| member | |
+|---|---|
+| `client` | The client whose configuration declares the server |
+| `transport` | `stdio`, `http`, `sse` or `unknown` |
+| `launcher` | For a server the client starts: the name of the executable, without its directory |
+| `manager` | The package manager or runtime the launcher is, such as `npx`, `uvx` or `docker` |
+| `package` | The package or image the launcher runs |
+| `endpoint` | For a server the client connects to: its scheme, host and port |
+| `state` | Whether the client would load the server: `enabled`, `disabled`, `not_approved`, `unknown`, or `not_applicable` for a client that asks no approval |
+| `complete` | The number `1` when every server `loc` declares was reported, and `0` otherwise |
+
+A reader MUST ignore a member of `extra` it does not know.
+
+1. **A binding MUST NOT report a credential.** It MUST NOT report the value of an environment
+   variable, a header or an argument from a server's configuration, nor any part of a URL
+   other than its scheme, host and port. Those are where a configuration keeps its secrets.
+2. A binding that cannot report a server's name safely MUST report the row under a placeholder
+   that names `loc`, and MUST NOT leave the row out.
+3. A binding that reports server rows MUST emit a scan marker (§5.2) for the source it read
+   them from. No server rows, without an `ok` marker, is not a machine with no servers.
+4. The kind `mcp` is reserved. A catalog MUST NOT declare a route of that kind.
+
 ## 6. Matching
 
 A matcher takes a catalog and a list of evidence rows. It reports findings, unmatched rows,
-dropped rows, and the scan markers sorted into three groups (§6.7).
+dropped rows, server rows, and the scan markers sorted into three groups (§6.7).
 
 A matcher MUST reject a catalog with an identifier on a route it cannot index: one the
 catalog does not declare, one with `values_from`, or a retired one (§4.4, rules 1 and 2).
@@ -199,6 +241,9 @@ Such an identifier would match nothing, and say nothing.
 A row is compared only with routes of its own kind.
 
 - A row of kind `scan` is a scan marker (§5.2). It is never evidence for an agent.
+- A row of kind `mcp` is a server row (§5.3). It is never evidence for an agent, whatever its
+  `id` equals, and it is neither unmatched nor dropped. A matcher MUST report server rows apart
+  from the findings, unchanged and in input order.
 - A row whose kind no route in the catalog declares is **dropped**. A matcher MUST count dropped
   rows and SHOULD report the count. A kind missing from a catalog otherwise makes evidence
   vanish without a trace.
@@ -424,7 +469,7 @@ Each vector names the section it tests. It carries a catalog, a list of rows and
 result:
 
 - which agent each row belongs to, if any;
-- which rows are unmatched or dropped;
+- which rows are unmatched or dropped, and which are server rows;
 - how the scan markers are grouped;
 - the `running` and `superseded` members of the findings;
 - or, for a catalog a matcher must refuse (§6.4.8, §10), `error`: what the refusal names.

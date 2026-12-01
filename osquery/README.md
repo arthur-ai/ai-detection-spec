@@ -103,6 +103,7 @@ ones for the place you deploy to.
 |---|---|
 | `discovery-darwin.sql`<br>`discovery-linux.sql`<br>`discovery-windows.sql` | The query for each platform. `discover` picks between the first two by `uname -s`, so you can ship both. Nothing here runs the third: `discover.ps1` runs the pack, so run it with `osqueryi` ([quickstart](#quickstart)) |
 | `discovery-deep.sql` | The container query, a supplement rather than a superset. Only `container-scan` runs it, because the wall-clock bound lives there |
+| `discovery-mcp.sql` | The MCP server query, which needs an extension. In a clone only: no release asset or bundle carries it yet. Only `discover --mcp` runs it ([docs/mcp.md](docs/mcp.md)) |
 | `ai-detection-spec.conf` | The osqueryd pack, every platform's queries with osqueryd's per-query `platform` field. Take it *instead of* the `.sql` files if you schedule through osqueryd |
 | `discover` | Runs the query for its platform and prints one JSON array |
 | `discover.ps1` | The scheduled writer on Windows: runs each Windows query of `ai-detection-spec.conf` on its own and writes one JSON file. It reads the pack from `dist/` beside its own `bin/` |

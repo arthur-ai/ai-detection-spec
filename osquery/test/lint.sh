@@ -187,6 +187,12 @@ for q in QUERIES:
     # be `continue`d, which is why `image` needed a hardcoded exception two checks below:
     # with no record that containers.sql emits it, a registry kind nothing produced looked
     # like a route that could never match. Tracked separately, the exception is derived.
+    # AN `extension` QUERY IS IN NEITHER BUCKET. dist/discovery-mcp.sql reaches a scenario
+    # only through `bin/discover --mcp` with the extension loaded, which no scenario does
+    # yet, so nothing may be made to pin `mcp` -- and no route declares the kind, so the
+    # producer check below has nothing to ask of it either.
+    if fm.get("cost") == "extension":
+        continue
     target = EMITTED_DEEP if fm.get("cost") == "expensive" else EMITTED
     for plat in GROUPS.get(fm["platform"], [fm["platform"]]):
         target.setdefault(plat, set()).update(kinds)

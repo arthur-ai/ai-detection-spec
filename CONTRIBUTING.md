@@ -151,7 +151,7 @@ the marker is what tells *no agent units* from *could not read the unit list*.
 -- description: Chrome/Brave/Edge extensions across every profile, with permissions
 -- tables: users, chrome_extensions
 -- min-osquery: 5.10.0
--- cost: fast          # fast | slow | expensive: osquery/tools/measure.py's BANDS
+-- cost: fast          # fast | slow | expensive: osquery/tools/measure.py's BANDS. Or extension
 -- platform: darwin    # darwin | linux | windows | posix | all
 ```
 

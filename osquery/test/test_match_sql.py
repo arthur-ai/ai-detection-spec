@@ -184,7 +184,7 @@ def assert_mode(argv):
             else run_sql(osqi, (pathlib.Path(a.root) / "dist" / f"agents-{plat}.sql")
                          .read_text(), privileged=True))
     live_found = {r["agent"] for r in live}
-    inline_kinds = {k for q in R.build.queries() if not q["expensive"]
+    inline_kinds = {k for q in R.build.queries() if q["inline"]
                     and plat in q["platforms"] for k in q["kinds"]}
     found_by = collections.defaultdict(set)
     for agent, kind, _, _ in want:
@@ -444,7 +444,7 @@ def main():
             check(f"dist/agents-{plat}.sql runs here", False, str(exc))
 
     # --- agents the standalone files can never find are named in their headers ------
-    qs = [q for q in R.build.queries() if not q["expensive"]]
+    qs = [q for q in R.build.queries() if q["inline"]]
     inline_kinds = {k for q in qs for k in q["kinds"]}
     image_only = R.image_only_agents(sigs, inline_kinds)
     by_kinds = sorted({a for a, *_ in sigs}
