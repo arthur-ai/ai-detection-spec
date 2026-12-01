@@ -3,14 +3,21 @@
 #
 # The setup, silent (/S), installs per machine to C:\Program Files\pinvou3 and writes the key
 # `pinvou3` under HKLM. Launched, because the app writes ~\.pinvou3 when it first starts,
-# before any sign-in; then stopped. Pinned to the release the probe read, as 27 is.
+# before any sign-in; then stopped. The version comes from the latest release's redirect,
+# for 27's reason.
 . (Join-Path $PSScriptRoot '..\..\lib\guest-windows.ps1')
 
+$latest = (& curl.exe --retry 3 -fsS -o (Join-Path $env:RUNNER_TEMP 'pinvou-latest.html') `
+  -w '%{redirect_url}' 'https://github.com/Pinvou/pinvou-agent/releases/latest') -join ''
+if ($latest -notmatch '/releases/tag/v([A-Za-z0-9._-]+)$') {
+  Write-Host "FAIL: the latest Pinvou Agent release did not resolve ('$latest')"; exit 1
+}
+$v = $Matches[1]
 $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\pinvou3'
 $setup = Join-Path $env:RUNNER_TEMP 'pinvou-agent-setup.exe'
 # An attempt counts only if it left its key; 84 says why.
 [void](Invoke-Retry 'the Pinvou Agent setup' {
-  (Get-Download 'https://github.com/Pinvou/pinvou-agent/releases/download/v1.0.2/pinvou-agent_1.0.2-windows-x64-setup.exe' $setup) -and
+  (Get-Download "https://github.com/Pinvou/pinvou-agent/releases/download/v$v/pinvou-agent_$v-windows-x64-setup.exe" $setup) -and
   (Invoke-Bounded 'the Pinvou Agent setup' 10 $setup @('/S')) -and
   (Test-Path $key)
 })

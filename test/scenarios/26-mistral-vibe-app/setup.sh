@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Vibe Desktop, Mistral's app for its Vibe agent, from the cask `mistral-vibe-app`, installed
-# and not run. Read off probe run 46485669897 on 2026-11-30.
+# and not run. First read by CI run 46494521450 on 2026-11-30, as 1.6.0 on macOS 26.
 #
 # SEPARATE from 21-cli-agents-homebrew, which installs the CLI's formula `mistral-vibe`, so
 # here the cask token and the bundle id are the agent's only witnesses, and expected.json

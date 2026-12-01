@@ -25,6 +25,7 @@
     "\"id\": \"mistral-vibe-app\""
   ],
   "known_gaps": [
+    "The bundle id is the one Mistral's desktop app has carried since it shipped as Le Chat (0.0.23-alpha, 2026-01-28), and every build below 0.7.0 (2026-07-22) was a chat window with no local agent. The route compares the id alone, so an install that has not updated since is reported as Mistral Vibe; the row's `ver` is what tells it from 0.7.0 and later.",
     "The cask declares Apple silicon only, so an Intel Mac has no Homebrew route to the app; whether Mistral ships an Intel build was not established."
   ]
 }
