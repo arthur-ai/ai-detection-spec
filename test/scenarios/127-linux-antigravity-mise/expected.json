@@ -1,0 +1,43 @@
+{
+  "description": "The Antigravity CLI installed by mise, under its registry name and its alias.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=3",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "antigravity"
+    ],
+    "forbid": [
+      "claude-code",
+      "codex-cli",
+      "gemini-cli"
+    ]
+  },
+  "why": "mise's tool directories are the only witnesses: nothing else on this host names the agent, and ~/.local/bin holds mise alone, so removing both values turns must_find red, and must_contain names each directory so that removing either does. jq's directory is a tool that is not an agent, and must_contain holds it emitted, so the branch is seen to enumerate rather than match. cheat's directory is what mise 2026.11.7 leaves after an uninstall: links with no version under them. Setup fails if that directory is missing, and forbid_rows holds it unreported, so the branch is seen to require a version, which is what keeps an uninstalled agent's directory from being found. No forbid_evidence, which would run this on every agent edit, because any other agent claiming it fails the scenario anyway and test/test_matcher.py holds antigravity's values to the lookalikes. gemini-cli is forbidden because the Antigravity CLI succeeds it; claude-code and codex-cli because ~/.local and top-level home directories are their routes too.",
+  "must_contain": [
+    "/home/dana/.local/share/mise/installs/antigravity-cli/",
+    "/home/dana/.local/share/mise/installs/agy/",
+    "/home/dana/.local/share/mise/installs/jq/"
+  ],
+  "forbid_rows": [
+    {"kind": "file", "id": "/home/dana/.local/share/mise/installs/cheat/"}
+  ],
+  "known_gaps": [
+    "Only mise's default data directory is read: MISE_DATA_DIR or XDG_DATA_HOME moves the installs where the query does not look.",
+    "A mise install of another backend's spelling, such as `mise use aqua:google-antigravity/antigravity-cli`, gets a directory named for that spelling, which is not a value. Only the registry name and its alias were installed here."
+  ]
+}
