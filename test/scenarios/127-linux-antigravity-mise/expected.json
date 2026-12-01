@@ -1,0 +1,7 @@
+{
+  "description": "PROBE: the Antigravity CLI through mise.",
+  "platform": "linux",
+  "counts": {"file": ">=0", "scan": ">=0"},
+  "classified": {"must_find": ["antigravity"]},
+  "why": "probe"
+}
