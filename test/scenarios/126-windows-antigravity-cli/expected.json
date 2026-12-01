@@ -1,0 +1,33 @@
+{
+  "description": "The Antigravity CLI through Google's PowerShell installer and its winget package on Windows, installed and not run.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=1",
+    "nmh": ">=1",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=1",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "antigravity"
+    ],
+    "forbid": [
+      "gemini-cli",
+      "gemini-code-assist"
+    ]
+  },
+  "require_rows": [
+    {"kind": "file", "id": "\\AppData\\Local\\agy\\bin\\agy.exe"},
+    {"kind": "uninstall", "id": "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe"}
+  ],
+  "why": "Nothing else here names Antigravity, so its witnesses are the two things Google's Windows routes write, each held by require_rows: install.ps1's agy.exe under %LOCALAPPDATA%\\agy\\bin\\ and winget's Uninstall key, so the scenario cannot pass on one route while the other is broken. gemini-cli is forbidden because agy is its successor, and gemini-code-assist because it is Google's other coding agent.",
+  "known_gaps": [
+    "Installed, never run, and never signed in: what agy writes on first use is not read here.",
+    "winget's copy of agy.exe, under %LOCALAPPDATA%\\Microsoft\\WinGet\\Packages\\, and its Links\\agy.exe alias are read by no query; its key is the witness."
+  ]
+}

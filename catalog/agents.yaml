@@ -399,7 +399,7 @@ agents:
   - id: antigravity
     name: Google Antigravity
     classification: Coding agent
-    platforms: [darwin, linux]
+    platforms: [darwin, linux, windows]
     bundle_ids: [com.google.antigravity, com.google.antigravity-ide]
     # antigravity-cli is binary-only: it links /opt/homebrew/bin/agy, a path no route reads,
     # so the cask token is its macOS witness. Read off a probe run on 2026-10-29, CI run
@@ -408,8 +408,35 @@ agents:
     homebrew: [antigravity, antigravity-ide, antigravity-cli]
     # Google's installer, antigravity.google/cli/install.sh, writes the binary here and
     # nothing else under the home. Read off the same probe run on Ubuntu 24.04, a 231MB ELF.
+    # Re-read on 2026-12-01 in probe run 46565027942 (install.sh 7643 bytes, sha256
+    # 62966c07...): it still sets TARGET_DIR="$HOME/.local/bin" and BINARY_PATH=
+    # "$TARGET_DIR/agy" unless --dir is given, and wrote that file, 1.5.20, on Ubuntu 24.04
+    # and macOS 26. Its staging copy under ~/.cache/antigravity/staging/ is removed.
     # Proved in 84-linux-installers.
-    binaries: ["~/.local/bin/agy"]
+    #
+    # WINDOWS, per user, both read off probe run 46563319771 on windows-2025 (winget 1.5.20;
+    # install.ps1 wrote the same 246657264 bytes) and installed by 126-windows-antigravity-cli.
+    # antigravity.google/cli/install.ps1 copies agy.exe to %LOCALAPPDATA%\agy\bin\ (its
+    # --dir moves it), read by filesystem-windows.sql's per-user launcher branch; its staging
+    # copy under %LOCALAPPDATA%\antigravity\ is removed.
+    #
+    # MISE, on Linux and macOS alike, read off probe run 46565027942 on 2026-12-01 (mise
+    # 2026.11.15, antigravity-cli 1.5.20, on ubuntu-24.04, ubuntu-24.04-arm and macos-26).
+    # mise's registry resolves `antigravity-cli` to aqua:google-antigravity/antigravity-cli and
+    # unpacks it to ~/.local/share/mise/installs/antigravity-cli/1.5.20/antigravity, with an
+    # `agy` link beside it and `latest`, `1`, `1.5` and `global` linked to the version
+    # directory. The value is the TOOL DIRECTORY, which filesystem.sql's mise branch
+    # enumerates, so no version or link name enters the match. Installed by the registry's
+    # alias, `mise install agy`, the directory is installs/agy instead, so both are values.
+    # Not the binary name: `antigravity` is also the desktop editions' launcher, and the
+    # shims, ~/.local/share/mise/shims/{agy,antigravity}, are links to mise itself. Proved
+    # in 127-linux-antigravity-mise and 28-antigravity-mise.
+    binaries: ["~/.local/bin/agy", "~/AppData/Local/agy/bin/agy.exe",
+               "~/.local/share/mise/installs/antigravity-cli", "~/.local/share/mise/installs/agy"]
+    # winget's Google.AntigravityCLI is a portable package: the same agy.exe under
+    # WinGet\Packages\ and a Links\agy.exe alias, where no query reads, and this key
+    # (DisplayName "Antigravity CLI").
+    uninstall_keys: [Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe]
 
   - id: aider
     name: aider

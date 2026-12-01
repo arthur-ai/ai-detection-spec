@@ -1763,6 +1763,44 @@ check("Craft Agents' key, and the keys Codewhale's setup and winget write, resol
       f"got {_c}")
 check("...and a display name with its version, or winget's id without its source, claims nothing",
       {"Craft Agents 0.16.0", "CodeWhale 0.10.4", "HunterBown.CodeWhale"} <= set(_u), f"got {_c}")
+# Antigravity's CLI on Windows: install.ps1's agy.exe and winget's key. The lookalikes are the
+# installer's staging copy, a renamed binary, winget's generic Links alias, and the key's
+# display name and bare package id.
+_c, _u = _claims([*_kind("file", _W + "agy\\bin\\agy.exe", _W + "agy\\bin\\agy-old.exe",
+                         _W + "antigravity\\staging\\agy.exe",
+                         _W + "Microsoft\\WinGet\\Links\\agy.exe"),
+                  *_kind("uninstall", "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe",
+                         "Google.AntigravityCLI", "Antigravity CLI 1.5.20")])
+check("install.ps1's agy.exe and winget's key for the Antigravity CLI resolve to antigravity",
+      _c == {_W + "agy\\bin\\agy.exe": "antigravity",
+             "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe": "antigravity"},
+      f"got {_c}")
+check("...while a renamed or staged agy.exe, winget's alias, the bare id and the display name "
+      "claim nothing",
+      {_W + "agy\\bin\\agy-old.exe", _W + "antigravity\\staging\\agy.exe",
+       _W + "Microsoft\\WinGet\\Links\\agy.exe", "Google.AntigravityCLI",
+       "Antigravity CLI 1.5.20"} <= set(_u), f"got {_c}")
+# ...and through mise: the tool directory under its registry name or its alias, on either
+# home root. The lookalikes are a name either one starts, the bare binary name the desktop
+# editions' launcher shares, another backend's spelling, and the shims, links to mise itself.
+_M = "/.local/share/mise/"
+_c, _u = _claims(_kind("file", "/home/dana" + _M + "installs/antigravity-cli/",
+                       "/Users/dana" + _M + "installs/agy/",
+                       "/home/dana" + _M + "installs/antigravity-cli-nightly/",
+                       "/home/dana" + _M + "installs/agy-tools/",
+                       "/home/dana" + _M + "installs/antigravity/",
+                       "/home/dana" + _M + "installs/aqua-google-antigravity-antigravity-cli/",
+                       "/home/dana" + _M + "shims/agy", "/home/dana" + _M + "shims/antigravity"))
+check("mise's antigravity-cli and agy tool directories resolve to antigravity",
+      _c == {"/home/dana" + _M + "installs/antigravity-cli/": "antigravity",
+             "/Users/dana" + _M + "installs/agy/": "antigravity"}, f"got {_c}")
+check("...while a longer name, the bare binary name, another backend's spelling and the "
+      "shims claim nothing",
+      {"/home/dana" + _M + "installs/antigravity-cli-nightly/",
+       "/home/dana" + _M + "installs/agy-tools/", "/home/dana" + _M + "installs/antigravity/",
+       "/home/dana" + _M + "installs/aqua-google-antigravity-antigravity-cli/",
+       "/home/dana" + _M + "shims/agy", "/home/dana" + _M + "shims/antigravity"} <= set(_u),
+      f"got {_c}")
 # Both of Codewhale's repositories and each one's own `source` label, and Octomind's, which
 # sets no label. The lookalikes are a local build's bare name and repositories a value prefixes.
 _c, _u = _claims([*_kind("image", "ghcr.io/codewhale-hq/codewhale:latest",
