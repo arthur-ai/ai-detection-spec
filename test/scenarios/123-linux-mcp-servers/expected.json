@@ -1,0 +1,45 @@
+{
+  "description": "MCP servers a real Claude Code is configured with, read through the Mac Admins osquery extension.",
+  "platform": "linux",
+  "osquery_extension": "/usr/local/osquery-ext/macadmins_extension.ext",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=1",
+    "jbplugin": ">=0",
+    "mcp": 4,
+    "nmh": ">=0",
+    "npm": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "claude-code"
+    ]
+  },
+  "why": "The MCP branch's scenario (SPEC.md 5.3). Real `claude mcp add` calls write four servers, and the extension v1.5.5, pinned by SHA-256, reads them as root through osquery/bin/discover --extension. Each require_rows holds one server to the fields parsed from its own configuration: the package and pinned version out of the launcher's arguments, a remote server's scheme and host, and the not_approved state of a project file Claude Code has not approved. `mcp` is an exact count, so a cache or a duplicate read as a server fails. The marker must read ok. must_not_contain holds the payload to none of the five secrets the setup planted and proved present.",
+  "require_rows": [
+    {"kind": "mcp", "id": "github-fake", "loc": "/home/dana/.claude.json", "ver": "2025.4.8",
+     "extra": ["\"client\":\"claude_code\"", "\"transport\":\"stdio\"", "\"manager\":\"npx\"", "\"package\":\"@modelcontextprotocol/server-github\""]},
+    {"kind": "mcp", "id": "remote-fake", "loc": "/home/dana/.claude.json",
+     "extra": ["\"transport\":\"http\"", "\"endpoint\":\"https://mcp.example.com\""]},
+    {"kind": "mcp", "id": "proj-fake", "loc": "/home/dana/proj/.mcp.json", "ver": "2025.1.1",
+     "extra": ["\"manager\":\"uvx\"", "\"package\":\"mcp-server-fetch\"", "\"state\":\"not_approved\""]},
+    {"kind": "mcp", "id": "local-fake", "loc": "/home/dana/.claude.json",
+     "extra": ["\"manager\":\"docker\"", "\"package\":\"ghcr.io/github/github-mcp-server\""]},
+    {"kind": "scan", "id": "mcp", "extra": "ok"}
+  ],
+  "must_not_contain": [
+    "FAKE_SECRET"
+  ],
+  "known_gaps": [
+    "Linux accounts from LDAP, SSSD or AD are not in osquery's users table, so the extension never scans their homes. The binding marks the scan incomplete when a directory under /home belongs to no local account; osquery/test/test_mcp_sql.py holds that case, and no scenario joins a directory."
+  ]
+}

@@ -72,6 +72,15 @@ def _floor(v):
     return "an exact count or a '>=N' floor"
 
 
+def _extension(v):
+    # Where the scenario's setup installed an osquery extension. The job passes it to
+    # osquery/bin/discover --extension, so it is a file osquery will load: absolute, and
+    # named `.ext`, which osquery requires of an extension it autoloads and this repo's
+    # docs tell a deployment to keep.
+    ok = isinstance(v, str) and v.startswith("/") and v.endswith(".ext") and " " not in v
+    return None if ok else "an absolute path ending in .ext, with no spaces"
+
+
 def _counts(v):
     if not isinstance(v, dict) or not v:
         return "a non-empty object of kind -> count"
@@ -128,6 +137,14 @@ def _top(columns):
         "deep": (False, _true),
         "control": (False, _true),
         "must_contain": (False, _probes),
+        # must_not_contain: a string no row's JSON contains, such as a secret the setup
+        # planted. The setup must also prove the string is where it planted it, or this
+        # passes on a scenario that planted nothing.
+        "must_not_contain": (False, _texts),
+        # osquery_extension: the query step runs osquery/bin/discover --extension <this>,
+        # whose --mcp branch is the only one an extension feeds, instead of the composed
+        # artifact alone.
+        "osquery_extension": (False, _extension),
         # require_rows: some ONE row matches every field. A value is a substring, a list of
         # substrings all in that field, or {"tail_of": <field>}, equal to that field's last
         # path component on the same row.
@@ -158,7 +175,8 @@ REQUIRES = {"min_macos": (True, lambda v: None if isinstance(v, int) and not isi
                           and v >= 11 else "a macOS major version, 11 or later"),
             "why": (True, _text)}
 # What a shell harness may ask for, and the answer when a scenario does not say.
-FIELDS = {"platform": None, "deep": False, "requires.min_macos": 0, "requires.why": ""}
+FIELDS = {"platform": None, "deep": False, "osquery_extension": "",
+          "requires.min_macos": 0, "requires.why": ""}
 
 
 def _shape(where, doc, vocabulary, elsewhere):
@@ -438,7 +456,7 @@ def load(expected_path, root=ROOT):
 # --- what each key asserts ------------------------------------------------------------------
 
 def counts_verdict(rows, exp):
-    """(lines, ok) for counts, must_contain, forbid_rows and require_rows.
+    """(lines, ok) for counts, must_contain, must_not_contain, forbid_rows and require_rows.
 
     Counts, not "did it parse": every defect found so far returned plausible output with the
     wrong number of rows. The query enumerates and holds no catalog, so a count proves only
@@ -471,6 +489,11 @@ def counts_verdict(rows, exp):
         hit = any(p in b for b in blobs for p in alts)
         lines.append(f"  must_contain {' | '.join(alts)!r}: {'ok' if hit else 'FAIL'}")
         ok_all &= hit
+    for probe in exp.get("must_not_contain", []):
+        hits = sum(1 for b in blobs if probe in b)
+        lines.append(f"  must_not_contain {probe!r}: {'FAIL' if hits else 'ok'}"
+                     + (f"  in {hits} row(s)" if hits else ""))
+        ok_all &= not hits
 
     # forbid_rows: NO ROW MATCHES EVERY NAMED FIELD, exactly, because what is asserted is
     # that a QUERY excluded something -- a removed-but-not-purged deb, which dpkg keeps as

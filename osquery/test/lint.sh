@@ -169,6 +169,7 @@ bad_registry = False
 QUERY_DIR = os.path.join(osq, "queries")
 EMITTED = {}          # platform -> kinds its fast/slow queries emit
 EMITTED_DEEP = {}     # platform -> kinds only the `expensive` queries emit
+EMITTED_EXT = {}      # platform -> kinds the `extension` query emits
 PRODUCERS = {}        # kind -> set of query files emitting it
 QUERIES = sorted(glob.glob(os.path.join(QUERY_DIR, "*.sql")))
 if not QUERIES:
@@ -187,11 +188,13 @@ for q in QUERIES:
     # be `continue`d, which is why `image` needed a hardcoded exception two checks below:
     # with no record that containers.sql emits it, a registry kind nothing produced looked
     # like a route that could never match. Tracked separately, the exception is derived.
-    # AN `extension` QUERY IS IN NEITHER BUCKET. dist/discovery-mcp.sql reaches a scenario
-    # only through `bin/discover --mcp` with the extension loaded, which no scenario does
-    # yet, so nothing may be made to pin `mcp` -- and no route declares the kind, so the
-    # producer check below has nothing to ask of it either.
+    # AN `extension` QUERY HAS A BUCKET OF ITS OWN. dist/discovery-mcp.sql reaches a
+    # scenario only through `bin/discover --extension`, so only a scenario declaring
+    # `osquery_extension` may pin its kinds, and it must. No route declares `mcp`, so it
+    # does not feed PRODUCERS either.
     if fm.get("cost") == "extension":
+        for plat in GROUPS.get(fm["platform"], [fm["platform"]]):
+            EMITTED_EXT.setdefault(plat, set()).update(kinds)
         continue
     target = EMITTED_DEEP if fm.get("cost") == "expensive" else EMITTED
     for plat in GROUPS.get(fm["platform"], [fm["platform"]]):
@@ -225,7 +228,7 @@ def deep_kinds_for(platform):
 
 covered, bad = set(), False
 bad = bad or bool(globals().get("bad_registry"))
-seen_platforms, deep_platforms = set(), set()
+seen_platforms, deep_platforms, ext_platforms = set(), set(), set()
 # Each scenario through tools/scenarios.py, the root's one reader of them, which refuses a
 # malformed one -- a count neither exact nor '>=N' among them -- before this reads it.
 sys.path.insert(0, os.path.join(root, "tools"))
@@ -238,6 +241,7 @@ for name in NAMES:
     try:
         platform = scenarios.field(name, "platform", where)
         deep = scenarios.field(name, "deep", where)
+        ext = scenarios.field(name, "osquery_extension", where)
     except ValueError as exc:
         print(f"FAIL: {exc}"); bad = True
         continue
@@ -253,6 +257,9 @@ for name in NAMES:
     if deep:
         want |= deep_kinds_for(platform)
         deep_platforms.add(platform)
+    if ext:
+        want |= set(EMITTED_EXT.get(platform, set()))
+        ext_platforms.add(platform)
     counts = scenarios.read(name, where)[0]["counts"]
     missing = want - set(counts)
     if missing:
@@ -295,6 +302,7 @@ for name in NAMES:
 # Windows kind is not demanded of a suite with no Windows scenario.
 demanded = set().union(*(kinds_for(p) for p in seen_platforms)) if seen_platforms else set()
 demanded |= set().union(*(deep_kinds_for(p) for p in deep_platforms)) if deep_platforms else set()
+demanded |= set().union(*(EMITTED_EXT.get(p, set()) for p in ext_platforms)) if ext_platforms else set()
 never = demanded - covered
 if never:
     print(f"FAIL: no scenario exercises {sorted(never)}"); bad = True
@@ -711,8 +719,8 @@ EXAMPLES = {"$RUNTIME_NAME": re.findall(r"_runtime_seen\s+([a-z0-9-]+)", scripts
 ARG = r'("[^"]*"|[^\s"]+)'
 found = []                                   # (where, outcome as written)
 for name, text in scripts.items():
-    for m in re.finditer(r"(?m)(?:^\s*|\$\(\s*)marker\s+" + ARG, text):
-        found.append((f"bin/{name}", m.group(1).strip('"')))
+    for m in re.finditer(r"(?m)(?:^\s*|\$\(\s*|[{;]\s*)(?:mcp_)?marker\s+" + ARG, text):
+        found.append((f"bin/{name}", m.group(1).strip('"').rstrip(";")))
     for m in re.finditer(r"\$\(\s*json_row scan\s+" + r"\s+".join([ARG] * 4), text):
         found.append((f"bin/{name}", m.group(4).strip('"')))
 words, patterns = scan_outcomes()

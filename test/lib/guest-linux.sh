@@ -197,6 +197,31 @@ retry() {
   return 1
 }
 
+# install_macadmins_extension DEST: the Mac Admins osquery extension, which the MCP branch
+# of osquery/bin/discover needs, installed at DEST owned by root, mode 755. osquery refuses
+# an extension a user other than root could have written. Pinned to v1.5.5 by the SHA-256
+# GitHub records for its one release asset, the version osquery/docs/mcp.md names. A
+# byte-identical copy of the other guest library's, for the reason retry() is; test/lint.sh
+# holds the two together. A Linux caller installs unzip first.
+install_macadmins_extension() {
+  local dest="$1" priv="" dir src
+  local url=https://github.com/macadmins/osquery-extension/releases/download/v1.5.5/macadmins_extension.zip
+  local sum=08a456b6c280ed220e4545ee6467726b4eff9d0f845085c73578bad2bf471f17
+  [ "$(id -u)" = 0 ] || priv=sudo
+  dir="$(mktemp -d)" || return 1
+  retry "the Mac Admins osquery extension" curl -fsSL -o "$dir/x.zip" "$url" || return 1
+  [ "$({ sha256sum "$dir/x.zip" 2>/dev/null || shasum -a 256 "$dir/x.zip"; } | cut -d' ' -f1)" = "$sum" ] || {
+    echo "FAIL: $url is not the file this repo pins (SHA-256 $sum)" >&2; return 1; }
+  unzip -q "$dir/x.zip" -d "$dir" || return 1
+  case "$(uname -s)/$(uname -m)" in
+    Darwin/*)      src="$dir/macadmins_extension/darwin/macadmins_extension.ext" ;;
+    Linux/x86_64)  src="$dir/macadmins_extension/linux/macadmins_extension.amd64.ext" ;;
+    Linux/aarch64) src="$dir/macadmins_extension/linux/macadmins_extension.arm64.ext" ;;
+    *) echo "FAIL: v1.5.5 has no build for $(uname -s)/$(uname -m)" >&2; return 1 ;;
+  esac
+  $priv install -d -o root -m 755 "$(dirname "$dest")" && $priv install -o root -m 755 "$src" "$dest"
+}
+
 # What a scenario should print when it could not do its job, so the log says which of the
 # environment or the software was at fault.
 diagnose() {

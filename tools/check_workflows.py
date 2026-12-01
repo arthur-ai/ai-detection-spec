@@ -300,13 +300,26 @@ for _job, _names in sorted(_jobs.items()):
     if _job in _harness and (_repo / HARNESS.get(_harness[_job], "")).is_file():
         _runs += " " + (_repo / HARNESS[_harness[_job]]).read_text()
     _honours = "--deep" in _runs
-    _deep = set()
+    _deep, _ext = set(), set()
     for _name in sorted(_names & _on_disk):
         try:
             if scenarios.field(_name, "deep", repo / "test" / "scenarios"):
                 _deep.add(_name)
+            if scenarios.field(_name, "osquery_extension", repo / "test" / "scenarios"):
+                _ext.add(_name)
         except (ValueError, OSError):
             pass  # refused, and reported, by the platform check above
+    # THE SAME BOTH WAYS FOR AN EXTENSION. Its rows come only through osquery/bin/discover
+    # --extension, so a scenario that installs one under a job that runs the composed
+    # artifact alone would fail on its `mcp` count, on a runner.
+    if _ext and "--extension" not in _runs:
+        print(f"FAIL: {', '.join(sorted(_ext))} declare osquery_extension, and job {_job!r} "
+              f"never runs osquery/bin/discover --extension.")
+        failed = True
+    if "--extension" in _runs and not _ext:
+        print(f"FAIL: scenarios.yml job {_job!r} runs discover --extension and no scenario it "
+              f"lists declares osquery_extension -- a branch nothing reaches.")
+        failed = True
     for _name in sorted(_deep):
         if not _honours:
             print(f"FAIL: {_name} declares \"deep\": true but job {_job!r} runs only the "

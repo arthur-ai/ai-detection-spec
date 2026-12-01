@@ -105,15 +105,20 @@ fi
 # ONE retry, IN TWO FILES. lib/guest.sh is the only file run.sh copies into a macOS guest,
 # so the helper cannot be shared by sourcing, and two copies that drift is the shape of the
 # su bug above. Held byte-identical instead, from `retry() {` to its closing brace.
-_retry_body() { sed -n '/^retry() {$/,/^}$/p' "$1"; }
-_retry_mac=$(_retry_body "$HERE/lib/guest.sh")
-if [ -z "$_retry_mac" ] || [ "$_retry_mac" != "$(_retry_body "$HERE/lib/guest-linux.sh")" ]; then
-  echo "FAIL: retry() in lib/guest.sh and lib/guest-linux.sh differ, or one is missing."
-  echo "      They are one helper in two files; change both."
-  fail=1
-else
-  echo "guest.sh, guest-linux.sh: one retry"
-fi
+# install_macadmins_extension() is held the same way, for the same reason.
+_retry_body() { sed -n "/^$2() {\$/,/^}\$/p" "$1"; }
+for _helper in retry install_macadmins_extension; do
+  _helper_mac=$(_retry_body "$HERE/lib/guest.sh" "$_helper")
+  if [ -z "$_helper_mac" ] \
+     || [ "$_helper_mac" != "$(_retry_body "$HERE/lib/guest-linux.sh" "$_helper")" ]; then
+    echo "FAIL: $_helper() in lib/guest.sh and lib/guest-linux.sh differ, or one is missing."
+    echo "      They are one helper in two files; change both."
+    fail=1
+  else
+    echo "guest.sh, guest-linux.sh: one $_helper"
+  fi
+done
+_retry_mac=$(_retry_body "$HERE/lib/guest.sh" retry)
 
 # AND ONE RETRY CONTRACT IN THE THIRD, which is another language and cannot be byte-identical:
 # guest-windows.ps1's Invoke-Retry keeps retry()'s schedule and both its messages, so a log
