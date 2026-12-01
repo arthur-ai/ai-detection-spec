@@ -1,0 +1,21 @@
+{
+  "description": "PROBE: the Antigravity CLI through Google's Windows installers.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=0",
+    "msix": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "antigravity"
+    ]
+  },
+  "why": "probe"
+}
