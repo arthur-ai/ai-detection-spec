@@ -408,20 +408,26 @@ def main():
         policies.append((d["spec"]["name"], agents.pop() if agents else None, kinds, rest))
     check("policy names are unique, so a verdict below names one policy",
           len({p[0] for p in policies}) == len(policies))
-    # A POLICY READS ONLY THE KINDS ITS AGENT'S ROUTES COLLECT ON ITS PLATFORM, derived here
-    # from catalog/routes.yaml rather than from render_match's signatures(); targets() there
-    # says why.
+    # A POLICY READS EXACTLY THE KINDS ITS AGENT'S ROUTES COLLECT ON ITS PLATFORM, of those
+    # an inline query emits there, derived here from catalog/routes.yaml and the queries
+    # rather than from render_match's signatures(); targets() there says why. Both ways:
+    # the verdicts below take their kinds from the policy, so they cannot see a missing one.
     collects = collections.defaultdict(set)
     for a in catalog["agents"]:
         for route, spec in registry.routes.items():
             if route not in registry.retired and a.get(registry.values_from.get(route, route)):
                 for p in registry.platforms_of(route):
                     collects[(a["id"], p)].add(spec["kind"])
+    inline = collections.defaultdict(set)
+    for q in R.build.queries():
+        if not q["expensive"]:
+            for p in q["platforms"]:
+                inline[p] |= set(q["kinds"])
     for d, (pname, agent, kinds, _) in zip(docs, policies):
         plat = d["spec"]["platform"]
-        stray = sorted(kinds - collects[(agent, plat)])
-        check(f"policy {pname!r} reads only kinds its routes collect on {plat}", not stray,
-              f"reads {stray}")
+        want = collects[(agent, plat)] & inline[plat]
+        check(f"policy {pname!r} reads exactly the kinds its routes collect on {plat}",
+              kinds == want, f"reads {sorted(kinds)}, routes collect {sorted(want)}")
     # ONE STATEMENT PER PAYLOAD, every policy a labelled arm of it. This ran one osqueryi
     # per (policy, payload): 69 policies over four payloads was 276 process spawns and 70s
     # of the CI step at 13% CPU. Each policy's `sig` and `hit` now run as a scalar subquery
