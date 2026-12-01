@@ -408,6 +408,21 @@ def main():
         policies.append((d["spec"]["name"], agents.pop() if agents else None, kinds, rest))
     check("policy names are unique, so a verdict below names one policy",
           len({p[0] for p in policies}) == len(policies))
+    # A POLICY READS ONLY THE KINDS ITS AGENT'S ROUTES COLLECT ON ITS PLATFORM, derived here
+    # from catalog/routes.yaml rather than from render_match's signatures(). Picked by kind
+    # alone, a macOS bundle id, a `proc` value through running_apps, put a process scan into
+    # eleven Linux and Windows policies.
+    collects = collections.defaultdict(set)
+    for a in catalog["agents"]:
+        for route, spec in registry.routes.items():
+            if route not in registry.retired and a.get(registry.values_from.get(route, route)):
+                for p in registry.platforms_of(route):
+                    collects[(a["id"], p)].add(spec["kind"])
+    for d, (pname, agent, kinds, _) in zip(docs, policies):
+        plat = d["spec"]["platform"]
+        stray = sorted(kinds - collects[(agent, plat)])
+        check(f"policy {pname!r} reads only kinds its routes collect on {plat}", not stray,
+              f"reads {stray}")
     # ONE STATEMENT PER PAYLOAD, every policy a labelled arm of it. This ran one osqueryi
     # per (policy, payload): 69 policies over four payloads was 276 process spawns and 70s
     # of the CI step at 13% CPU. Each policy's `sig` and `hit` now run as a scalar subquery
