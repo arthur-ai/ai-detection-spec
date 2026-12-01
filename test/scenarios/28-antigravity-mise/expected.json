@@ -1,0 +1,36 @@
+{
+  "description": "The Antigravity CLI installed by mise on macOS, under its registry name and its alias.",
+  "platform": "darwin",
+  "counts": {
+    "app": ">=0",
+    "brew": ">=0",
+    "npm": ">=0",
+    "file": ">=3",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "antigravity"
+    ],
+    "forbid": [
+      "claude-code",
+      "codex-cli",
+      "gemini-cli"
+    ]
+  },
+  "why": "mise's tool directories are the only witnesses: the antigravity-cli cask is in 21-cli-agents-homebrew, not here, and ~/.local/bin gains mise alone, so removing both values turns must_find red, and must_contain names each directory so that removing either does. jq's directory is a tool that is not an agent, and must_contain holds it emitted, so the branch is seen to enumerate rather than match; test/test_matcher.py holds antigravity's values to the lookalikes. gemini-cli is forbidden because the Antigravity CLI succeeds it; claude-code and codex-cli because ~/.local and top-level home directories are their routes too.",
+  "must_contain": [
+    "/.local/share/mise/installs/antigravity-cli/",
+    "/.local/share/mise/installs/agy/",
+    "/.local/share/mise/installs/jq/"
+  ],
+  "known_gaps": [
+    "Only mise's default data directory is read: MISE_DATA_DIR or XDG_DATA_HOME moves the installs where the query does not look."
+  ]
+}

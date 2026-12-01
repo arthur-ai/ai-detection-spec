@@ -1,5 +1,5 @@
 -- name: filesystem
--- description: Home-directory install locations: CLI shims, state dotdirs, tool venvs, model stores
+-- description: Home-directory install locations: CLI shims, state dotdirs, tool venvs, mise tools, model stores
 -- tables: file
 -- min-osquery: 5.10.0
 -- cost: fast
@@ -49,6 +49,14 @@ UNION ALL
 SELECT 'file', path, '', path, '', '' FROM file
   WHERE path LIKE '/Users/%/.local/pipx/venvs/%/'
      OR path LIKE '/Users/%/.local/share/uv/tools/%/'
+UNION ALL
+-- MISE TOOLS, one directory per tool under its installs/, named as the tool was asked for:
+-- the registry's short name, or an alias of it. Versions and mise's `latest` links sit
+-- below, so the tool directory is the row and no version enters a match. Its default data
+-- directory only, the same on macOS and Linux: MISE_DATA_DIR or XDG_DATA_HOME moves it
+-- where this does not look. The shims beside it are links to mise itself.
+SELECT 'file', path, '', path, '', '' FROM file
+  WHERE path LIKE '/Users/%/.local/share/mise/installs/%/'
 -- KNOWN GAP: a package run through `npx`/`bunx` and never installed. Its cache,
 -- ~/.npm/_npx/<hash>/node_modules/<pkg>, cannot tell the invoked package from its
 -- dependencies by path (1938 rows on a reference Mac). Such an agent may still be caught

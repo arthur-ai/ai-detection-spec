@@ -1763,6 +1763,27 @@ check("...while a renamed or staged agy.exe, winget's alias, the bare id and the
       {_W + "agy\\bin\\agy-old.exe", _W + "antigravity\\staging\\agy.exe",
        _W + "Microsoft\\WinGet\\Links\\agy.exe", "Google.AntigravityCLI",
        "Antigravity CLI 1.5.20"} <= set(_u), f"got {_c}")
+# ...and through mise: the tool directory under its registry name or its alias, on either
+# home root. The lookalikes are a name either one starts, the bare binary name the desktop
+# editions' launcher shares, another backend's spelling, and the shims, links to mise itself.
+_M = "/.local/share/mise/"
+_c, _u = _claims(_kind("file", "/home/dana" + _M + "installs/antigravity-cli/",
+                       "/Users/dana" + _M + "installs/agy/",
+                       "/home/dana" + _M + "installs/antigravity-cli-nightly/",
+                       "/home/dana" + _M + "installs/agy-tools/",
+                       "/home/dana" + _M + "installs/antigravity/",
+                       "/home/dana" + _M + "installs/aqua-google-antigravity-antigravity-cli/",
+                       "/home/dana" + _M + "shims/agy", "/home/dana" + _M + "shims/antigravity"))
+check("mise's antigravity-cli and agy tool directories resolve to antigravity",
+      _c == {"/home/dana" + _M + "installs/antigravity-cli/": "antigravity",
+             "/Users/dana" + _M + "installs/agy/": "antigravity"}, f"got {_c}")
+check("...while a longer name, the bare binary name, another backend's spelling and the "
+      "shims claim nothing",
+      {"/home/dana" + _M + "installs/antigravity-cli-nightly/",
+       "/home/dana" + _M + "installs/agy-tools/", "/home/dana" + _M + "installs/antigravity/",
+       "/home/dana" + _M + "installs/aqua-google-antigravity-antigravity-cli/",
+       "/home/dana" + _M + "shims/agy", "/home/dana" + _M + "shims/antigravity"} <= set(_u),
+      f"got {_c}")
 # Both of Codewhale's repositories and each one's own `source` label, and Octomind's, which
 # sets no label. The lookalikes are a local build's bare name and repositories a value prefixes.
 _c, _u = _claims([*_kind("image", "ghcr.io/codewhale-hq/codewhale:latest",

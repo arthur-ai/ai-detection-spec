@@ -1,5 +1,5 @@
 -- name: filesystem-linux
--- description: Home-directory install locations on Linux: CLI shims, state dotdirs, tool venvs
+-- description: Home-directory install locations on Linux: CLI shims, state dotdirs, tool venvs, mise tools
 -- tables: file
 -- min-osquery: 5.10.0
 -- cost: fast
@@ -47,4 +47,9 @@ SELECT 'file', path, '', path, '', '' FROM file
      OR path LIKE '/home/%/.local/share/uv/tools/%/'
      OR path LIKE '/root/.local/pipx/venvs/%/'
      OR path LIKE '/root/.local/share/uv/tools/%/'
+UNION ALL
+-- MISE TOOLS, through its installs directory, as in filesystem.sql.
+SELECT 'file', path, '', path, '', '' FROM file
+  WHERE path LIKE '/home/%/.local/share/mise/installs/%/'
+     OR path LIKE '/root/.local/share/mise/installs/%/'
 -- KNOWN GAP: `npx`/`bunx` runs, as in filesystem.sql.
