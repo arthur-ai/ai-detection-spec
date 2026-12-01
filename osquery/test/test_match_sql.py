@@ -409,9 +409,8 @@ def main():
     check("policy names are unique, so a verdict below names one policy",
           len({p[0] for p in policies}) == len(policies))
     # A POLICY READS ONLY THE KINDS ITS AGENT'S ROUTES COLLECT ON ITS PLATFORM, derived here
-    # from catalog/routes.yaml rather than from render_match's signatures(). Picked by kind
-    # alone, a macOS bundle id, a `proc` value through running_apps, put a process scan into
-    # eleven Linux and Windows policies.
+    # from catalog/routes.yaml rather than from render_match's signatures(); targets() there
+    # says why.
     collects = collections.defaultdict(set)
     for a in catalog["agents"]:
         for route, spec in registry.routes.items():
