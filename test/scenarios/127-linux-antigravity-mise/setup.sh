@@ -19,18 +19,30 @@ need_curl
 need_user
 need_pkgs tar gzip || true
 
+# AN UNINSTALLED TOOL, whose directory must not be a row. mise before v2026.11.8
+# (jdx/mise#15605) uninstalls a tool's last version and leaves its directory holding only
+# dangling `latest` and version links, which the current mise below never removes. So the old
+# mise runs first, as an upgrade would have it, from outside the home so its binary is no row.
+# cheat is the tool that issue reproduced on, and is not an agent.
+old=/tmp/mise-2026.11.7/mise
+retry "mise 2026.11.7 on cheat" try_user "mise 2026.11.7 on cheat" \
+  "set -o pipefail; curl --retry 3 -fsSL https://mise.run | MISE_VERSION=v2026.11.7 MISE_INSTALL_PATH=$old sh && $old install cheat@5 && $old uninstall --all cheat" \
+  || { echo "WARN: mise 2026.11.7 did not install and uninstall cheat, so forbid_rows would hold nothing"; exit 1; }
 retry "the mise installer" try_user "the mise installer" \
   'set -o pipefail; curl --retry 3 -fsSL https://mise.run | sh && test -x ~/.local/bin/mise' \
   || { echo "WARN: mise did not install, so nothing after it can run"; exit 1; }
-# Each attempt judged by the directory the route reads. The registry name, then its alias,
-# which mise installs under a directory of the alias's name.
+# Each attempt judged as the route reads it, by a version directory under the tool's. The
+# registry name, then its alias, which mise installs under a directory of the alias's name.
 retry "mise use antigravity-cli" try_user "mise use antigravity-cli" \
-  'mise use -g antigravity-cli@latest && test -d ~/.local/share/mise/installs/antigravity-cli' || true
+  'mise use -g antigravity-cli@latest && ls -d ~/.local/share/mise/installs/antigravity-cli/*/ >/dev/null' || true
 retry "mise install agy" try_user "mise install agy" \
-  'mise install agy@latest && test -d ~/.local/share/mise/installs/agy' || true
+  'mise install agy@latest && ls -d ~/.local/share/mise/installs/agy/*/ >/dev/null' || true
 # A tool that is not an agent, so its directory is a row the branch emits and nothing claims.
 retry "mise install jq" try_user "mise install jq" \
-  'mise install jq@latest && test -d ~/.local/share/mise/installs/jq' || true
+  'mise install jq@latest && ls -d ~/.local/share/mise/installs/jq/*/ >/dev/null' || true
+# cheat's directory, with links in it and no version under it, after the current mise ran.
+as_user 'test -L ~/.local/share/mise/installs/cheat/latest && ! ls -d ~/.local/share/mise/installs/cheat/*/ >/dev/null 2>&1' \
+  || { echo "WARN: no leftover cheat directory under ~/.local/share/mise/installs, so forbid_rows would hold nothing"; exit 1; }
 echo "--- agy: $(as_user 'timeout 30 ~/.local/share/mise/installs/antigravity-cli/latest/agy --version </dev/null' 2>&1 | head -1)"
 echo "--- what landed in the user's home:"
 as_user 'ls -1d ~/.*/ ~/.local/bin/* ~/.local/share/mise/installs/*/* ~/.local/share/mise/shims/* 2>&1' \

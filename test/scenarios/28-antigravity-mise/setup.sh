@@ -11,12 +11,13 @@ source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest.sh"
 retry "the mise installer" sh -c 'curl --retry 3 -fsSL https://mise.run | sh && test -x "$HOME/.local/bin/mise"' \
   || { echo "WARN: mise did not install, so nothing after it can run"; exit 1; }
 mise="$HOME/.local/bin/mise"
-retry "mise use antigravity-cli" sh -c "'$mise' use -g antigravity-cli@latest && test -d \"\$HOME/.local/share/mise/installs/antigravity-cli\"" \
+# Each attempt judged as the route reads it, by a version directory under the tool's.
+retry "mise use antigravity-cli" sh -c "'$mise' use -g antigravity-cli@latest && ls -d \"\$HOME/.local/share/mise/installs/antigravity-cli\"/*/ >/dev/null" \
   || echo "WARN: mise use antigravity-cli failed"
-retry "mise install agy" sh -c "'$mise' install agy@latest && test -d \"\$HOME/.local/share/mise/installs/agy\"" \
+retry "mise install agy" sh -c "'$mise' install agy@latest && ls -d \"\$HOME/.local/share/mise/installs/agy\"/*/ >/dev/null" \
   || echo "WARN: mise install agy failed"
 # A tool that is not an agent, so its directory is a row the branch emits and nothing claims.
-retry "mise install jq" sh -c "'$mise' install jq@latest && test -d \"\$HOME/.local/share/mise/installs/jq\"" \
+retry "mise install jq" sh -c "'$mise' install jq@latest && ls -d \"\$HOME/.local/share/mise/installs/jq\"/*/ >/dev/null" \
   || echo "WARN: mise install jq failed"
 echo "--- agy: $("$HOME/.local/share/mise/installs/antigravity-cli/latest/agy" --version 2>&1 | head -1)"
 echo "--- what landed:"

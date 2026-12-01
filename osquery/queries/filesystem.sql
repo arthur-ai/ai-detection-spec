@@ -51,12 +51,18 @@ SELECT 'file', path, '', path, '', '' FROM file
      OR path LIKE '/Users/%/.local/share/uv/tools/%/'
 UNION ALL
 -- MISE TOOLS, one directory per tool under its installs/, named as the tool was asked for:
--- the registry's short name, or an alias of it. Versions and mise's `latest` links sit
--- below, so the tool directory is the row and no version enters a match. Its default data
+-- the registry's short name, or an alias of it. The tool directory is the row, so no
+-- version enters a match, but ONLY WHILE A VERSION IS UNDER IT: `mise uninstall` before
+-- v2026.11.8 (jdx/mise#15605) leaves the directory holding dangling `latest` and version
+-- links, which later mise never removes, and which the glob below drops, because it
+-- addresses a directory only through a live link. 127-linux-antigravity-mise holds both.
+-- Unverified: an install killed partway keeps its version directory, so it reads as
+-- installed, because mise keeps its incomplete marker outside installs/. Its default data
 -- directory only, the same on macOS and Linux: MISE_DATA_DIR or XDG_DATA_HOME moves it
 -- where this does not look. The shims beside it are links to mise itself.
-SELECT 'file', path, '', path, '', '' FROM file
-  WHERE path LIKE '/Users/%/.local/share/mise/installs/%/'
+SELECT DISTINCT 'file', t, '', t, '', '' FROM (
+  SELECT regex_match(path, '^(.*/installs/[^/]+/)[^/]+/$', 1) AS t FROM file
+   WHERE path LIKE '/Users/%/.local/share/mise/installs/%/%/')
 -- KNOWN GAP: a package run through `npx`/`bunx` and never installed. Its cache,
 -- ~/.npm/_npx/<hash>/node_modules/<pkg>, cannot tell the invoked package from its
 -- dependencies by path (1938 rows on a reference Mac). Such an agent may still be caught
