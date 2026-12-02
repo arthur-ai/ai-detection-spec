@@ -15,7 +15,6 @@ row says whether a machine ever produced it. Only a scenario's observed.json, re
 from a named CI run, can. An identifier with neither is named rather than hidden.
 """
 import collections
-import datetime
 import importlib.machinery      # NOT implied by importlib.util. Importing only .util
 import importlib.util              # left importlib.machinery resolvable on a developer Mac,
                                    # where something else had already imported it, and
@@ -25,6 +24,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 
 import yaml
@@ -180,6 +180,27 @@ def _obs_sort(rec):
             rec.get("os") or "", rec.get("arch") or "")
 
 
+def _run_date(run):
+    """The UTC date CI run `run` started, read from GitHub, or None.
+
+    `last_proved` is the date of the run that last produced the identifier
+    (docs/signature-lifecycle.md), and no observation carries a date. The block printed
+    today's date instead, the day someone noticed the loss, and tools/export.py publishes
+    the field. Superseding is a maintainer's step with `gh` at hand; lint stays offline and
+    checks only the date's shape. None prints `?`, which validate_catalog refuses.
+    """
+    if not run:
+        return None
+    try:
+        res = subprocess.run(["gh", "run", "view", str(run), "--json", "createdAt",
+                              "--jq", ".createdAt"],
+                             cwd=ROOT, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    m = re.match(r"\d{4}-\d{2}-\d{2}", res.stdout.strip()) if res.returncode == 0 else None
+    return m.group(0) if m else None
+
+
 def record(artifact, scenario_dir, os_version="", arch="", platform="", run_id="",
            supersede=False, out=None, allow_shrink=False):
     """Write `out`: which identifiers a REAL run actually matched, and nothing else.
@@ -292,25 +313,34 @@ def record(artifact, scenario_dir, os_version="", arch="", platform="", run_id="
         elif supersede:
             print(f"superseding {len(lost)} identifier(s) this run no longer produces.")
             print("Paste into catalog/agents.yaml, under the agent that owns each value:\n")
+            dates = {r.get("run"): _run_date(r.get("run")) for r in lost}
             for r in sorted(lost, key=lambda x: (x["agent"], x["route"], x["value"])):
+                # DUMPED, NOT FORMATTED. A cask version carries a comma (`3.32.10,0d3b96e4`),
+                # which a flow mapping reads as the end of the entry: the f-string this
+                # replaced printed a block that parsed to `last_version: 3.32.10` and a
+                # stray key, on the first real supersede.
+                block = {"route": r["route"], "value": r["value"],
+                         "last_version": r.get("agent_version", "?"),
+                         "last_proved": dates[r.get("run")] or "?",
+                         "by": name, "run": r.get("run", "?")}
                 print(f"  # {r['agent']}")
-                print(f"  superseded:")
-                print(f"    - {{route: {r['route']}, value: {r['value']}, "
-                      f"last_version: {r.get('agent_version', '?')}, "
-                      f"last_proved: {datetime.date.today().isoformat()}, "
-                      f"by: {name}, "
-                      f"run: {r.get('run', '?')}}}")
+                print("  superseded:")
+                print("    - " + yaml.safe_dump(block, default_flow_style=True,
+                                                sort_keys=False, width=10**6).strip())
             print("\nThe value STAYS on its route. Supersession marks it; it never moves it.")
             # A `?` IN THE BLOCK IS A REFUSAL WAITING TO HAPPEN. validate_catalog
             # compares last_version and run against the archived observation field for
-            # field, so a record missing either produces an entry that cannot pass --
-            # and the reader would have pasted it without knowing why. Say so here.
-            _thin = [r for r in lost if not r.get("run") or not r.get("agent_version")]
+            # field and the date for shape, so a record missing any produces an entry that
+            # cannot pass -- and the reader would have pasted it without knowing why.
+            _thin = [r for r in lost if not r.get("run") or not r.get("agent_version")
+                     or not dates[r.get("run")]]
             if _thin:
                 print(f"\nWARNING: {len(_thin)} record(s) above carry `?` for a field "
                       f"validate_catalog checks, so the entry would be refused. A missing "
-                      f"`run` predates run identity; a missing version means the row "
-                      f"carried none. Re-record on CI before superseding.")
+                      f"`run` predates run identity and a missing version means the row "
+                      f"carried none: re-record on CI before superseding. A missing date "
+                      f"means `gh run view <run>` could not read the run: fill it from the "
+                      f"run's page.")
         else:
             print(f"dropping {len(lost)} identifier(s) this run no longer produces:")
             for r in sorted(lost, key=lambda x: (x["agent"], x["route"], x["value"])):

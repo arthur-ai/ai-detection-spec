@@ -273,16 +273,29 @@ agents:
     # commands -- which is not catalogued.
     vscode_extensions: [openai.chatgpt]
 
+  # GROK BUILD, FORMERLY CURSOR: "Cursor becomes the Grok Build desktop app", and "The Grok
+  # Build TUI becomes its companion terminal product", which is `grok` below
+  # (grok.com/news/cursor-is-now-grok-build, dated 2026-11-30, read 2026-12-02). The name is
+  # the official one; the id stays `cursor`, the name every value here was read under.
   - id: cursor
-    name: Cursor
+    name: Grok Build
     classification: Coding agent
     platforms: [darwin, linux, windows]
     # An opaque ToDesktop identifier. Unguessable; it must be pinned. Note `todesktop` is
     # the PACKAGER, not the vendor -- a reverse-DNS prefix cannot be trusted to name who
     # publishes a thing.
     bundle_ids: [com.todesktop.230313mzl4w4u92]
+    # THE APP'S CASK IS `grok-build-app`: homebrew-cask 2a042b80c0 (2026-12-01) renamed it
+    # from `cursor`, and the app installs as /Applications/Grok Build.app. Run 46757754878 read
+    # both rows off 10-desktop-apps on macOS 15.8.2 and 26.7.2: brew grok-build-app
+    # 3.32.24,35373c21b6adbc9abeeaff77fdc78e2c008ba8a2 and the bundle id above at 3.32.24.
+    # `cursor` stays on the route, superseded, for a Caskroom that still carries the old name.
+    # Not xAI's `grok-build` cask, the Grok Build TUI (`grok` below): test_matcher asserts
+    # neither claims the other.
     # `cursor-cli` is the Cursor CLI's cask: a binary, no app. 21-cli-agents-homebrew.
-    homebrew: [cursor, cursor-cli]
+    homebrew: [cursor, grok-build-app, cursor-cli]
+    superseded:
+      - {route: homebrew, value: cursor, last_version: '3.32.10,0d3b96e46ce65af82ed74bc6f14883b33e1a0597', last_proved: '2026-11-30', by: 10-desktop-apps, run: '46486334892'}
     # LINUX. cursor.com/api/download offers a `debUrl` and an `rpmUrl` for both x64 and
     # arm64, so both package routes carry a real identifier rather than one of them
     # standing in for the other.
@@ -320,7 +333,9 @@ agents:
     # 3.27.14, DisplayName "Cursor (User)", publisher Anysphere. The doubled `}` is in the
     # key as written. AN AppId THAT LOOKS LIKE A PLACEHOLDER: a VS Code fork that copied it
     # would be claimed here, and the DisplayName in the row's `extra` is what tells them
-    # apart. 105-windows-desktop-apps.
+    # apart. 105-windows-desktop-apps. The rename kept the key and the install directory:
+    # probe run 46948893256 (2026-12-02) read 3.32.25 under the same key, DisplayName
+    # "Grok Build (User)", still run from ~\AppData\Local\Programs\cursor\Cursor.exe.
     uninstall_keys: ["{DADADADA-ADAD-ADAD-ADAD-ADADADADADAD}}_is1"]
     # RUNNING, from where that installer puts it: ~\AppData\Local\Programs\cursor\Cursor.exe,
     # read off the same install, launched.
@@ -806,7 +821,8 @@ agents:
     npm: ["@earendil-works/pi-coding-agent", "@mariozechner/pi-coding-agent"]
     state_dirs: ["~/.pi"]
 
-  # xAI's Grok Build. x.ai/cli/install.sh writes everything under ~/.grok, binary included
+  # xAI's Grok Build TUI, the terminal companion of the Grok Build desktop app (`cursor`
+  # above) since 2026-11-30. x.ai/cli/install.sh writes everything under ~/.grok, binary included
   # (~/.grok/bin/grok, beside a ~/.grok/bin/agent too generic to name anything), so the
   # directory is the one route. Read off 84-linux-installers on 2026-10-07.
   #
@@ -814,7 +830,7 @@ agents:
   # documents ~/.grok/user-settings.json as its config, so a finding means a Grok terminal
   # agent and not necessarily xAI's. That is from its README, not measured.
   - id: grok
-    name: Grok Build
+    name: Grok Build TUI
     classification: Coding agent
     platforms: [darwin, linux]
     state_dirs: ["~/.grok"]
@@ -1238,20 +1254,53 @@ agents:
 
   # Mistral's Vibe. Installs as `mistral-vibe` and runs as `vibe`, beside vibe-acp and
   # vibe-app-server. ~/.local/bin/vibe is not a value: a name that short is someone else's
-  # too, and the tool directory already names the package.
+  # too, and the tool directory already names the package. Nor are the files winget's
+  # portable packages write, under %LOCALAPPDATA%\Microsoft\WinGet, where no query reads, or
+  # Vibe Desktop's %LOCALAPPDATA%\Programs\le-chat-desktop, which no scenario has asked the
+  # Windows enumeration to read; its Uninstall key below names the same install.
   - id: mistral-vibe
     name: Mistral Vibe
     classification: Coding agent
-    platforms: [darwin, linux]
+    platforms: [darwin, linux, windows]
     # 93-linux-cli-agents-more, 2026-10-28: `uv tool install mistral-vibe`, 3.0.3, read as
     # /home/dana/.local/share/uv/tools/mistral-vibe/.
     pypi: [mistral-vibe]
     # Written by `vibe -p hi`, which then stops at the missing MISTRAL_API_KEY; --version
-    # writes nothing. Read off the same run as /home/dana/.vibe/.
+    # writes nothing. Read off the same run as /home/dana/.vibe/, and on Windows off probe run
+    # 46485669897 (2026-11-30) as ~\.vibe, written by winget's vibe.exe 2.26.1 the same way.
+    # The desktop app's local sessions start under ~/.vibe/scratch/ (its 1.6.0 release notes),
+    # but launching it on Windows wrote only %LOCALAPPDATA% and %APPDATA%\le-chat-desktop.
     state_dirs: ["~/.vibe"]
     # A homebrew-core formula, a Python virtualenv build. 21-cli-agents-homebrew in CI run
-    # 40761736977: 3.0.0 on macOS 26 and 2.25.0 on macOS 15.
-    homebrew: [mistral-vibe]
+    # 40761736977: 3.0.0 on macOS 26 and 2.25.0 on macOS 15. `mistral-vibe-app` is the cask
+    # for Vibe Desktop, the app Mistral released on 2026-11-17 that runs the same agent locally
+    # (Work and Code sessions with file access, worktrees and subagents), so it is this entry,
+    # as `cursor` and `warp` carry app and CLI together. 26-mistral-vibe-app, Apple silicon
+    # only, as the cask declares; first read by CI run 46494521450 (2026-11-30), 1.6.0.
+    #
+    # THE BUNDLE ID AND VIBE DESKTOP'S KEY ALSO NAME BUILDS THAT ARE NOT AN AGENT. Read
+    # 2026-12-01 off the app's update bucket, storage.googleapis.com/mistralai-ci-desktop-app,
+    # whose earliest build is Le Chat.app 0.0.23-alpha (2026-01-28; appId
+    # ai.mistral.lechat.desktop and no NSIS guid, so the same key). It was renamed Vibe at
+    # 0.0.40 (2026-04-22) and was a chat window and meeting recorder until 0.7.0 (2026-07-22),
+    # the first to bundle vibe-acp, whose notes add "bundled local agent support". The macOS
+    # alpha feed those builds poll serves 1.7.0, but the Windows one, alpha.yml, has served
+    # 0.6.0-alpha since 2026-07-06, so a Windows alpha install stays below 0.7.0 even when it
+    # updates itself. A build below 0.7.0 is reported as Mistral Vibe; its `ver` tells it
+    # apart. 26 and 123 carry it as a known gap.
+    homebrew: [mistral-vibe, mistral-vibe-app]
+    bundle_ids: [ai.mistral.lechat.desktop]
+    # WINDOWS, per user, read off probe runs 46485669897 and 46487616191 on windows-2025 and
+    # installed by 123-windows-mistral-vibe. The first is the key Vibe Desktop's
+    # electron-builder installer writes (vibe-1.6.0-setup.exe from the app's own update feed,
+    # storage.googleapis.com/mistralai-ci-desktop-app/latest.yml; DisplayName "Vibe",
+    # publisher "Mistral AI"), UUIDv5 of the bundle id above, which test_matcher derives. The
+    # other two are the keys winget writes for its portable packages MistralAI.MistralVibe,
+    # the CLI (2.26.1, the last Windows build winget carries), and MistralAI.MistralVibe.ACP,
+    # vibe-acp, the agent an editor runs over the Agent Client Protocol (3.1.5).
+    uninstall_keys: [102a3a1f-fbe2-52e4-bb21-8e6b977cc08e,
+                     MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe,
+                     MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe]
 
   # Moonshot AI's Kimi Code CLI, a TypeScript rewrite of the Python Kimi CLI, whose PyPI
   # summary now reads "[Archived] Legacy Python Kimi CLI, no longer maintained".
@@ -1753,3 +1802,41 @@ agents:
     # binaries: 19-craft-codewhale-octomind on macOS, 115-linux-npm-codewhale-qa and
     # 120-windows-craft-octomind-npm.
     npm: [qa]
+
+  # ---------------------------------------------------------------------------------------
+  # FROM HERE, the weekly discovery pass of 2026-11-30, read off probe runs 46485669897 and
+  # 46487616191 on that date: Ubuntu 24.04 on x86_64 and arm64 and Windows Server 2025 on
+  # x86_64, osquery 5.23.1. Both macOS jobs were cancelled, so the bundle ids were first read
+  # by the scenarios' CI run 46494521450 on macOS 26.
+  # ---------------------------------------------------------------------------------------
+
+  # Pinvou Agent (Pinvou/pinvou-agent), a Tauri desktop workspace for work, design and coding
+  # whose agent reads and edits a project, runs commands and asks before it acts; its engine
+  # is a fork of Codewhale, and it bundles Codex and Claude's ACP adapter as further engines.
+  # Its first stable line, 1.0, released 2026-11-17. A Personal agent by deployment shape,
+  # as Craft Agents is. The `3` in every value is the product's own generation (its app is
+  # pinvou3-app), not a version.
+  #
+  # NOT HERE: the agents it bundles, under /usr/lib/pinvou3/runtime/ on Linux, which are its
+  # engines and not a fleet's install of Codex or Claude Code; each scenario forbids both. Its
+  # Tauri data directories (~/.local/share/com.pinvou.pinvou3, %LOCALAPPDATA%\com.pinvou.pinvou3)
+  # name the same thing as ~/.pinvou3 one level deeper than state_dirs reads.
+  - id: pinvou-agent
+    name: Pinvou Agent
+    classification: Personal agent
+    platforms: [darwin, linux, windows]
+    # The universal dmg's pinvou3.app, its Tauri identifier, which also names its data
+    # directories. 27-pinvou-agent, installed and not run; first read by CI run 46494521450
+    # (2026-11-30), 1.0.2.
+    bundle_ids: [com.pinvou.pinvou3]
+    # The release's .deb, package `pinvou3`, which writes /usr/bin/pinvou3-tauri and
+    # pinvou3.desktop: 125-linux-pinvou-agent on Ubuntu 24.04 x86_64 and arm64.
+    deb_packages: [pinvou3]
+    desktop_ids: [pinvou3.desktop]
+    # Written when the app first starts, before sign-in: its sessions, tasks, workspace and
+    # logs. The probe read it on Windows and on Ubuntu under Xvfb; 124-windows-pinvou-agent
+    # launches the app and holds it.
+    state_dirs: ["~/.pinvou3"]
+    # The NSIS setup's key, per machine under HKLM (DisplayName "pinvou3", publisher
+    # "pinvou"), installing to C:\Program Files\pinvou3. 124-windows-pinvou-agent.
+    uninstall_keys: [pinvou3]

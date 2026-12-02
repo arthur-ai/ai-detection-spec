@@ -1184,7 +1184,7 @@ check("...and archives none of it", not _after.get("archived"), f"got {_after.ge
 #
 # This is the transition, and it only ever runs on a real vendor rename, which may be
 # months away. Driven synthetically so it is not first exercised on the day it matters.
-def _supersede_run(committed):
+def _supersede_run(committed, run_date="2026-11-30"):
     tmp = pathlib.Path(_tf2.mkdtemp())
     try:
         scen = tmp / "scenarios" / "zz-fixture"
@@ -1193,6 +1193,8 @@ def _supersede_run(committed):
         art = tmp / "art.json"
         art.write_text(json.dumps(_pypi_only))
         old_root, _st.SCENARIOS = _st.SCENARIOS, tmp / "scenarios"
+        # The run's date comes from GitHub; a fixture's run 111 has none to give.
+        old_date, _st._run_date = _st._run_date, lambda run: run_date
         out = _io.StringIO()
         try:
             with _ctx.redirect_stdout(out):
@@ -1200,6 +1202,7 @@ def _supersede_run(committed):
                            run_id="222", supersede=True)
         finally:
             _st.SCENARIOS = old_root
+            _st._run_date = old_date
         return out.getvalue(), json.loads((scen / "observed.json").read_text())
     finally:
         _sh.rmtree(tmp, ignore_errors=True)
@@ -1207,8 +1210,9 @@ def _supersede_run(committed):
 
 _one_key = _observed(("aider", "pypi", "aider-chat", "aarch64"),
                      ("aider", "state_dirs", "~/.aider", "aarch64"))
+# A cask's version shape: the comma is what split the first real supersede's record.
 for _r in _one_key["identifiers"]:
-    _r["run"], _r["agent_version"] = "111", "0.90"
+    _r["run"], _r["agent_version"] = "111", "0.90,4f1c2a"
 _sup_out, _sup_after = _supersede_run(_one_key)
 _sup_live = {r["value"] for r in _sup_after.get("identifiers", [])}
 _sup_arch = {r["value"] for r in _sup_after.get("archived", [])}
@@ -1222,10 +1226,23 @@ check("...while what the run DID prove stays live", _sup_live == {"aider-chat"},
 check("the archived record keeps the run that proved it",
       all(r.get("run") == "111" for r in _sup_after.get("archived", [])),
       "validate_catalog cross-checks the catalog record against exactly this field")
-check("it prints the catalog block, with the value and its last version",
-      "superseded:" in _sup_out and "value: ~/.aider" in _sup_out
-      and "last_version: 0.90" in _sup_out,
-      _sup_out.strip()[-200:])
+# PARSED, NOT GREPPED: the block is pasted into YAML. A substring check passed while the
+# printed record parsed to `last_version: 3.32.10` plus a stray key.
+def _pasted(out):
+    blk = _yaml3.safe_load("\n".join(l for l in out.splitlines()
+                                     if l.startswith(("  superseded:", "    - "))))
+    return (blk or {}).get("superseded", [{}])[0]
+
+
+_sup_rec = _pasted(_sup_out)
+check("it prints a catalog block that parses back to the archived record and its run's date",
+      _sup_rec == {"route": "state_dirs", "value": "~/.aider", "last_version": "0.90,4f1c2a",
+                   "last_proved": "2026-11-30", "by": "zz-fixture", "run": "111"},
+      f"got {_sup_rec}")
+_nodate_out, _ = _supersede_run(_one_key, run_date=None)
+check("...and a run whose date cannot be read prints `?` and warns, never today's date",
+      _pasted(_nodate_out).get("last_proved") == "?" and "WARNING" in _nodate_out,
+      _nodate_out.strip()[-200:])
 check("...and says the value stays on its route",
       "never moves it" in _sup_out,
       "supersession marks a value; moving it off its route would stop it matching")
@@ -1505,7 +1522,7 @@ check("kiro-cli-chat, written beside kiro-cli, is evidence rather than a value",
       "/home/dana/.local/bin/kiro-cli-chat" in _u, f"got {_c}")
 check("Cursor's generic ~/.local/bin/agent link claims nothing",
       "/home/dana/.local/bin/agent" in _u,
-      "Cursor CLI and Grok Build both write an `agent`; a name that generic identifies nobody")
+      "Cursor CLI and the Grok Build TUI both write an `agent`; a name that generic identifies nobody")
 
 _c, _u = _claims(_kind("app", "com.amazon.codewhisperer", "dev.kiro.desktop",
                        "com.amazon.inputmethod.codewhisperer",
@@ -1805,6 +1822,60 @@ check("...while a local build, repositories a value prefixes and Octomind's repo
        "ghcr.io/muvon/octomind-tap:latest", "https://github.com/muvon/octomind"} <= set(_u),
       f"got {_c}")
 
+# THE 2026-11-30 DISCOVERY PASS, read off probe runs 46485669897 and 46487616191. Vibe
+# Desktop's cask sits beside the CLI's formula and keeps Le Chat's bundle id; winget's keys
+# carry the package and its source, and the ACP package's id extends the CLI's. Pinvou's
+# values carry its generation, `3`, which the bare name and its binary's name do not.
+_c, _u = _claims(_kind("brew", "mistral-vibe-app", "mistral-vibe", "mistral", "vibe",
+                       "mistral-vibe-app-beta"))
+check("Vibe Desktop's cask and the CLI's formula both resolve to Mistral Vibe",
+      _c == {"mistral-vibe-app": "mistral-vibe", "mistral-vibe": "mistral-vibe"}, f"got {_c}")
+check("...and `mistral`, `vibe` and a token the cask's prefixes claim nothing",
+      {"mistral", "vibe", "mistral-vibe-app-beta"} <= set(_u), f"got {_c}")
+_c, _u = _claims(_kind("app", "ai.mistral.lechat.desktop", "ai.mistral.lechat",
+                       "ai.mistral.lechat.desktop.helper", "com.pinvou.pinvou3",
+                       "com.pinvou.pinvou", "com.pinvou.pinvou3.helper"))
+check("Vibe Desktop and Pinvou Agent are their bundle ids",
+      _c == {"ai.mistral.lechat.desktop": "mistral-vibe", "com.pinvou.pinvou3": "pinvou-agent"},
+      f"got {_c}")
+check("...and ids they prefix, or that prefix them, claim nothing",
+      {"ai.mistral.lechat", "ai.mistral.lechat.desktop.helper", "com.pinvou.pinvou",
+       "com.pinvou.pinvou3.helper"} <= set(_u), f"got {_c}")
+_c, _u = _claims(_kind("uninstall", "102a3a1f-fbe2-52e4-bb21-8e6b977cc08e",
+                       "MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe",
+                       "MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe",
+                       "pinvou3", "MistralAI.MistralVibe", "Vibe 1.6.0", "pinvou", "pinvou3 1.0.2"))
+check("Vibe Desktop's key, winget's two Mistral Vibe keys and Pinvou's key resolve to them",
+      _c == {"102a3a1f-fbe2-52e4-bb21-8e6b977cc08e": "mistral-vibe",
+             "MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe": "mistral-vibe",
+             "MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe": "mistral-vibe",
+             "pinvou3": "pinvou-agent"}, f"got {_c}")
+check("...and winget's id without its source, a display name and a bare `pinvou` claim nothing",
+      {"MistralAI.MistralVibe", "Vibe 1.6.0", "pinvou", "pinvou3 1.0.2"} <= set(_u), f"got {_c}")
+import uuid as _uuid_mv
+_mv = next(a for a in _cat["agents"] if a["id"] == "mistral-vibe")
+check("Vibe Desktop's GUID key is electron-builder's UUIDv5 of the bundle id Mistral Vibe lists",
+      {k for k in _mv["uninstall_keys"] if "_" not in k and "." not in k} == {
+          str(_uuid_mv.uuid5(_uuid_mv.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), b))
+          for b in _mv["bundle_ids"]}, f"got {_mv['uninstall_keys']}")
+_c, _u = _claims(_kind("deb", "pinvou3", "pinvou", "pinvou3-tauri")
+                 + _kind("desktop", "pinvou3.desktop", "pinvou3-tauri.desktop", "pinvou.desktop"))
+check("Pinvou's package and .desktop entry resolve to it",
+      _c == {"pinvou3": "pinvou-agent", "pinvou3.desktop": "pinvou-agent"}, f"got {_c}")
+check("...and its binary's name, or the bare name, claim nothing on either route",
+      {"pinvou", "pinvou3-tauri", "pinvou3-tauri.desktop", "pinvou.desktop"} <= set(_u),
+      f"got {_c}")
+_c, _u = _claims(_kind("file", "/home/dana/.pinvou3/", "C:\\Users\\dana\\.pinvou3\\",
+                       "/home/dana/.pinvou/", "/home/dana/.vibe/", "C:\\Users\\dana\\.vibe\\",
+                       "/home/dana/.local/share/com.pinvou.pinvou3/"))
+check("~/.pinvou3 and ~/.vibe resolve to their agents on Linux and Windows",
+      _c == {"/home/dana/.pinvou3/": "pinvou-agent", "C:\\Users\\dana\\.pinvou3\\": "pinvou-agent",
+             "/home/dana/.vibe/": "mistral-vibe", "C:\\Users\\dana\\.vibe\\": "mistral-vibe"},
+      f"got {_c}")
+check("...and ~/.pinvou and Pinvou's Tauri data directory are evidence, not values",
+      {"/home/dana/.pinvou/", "/home/dana/.local/share/com.pinvou.pinvou3/"} <= set(_u),
+      f"got {_c}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in agents.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.
@@ -1868,8 +1939,8 @@ _c, _u = _claims(_kind("uninstall", "Opera Neon 139.0.6053.39",
 check("Neon's versioned Uninstall key is declined, not dropped",
       not _c and "Opera Neon 139.0.6053.39" in _u, f"got {_c}, unmatched {_u}")
 
-# GROK BOT, read off probe run 43928980619. Anysphere builds it and Cursor, and xAI's Grok name
-# is on it and Grok Build, so each must keep its own values. `sand` is the name the deb and
+# GROK BOT, read off probe run 43928980619. Anysphere builds it and Grok Build (formerly
+# Cursor), and the Grok name is on those two and the Grok Build TUI, so each keeps its own values. `sand` is the name the deb and
 # the rpm Provide and nothing installed; the Windows DisplayName and the updater carry no value.
 _c, _u = _claims(_kind("app", "com.anysphere.sand", "com.anysphere.sand.helper",
                        "com.todesktop.230313mzl4w4u92")
@@ -1880,7 +1951,7 @@ _c, _u = _claims(_kind("app", "com.anysphere.sand", "com.anysphere.sand.helper",
                          "C:\\Users\\dana\\AppData\\Local\\sand-updater\\installer.exe",
                          "C:\\Users\\dana\\AppData\\Local\\Programs\\cursor\\Cursor.exe")
                  + _kind("file", "/home/dana/.grok/"))
-check("Grok Bot, Cursor and Grok Build are told apart on every route",
+check("Grok Bot, Grok Build and the Grok Build TUI are told apart on every route",
       _c == {"com.anysphere.sand": "grok-bot", "com.todesktop.230313mzl4w4u92": "cursor",
              "grok-bot": "grok-bot", "cursor": "cursor", "grok-bot.desktop": "grok-bot",
              "cursor.desktop": "cursor", "8db316bb-b3e2-5dd2-9554-ecccb62be362": "grok-bot",
@@ -1898,6 +1969,13 @@ check("...and its rpm is its own, while an rpm named `sand` claims nothing",
 _c, _u = _claims(_kind("brew", "grok-bot", "sand", "cursor"))
 check("...and so is its cask",
       _c == {"grok-bot": "grok-bot", "cursor": "cursor"} and "sand" in _u, f"got {_c}")
+# GROK BUILD'S CASK IS `grok-build-app`, renamed from `cursor` on 2026-12-01, one suffix from
+# `grok-build`, the Grok Build TUI's cask; homebrew-core's `grok` is a regex tool.
+_c, _u = _claims(_kind("brew", "grok-build-app", "grok-build", "grok"))
+check("the desktop app's cask, renamed from `cursor`, is the cursor entry's",
+      _c.get("grok-build-app") == "cursor", f"got {_c}")
+check("...while the TUI's grok-build cask is not, and homebrew-core's grok claims nothing",
+      _c.get("grok-build") != "cursor" and "grok" in _u, f"got {_c}, unmatched {_u}")
 # THE UNINSTALL KEY IS DERIVED, NOT ONE RELEASE'S NUMBER: electron-builder's NSIS installer
 # writes UUIDv5(its fixed namespace, appId), and the appId is the bundle id macOS reports. The
 # key moves only when the bundle id does. Each key against ANY bundle id listed, because a

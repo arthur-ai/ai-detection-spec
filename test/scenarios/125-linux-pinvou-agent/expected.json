@@ -1,0 +1,35 @@
+{
+  "description": "Pinvou Agent from its release's .deb, installed and not run.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=1",
+    "deb+rpm": ">=1",
+    "desktop": ">=1",
+    "ext": ">=0",
+    "file": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "pinvou-agent"
+    ],
+    "forbid": [
+      "codewhale",
+      "codex-cli",
+      "claude-code"
+    ]
+  },
+  "why": "Pinvou Agent has two witnesses here, its package and its .desktop entry, so must_contain names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.pinvou3 is not written; 124 reads it on Windows. codewhale is forbidden because Pinvou's engine is a fork of it, and codex-cli and claude-code because the package ships both under /usr/lib/pinvou3/runtime/ as further engines, which must not read as a fleet's install of either.",
+  "must_contain": [
+    "\"id\": \"pinvou3\"",
+    "pinvou3.desktop"
+  ]
+}

@@ -108,12 +108,15 @@ line. This command is the whole Extension Attribute script:
 
 ```console
 $ bin/discover --names --cache /var/lib/ai-detection-spec/inventory.json
-Claude Code 2.0.1, Cursor 1.7.44; ok 2026-10-05T13:20:11Z rows=775 apps=ok …
+Claude Code 2.0.1, Grok Build 1.7.44; ok 2026-10-05T13:20:11Z rows=775 apps=ok …
 ```
 
-Before the `; ` are the agents found, with a version where the evidence carried one, or
-`none`. After it is the `status.txt` line. So `contains "Cursor"` finds Cursor, and
-`contains "degraded"` finds machines where part of the scan failed. `none; degraded …` is not
+Before the `; ` are the agents found, by their catalog `name`, with a version where the
+evidence carried one, or `none`. After it is the `status.txt` line. So `contains "Claude Code"`
+finds Claude Code, and `contains "degraded"` finds machines where part of the scan failed.
+`contains` is a substring test: `contains "Grok Build"` also finds the Grok Build TUI, and
+`contains "Kiro"` Kiro CLI. A name follows the product's official one, so Cursor's is now
+Grok Build: check Smart Groups when you redeploy. `none; degraded …` is not
 a clean machine.
 
 - If the writer has never run, it prints `none; degraded <time> rows=1 inventory=no-cache`
@@ -135,6 +138,11 @@ One [Fleet](https://fleetdm.com) policy per agent per platform. A policy **passe
 agent is absent**, so Fleet's failing-hosts list is the list of machines with the agent; swap
 `NOT EXISTS` for `EXISTS` to invert it. Each policy reads only the branches its agent's
 routes need.
+
+A policy is named after the agent's catalog `name`, and `fleetctl apply` updates the policy of
+that name. So a renamed agent arrives as a new policy, and a name moving to another agent
+takes over its policy and history: `AI agent: Grok Build` was the Grok Build TUI's until
+Cursor became Grok Build. Delete the stale policies when you apply a catalog that renames.
 
 Policies report no versions; use the JSON for those. They never look at containers, because
 osqueryd cannot bound one query, so an agent that ships only as an image has no policy, and

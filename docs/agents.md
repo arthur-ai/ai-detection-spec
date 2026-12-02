@@ -9,17 +9,17 @@
 Every AI agent this repo finds, every identifier it is matched on,
 and the CI test behind each one.
 
-![agents](https://img.shields.io/badge/agents-71-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-236-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-232%2F236-A26A16)
-![real install](https://img.shields.io/badge/by_real_install-232-2E7D57)
+![agents](https://img.shields.io/badge/agents-72-1D4E89)
+![identifiers](https://img.shields.io/badge/identifiers-247-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-235%2F246-A26A16)
+![real install](https://img.shields.io/badge/by_real_install-235-2E7D57)
 
 </div>
 
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**232 of 236 identifiers are proved by a real install in CI.** The other 4 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**235 of 246 identifiers are proved by a real install in CI.** The other 11 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -32,9 +32,9 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-> **This number is a floor.** `126-windows-antigravity-cli`, `127-linux-antigravity-mise`, `28-antigravity-mise` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
+> **This number is a floor.** `123-windows-mistral-vibe`, `124-windows-pinvou-agent`, `125-linux-pinvou-agent`, `26-mistral-vibe-app`, `27-pinvou-agent` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
 
-# Agents (71)
+# Agents (72)
 
 Software that acts on the user's behalf. This is what the catalog is for.
 
@@ -47,7 +47,7 @@ Operates on a codebase, usually with shell access.
 | **aider** | macOS, Linux, Windows | **`aider`**, **`aider-chat`**, **`paulgauthier/aider`**, **`~/.aider`** | 106-windows-python-agents, 21-cli-agents-homebrew, 25-python-agents, 72-linux-python-agents, 79-linux-image |
 | **Amazon Q Developer** | macOS, Linux | **`amazonwebservices.amazon-q-vscode`**, **`plugin-amazonq`** | 30-ide-agents, 85-linux-vscode-agents, 86-linux-jetbrains-agents |
 | **Amp** | Linux | **`@ampcode/cli`**, **`@sourcegraph/amp`** | 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
-| **Google Antigravity** | macOS, Linux, Windows | **`com.google.antigravity`**, **`com.google.antigravity-ide`**, **`antigravity`**, **`antigravity-ide`**, **`antigravity-cli`**, **`~/.local/bin/agy`**, ~/AppData/Local/agy/bin/agy.exe ⚠, ~/.local/share/mise/installs/antigravity-cli ⚠, ~/.local/share/mise/installs/agy ⚠, Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe | 10-desktop-apps, 126-windows-antigravity-cli, 127-linux-antigravity-mise, 21-cli-agents-homebrew, 28-antigravity-mise, 84-linux-installers |
+| **Google Antigravity** | macOS, Linux, Windows | **`com.google.antigravity`**, **`com.google.antigravity-ide`**, **`antigravity`**, **`antigravity-ide`**, **`antigravity-cli`**, **`~/.local/bin/agy`**, **`~/AppData/Local/agy/bin/agy.exe`**, **`~/.local/share/mise/installs/antigravity-cli`**, **`~/.local/share/mise/installs/agy`**, **`Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe`** | 10-desktop-apps, 126-windows-antigravity-cli, 127-linux-antigravity-mise, 21-cli-agents-homebrew, 28-antigravity-mise, 84-linux-installers |
 | **Augment Code** | macOS, Linux | **`@augmentcode/auggie`**, **`augment.vscode-augment`** | 20-cli-agents, 71-linux-cli-agents, 85-linux-vscode-agents |
 | **BLACKBOX AI** | macOS, Linux | **`blackboxapp.blackbox`**, **`blackboxapp.blackboxagent`** | 30-ide-agents, 85-linux-vscode-agents |
 | **Claude Code** | macOS, Linux, Windows | **`@anthropic-ai/claude-code`**, **`anthropic.claude-code`**, **`~/.claude`**, **`~/.local/bin/claude`**, **`~/.local/bin/claude.exe`**, **`~/.local/share/claude/versions/`**, **`~/.local/bin/claude.exe`**, **`claude-code`**, **`claude-code`** | 101-windows-cli-agents, 102-windows-claude-native, 103-windows-vscode-agents, 20-cli-agents, 21-cli-agents-homebrew, 71-linux-cli-agents, 83-linux-claude-running, 85-linux-vscode-agents, 89-linux-claude-deb, 91-linux-claude-rpm |
@@ -61,14 +61,14 @@ Operates on a codebase, usually with shell access.
 | **Continue** | macOS, Linux, Windows | **`@continuedev/cli`**, **`continue.continue`**, **`continue-intellij-extension`** | 103-windows-vscode-agents, 20-cli-agents, 71-linux-cli-agents, 78-linux-vscode, 80-linux-jetbrains |
 | **GitHub Copilot** | macOS, Linux, Windows | **`copilot-cli`**, **`@github/copilot`**, **`github-copilot-intellij`** | 101-windows-cli-agents, 20-cli-agents, 21-cli-agents-homebrew, 71-linux-cli-agents, 86-linux-jetbrains-agents |
 | **Crush** | Linux | **`@charmland/crush`**, **`crush`**, **`crush`** | 93-linux-cli-agents-more, 95-linux-crush-packages |
-| **Cursor** | macOS, Linux, Windows | **`com.todesktop.230313mzl4w4u92`**, **`cursor`**, **`cursor-cli`**, **`~/.local/bin/cursor-agent`**, **`~/AppData/Local/Programs/cursor/`**, **`cursor`**, **`cursor`**, **`cursor.desktop`**, **`{DADADADA-ADAD-ADAD-ADAD-ADADADADADAD}}_is1`** | 10-desktop-apps, 105-windows-desktop-apps, 21-cli-agents-homebrew, 73-linux-deb, 77-linux-rpm, 84-linux-installers |
+| **Grok Build** | macOS, Linux, Windows | **`com.todesktop.230313mzl4w4u92`**, ~~`cursor`~~, grok-build-app ⚠, **`cursor-cli`**, **`~/.local/bin/cursor-agent`**, **`~/AppData/Local/Programs/cursor/`**, **`cursor`**, **`cursor`**, **`cursor.desktop`**, **`{DADADADA-ADAD-ADAD-ADAD-ADADADADADAD}}_is1`** | 10-desktop-apps, 105-windows-desktop-apps, 21-cli-agents-homebrew, 73-linux-deb, 77-linux-rpm, 84-linux-installers |
 | **DeepSeek Harness** | Linux | **`@deepseek-ai/dsh`** | 93-linux-cli-agents-more |
 | **Devin CLI** | macOS, Linux | **`devin-cli`**, **`devin`**, **`~/.local/bin/devin`** | 22-cli-agents-homebrew-more, 97-linux-cli-agents-npm-more, 98-linux-installers-more |
 | **Factory Droid** | macOS, Linux | **`droid`**, **`@factory/cli`**, **`droid`**, **`~/.factory`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
 | **Gemini CLI** | macOS, Linux, Windows | **`gemini-cli`**, **`@google/gemini-cli`** | 101-windows-cli-agents, 20-cli-agents, 21-cli-agents-homebrew, 71-linux-cli-agents, 81-linux-bun |
 | **Gemini Code Assist** | macOS, Linux | **`google.geminicodeassist`**, **`gemini`** | 30-ide-agents, 85-linux-vscode-agents, 86-linux-jetbrains-agents |
 | **goose** | macOS, Linux | **`com.electron.goose`**, **`block-goose-cli`**, **`block-goose`**, **`ghcr.io/block/goose`**, **`https://github.com/block/goose`**, **`~/.local/bin/goose`** | 13-desktop-apps-more, 21-cli-agents-homebrew, 79-linux-image, 84-linux-installers |
-| **Grok Build** | macOS, Linux | **`~/.grok`** | 20-cli-agents, 84-linux-installers |
+| **Grok Build TUI** | macOS, Linux | **`~/.grok`** | 20-cli-agents, 84-linux-installers |
 | **Jules CLI** | Linux | **`@google/jules`**, **`~/.jules`** | 93-linux-cli-agents-more |
 | **Junie CLI** | Linux | **`@jetbrains/junie`**, **`@jetbrains/junie-cli`**, **`~/.junie`**, **`~/.local/bin/junie`** | 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
 | **Kilo Code** | macOS, Linux, Windows | **`kilo`**, **`@kilocode/cli`**, **`kilocode.kilo-code`**, **`~/.kilo`** | 103-windows-vscode-agents, 110-windows-installers-more, 20-cli-agents, 22-cli-agents-homebrew-more, 71-linux-cli-agents, 85-linux-vscode-agents, 98-linux-installers-more |
@@ -78,7 +78,7 @@ Operates on a codebase, usually with shell access.
 | **Letta** | macOS, Linux | **`letta-code`**, **`@letta-ai/letta-code`**, **`letta`**, **`letta/letta`**, **`https://github.com/letta-ai/letta-code`**, **`~/.letta`** | 21-cli-agents-homebrew, 72-linux-python-agents, 79-linux-image, 96-linux-cli-agents-npm |
 | **Maki** | macOS, Linux | **`maki`**, **`~/.local/bin/maki`** | 22-cli-agents-homebrew-more, 98-linux-installers-more |
 | **MastraCode** | Linux | **`mastracode`** | 97-linux-cli-agents-npm-more |
-| **Mistral Vibe** | macOS, Linux | **`mistral-vibe`**, **`mistral-vibe`**, **`~/.vibe`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more |
+| **Mistral Vibe** | macOS, Linux, Windows | ai.mistral.lechat.desktop ⚠, **`mistral-vibe`**, mistral-vibe-app ⚠, **`mistral-vibe`**, **`~/.vibe`**, 102a3a1f-fbe2-52e4-bb21-8e6b977cc08e, MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe, MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe | 123-windows-mistral-vibe, 21-cli-agents-homebrew, 26-mistral-vibe-app, 93-linux-cli-agents-more |
 | **Momentic Mo** | macOS, Linux, Windows | **`qa`** | 115-linux-npm-codewhale-qa, 120-windows-craft-octomind-npm, 19-craft-codewhale-octomind |
 | **Muse Code** | macOS, Linux | **`muse-code`**, **`~/.local/bin/muse`** | 14-meta-muse, 21-cli-agents-homebrew, 84-linux-installers |
 | **Octomind** | macOS, Linux, Windows | **`octomind`**, **`ghcr.io/muvon/octomind`**, **`~/.local/bin/octomind`**, **`~/AppData/Local/octomind/bin/octomind.exe`** | 119-linux-codewhale-octomind, 120-windows-craft-octomind-npm, 19-craft-codewhale-octomind, 79-linux-image |
@@ -108,6 +108,7 @@ General-purpose, and often bridged to messaging.
 | **Manus** | macOS | **`im.manus.desktop`**, **`manus`** | 15-manus |
 | **Muse for Mac** | macOS | **`com.meta.endo`** | 14-meta-muse |
 | **OpenClaw** | macOS, Linux | **`ai.openclaw.mac`**, **`com.clawdbot.mac`**, **`openclaw`**, **`ai.openclaw.`**, **`openclaw`**, **`clawdbot`**, **`moltbot`**, **`~/.openclaw`** | 50-autonomous, 55-openclaw-npm, 56-openclaw-retired-names, 57-clawdbot-era, 60-persistence, 82-linux-running |
+| **Pinvou Agent** | macOS, Linux, Windows | com.pinvou.pinvou3, ~/.pinvou3, pinvou3, pinvou3.desktop, pinvou3 | 124-windows-pinvou-agent, 125-linux-pinvou-agent, 27-pinvou-agent |
 
 ## AI browser
 
@@ -152,10 +153,17 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 
 | agent | route | identifier | state | reached by |
 |---|---|---|---|---|
-| Google Antigravity | binary | `~/AppData/Local/agy/bin/agy.exe` | did not appear | 10-desktop-apps, 21-cli-agents-homebrew, 84-linux-installers |
-| Google Antigravity | binary | `~/.local/share/mise/installs/antigravity-cli` | did not appear | 10-desktop-apps, 21-cli-agents-homebrew, 84-linux-installers |
-| Google Antigravity | binary | `~/.local/share/mise/installs/agy` | did not appear | 10-desktop-apps, 21-cli-agents-homebrew, 84-linux-installers |
-| Google Antigravity | uninstall_keys | `Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe` | no test | -- |
+| Grok Build | homebrew | `grok-build-app` | did not appear | 10-desktop-apps, 21-cli-agents-homebrew |
+| Mistral Vibe | bundle id | `ai.mistral.lechat.desktop` | did not appear | 21-cli-agents-homebrew |
+| Mistral Vibe | homebrew | `mistral-vibe-app` | did not appear | 21-cli-agents-homebrew |
+| Mistral Vibe | uninstall_keys | `102a3a1f-fbe2-52e4-bb21-8e6b977cc08e` | no test | -- |
+| Mistral Vibe | uninstall_keys | `MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe` | no test | -- |
+| Mistral Vibe | uninstall_keys | `MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe` | no test | -- |
+| Pinvou Agent | bundle id | `com.pinvou.pinvou3` | no test | -- |
+| Pinvou Agent | state dir | `~/.pinvou3` | no test | -- |
+| Pinvou Agent | deb_packages | `pinvou3` | no test | -- |
+| Pinvou Agent | desktop_ids | `pinvou3.desktop` | no test | -- |
+| Pinvou Agent | uninstall_keys | `pinvou3` | no test | -- |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 
