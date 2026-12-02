@@ -565,9 +565,28 @@ for path in sorted(root.glob("*.y*ml")):
 # EVERY macOS JOB FOLLOWS MACOS_SCENARIO_RUNNERS (docs/macos-runners.md). A job that names
 # GitHub's label alone stays on GitHub's runners when the variable says `self-hosted`, and
 # nothing goes red: `Runtime on macOS` sat on macos-15 that way after every scenario moved.
-# The fork guard routes a fork's pull request to GitHub's runners.
-_ROUTE = ("vars.MACOS_SCENARIO_RUNNERS == 'self-hosted'",
-          "!github.event.pull_request.head.repo.fork", '"self-hosted","arthur-')
+#
+# THE FORK GUARD MUST GATE THE LAB'S LABEL, not merely appear: in `A && LAB || !fork &&
+# HOSTED` a fork's pull request still gets LAB. So the lab's label appears once, and the
+# guard stands directly before the fromJSON that carries it, joined by `&&`.
+_VAR = "vars.MACOS_SCENARIO_RUNNERS == 'self-hosted'"
+_GUARD = "!github.event.pull_request.head.repo.fork && fromJSON("
+_LAB = '"self-hosted","arthur-'
+
+
+def _route_problem(runs_on):
+    if _VAR not in runs_on:
+        return f"does not read {_VAR!r}, so it stays on GitHub's runners under it"
+    if runs_on.count(_LAB) != 1:
+        return f"names the lab's label {runs_on.count(_LAB)} times, not once"
+    lab, guard = runs_on.find(_LAB), runs_on.rfind(_GUARD, 0, runs_on.find(_LAB))
+    between = runs_on[guard + len(_GUARD):lab] if guard != -1 else ""
+    if guard == -1 or "||" in between or ")" in between:
+        return (f"does not put {_GUARD!r} directly before the lab's label, so a fork's "
+                f"pull request can be sent to our Macs")
+    return None
+
+
 for path in sorted(root.glob("*.y*ml")):
     try:
         doc = yaml.safe_load(path.read_text())
@@ -576,12 +595,9 @@ for path in sorted(root.glob("*.y*ml")):
     for name, spec in sorted((doc.get("jobs") or {}).items()):
         if runner_platform(spec) != "darwin":
             continue
-        runs_on = " ".join(str(spec.get("runs-on", "")).split())
-        missing = [r for r in _ROUTE if r not in runs_on]
-        if missing:
-            print(f"FAIL: {path.name} job {name!r} runs on macOS and its `runs-on` lacks "
-                  f"{missing}. It would stay on GitHub's runners under "
-                  f"MACOS_SCENARIO_RUNNERS=self-hosted.")
+        problem = _route_problem(" ".join(str(spec.get("runs-on", "")).split()))
+        if problem:
+            print(f"FAIL: {path.name} job {name!r} runs on macOS and its `runs-on` {problem}.")
             failed = True
 
 
