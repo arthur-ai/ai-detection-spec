@@ -36,21 +36,25 @@ m AS MATERIALIZED (
                                    ELSE s.approval_state END,
                      'complete', s.scan_complete) AS extra,
          CASE WHEN s.scan_complete = 1 OR d.words IS NOT NULL THEN ''
-              WHEN u.uid IS NULL OR u.uid = 0 OR u.uid >= p.first_uid
-                   OR u.directory LIKE '/home/%' OR u.directory LIKE '/Users/%'
-                   THEN 'incomplete'
+              WHEN a.uid IS NULL OR a.person = 1 THEN 'incomplete'
               ELSE '' END AS perms
     FROM mcp_servers s
-    LEFT JOIN users u ON CAST(u.uid AS TEXT) = s.user_id
+    LEFT JOIN account a ON a.uid = s.user_id
     LEFT JOIN descriptive d
            ON s.server_name = '' AND substr(s.warning, 1, length(d.words)) = d.words
-    CROSS JOIN person p
 ),
--- One row, joined rather than selected inline, and defined after `m`, which reads it: test/lint.sh
--- reads `m`'s columns from the first SELECT to the first FROM. SQLite resolves a CTE named
--- later in the same WITH.
+-- Defined after `m`, which reads them, so that no FROM precedes m's own: test/lint.sh reads
+-- `m`'s columns from the first SELECT to the first FROM. SQLite resolves a CTE named later
+-- in the same WITH.
 person(first_uid) AS (
   SELECT COALESCE((SELECT 1000 FROM os_version WHERE platform != 'darwin'), 501)
+),
+account(uid, person) AS (
+  SELECT CAST(a.uid AS TEXT),
+         max(a.uid = 0 OR a.uid >= p.first_uid
+             OR a.directory LIKE '/home/%' OR a.directory LIKE '/Users/%')
+    FROM users a CROSS JOIN person p
+   GROUP BY a.uid
 ),
 homeless AS (
   SELECT u.uid FROM users u CROSS JOIN person p

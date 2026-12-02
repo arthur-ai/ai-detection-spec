@@ -87,7 +87,7 @@ def substitute(sql, rows, dirs, existing=EXISTING, files=(), users=(), platform=
           else "(SELECT '' AS platform WHERE 0)")
     for old, new in (("FROM mcp_servers s", f"FROM {table(rows)} s"),
                      ("FROM os_version", f"FROM {os}"),
-                     ("JOIN users u", f"JOIN {accounts} u"),
+                     ("FROM users a", f"FROM {accounts} a"),
                      ("FROM users u", f"FROM {accounts} u"),
                      ("FROM users)", f"FROM {accounts})"),
                      ("FROM file h", f"FROM {exist} h"),
@@ -197,6 +197,11 @@ def main():
         ("a Mac person whose home is on a volume that is not mounted",
          [server], [], "unhealthy:incomplete",
          {"users": on_volume["users"], "platform": "darwin"}),
+        ("two accounts share a service account's uid and one is a person: the loss counts",
+         [server, {**sync, "warning": "this account's home directory could not be opened, so "
+                                      "none of its configuration is listed [reason=denied]"}],
+         [], "unhealthy:incomplete",
+         {"users": ((4, "/home/alias", "/bin/bash"),), "existing": EXISTING + ("/home/alias",)}),
         ("a loss for root, wherever its home is",
          [server, {**root, "warning": "this account's home directory could not be opened, so "
                                       "none of its configuration is listed [reason=denied]"}],
@@ -225,6 +230,12 @@ def main():
     rows = [r for r in out if r["kind"] == "mcp"]
     check("one row per server, and none for a diagnostic", [r["id"] for r in rows]
           == ["github", "off"], f"got {[r['id'] for r in rows]}")
+    out2 = run(osqi, substitute(sql, [server, disabled, diag], [],
+                                users=((501, "/Users/alias", "/bin/zsh"),),
+                                existing=EXISTING + ("/Users/alias",)))
+    check("two accounts sharing a uid do not double its servers",
+          [r["id"] for r in out2 if r["kind"] == "mcp"] == ["github", "off"],
+          f"got {[r['id'] for r in out2 if r['kind'] == 'mcp']}")
     check("six columns, in order", all(list(r) == ["kind", "id", "ver", "loc", "extra", "perms"]
                                        or set(r) == {"kind", "id", "ver", "loc", "extra", "perms"}
                                        for r in out), f"got {[list(r) for r in out][:1]}")
