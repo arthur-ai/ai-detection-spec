@@ -1,9 +1,10 @@
 # macOS scenario runners on our own Macs
 
-The macOS jobs of [`scenarios.yml`](../.github/workflows/scenarios.yml) can run on Macs we
-own instead of GitHub's runners. Each Mac boots **a fresh VM for every job** and deletes it
-afterwards. The scripts are in [`test/runner-host/`](../test/runner-host/); this page is how
-to set one up and how to move jobs onto it.
+The macOS jobs of [`scenarios.yml`](../.github/workflows/scenarios.yml) and `Runtime on
+macOS` in [`ci.yml`](../.github/workflows/ci.yml) can run on Macs we own instead of GitHub's
+runners. Each Mac boots **a fresh VM for every job** and deletes it afterwards. The scripts
+are in [`test/runner-host/`](../test/runner-host/); this page is how to set one up and how
+to move jobs onto it.
 
 ## How a job gets there
 
@@ -17,9 +18,14 @@ The repository variable `MACOS_SCENARIO_RUNNERS` decides where the `scenario` jo
 
 A dispatch's `runners` input overrides the variable for that run: `hosted`, `self-hosted`
 for every scenario the dispatch names, or `split`. **Deleting the variable is the way back.**
-A misspelt value turns the job red rather than silently staying on GitHub. The runners never
-carry GitHub's own `macos-<n>`, so a job asking for a GitHub-hosted Mac cannot land on one
-of ours.
+A misspelt value turns the scenario jobs red rather than silently staying on GitHub. The
+runners never carry GitHub's own `macos-<n>`, so a job asking for a GitHub-hosted Mac cannot
+land on one of ours.
+
+`Runtime on macOS` follows the same variable: our Macs under `self-hosted`, GitHub's
+otherwise, including under `split`. On our Macs its cost bands are measured on a lighter
+image than GitHub's. `tools/check_workflows.py` fails any macOS job whose `runs-on` does not
+read the variable.
 
 **The workflow sends a fork's pull request to GitHub's runners, but cannot enforce it.** A
 pull request runs its own copy of the workflow, and a fork can edit that copy to ask for

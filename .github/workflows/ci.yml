@@ -134,9 +134,16 @@ jobs:
     needs: scope
     if: needs.scope.outputs.runtime == 'true'
     name: Runtime on macOS
-    # Pinned deliberately: GitHub reissues these images, and a new image adding
-    # software is drift the baseline should catch rather than silently absorb.
-    runs-on: macos-15
+    # GITHUB'S macos-15, OR THE LAB'S under MACOS_SCENARIO_RUNNERS=self-hosted. `split` and
+    # unset keep this job on GitHub's, and so does a fork's pull request, which the approval
+    # rule enforces (docs/macos-runners.md). tools/check_workflows.py holds every macOS job
+    # to this shape. Pinned either way: a reissued image adding software is drift the
+    # baseline should catch rather than silently absorb.
+    runs-on: >-
+      ${{ vars.MACOS_SCENARIO_RUNNERS == 'self-hosted'
+          && !github.event.pull_request.head.repo.fork
+          && fromJSON('["self-hosted","arthur-macos-15"]')
+          || 'macos-15' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -210,12 +217,15 @@ jobs:
 
       # THE COST BANDS. Every query declares a band and osquery/tools/measure.py holds it to the
       # band, floor of three runs -- after the two cold timings above, so those stay the
-      # first osqueryi calls after install. The runner ships Xcode, Homebrew, four
+      # first osqueryi calls after install. GitHub's runner ships Xcode, Homebrew, four
       # browsers, Node and Python, so it is a loaded machine rather than an empty one. An
       # empty baseline is not a valid baseline: it is the state that hid the docker stall.
+      # THE LAB'S IMAGE IS LIGHTER: Cirrus Labs' base image plus Homebrew python3
+      # (test/runner-host/bake.sh), with no Xcode and no browsers. The lines below say
+      # which machine a run measured.
       - name: Record the baseline machine
         run: |
-          echo "runner: $(sw_vers -productVersion) $(uname -m)"
+          echo "runner: $RUNNER_NAME ($RUNNER_ENVIRONMENT), $(sw_vers -productVersion) $(uname -m)"
           echo "apps:   $(ls -d /Applications/*.app 2>/dev/null | wc -l | tr -d ' ')"
           echo "brew:   $(brew list --formula 2>/dev/null | wc -l | tr -d ' ') formulae"
       # ONE PASS, TWO GATES: the band check here and the parseable-JSON check below read
@@ -224,7 +234,7 @@ jobs:
         run: sudo -n python3 osquery/tools/measure.py --check --json > /tmp/perf.json
       # A daemon that is installed but not answering is the worst case for any query that
       # touches one, and it is invisible on a machine where the daemon is simply absent.
-      # The hosted runner has no Docker, so this asserts the absent case only; the stopped
+      # Neither runner's image has Docker, so this asserts the absent case only; the stopped
       # and mid-startup cases are osquery/test/docker_states.sh's, at the foot of this job.
       - name: Confirm no query blocks on an absent dependency
         run: |
@@ -274,7 +284,7 @@ jobs:
           if lost:
               sys.exit(f"::error::--deep lost {len(lost)} base rows, first {lost[:3]}. "
                        "The base inventory must survive a failed container scan.")
-          # No Docker on a hosted runner, so the scan cannot succeed -- and a missing
+          # No Docker on either runner's image, so the scan cannot succeed -- and a missing
           # marker would mean a wedged daemon reports as a Mac with no containers.
           if not markers:
               sys.exit("::error::--deep found no Docker and said nothing about it. "
@@ -316,7 +326,7 @@ jobs:
           for name, r in scans.items():
               if not str(r["ver"]).isdigit() or int(r["ver"]) <= 0:
                   sys.exit(f"::error::branch {name} has no usable timestamp: {r['ver']!r}")
-          # A hosted runner has no Docker, so containers must report that rather than 'ok'.
+          # Neither runner's image has Docker, so containers must report that rather than 'ok'.
           if scans["containers"]["extra"] == "ok":
               sys.exit("::error::containers reported ok on a runner with no Docker")
           rows = json.load(open("/tmp/read.json"))
@@ -508,7 +518,7 @@ jobs:
         run: sudo -n python3 osquery/tools/check_pack.py
 
       # Every daemon state, against a fake socket. No Docker needed, which is the point:
-      # the hosted runner has none, and the states that break things cannot be produced
+      # neither runner has Docker, and the states that break things cannot be produced
       # on demand from a real install anyway.
       - name: Container query against every Docker state
         run: sudo -n osquery/test/docker_states.sh

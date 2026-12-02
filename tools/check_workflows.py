@@ -562,6 +562,29 @@ for path in sorted(root.glob("*.y*ml")):
             failed = True
 
 
+# EVERY macOS JOB FOLLOWS MACOS_SCENARIO_RUNNERS (docs/macos-runners.md). A job that names
+# GitHub's label alone stays on GitHub's runners when the variable says `self-hosted`, and
+# nothing goes red: `Runtime on macOS` sat on macos-15 that way after every scenario moved.
+# The fork guard routes a fork's pull request to GitHub's runners.
+_ROUTE = ("vars.MACOS_SCENARIO_RUNNERS == 'self-hosted'",
+          "!github.event.pull_request.head.repo.fork", '"self-hosted","arthur-')
+for path in sorted(root.glob("*.y*ml")):
+    try:
+        doc = yaml.safe_load(path.read_text())
+    except yaml.YAMLError:
+        continue  # already reported at the top of this file
+    for name, spec in sorted((doc.get("jobs") or {}).items()):
+        if runner_platform(spec) != "darwin":
+            continue
+        runs_on = " ".join(str(spec.get("runs-on", "")).split())
+        missing = [r for r in _ROUTE if r not in runs_on]
+        if missing:
+            print(f"FAIL: {path.name} job {name!r} runs on macOS and its `runs-on` lacks "
+                  f"{missing}. It would stay on GitHub's runners under "
+                  f"MACOS_SCENARIO_RUNNERS=self-hosted.")
+            failed = True
+
+
 if not failed:
     print(f"workflows: ok, {len(list(root.glob('*.y*ml')))} parse and declare jobs, "
           f"every referenced path exists, {len(_matrix)} scenarios across "
