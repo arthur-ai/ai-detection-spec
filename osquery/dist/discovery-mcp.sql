@@ -36,7 +36,7 @@ m AS MATERIALIZED (
                                    ELSE s.approval_state END,
                      'complete', s.scan_complete) AS extra,
          CASE WHEN s.scan_complete = 1 OR d.words IS NOT NULL THEN ''
-              WHEN u.uid IS NULL OR u.uid = 0 OR u.uid >= 1000
+              WHEN u.uid IS NULL OR u.uid = 0 OR u.uid >= p.first_uid
                    OR u.directory LIKE '/home/%' OR u.directory LIKE '/Users/%'
                    THEN 'incomplete'
               ELSE '' END AS perms
@@ -44,11 +44,18 @@ m AS MATERIALIZED (
     LEFT JOIN users u ON CAST(u.uid AS TEXT) = s.user_id
     LEFT JOIN descriptive d
            ON s.server_name = '' AND substr(s.warning, 1, length(d.words)) = d.words
+    CROSS JOIN person p
+),
+-- One row, joined rather than selected inline, and defined after `m`, which reads it: test/lint.sh
+-- reads `m`'s columns from the first SELECT to the first FROM. SQLite resolves a CTE named
+-- later in the same WITH.
+person(first_uid) AS (
+  SELECT COALESCE((SELECT 1000 FROM os_version WHERE platform != 'darwin'), 501)
 ),
 homeless AS (
-  SELECT u.uid FROM users u
-   WHERE (u.uid = 0 OR u.uid >= 1000 OR u.directory LIKE '/home/%'
-          OR u.directory LIKE '/Users/%')
+  SELECT u.uid FROM users u CROSS JOIN person p
+   WHERE (u.uid = 0 OR u.uid >= p.first_uid
+          OR u.directory LIKE '/home/%' OR u.directory LIKE '/Users/%')
      AND u.shell NOT LIKE '%/nologin' AND u.shell NOT LIKE '%/false'
      AND (u.directory = ''
           OR NOT EXISTS (SELECT 1 FROM file h

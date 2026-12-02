@@ -7,7 +7,8 @@
 No CI job loads the Mac Admins extension except the two MCP scenario runs, so the artifact
 cannot run here as shipped. This replaces its one `FROM mcp_servers s` with a table of the
 same columns holding rows shaped as v1.5.5 writes them, its `users` with the accounts
-below, and its one `FROM file f` with the directories a case needs. It then asserts the
+below, its `os_version` with the platform a case names, and its `file` with the
+directories a case needs. It then asserts the
 marker each case must produce in core osqueryi.
 Each replacement must happen exactly once, so a query that changes shape fails here rather
 than testing something else. The real table runs where a scenario installs the extension.
@@ -73,16 +74,19 @@ def homes(paths):
                                     for p in paths) + ")"
 
 
-def substitute(sql, rows, dirs, existing=EXISTING, files=(), users=()):
-    """`existing` are directories, `files` regular files, and `users` accounts beside USERS,
-    as (uid, directory, shell)."""
+def substitute(sql, rows, dirs, existing=EXISTING, files=(), users=(), platform="ubuntu"):
+    """`existing` are directories, `files` regular files, `users` accounts beside USERS, as
+    (uid, directory, shell), and `platform` os_version's answer, None for no row."""
     accounts = "(" + " UNION ALL ".join(
         f"SELECT {uid} AS uid, {q(d)} AS directory, {q(s)} AS shell"
         for uid, d, s in USERS + tuple(users)) + ")"
     exist = "(" + " UNION ALL ".join(
         [f"SELECT {q(p)} AS path, 'directory' AS type" for p in existing]
         + [f"SELECT {q(p)} AS path, 'regular' AS type" for p in files]) + ")"
+    os = (f"(SELECT {q(platform)} AS platform)" if platform is not None
+          else "(SELECT '' AS platform WHERE 0)")
     for old, new in (("FROM mcp_servers s", f"FROM {table(rows)} s"),
+                     ("FROM os_version", f"FROM {os}"),
                      ("JOIN users u", f"JOIN {accounts} u"),
                      ("FROM users u", f"FROM {accounts} u"),
                      ("FROM users)", f"FROM {accounts})"),
@@ -122,6 +126,11 @@ def main():
               "scan_complete": 1}
     nobody = {"user": "", "user_id": "", "source_path": "/Users" if sys.platform == "darwin"
               else "/home"}
+    # A uid from 501 to 999 with its home outside the home roots: a Mac person whose home
+    # was moved to another volume, or a Linux system account.
+    vol = {"user": "vol", "user_id": "502", "source_path": "/Volumes/ext/vol"}
+    on_volume = {"users": ((502, "/Volumes/ext/vol", "/bin/zsh"),),
+                 "existing": EXISTING + ("/Volumes/ext/vol",)}
 
     cases = [
         ("every row complete", [server], [], "ok"),
@@ -173,6 +182,21 @@ def main():
          [server, {**dana, "warning": "this account's home directory could not be opened, so "
                                       "none of its configuration is listed [reason=denied]"}],
          [], "unhealthy:incomplete"),
+        ("a loss for a Mac person whose home is on another volume, at macOS's uid 502",
+         [server, {**vol, "warning": "this account's home directory could not be opened, so "
+                                     "none of its configuration is listed [reason=denied]"}],
+         [], "unhealthy:incomplete", {**on_volume, "platform": "darwin"}),
+        ("the same loss at uid 502 on Linux, where that uid is a system account's",
+         [server, {**vol, "warning": "this account's home directory could not be opened, so "
+                                     "none of its configuration is listed [reason=denied]"}],
+         [], "ok", on_volume),
+        ("os_version answers nothing: the Mac bound, which counts more",
+         [server, {**vol, "warning": "this account's home directory could not be opened, so "
+                                     "none of its configuration is listed [reason=denied]"}],
+         [], "unhealthy:incomplete", {**on_volume, "platform": None}),
+        ("a Mac person whose home is on a volume that is not mounted",
+         [server], [], "unhealthy:incomplete",
+         {"users": on_volume["users"], "platform": "darwin"}),
         ("a loss for root, wherever its home is",
          [server, {**root, "warning": "this account's home directory could not be opened, so "
                                       "none of its configuration is listed [reason=denied]"}],

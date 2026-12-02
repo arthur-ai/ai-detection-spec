@@ -1,6 +1,6 @@
 -- name: mcp
 -- description: MCP servers each user's AI clients are configured to use, from the Mac Admins osquery extension
--- tables: mcp_servers, users, file
+-- tables: mcp_servers, users, file, os_version
 -- min-osquery: 5.10.0
 -- cost: extension
 -- platform: posix
@@ -59,11 +59,13 @@
 --     reads incomplete until the account is removed too.
 --   - EVERY PERSON'S ACCOUNT, AND root. Not every account: Debian's `sync` logs in with
 --     /bin for a home, a symlink the extension refuses to follow, and counting it marked
---     every Debian host incomplete. So a service account, uid 1 to 999 with its home outside
---     /home and /Users, does not count. Any account at uid 1000 or above counts wherever
---     its home is, because bounding on the home alone read a person's loss under /srv/users,
---     or Fedora Silverblue's /var/home, as `ok`. The extension never inspects an account
---     that cannot log in, so `nobody` produces no row to count.
+--     every Debian host incomplete. So `person` holds the first uid the OS gives a person,
+--     501 on macOS and 1000 on Linux (login.defs' UID_MIN), and an account at or above it
+--     counts wherever its home is: bounding on the home read a person's loss under
+--     /srv/users, Fedora Silverblue's /var/home or a Mac's external volume as `ok`. Below
+--     it, a service account with its home outside /home and /Users does not count. When
+--     `os_version` answers nothing, the bound is 501, which counts more, not less. The
+--     extension never inspects an account that cannot log in, so `nobody` produces no row.
 --   - AND A ROW NAMING NO ACCOUNT. When the extension cannot list accounts it returns one
 --     diagnostic row with an empty `user_id` (tables/mcp_servers/discover.go). That row
 --     joins to no account, and bounding on the account's home alone read it as `ok`: no rows
@@ -105,7 +107,7 @@ m AS MATERIALIZED (
                                    ELSE s.approval_state END,
                      'complete', s.scan_complete) AS extra,
          CASE WHEN s.scan_complete = 1 OR d.words IS NOT NULL THEN ''
-              WHEN u.uid IS NULL OR u.uid = 0 OR u.uid >= 1000
+              WHEN u.uid IS NULL OR u.uid = 0 OR u.uid >= p.first_uid
                    OR u.directory LIKE '/home/%' OR u.directory LIKE '/Users/%'
                    THEN 'incomplete'
               ELSE '' END AS perms
@@ -113,11 +115,18 @@ m AS MATERIALIZED (
     LEFT JOIN users u ON CAST(u.uid AS TEXT) = s.user_id
     LEFT JOIN descriptive d
            ON s.server_name = '' AND substr(s.warning, 1, length(d.words)) = d.words
+    CROSS JOIN person p
+),
+-- One row, joined rather than selected inline, and defined after `m`, which reads it: test/lint.sh
+-- reads `m`'s columns from the first SELECT to the first FROM. SQLite resolves a CTE named
+-- later in the same WITH.
+person(first_uid) AS (
+  SELECT COALESCE((SELECT 1000 FROM os_version WHERE platform != 'darwin'), 501)
 ),
 homeless AS (
-  SELECT u.uid FROM users u
-   WHERE (u.uid = 0 OR u.uid >= 1000 OR u.directory LIKE '/home/%'
-          OR u.directory LIKE '/Users/%')
+  SELECT u.uid FROM users u CROSS JOIN person p
+   WHERE (u.uid = 0 OR u.uid >= p.first_uid
+          OR u.directory LIKE '/home/%' OR u.directory LIKE '/Users/%')
      AND u.shell NOT LIKE '%/nologin' AND u.shell NOT LIKE '%/false'
      AND (u.directory = ''
           OR NOT EXISTS (SELECT 1 FROM file h
