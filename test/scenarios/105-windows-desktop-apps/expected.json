@@ -1,5 +1,5 @@
 {
-  "description": "Claude Desktop by its MSIX family name, Cursor and Windsurf by their Uninstall keys, and Cursor running.",
+  "description": "Claude Desktop by its MSIX family name, Grok Build (formerly Cursor) and Windsurf by their Uninstall keys, and Grok Build running.",
   "platform": "windows",
   "counts": {
     "ext": ">=0",
@@ -27,11 +27,11 @@
   },
   "require_rows": [
     {"kind": "msix", "id": "Claude_", "extra": "Anthropic"},
-    {"kind": "uninstall", "id": "_is1", "extra": "Cursor"},
+    {"kind": "uninstall", "id": "_is1", "extra": "Grok Build"},
     {"kind": "uninstall", "id": "_is1", "extra": "Devin"},
     {"kind": "proc", "id": "\\AppData\\Local\\Programs\\cursor\\"}
   ],
-  "why": "The two Windows-only routes against real installs, beside a portable one. Claude Desktop's identity is its package family name, not its display name; Cursor's and Windsurf's are the Uninstall keys their installers choose, and the DisplayName in `extra` is what tells a reader which is which. `forbid` keeps Claude Desktop's rows from being read as Claude Code or the Claude extension, and the editors' rows from being read as an editor extension.",
+  "why": "The two Windows-only routes against real installs, beside a portable one. Claude Desktop's identity is its package family name, not its display name; Grok Build's and Windsurf's are the Uninstall keys their installers choose, and the DisplayName in `extra` is what tells a reader which is which. Grok Build's installer wrote \"Cursor (User)\" until the rename and \"Grok Build (User)\" from 3.32.25 (probe run 46948893256), under the same key. `forbid` keeps Claude Desktop's rows from being read as Claude Code or the Claude extension, and the editors' rows from being read as an editor extension.",
   "known_gaps": [
     "Each per-user install is read while its user is signed in: HKEY_USERS holds loaded hives only, so the same install by a user who is signed out leaves no Uninstall or MSIX row (docs/blind-spots.yaml).",
     "Windsurf is not launched, so its liveness is unproven.",
