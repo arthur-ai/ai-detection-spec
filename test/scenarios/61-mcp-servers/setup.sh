@@ -1,7 +1,7 @@
 #!/bin/zsh
 # MCP servers a real Claude Code is configured with, read by osquery/bin/discover --mcp
 # through the Mac Admins osquery extension (SPEC.md 5.3), on the platform the Jamf pilot
-# runs on. 123-linux-mcp-servers is its Linux twin and says why each server is there.
+# runs on. 128-linux-mcp-servers is its Linux twin and says why each server is there.
 # `claude mcp add` needs no login.
 #
 # EACH SERVER CARRIES A PLANTED SECRET, and expected.json's must_not_contain holds the
