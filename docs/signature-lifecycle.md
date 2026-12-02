@@ -139,19 +139,22 @@ record to paste under the agent:
 ```yaml
 superseded:
   - {route: bundle_ids, value: com.example.old, last_version: 1.4.2,
-     last_proved: 2026-09-14, by: 57-example-era, run: 34840592589}
+     last_proved: '2026-09-14', by: 57-example-era, run: '34840592589'}
 ```
+
+The block is YAML-dumped, so a cask version's comma (`3.32.10,0d3b96e4`) stays inside its
+quotes.
 
 | field | what it is |
 |---|---|
 | `route`, `value` | the key. One agent may carry several records, on different routes, beside current values on the same lists |
 | `last_version` | the agent version the row carried the last time a run produced it |
-| `last_proved` | that run's date, stored because rendering it from the run id would need the network, and lint runs offline |
+| `last_proved` | that run's date, which `--supersede` reads with `gh run view` and prints as `?` when it cannot; stored because lint runs offline |
 | `by`, `run` | the scenario and the CI run that **last produced** it, copied from the archived observation, not the run that noticed it was gone |
 
 - **Deliberate, never automatic.** For a week, a vendor pulling a download and a rename are the
-  same absence. Every observation carries its run and date, so "absent across N runs over M
-  days" is computable from the tree; nothing computes it yet.
+  same absence. Every observation carries its run, so "absent across N runs" is computable
+  from the tree, and "over M days" from each run's date on GitHub; nothing computes either yet.
 - **The value stays on its route.** The matcher's index is built from the route lists, so
   leaving it there keeps it matching with no matcher change. `tools/validate_catalog.py` refuses
   a superseded value taken off its route.

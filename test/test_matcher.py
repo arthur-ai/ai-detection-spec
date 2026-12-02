@@ -1184,7 +1184,7 @@ check("...and archives none of it", not _after.get("archived"), f"got {_after.ge
 #
 # This is the transition, and it only ever runs on a real vendor rename, which may be
 # months away. Driven synthetically so it is not first exercised on the day it matters.
-def _supersede_run(committed):
+def _supersede_run(committed, run_date="2026-11-30"):
     tmp = pathlib.Path(_tf2.mkdtemp())
     try:
         scen = tmp / "scenarios" / "zz-fixture"
@@ -1193,6 +1193,8 @@ def _supersede_run(committed):
         art = tmp / "art.json"
         art.write_text(json.dumps(_pypi_only))
         old_root, _st.SCENARIOS = _st.SCENARIOS, tmp / "scenarios"
+        # The run's date comes from GitHub; a fixture's run 111 has none to give.
+        old_date, _st._run_date = _st._run_date, lambda run: run_date
         out = _io.StringIO()
         try:
             with _ctx.redirect_stdout(out):
@@ -1200,6 +1202,7 @@ def _supersede_run(committed):
                            run_id="222", supersede=True)
         finally:
             _st.SCENARIOS = old_root
+            _st._run_date = old_date
         return out.getvalue(), json.loads((scen / "observed.json").read_text())
     finally:
         _sh.rmtree(tmp, ignore_errors=True)
@@ -1207,8 +1210,9 @@ def _supersede_run(committed):
 
 _one_key = _observed(("aider", "pypi", "aider-chat", "aarch64"),
                      ("aider", "state_dirs", "~/.aider", "aarch64"))
+# A cask's version shape: the comma is what split the first real supersede's record.
 for _r in _one_key["identifiers"]:
-    _r["run"], _r["agent_version"] = "111", "0.90"
+    _r["run"], _r["agent_version"] = "111", "0.90,4f1c2a"
 _sup_out, _sup_after = _supersede_run(_one_key)
 _sup_live = {r["value"] for r in _sup_after.get("identifiers", [])}
 _sup_arch = {r["value"] for r in _sup_after.get("archived", [])}
@@ -1222,10 +1226,23 @@ check("...while what the run DID prove stays live", _sup_live == {"aider-chat"},
 check("the archived record keeps the run that proved it",
       all(r.get("run") == "111" for r in _sup_after.get("archived", [])),
       "validate_catalog cross-checks the catalog record against exactly this field")
-check("it prints the catalog block, with the value and its last version",
-      "superseded:" in _sup_out and "value: ~/.aider" in _sup_out
-      and "last_version: 0.90" in _sup_out,
-      _sup_out.strip()[-200:])
+# PARSED, NOT GREPPED: the block is pasted into YAML. A substring check passed while the
+# printed record parsed to `last_version: 3.32.10` plus a stray key.
+def _pasted(out):
+    blk = _yaml3.safe_load("\n".join(l for l in out.splitlines()
+                                     if l.startswith(("  superseded:", "    - "))))
+    return (blk or {}).get("superseded", [{}])[0]
+
+
+_sup_rec = _pasted(_sup_out)
+check("it prints a catalog block that parses back to the archived record and its run's date",
+      _sup_rec == {"route": "state_dirs", "value": "~/.aider", "last_version": "0.90,4f1c2a",
+                   "last_proved": "2026-11-30", "by": "zz-fixture", "run": "111"},
+      f"got {_sup_rec}")
+_nodate_out, _ = _supersede_run(_one_key, run_date=None)
+check("...and a run whose date cannot be read prints `?` and warns, never today's date",
+      _pasted(_nodate_out).get("last_proved") == "?" and "WARNING" in _nodate_out,
+      _nodate_out.strip()[-200:])
 check("...and says the value stays on its route",
       "never moves it" in _sup_out,
       "supersession marks a value; moving it off its route would stop it matching")
