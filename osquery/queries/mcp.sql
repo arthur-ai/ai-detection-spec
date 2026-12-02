@@ -52,8 +52,10 @@
 --     offline network home lands in it too, and the extension cannot tell offline from
 --     absent. So the row does not count, and `homeless` below checks each declared home
 --     itself, for the accounts the next bullet counts that can log in (a shell other than
---     nologin or false). One whose home does not exist makes the marker
---     `unhealthy:incomplete`. The trade-off: an account kept after its home was deleted
+--     nologin or false). One whose home is undeclared, missing, or not a directory makes
+--     the marker `unhealthy:incomplete`: the extension skips all three. `file` reports a
+--     symlinked directory as a directory, so a symlinked home passes here, and the
+--     extension's own row for it counts above. The trade-off: an account kept after its home was deleted
 --     reads incomplete until the account is removed too.
 --   - EVERY PERSON'S ACCOUNT, AND root. Not every account: Debian's `sync` logs in with
 --     /bin for a home, a symlink the extension refuses to follow, and counting it marked
@@ -116,8 +118,10 @@ homeless AS (
   SELECT u.uid FROM users u
    WHERE (u.uid = 0 OR u.uid >= 1000 OR u.directory LIKE '/home/%'
           OR u.directory LIKE '/Users/%')
-     AND u.shell NOT LIKE '%/nologin' AND u.shell NOT LIKE '%/false' AND u.directory != ''
-     AND NOT EXISTS (SELECT 1 FROM file h WHERE h.path = u.directory)
+     AND u.shell NOT LIKE '%/nologin' AND u.shell NOT LIKE '%/false'
+     AND (u.directory = ''
+          OR NOT EXISTS (SELECT 1 FROM file h
+                          WHERE h.path = u.directory AND h.type = 'directory'))
 ),
 unread AS (
   SELECT f.path FROM file f

@@ -59,13 +59,10 @@ def table(rows):
 # outside the home roots as Debian's `sync` is, macOS's `_mbsetupuser`, whose home does not
 # exist, a person under /Users, a person whose home is outside the home roots, and `nobody`,
 # who cannot log in.
-USERS = ("(SELECT 0 AS uid, '/var/root' AS directory, '/bin/sh' AS shell"
-         " UNION ALL SELECT 4, '/bin', '/bin/sync'"
-         " UNION ALL SELECT 248, '/var/setup', '/bin/bash'"
-         " UNION ALL SELECT 501, '/Users/me', '/bin/zsh'"
-         " UNION ALL SELECT 1001, '/srv/users/dana', '/bin/bash'"
-         " UNION ALL SELECT 65534, '/nonexistent', '/usr/sbin/nologin')")
-# The declared homes that exist, unless a case says otherwise.
+USERS = ((0, "/var/root", "/bin/sh"), (4, "/bin", "/bin/sync"),
+         (248, "/var/setup", "/bin/bash"), (501, "/Users/me", "/bin/zsh"),
+         (1001, "/srv/users/dana", "/bin/bash"), (65534, "/nonexistent", "/usr/sbin/nologin"))
+# The declared homes that exist as directories, unless a case says otherwise.
 EXISTING = ("/var/root", "/bin", "/Users/me", "/srv/users/dana")
 
 
@@ -76,12 +73,19 @@ def homes(paths):
                                     for p in paths) + ")"
 
 
-def substitute(sql, rows, dirs, existing=EXISTING):
-    exist = "(" + " UNION ALL ".join(f"SELECT {q(p)} AS path" for p in existing) + ")"
+def substitute(sql, rows, dirs, existing=EXISTING, files=(), users=()):
+    """`existing` are directories, `files` regular files, and `users` accounts beside USERS,
+    as (uid, directory, shell)."""
+    accounts = "(" + " UNION ALL ".join(
+        f"SELECT {uid} AS uid, {q(d)} AS directory, {q(s)} AS shell"
+        for uid, d, s in USERS + tuple(users)) + ")"
+    exist = "(" + " UNION ALL ".join(
+        [f"SELECT {q(p)} AS path, 'directory' AS type" for p in existing]
+        + [f"SELECT {q(p)} AS path, 'regular' AS type" for p in files]) + ")"
     for old, new in (("FROM mcp_servers s", f"FROM {table(rows)} s"),
-                     ("JOIN users u", f"JOIN {USERS} u"),
-                     ("FROM users u", f"FROM {USERS} u"),
-                     ("FROM users)", f"FROM {USERS})"),
+                     ("JOIN users u", f"JOIN {accounts} u"),
+                     ("FROM users u", f"FROM {accounts} u"),
+                     ("FROM users)", f"FROM {accounts})"),
                      ("FROM file h", f"FROM {exist} h"),
                      ("FROM file f", f"FROM {homes(dirs)} f")):
         if sql.count(old) != 1:
@@ -148,7 +152,14 @@ def main():
          [server, {**nobody, "warning": "accounts with no usable home directory were not "
                                         "inspected; query a specific user to see which "
                                         "[count=2]"}], [], "unhealthy:incomplete",
-         ("/var/root", "/bin", "/Users/me")),
+         {"existing": ("/var/root", "/bin", "/Users/me")}),
+        ("a person whose home is a file, not a directory",
+         [server], [], "unhealthy:incomplete",
+         {"existing": ("/var/root", "/bin", "/Users/me"), "files": ("/srv/users/dana",)}),
+        ("a person who declares no home at all",
+         [server], [], "unhealthy:incomplete", {"users": ((1002, "", "/bin/bash"),)}),
+        ("a service account who declares no home is not a person",
+         [server], [], "ok", {"users": ((300, "", "/bin/bash"),)}),
         ("login accounts with no home to read, as macOS's _mbsetupuser, in one row naming "
          "no account",
          [server, {**nobody, "warning": "accounts with no usable home directory were not "
@@ -177,8 +188,8 @@ def main():
         ("/home/linuxbrew, Homebrew's prefix, is not a home", [server], ["/home/linuxbrew/"], "ok"),
     ]
     print("\nthe marker, case by case")
-    for label, rows, dirs, want, *existing in cases:
-        out = run(osqi, substitute(sql, rows, dirs, *existing))
+    for label, rows, dirs, want, *more in cases:
+        out = run(osqi, substitute(sql, rows, dirs, **(more[0] if more else {})))
         got = [r["extra"] for r in out if r["kind"] == "scan" and r["id"] == "mcp"]
         check(f"{label}: {want}", got == [want], f"got {got}")
 

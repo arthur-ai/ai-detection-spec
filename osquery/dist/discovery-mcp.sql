@@ -49,8 +49,10 @@ homeless AS (
   SELECT u.uid FROM users u
    WHERE (u.uid = 0 OR u.uid >= 1000 OR u.directory LIKE '/home/%'
           OR u.directory LIKE '/Users/%')
-     AND u.shell NOT LIKE '%/nologin' AND u.shell NOT LIKE '%/false' AND u.directory != ''
-     AND NOT EXISTS (SELECT 1 FROM file h WHERE h.path = u.directory)
+     AND u.shell NOT LIKE '%/nologin' AND u.shell NOT LIKE '%/false'
+     AND (u.directory = ''
+          OR NOT EXISTS (SELECT 1 FROM file h
+                          WHERE h.path = u.directory AND h.type = 'directory'))
 ),
 unread AS (
   SELECT f.path FROM file f
