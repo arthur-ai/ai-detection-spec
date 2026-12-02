@@ -107,7 +107,9 @@ Every `--mcp` run emits a `kind=scan` row with `id=mcp`:
 or parse, a project list it could not read, a project in cloud storage, an account it ran out
 of time for, and an account list it could not get at all. It also covers a directory under
 `/home` that no local account owns, because the extension reads local accounts only, so an
-LDAP, SSSD or AD user's home is never scanned. A recorded project outside the user's home is
+LDAP, SSSD or AD user's home is never scanned. And it covers a person's declared home that
+does not exist, which is how an offline network home looks to the extension, so an account
+kept after its home was deleted reads incomplete too. A recorded project outside the user's home is
 not a loss: the extension does not look there by design. `osquery/queries/mcp.sql` has the
 rule, and `osquery/test/test_mcp_sql.py` holds each case.
 

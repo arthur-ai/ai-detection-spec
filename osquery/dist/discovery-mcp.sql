@@ -45,6 +45,13 @@ m AS MATERIALIZED (
     LEFT JOIN descriptive d
            ON s.server_name = '' AND substr(s.warning, 1, length(d.words)) = d.words
 ),
+homeless AS (
+  SELECT u.uid FROM users u
+   WHERE (u.uid = 0 OR u.uid >= 1000 OR u.directory LIKE '/home/%'
+          OR u.directory LIKE '/Users/%')
+     AND u.shell NOT LIKE '%/nologin' AND u.shell NOT LIKE '%/false' AND u.directory != ''
+     AND NOT EXISTS (SELECT 1 FROM file h WHERE h.path = u.directory)
+),
 unread AS (
   SELECT f.path FROM file f
    WHERE f.path LIKE '/home/%' AND f.type = 'directory'
@@ -58,4 +65,5 @@ UNION ALL
 SELECT 'scan', 'mcp', CAST(strftime('%s','now') AS TEXT), '',
        CASE WHEN c.n > 0 THEN 'unhealthy:incomplete' ELSE 'ok' END, ''
   FROM (SELECT (SELECT count(*) FROM m WHERE perms != '')
+             + (SELECT count(*) FROM homeless)
              + (SELECT count(*) FROM unread) AS n) c;

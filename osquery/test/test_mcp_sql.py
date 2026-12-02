@@ -56,10 +56,17 @@ def table(rows):
 
 
 # The accounts every case joins to, in place of this machine's: root, a service account
-# outside the home roots as Debian's `sync` is, a person under /Users, and a person whose
-# home is outside the home roots.
-USERS = ("(SELECT 0 AS uid, '/var/root' AS directory UNION ALL SELECT 4, '/bin'"
-         " UNION ALL SELECT 501, '/Users/me' UNION ALL SELECT 1001, '/srv/users/dana')")
+# outside the home roots as Debian's `sync` is, macOS's `_mbsetupuser`, whose home does not
+# exist, a person under /Users, a person whose home is outside the home roots, and `nobody`,
+# who cannot log in.
+USERS = ("(SELECT 0 AS uid, '/var/root' AS directory, '/bin/sh' AS shell"
+         " UNION ALL SELECT 4, '/bin', '/bin/sync'"
+         " UNION ALL SELECT 248, '/var/setup', '/bin/bash'"
+         " UNION ALL SELECT 501, '/Users/me', '/bin/zsh'"
+         " UNION ALL SELECT 1001, '/srv/users/dana', '/bin/bash'"
+         " UNION ALL SELECT 65534, '/nonexistent', '/usr/sbin/nologin')")
+# The declared homes that exist, unless a case says otherwise.
+EXISTING = ("/var/root", "/bin", "/Users/me", "/srv/users/dana")
 
 
 def homes(paths):
@@ -69,10 +76,13 @@ def homes(paths):
                                     for p in paths) + ")"
 
 
-def substitute(sql, rows, dirs):
+def substitute(sql, rows, dirs, existing=EXISTING):
+    exist = "(" + " UNION ALL ".join(f"SELECT {q(p)} AS path" for p in existing) + ")"
     for old, new in (("FROM mcp_servers s", f"FROM {table(rows)} s"),
                      ("JOIN users u", f"JOIN {USERS} u"),
+                     ("FROM users u", f"FROM {USERS} u"),
                      ("FROM users)", f"FROM {USERS})"),
+                     ("FROM file h", f"FROM {exist} h"),
                      ("FROM file f", f"FROM {homes(dirs)} f")):
         if sql.count(old) != 1:
             raise SystemExit(f"FAIL: {ARTIFACT.name} has {sql.count(old)} of {old!r}, and "
@@ -134,7 +144,13 @@ def main():
                               "exists and could not be used, so the approval state of the "
                               "servers it governs is reported as unknown rather than guessed "
                               "[reason=denied; key=settings_json]"}], [], "ok"),
-        ("login accounts with no home to read, counted in one row naming no account",
+        ("a person's home that does not exist, as an offline network home",
+         [server, {**nobody, "warning": "accounts with no usable home directory were not "
+                                        "inspected; query a specific user to see which "
+                                        "[count=2]"}], [], "unhealthy:incomplete",
+         ("/var/root", "/bin", "/Users/me")),
+        ("login accounts with no home to read, as macOS's _mbsetupuser, in one row naming "
+         "no account",
          [server, {**nobody, "warning": "accounts with no usable home directory were not "
                                         "inspected; query a specific user to see which "
                                         "[count=1]"}], [], "ok"),
@@ -161,8 +177,8 @@ def main():
         ("/home/linuxbrew, Homebrew's prefix, is not a home", [server], ["/home/linuxbrew/"], "ok"),
     ]
     print("\nthe marker, case by case")
-    for label, rows, dirs, want in cases:
-        out = run(osqi, substitute(sql, rows, dirs))
+    for label, rows, dirs, want, *existing in cases:
+        out = run(osqi, substitute(sql, rows, dirs, *existing))
         got = [r["extra"] for r in out if r["kind"] == "scan" and r["id"] == "mcp"]
         check(f"{label}: {want}", got == [want], f"got {got}")
 

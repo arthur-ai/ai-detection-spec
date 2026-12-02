@@ -46,9 +46,15 @@
 --     holds the opening words of every code `scope()` classifies as descriptive, copied from
 --     v1.5.5. Any other sentence counts, so the list fails safe: a sentence reworded
 --     upstream reads `unhealthy:incomplete`, never `ok`.
---   - ONE MORE SENTENCE, OUR OWN CALL: the row that counts the login accounts whose home is
---     undeclared or missing. `scope()` calls that a home-level loss, but nothing can be read
---     from a home that is not there, and counting it would mark every such host incomplete.
+--   - ONE MORE SENTENCE, REPLACED BY A CHECK OF OUR OWN: the row that counts the login
+--     accounts whose home is undeclared or missing. It names no account, and stock macOS
+--     always produces it, for `_mbsetupuser`, whose /var/setup does not exist. A person's
+--     offline network home lands in it too, and the extension cannot tell offline from
+--     absent. So the row does not count, and `homeless` below checks each declared home
+--     itself, for the accounts the next bullet counts that can log in (a shell other than
+--     nologin or false). One whose home does not exist makes the marker
+--     `unhealthy:incomplete`. The trade-off: an account kept after its home was deleted
+--     reads incomplete until the account is removed too.
 --   - EVERY PERSON'S ACCOUNT, AND root. Not every account: Debian's `sync` logs in with
 --     /bin for a home, a symlink the extension refuses to follow, and counting it marked
 --     every Debian host incomplete. So a service account, uid 1 to 999 with its home outside
@@ -106,6 +112,13 @@ m AS MATERIALIZED (
     LEFT JOIN descriptive d
            ON s.server_name = '' AND substr(s.warning, 1, length(d.words)) = d.words
 ),
+homeless AS (
+  SELECT u.uid FROM users u
+   WHERE (u.uid = 0 OR u.uid >= 1000 OR u.directory LIKE '/home/%'
+          OR u.directory LIKE '/Users/%')
+     AND u.shell NOT LIKE '%/nologin' AND u.shell NOT LIKE '%/false' AND u.directory != ''
+     AND NOT EXISTS (SELECT 1 FROM file h WHERE h.path = u.directory)
+),
 unread AS (
   SELECT f.path FROM file f
    WHERE f.path LIKE '/home/%' AND f.type = 'directory'
@@ -119,4 +132,5 @@ UNION ALL
 SELECT 'scan', 'mcp', CAST(strftime('%s','now') AS TEXT), '',
        CASE WHEN c.n > 0 THEN 'unhealthy:incomplete' ELSE 'ok' END, ''
   FROM (SELECT (SELECT count(*) FROM m WHERE perms != '')
+             + (SELECT count(*) FROM homeless)
              + (SELECT count(*) FROM unread) AS n) c
