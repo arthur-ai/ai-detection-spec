@@ -19,7 +19,7 @@
       "platform": "darwin",
       "os": "26.7.2",
       "arch": "arm64",
-      "run": "46486334892"
+      "run": "46757754878"
     },
     {
       "agent": "open-webui",
@@ -39,7 +39,7 @@
       "platform": "darwin",
       "os": "26.7.2",
       "arch": "arm64",
-      "run": "46486334892"
+      "run": "46757754878"
     },
     {
       "agent": "open-webui",
@@ -57,7 +57,7 @@
       "platform": "darwin",
       "os": "26.7.2",
       "arch": "arm64",
-      "run": "46486334892"
+      "run": "46757754878"
     },
     {
       "agent": "warp",
@@ -77,7 +77,7 @@
       "platform": "darwin",
       "os": "26.7.2",
       "arch": "arm64",
-      "run": "46486334892"
+      "run": "46757754878"
     },
     {
       "agent": "warp",
@@ -97,7 +97,7 @@
       "platform": "darwin",
       "os": "26.7.2",
       "arch": "arm64",
-      "run": "46486334892"
+      "run": "46757754878"
     }
   ]
 }

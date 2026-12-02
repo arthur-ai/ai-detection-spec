@@ -1,0 +1,1 @@
+{ "min_macos": 13, "why": "The cask `mistral-vibe-app` declares depends_on macos >= :ventura and arm64, read off homebrew-cask on 2026-11-30 (1.6.0). Both runners in the matrix clear it; an Intel host exits 3 from setup.sh." }

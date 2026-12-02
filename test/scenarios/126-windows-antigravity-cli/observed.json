@@ -1,0 +1,24 @@
+{
+  "scenario": "126-windows-antigravity-cli",
+  "identifiers": [
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/AppData/Local/agy/bin/agy.exe",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "uninstall_keys",
+      "value": "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe",
+      "agent_version": "1.5.21",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "46757754878"
+    }
+  ]
+}
