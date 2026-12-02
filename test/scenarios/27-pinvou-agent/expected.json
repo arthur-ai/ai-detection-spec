@@ -1,0 +1,31 @@
+{
+  "description": "Pinvou Agent from its release's universal dmg, on macOS, installed and not run.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=0",
+    "app": ">=1",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "pinvou-agent"
+    ],
+    "forbid": [
+      "codewhale",
+      "codex-cli",
+      "claude-code"
+    ]
+  },
+  "why": "The bundle id is Pinvou Agent's only witness here: the app is not run, so ~/.pinvou3 is not written. codewhale is forbidden because Pinvou's engine is a fork of it, and codex-cli and claude-code because the app bundles both as further engines, so none of the three may be read off what it ships.",
+  "must_contain": [
+    "com.pinvou.pinvou3"
+  ]
+}
