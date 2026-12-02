@@ -50,7 +50,7 @@ Claude Code  [Coding agent]  running
     file    /Users/dana/.claude/
     proc    /Users/dana/.local/share/claude/versions/2.1.314  2.1.314
 
-Cursor  [Coding agent]
+Grok Build  [Coding agent]
     app     com.todesktop.230313mzl4w4u92  3.22.7
             /Applications/Cursor.app
 ```
@@ -60,8 +60,9 @@ Jamf Extension Attribute or a Fleet policy, and running it across a fleet.
 
 ## Why this exists
 
-Anyone taking stock of the AI tools on a fleet runs into the same surprises. Cursor's bundle
-id is `com.todesktop.230313mzl4w4u92`, which you cannot guess from the product's name.
+Anyone taking stock of the AI tools on a fleet runs into the same surprises. Grok Build,
+formerly Cursor, has the bundle id `com.todesktop.230313mzl4w4u92`, which you cannot guess
+from either name.
 ChatGPT's desktop app renamed its bundle id from `com.openai.chat` to `com.openai.codex`, so a
 fleet with old and new builds needs both. A single agent can arrive as a Homebrew cask, an npm
 package or a curl installer, and each leaves a different trace.
@@ -74,7 +75,7 @@ there*. It does not replace osquery, an MDM or an EDR. It tells them what to loo
 
 | Existing | Answers | Cannot answer |
 |---|---|---|
-| osquery, MDM and EDR inventories | What is on the machine | Which of it is an agent, what Cursor's bundle id is, and whether a source it skipped was empty or unread |
+| osquery, MDM and EDR inventories | What is on the machine | Which of it is an agent, what Grok Build's bundle id is, and whether a source it skipped was empty or unread |
 | A2A Agent Cards, OASF, the CSA Agent Registry | What a registered agent is | Whether an unregistered one is installed |
 | CycloneDX AI-BOM, SPDX AI | What an agent is built from | Whether it is on any machine |
 

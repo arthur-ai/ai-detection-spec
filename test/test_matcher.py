@@ -1522,7 +1522,7 @@ check("kiro-cli-chat, written beside kiro-cli, is evidence rather than a value",
       "/home/dana/.local/bin/kiro-cli-chat" in _u, f"got {_c}")
 check("Cursor's generic ~/.local/bin/agent link claims nothing",
       "/home/dana/.local/bin/agent" in _u,
-      "Cursor CLI and Grok Build both write an `agent`; a name that generic identifies nobody")
+      "Cursor CLI and the Grok Build TUI both write an `agent`; a name that generic identifies nobody")
 
 _c, _u = _claims(_kind("app", "com.amazon.codewhisperer", "dev.kiro.desktop",
                        "com.amazon.inputmethod.codewhisperer",
@@ -1939,8 +1939,8 @@ _c, _u = _claims(_kind("uninstall", "Opera Neon 139.0.6053.39",
 check("Neon's versioned Uninstall key is declined, not dropped",
       not _c and "Opera Neon 139.0.6053.39" in _u, f"got {_c}, unmatched {_u}")
 
-# GROK BOT, read off probe run 43928980619. Anysphere builds it and Cursor, and xAI's Grok name
-# is on it and Grok Build, so each must keep its own values. `sand` is the name the deb and
+# GROK BOT, read off probe run 43928980619. Anysphere builds it and Grok Build (formerly
+# Cursor), and the Grok name is on those two and the Grok Build TUI, so each keeps its own values. `sand` is the name the deb and
 # the rpm Provide and nothing installed; the Windows DisplayName and the updater carry no value.
 _c, _u = _claims(_kind("app", "com.anysphere.sand", "com.anysphere.sand.helper",
                        "com.todesktop.230313mzl4w4u92")
@@ -1951,7 +1951,7 @@ _c, _u = _claims(_kind("app", "com.anysphere.sand", "com.anysphere.sand.helper",
                          "C:\\Users\\dana\\AppData\\Local\\sand-updater\\installer.exe",
                          "C:\\Users\\dana\\AppData\\Local\\Programs\\cursor\\Cursor.exe")
                  + _kind("file", "/home/dana/.grok/"))
-check("Grok Bot, Cursor and Grok Build are told apart on every route",
+check("Grok Bot, Grok Build and the Grok Build TUI are told apart on every route",
       _c == {"com.anysphere.sand": "grok-bot", "com.todesktop.230313mzl4w4u92": "cursor",
              "grok-bot": "grok-bot", "cursor": "cursor", "grok-bot.desktop": "grok-bot",
              "cursor.desktop": "cursor", "8db316bb-b3e2-5dd2-9554-ecccb62be362": "grok-bot",
@@ -1969,12 +1969,12 @@ check("...and its rpm is its own, while an rpm named `sand` claims nothing",
 _c, _u = _claims(_kind("brew", "grok-bot", "sand", "cursor"))
 check("...and so is its cask",
       _c == {"grok-bot": "grok-bot", "cursor": "cursor"} and "sand" in _u, f"got {_c}")
-# CURSOR'S CASK IS `grok-build-app` since the 2026-12-01 rename, one suffix from xAI's
-# `grok-build`, the terminal agent's cask, and homebrew-core's `grok` is a regex tool.
+# GROK BUILD'S CASK IS `grok-build-app`, renamed from `cursor` on 2026-12-01, one suffix from
+# `grok-build`, the Grok Build TUI's cask; homebrew-core's `grok` is a regex tool.
 _c, _u = _claims(_kind("brew", "grok-build-app", "grok-build", "grok"))
-check("Cursor's renamed cask is Cursor's",
+check("the desktop app's cask, renamed from `cursor`, is the cursor entry's",
       _c.get("grok-build-app") == "cursor", f"got {_c}")
-check("...while xAI's grok-build cask is not Cursor's, and homebrew-core's grok claims nothing",
+check("...while the TUI's grok-build cask is not, and homebrew-core's grok claims nothing",
       _c.get("grok-build") != "cursor" and "grok" in _u, f"got {_c}, unmatched {_u}")
 # THE UNINSTALL KEY IS DERIVED, NOT ONE RELEASE'S NUMBER: electron-builder's NSIS installer
 # writes UUIDv5(its fixed namespace, appId), and the appId is the bundle id macOS reports. The

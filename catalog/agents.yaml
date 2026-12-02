@@ -273,8 +273,12 @@ agents:
     # commands -- which is not catalogued.
     vscode_extensions: [openai.chatgpt]
 
+  # GROK BUILD, FORMERLY CURSOR: "Cursor becomes the Grok Build desktop app", and "The Grok
+  # Build TUI becomes its companion terminal product", which is `grok` below
+  # (grok.com/news/cursor-is-now-grok-build, dated 2026-11-30, read 2026-12-02). The name is
+  # the official one; the id stays `cursor`, the name every value here was read under.
   - id: cursor
-    name: Cursor
+    name: Grok Build
     classification: Coding agent
     platforms: [darwin, linux, windows]
     # An opaque ToDesktop identifier. Unguessable; it must be pinned. Note `todesktop` is
@@ -286,7 +290,7 @@ agents:
     # both rows off 10-desktop-apps on macOS 15.8.2 and 26.7.2: brew grok-build-app
     # 3.32.24,35373c21b6adbc9abeeaff77fdc78e2c008ba8a2 and the bundle id above at 3.32.24.
     # `cursor` stays on the route, superseded, for a Caskroom that still carries the old name.
-    # Not xAI's `grok-build` cask, the terminal agent `grok` below: test_matcher asserts
+    # Not xAI's `grok-build` cask, the Grok Build TUI (`grok` below): test_matcher asserts
     # neither claims the other.
     # `cursor-cli` is the Cursor CLI's cask: a binary, no app. 21-cli-agents-homebrew.
     homebrew: [cursor, grok-build-app, cursor-cli]
@@ -815,7 +819,8 @@ agents:
     npm: ["@earendil-works/pi-coding-agent", "@mariozechner/pi-coding-agent"]
     state_dirs: ["~/.pi"]
 
-  # xAI's Grok Build. x.ai/cli/install.sh writes everything under ~/.grok, binary included
+  # xAI's Grok Build TUI, the terminal companion of the Grok Build desktop app (`cursor`
+  # above) since 2026-11-30. x.ai/cli/install.sh writes everything under ~/.grok, binary included
   # (~/.grok/bin/grok, beside a ~/.grok/bin/agent too generic to name anything), so the
   # directory is the one route. Read off 84-linux-installers on 2026-10-07.
   #
@@ -823,7 +828,7 @@ agents:
   # documents ~/.grok/user-settings.json as its config, so a finding means a Grok terminal
   # agent and not necessarily xAI's. That is from its README, not measured.
   - id: grok
-    name: Grok Build
+    name: Grok Build TUI
     classification: Coding agent
     platforms: [darwin, linux]
     state_dirs: ["~/.grok"]

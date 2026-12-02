@@ -5,7 +5,7 @@
 # catalog values and nothing in osquery/queries/. Read off the installers on 2026-10-07:
 #
 #   opencode    ~/.opencode/bin/opencode    the route is ~/.opencode; bin/ is a level too deep
-#   Grok Build  ~/.grok/bin/grok            likewise ~/.grok
+#   Grok Build TUI  ~/.grok/bin/grok        likewise ~/.grok
 #   Cursor CLI  ~/.local/bin/cursor-agent   a link into ~/.local/share/cursor-agent/versions/
 #   goose       ~/.local/bin/goose
 #   Kiro CLI    ~/.local/bin/kiro-cli       beside kiro-cli-chat and kiro-cli-term
@@ -48,7 +48,7 @@ vendor_once() { try_user "$1" "set -o pipefail; $3" && as_user "test -e $2"; }
 vendor() { retry "$1" vendor_once "$@"; }
 vendor "the opencode installer" '~/.opencode/bin/opencode' \
   'curl --retry 3 -fsSL https://opencode.ai/install | bash' || true
-vendor "the Grok Build installer" '~/.grok/bin/grok' \
+vendor "the Grok Build TUI installer" '~/.grok/bin/grok' \
   'curl --retry 3 -fsSL https://x.ai/cli/install.sh | bash' || true
 vendor "the Cursor CLI installer" '~/.local/bin/cursor-agent' \
   'curl --retry 3 -fsS https://cursor.com/install | bash' || true
