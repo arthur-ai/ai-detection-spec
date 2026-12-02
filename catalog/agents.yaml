@@ -333,7 +333,9 @@ agents:
     # 3.27.14, DisplayName "Cursor (User)", publisher Anysphere. The doubled `}` is in the
     # key as written. AN AppId THAT LOOKS LIKE A PLACEHOLDER: a VS Code fork that copied it
     # would be claimed here, and the DisplayName in the row's `extra` is what tells them
-    # apart. 105-windows-desktop-apps.
+    # apart. 105-windows-desktop-apps. The rename kept the key and the install directory:
+    # probe run 46948893256 (2026-12-02) read 3.32.25 under the same key, DisplayName
+    # "Grok Build (User)", still run from ~\AppData\Local\Programs\cursor\Cursor.exe.
     uninstall_keys: ["{DADADADA-ADAD-ADAD-ADAD-ADADADADADAD}}_is1"]
     # RUNNING, from where that installer puts it: ~\AppData\Local\Programs\cursor\Cursor.exe,
     # read off the same install, launched.
