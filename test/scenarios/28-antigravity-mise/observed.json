@@ -1,0 +1,41 @@
+{
+  "scenario": "28-antigravity-mise",
+  "identifiers": [
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "darwin",
+      "os": "15.8.2",
+      "arch": "arm64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "darwin",
+      "os": "26.7.2",
+      "arch": "arm64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "darwin",
+      "os": "15.8.2",
+      "arch": "arm64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "darwin",
+      "os": "26.7.2",
+      "arch": "arm64",
+      "run": "46757754878"
+    }
+  ]
+}

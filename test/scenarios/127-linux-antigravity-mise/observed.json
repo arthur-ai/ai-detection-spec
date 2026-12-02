@@ -1,0 +1,113 @@
+{
+  "scenario": "127-linux-antigravity-mise",
+  "identifiers": [
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "linux",
+      "os": "amzn-2023",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "linux",
+      "os": "fedora-41",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "linux",
+      "os": "rocky-9.9",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "linux",
+      "os": "amzn-2023",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "linux",
+      "os": "fedora-41",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "linux",
+      "os": "rocky-9.9",
+      "arch": "x86_64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "46757754878"
+    }
+  ]
+}
