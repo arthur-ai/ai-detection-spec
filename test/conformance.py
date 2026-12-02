@@ -97,7 +97,9 @@ def result(classify, vector):
     if said != [(rows[i]["id"], int(rows[i]["ver"])) for i in ok]:
         ok = [f"bin/classify reported scans {said}"]
     unmatched = idx(out.get("unmatched", []))
-    servers = idx(out.get("servers", []))
+    # In the order the matcher reported them, NOT through idx(), which sorts: server rows
+    # come back in input order (SPEC.md 6.1), and a sorted list would pass a reversed one.
+    servers = [int(r[ROW]) for r in out.get("servers", [])]
     seen = set(unmatched) | set(gap) | set(absent) | set(ok) | set(servers) | {
         i for i, a in enumerate(matches) if a}
     dropped = [i for i in range(len(rows)) if i not in seen]

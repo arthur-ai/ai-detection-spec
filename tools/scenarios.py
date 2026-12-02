@@ -210,6 +210,12 @@ def shape_errors(name, exp, req=None, columns=None):
         if exp.get("platform") != "darwin":
             errors.append(f"{name}: requires.json carries a macOS floor on a "
                           f"{exp.get('platform')} scenario")
+    # ONE QUERY STEP. `deep` runs discover --deep and `osquery_extension` runs discover
+    # --extension, and the Linux jobs test `deep` first, so a scenario with both would lose
+    # the extension's rows and fail on their count, on a runner.
+    if exp.get("deep") and exp.get("osquery_extension"):
+        errors.append(f"{name}: declares both deep and osquery_extension; the query steps run "
+                      f"one or the other")
     # A ROW KIND IS ONE THE SCENARIO COUNTS. A payload row of any other kind fails the run as
     # UNEXPECTED KIND, so a spec naming one can match nothing in a passing run: a misspelt
     # kind under forbid_rows passes whatever the payload holds.

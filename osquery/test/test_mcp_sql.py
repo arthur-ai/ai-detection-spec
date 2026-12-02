@@ -6,8 +6,9 @@
 
 No CI job loads the Mac Admins extension except the two MCP scenario runs, so the artifact
 cannot run here as shipped. This replaces its one `FROM mcp_servers s` with a table of the
-same columns holding rows shaped as v1.5.5 writes them, and its one `FROM file f` with the
-directories a case needs, then asserts the marker each case must produce in core osqueryi.
+same columns holding rows shaped as v1.5.5 writes them, its `users` with the accounts
+below, and its one `FROM file f` with the directories a case needs. It then asserts the
+marker each case must produce in core osqueryi.
 Each replacement must happen exactly once, so a query that changes shape fails here rather
 than testing something else. The real table runs where a scenario installs the extension.
 
@@ -54,6 +55,13 @@ def table(rows):
     return "(" + " UNION ALL ".join(arms) + ")"
 
 
+# The accounts every case joins to, in place of this machine's: root, a service account
+# outside the home roots as Debian's `sync` is, a person under /Users, and a person whose
+# home is outside the home roots.
+USERS = ("(SELECT 0 AS uid, '/var/root' AS directory UNION ALL SELECT 4, '/bin'"
+         " UNION ALL SELECT 501, '/Users/me' UNION ALL SELECT 1001, '/srv/users/dana')")
+
+
 def homes(paths):
     if not paths:
         return "(SELECT '' AS path, '' AS type WHERE 0)"
@@ -63,6 +71,8 @@ def homes(paths):
 
 def substitute(sql, rows, dirs):
     for old, new in (("FROM mcp_servers s", f"FROM {table(rows)} s"),
+                     ("JOIN users u", f"JOIN {USERS} u"),
+                     ("FROM users)", f"FROM {USERS})"),
                      ("FROM file f", f"FROM {homes(dirs)} f")):
         if sql.count(old) != 1:
             raise SystemExit(f"FAIL: {ARTIFACT.name} has {sql.count(old)} of {old!r}, and "
@@ -78,11 +88,6 @@ def run(osqi, sql):
     return json.loads(proc.stdout or "[]")
 
 
-def account(osqi, uid):
-    rows = run(osqi, f"SELECT uid, directory FROM users WHERE uid = {int(uid)};")
-    return rows[0]["directory"] if rows else None
-
-
 def main():
     require = "--require-osqueryi" in sys.argv
     osqi = osqueryi_path()
@@ -93,19 +98,11 @@ def main():
         return
     sql = ARTIFACT.read_text()
 
-    # Two real accounts, read off this machine: this process's own, whose home is under a
-    # home root on every runner and in every container, and uid 1, `daemon`, whose home
-    # (/var/root on macOS, /usr/sbin on Linux) is not.
-    me = os.getuid()
-    my_home, daemon_home = account(osqi, me), account(osqi, 1)
-    under = lambda d: bool(d) and (d.startswith(("/home/", "/Users/")) or d == "/root")
-    print(f"accounts: uid {me} at {my_home}, uid 1 at {daemon_home}")
-    if not under(my_home) or not daemon_home or under(daemon_home):
-        sys.exit(f"FAIL: this test needs its own account under a home root and uid 1 outside "
-                 f"one; got {my_home!r} and {daemon_home!r}")
-    mine = {"user": "me", "user_id": str(me), "source_path": my_home}
-    daemon = {"user": "daemon", "user_id": "1", "source_path": daemon_home}
-    server = {**mine, "client": "cursor", "source_path": f"{my_home}/.cursor/mcp.json",
+    mine = {"user": "me", "user_id": "501", "source_path": "/Users/me"}
+    sync = {"user": "sync", "user_id": "4", "source_path": "/bin"}
+    dana = {"user": "dana", "user_id": "1001", "source_path": "/srv/users/dana"}
+    root = {"user": "root", "user_id": "0", "source_path": "/var/root"}
+    server = {**mine, "client": "cursor", "source_path": "/Users/me/.cursor/mcp.json",
               "server_name": "github", "transport": "stdio", "command_basename": "npx",
               "package_manager": "npx", "package_name": "@modelcontextprotocol/server-github",
               "scan_complete": 1}
@@ -141,10 +138,18 @@ def main():
          [server, {**nobody, "warning": "accounts with no usable home directory were not "
                                         "inspected; query a specific user to see which "
                                         "[count=1]"}], [], "ok"),
-        ("a loss for an account outside the home roots, as `sync` on Debian",
-         [server, {**daemon, "warning": "this account's home directory is a symlink or "
+        ("a loss for a service account outside the home roots, as `sync` on Debian",
+         [server, {**sync, "warning": "this account's home directory is a symlink or "
                                         "reparse point, which is not followed, so its "
                                         "configuration is not listed"}], [], "ok"),
+        ("a loss for a person whose home is outside the home roots, as /srv/users",
+         [server, {**dana, "warning": "this account's home directory could not be opened, so "
+                                      "none of its configuration is listed [reason=denied]"}],
+         [], "unhealthy:incomplete"),
+        ("a loss for root, wherever its home is",
+         [server, {**root, "warning": "this account's home directory could not be opened, so "
+                                      "none of its configuration is listed [reason=denied]"}],
+         [], "unhealthy:incomplete"),
         ("a server row the extension marks incomplete", [{**server, "scan_complete": 0}], [],
          "unhealthy:incomplete"),
         ("a sentence the list does not know, naming no account, fails safe",

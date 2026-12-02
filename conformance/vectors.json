@@ -1107,7 +1107,7 @@
             "platform": "posix",
             "bindings": {"vector": {}}
           },
-          "configured-servers": {
+          "configured_servers": {
             "kind": "mcp",
             "match": "exact",
             "platform": "posix",
@@ -1128,7 +1128,7 @@
         {"kind": "npm", "id": "tool", "loc": ""},
         {"kind": "mcp", "id": "tool", "loc": ""}
       ],
-      "expect": {"error": "configured-servers"}
+      "expect": {"error": "configured_servers"}
     },
     {
       "id": "reserved-kind-scan",
@@ -1151,7 +1151,7 @@
             "platform": "posix",
             "bindings": {"vector": {}}
           },
-          "scan-markers": {
+          "scan_markers": {
             "kind": "scan",
             "match": "exact",
             "platform": "posix",
@@ -1172,7 +1172,7 @@
         {"kind": "npm", "id": "tool", "loc": ""},
         {"kind": "scan", "id": "tool", "loc": "", "ver": "1700000000", "extra": "ok"}
       ],
-      "expect": {"error": "scan-markers"}
+      "expect": {"error": "scan_markers"}
     }
   ]
 }

@@ -49,9 +49,13 @@
 --   - ONE MORE SENTENCE, OUR OWN CALL: the row that counts the login accounts whose home is
 --     undeclared or missing. `scope()` calls that a home-level loss, but nothing can be read
 --     from a home that is not there, and counting it would mark every such host incomplete.
---   - ONLY ACCOUNTS UNDER A HOME ROOT, AND root. Without that bound every Debian host is
---     incomplete, because `sync` has /bin for a home and /bin is a symlink the extension
---     refuses to follow.
+--   - EVERY PERSON'S ACCOUNT, AND root. Not every account: Debian's `sync` logs in with
+--     /bin for a home, a symlink the extension refuses to follow, and counting it marked
+--     every Debian host incomplete. So a service account, uid 1 to 999 with its home outside
+--     /home and /Users, does not count. Any account at uid 1000 or above counts wherever
+--     its home is, because bounding on the home alone read a person's loss under /srv/users,
+--     or Fedora Silverblue's /var/home, as `ok`. The extension never inspects an account
+--     that cannot log in, so `nobody` produces no row to count.
 --   - AND A ROW NAMING NO ACCOUNT. When the extension cannot list accounts it returns one
 --     diagnostic row with an empty `user_id` (tables/mcp_servers/discover.go). That row
 --     joins to no account, and bounding on the account's home alone read it as `ok`: no rows
@@ -93,8 +97,9 @@ m AS MATERIALIZED (
                                    ELSE s.approval_state END,
                      'complete', s.scan_complete) AS extra,
          CASE WHEN s.scan_complete = 1 OR d.words IS NOT NULL THEN ''
-              WHEN u.uid IS NULL OR u.directory LIKE '/home/%' OR u.directory LIKE '/Users/%'
-                   OR u.directory = '/root' THEN 'incomplete'
+              WHEN u.uid IS NULL OR u.uid = 0 OR u.uid >= 1000
+                   OR u.directory LIKE '/home/%' OR u.directory LIKE '/Users/%'
+                   THEN 'incomplete'
               ELSE '' END AS perms
     FROM mcp_servers s
     LEFT JOIN users u ON CAST(u.uid AS TEXT) = s.user_id
