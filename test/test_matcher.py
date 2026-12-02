@@ -1915,6 +1915,13 @@ check("...and its rpm is its own, while an rpm named `sand` claims nothing",
 _c, _u = _claims(_kind("brew", "grok-bot", "sand", "cursor"))
 check("...and so is its cask",
       _c == {"grok-bot": "grok-bot", "cursor": "cursor"} and "sand" in _u, f"got {_c}")
+# CURSOR'S CASK IS `grok-build-app` since the 2026-12-01 rename, one suffix from xAI's
+# `grok-build`, the terminal agent's cask, and homebrew-core's `grok` is a regex tool.
+_c, _u = _claims(_kind("brew", "grok-build-app", "grok-build", "grok"))
+check("Cursor's renamed cask is Cursor's",
+      _c.get("grok-build-app") == "cursor", f"got {_c}")
+check("...while xAI's grok-build cask is not Cursor's, and homebrew-core's grok claims nothing",
+      _c.get("grok-build") != "cursor" and "grok" in _u, f"got {_c}, unmatched {_u}")
 # THE UNINSTALL KEY IS DERIVED, NOT ONE RELEASE'S NUMBER: electron-builder's NSIS installer
 # writes UUIDv5(its fixed namespace, appId), and the appId is the bundle id macOS reports. The
 # key moves only when the bundle id does. Each key against ANY bundle id listed, because a

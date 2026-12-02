@@ -281,8 +281,17 @@ agents:
     # the PACKAGER, not the vendor -- a reverse-DNS prefix cannot be trusted to name who
     # publishes a thing.
     bundle_ids: [com.todesktop.230313mzl4w4u92]
+    # THE APP'S CASK IS `grok-build-app`: homebrew-cask 2a042b80c0 (2026-12-01) renamed it
+    # from `cursor`, and the app installs as /Applications/Grok Build.app. Run 46757754878 read
+    # both rows off 10-desktop-apps on macOS 15.8.2 and 26.7.2: brew grok-build-app
+    # 3.32.24,35373c21b6adbc9abeeaff77fdc78e2c008ba8a2 and the bundle id above at 3.32.24.
+    # `cursor` stays on the route, superseded, for a Caskroom that still carries the old name.
+    # Not xAI's `grok-build` cask, the terminal agent `grok` below: test_matcher asserts
+    # neither claims the other.
     # `cursor-cli` is the Cursor CLI's cask: a binary, no app. 21-cli-agents-homebrew.
-    homebrew: [cursor, cursor-cli]
+    homebrew: [cursor, grok-build-app, cursor-cli]
+    superseded:
+      - {route: homebrew, value: cursor, last_version: '3.32.10,0d3b96e46ce65af82ed74bc6f14883b33e1a0597', last_proved: '2026-11-30', by: 10-desktop-apps, run: '46486334892'}
     # LINUX. cursor.com/api/download offers a `debUrl` and an `rpmUrl` for both x64 and
     # arm64, so both package routes carry a real identifier rather than one of them
     # standing in for the other.

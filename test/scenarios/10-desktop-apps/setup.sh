@@ -29,6 +29,8 @@ need_brew
 # 50% increase on this scenario's bytes. Recorded because that is the tradeoff to revisit
 # if this list grows again, not a reason to skip the install -- the bundle ids are the
 # whole point and only an install proves them.
-for c in claude cursor chatgpt comet orion devin-desktop kiro antigravity antigravity-ide; do
+# grok-build-app is Cursor's cask, renamed from `cursor` on 2026-12-01. Homebrew still
+# resolves the old token, but the row then names the new one, so the list names it too.
+for c in claude grok-build-app chatgpt comet orion devin-desktop kiro antigravity antigravity-ide; do
   brew install --cask "$c" || echo "WARN: $c failed"
 done
