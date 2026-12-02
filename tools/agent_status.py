@@ -460,8 +460,8 @@ def ci_platforms():
     THE POINT OF DERIVING IT: an identifier for a platform CI does not run is not
     "untested through neglect", it is untested because there is no runner. Those two need
     different words, or the second silently becomes an excuse for the first -- so the gate
-    reports `no-ci-platform` for them, counts them, and names them, and starts FAILING the
-    moment that platform joins the matrix.
+    reports `no-ci-platform` for them and names them. It fails them all the same: the word
+    says why an identifier is uncovered, not that it may stay.
     """
     wf = ROOT / ".github" / "workflows" / "scenarios.yml"
     if not wf.exists():
@@ -581,8 +581,8 @@ def collect():
                 # real. A superseded identifier comes next. Nothing installs it now, and
                 # counting it as a shortfall would invite deleting it, which breaks
                 # detection on exactly the machines it exists for. `no-ci-platform` is the
-                # absence of a runner rather than a failure to observe, and --gate fails
-                # the moment that platform joins CI with identifiers still uncovered.
+                # absence of a runner rather than a failure to observe, and --gate fails it
+                # all the same: COVERED_STATES does not list it.
                 if ci_scens:
                     state = "ci-install"
                 elif (route, str(value)) in superseded_of.get(aid, ()):
@@ -712,13 +712,16 @@ BADGE = re.compile(r"(identifiers_covered_by_a_CI_test-)(\d+)(%2F)(\d+)(-)([0-9A
 def badge_for(data):
     """The one place the coverage numbers are computed. Every badge uses it.
 
-    SUPERSEDED AND NO-CI-PLATFORM IDENTIFIERS ARE OUT OF BOTH HALVES. No CI test can cover
-    either: in the numerator they would claim a test that does not exist, and in the
-    denominator alone they would cap the figure for a reason nobody can act on. The report
-    names them instead.
+    SUPERSEDED IDENTIFIERS ARE OUT OF BOTH HALVES, the one state COVERED_STATES accepts
+    without a real install. No CI test can cover one: in the numerator it would claim a test
+    that does not exist, and in the denominator alone it would cap the figure for a reason
+    nobody can act on. The report names them instead.
+
+    `no-ci-platform` WAS OUT TOO, though --gate fails it, so a tree red on one rendered
+    "Every identifier is proved". An exclusion here is a state the gate accepts, no other.
     """
     ids = [i for a in data["agents"] for i in a["identifiers"]]
-    n = sum(1 for i in ids if i["state"] not in ("superseded", "no-ci-platform"))
+    n = sum(1 for i in ids if i["state"] != "superseded")
     covered = sum(1 for i in ids if i["state"] == "ci-install")
     # Green only at complete. Anything less is amber -- a badge that reads green at 90%
     # trains the reader to stop looking at the number beside it.
@@ -1273,10 +1276,8 @@ def main():
     print(f"\n{len(agents)} agents, {n_ident} identifiers.")
     print("  every one backed by a real install, or validate_catalog would have failed")
     n = lambda s: sum(1 for a in agents for i in a["identifiers"] if i["state"] == s)
-    covered = n("ci-install")
-    # Superseded identifiers are out of the denominator. No install produces them, so
-    # including them would cap the number below complete for a reason nobody can act on.
-    coverable = n_ident - n("superseded")
+    # The same numbers as every badge and the page, from badge_for.
+    covered, coverable, _ = badge_for(data)
     print(f"\nIDENTIFIERS COVERED BY A CI TEST   {covered}/{coverable}"
           f"   ({100 * covered // coverable}%)")
     # ONLY THE STATES THAT ARE ACTUALLY POPULATED, for the same reason the page no longer
