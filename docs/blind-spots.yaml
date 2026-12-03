@@ -86,7 +86,7 @@ blind_spots:
   - spot: "A venv or node_modules deeper than five levels below a home, or under a hidden directory on the way"
     why: "The projects walk (`osquery/queries/projects.sql`) anchors two stages of `LIKE` patterns under each home's top-level directories and looks four levels below each; osquery's `%` never enters a dot-directory, and a pattern cannot recurse except at its end. Deeper, and the environment is not seen, with nothing to say so"
   - spot: "A project under Desktop or Documents, without Full Disk Access"
-    why: "macOS refuses the read to a process without the grant and osquery returns nothing, exit 0. The hosted runners grant it; a managed Mac grants it to osquery through a PPPC profile or not at all"
+    why: "macOS refuses the listing to a process without the grant, and osquery returns nothing, exit 0. The walk says so: a refused directory that holds anything turns the `projects` marker to `unhealthy:incomplete`, naming it (`osquery/queries/projects.sql`). A managed Mac grants the access to osquery through a PPPC profile, or to the agent that runs it (`osquery/docs/mcp.md`)"
   - spot: "Whether a package in a project was asked for or hoisted"
     why: "`npm_packages` and `python_packages` read what is installed, and a dependency sits beside the package that pulled it in. `@mastra/core` depends on `ai`, so Vercel AI SDK is found wherever Mastra is; a project depending on an agent's npm package reports that agent with `extra=project`"
   - spot: "A framework in a venv on Windows"

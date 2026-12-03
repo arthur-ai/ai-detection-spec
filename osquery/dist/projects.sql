@@ -22,6 +22,8 @@
 --
 -- bin/discover --write runs this as the `projects` branch under its own wall clock and
 -- writes a kind=scan marker for it; a kill discards the rows and the marker says timeout.
+-- When the walk could not list a directory it meant to read, this file returns its own
+-- `projects` marker, unhealthy:incomplete, which the merge takes over that one.
 -- Run it by hand only with a bound: `sudo osqueryi --json < dist/projects.sql` walks every
 -- home on the machine.
 WITH ev AS (
@@ -36,12 +38,12 @@ WITH homes AS (
    WHERE path LIKE '/home/%/' OR path = '/root/' OR path LIKE '/Users/%/'
 ),
 top AS (
-  SELECT f.path FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/%/'
+  SELECT f.path, f.hard_links FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/%/'
   UNION ALL
-  SELECT f.path FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/.%/'
+  SELECT f.path, f.hard_links FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/.%/'
 ),
 kept AS (
-  SELECT path FROM top
+  SELECT path, hard_links FROM top
    WHERE path NOT LIKE '%/./' AND path NOT LIKE '%/../'
      AND path NOT LIKE '%/Library/' AND path NOT LIKE '%/Applications/'
      AND path NOT LIKE '%/Pictures/' AND path NOT LIKE '%/Music/'
@@ -54,6 +56,17 @@ kept AS (
      AND path NOT LIKE '%/miniconda3/' AND path NOT LIKE '%/anaconda3/'
      AND path NOT LIKE '%/.nvm/' AND path NOT LIKE '%/.bun/'
      AND path NOT LIKE '%/.npm/'
+),
+unlisted AS (
+  -- What the walk meant to read and could not list: see the header. `directory =` lists
+  -- hidden entries too, so a readable directory holding anything returns a row.
+  SELECT rtrim(k.path, '/') AS dir FROM kept k
+   WHERE k.hard_links > 2
+     AND NOT EXISTS (SELECT 1 FROM file c WHERE c.directory = rtrim(k.path, '/'))
+  UNION ALL
+  SELECT d.path FROM homes h CROSS JOIN file d ON d.path = h.home
+   WHERE d.hard_links > 2
+     AND NOT EXISTS (SELECT 1 FROM file c WHERE c.directory = h.home)
 ),
 pyroots AS (
   SELECT rtrim(f.path, '/') AS dir FROM kept k
@@ -121,6 +134,13 @@ UNION ALL
 SELECT 'npm', p.name, p.version, p.path, 'project', ''
   FROM nmroots r CROSS JOIN npm_packages p ON p.directory = r.dir
  WHERE p.path NOT LIKE '%/node_modules/%/node_modules/%'
+UNION ALL
+-- THE WALK'S OWN MARKER, and only when a directory was refused: one row, its `loc` every
+-- such directory. Grouped, so that no refused directory is no row at all.
+SELECT 'scan', 'projects', CAST(t.unix_time AS TEXT), group_concat(u.dir, ', '),
+       'unhealthy:incomplete', ''
+  FROM time t CROSS JOIN unlisted u
+ GROUP BY t.unix_time
 )
 , sig(agent, name, classification, kind, mode, value, superseded, class) AS (VALUES
   ('aider','aider','Coding agent','brew','exact','aider',0,'agent'),
@@ -492,4 +512,5 @@ hit AS (SELECT s.agent, s.name, s.classification, s.superseded, s.class,
     ELSE 0 END)
 SELECT kind, id, ver, loc, extra, '' AS perms FROM hit
 UNION ALL
-SELECT kind, id, ver, loc, extra, perms FROM ev WHERE kind IN ('nodeproj', 'pysite');
+SELECT kind, id, ver, loc, extra, perms FROM ev
+ WHERE kind IN ('nodeproj', 'pysite') OR (kind = 'scan' AND id = 'projects');

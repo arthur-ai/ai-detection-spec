@@ -1,6 +1,6 @@
 -- name: projects
 -- description: Installed Python and npm packages, in osquery's own roots and in every project under a home
--- tables: python_packages, npm_packages, file, users
+-- tables: python_packages, npm_packages, file, users, time
 -- min-osquery: 5.10.0
 -- cost: scheduled
 -- platform: posix
@@ -45,9 +45,19 @@
 -- exclusions test `path`, never `filename`.
 --
 -- DEPTH IS A STATED LIMIT: a venv or node_modules more than five levels below a home, or
--- under a hidden directory on the way, is not seen (docs/blind-spots.yaml). Neither is
--- anything under Desktop or Documents when the process lacks Full Disk Access: macOS refuses
--- the read and osquery returns nothing, exit 0.
+-- under a hidden directory on the way, is not seen (docs/blind-spots.yaml).
+--
+-- A DIRECTORY THE WALK COULD NOT LIST IS A GAP, NOT AN ABSENCE. Without Full Disk Access
+-- macOS refuses a listing of Desktop, Documents or Downloads, and osquery returns no rows,
+-- exit 0, nothing on stderr: measured on macOS 26.6.2 against ~/Library/Safari, which this
+-- account could not list. A stat of the directory, and of a file inside it, still answers,
+-- and a directory's link count is 2 plus its entries on APFS (measured), 2 plus its
+-- subdirectories on ext4 and xfs. So a home, or a top-level directory the walk keeps, whose
+-- link count says it holds something and whose listing returns nothing was refused, and the
+-- walk adds its own `projects` marker, `unhealthy:incomplete` with those directories in
+-- `loc`, which bin/discover's merge takes over its own `ok`. A refused directory with
+-- nothing in it hides no project and is not reported. Not covered: a directory below the
+-- top level, and a file system whose directory link count does not count entries.
 --
 -- `extra` IS 'project' FOR A WALKED ENVIRONMENT and '' for one of python_packages' own roots,
 -- so a reader can tell a project's venv from a global install. A dependency hoisted into a
@@ -68,12 +78,12 @@ WITH homes AS (
    WHERE path LIKE '/home/%/' OR path = '/root/' OR path LIKE '/Users/%/'
 ),
 top AS (
-  SELECT f.path FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/%/'
+  SELECT f.path, f.hard_links FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/%/'
   UNION ALL
-  SELECT f.path FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/.%/'
+  SELECT f.path, f.hard_links FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/.%/'
 ),
 kept AS (
-  SELECT path FROM top
+  SELECT path, hard_links FROM top
    WHERE path NOT LIKE '%/./' AND path NOT LIKE '%/../'
      AND path NOT LIKE '%/Library/' AND path NOT LIKE '%/Applications/'
      AND path NOT LIKE '%/Pictures/' AND path NOT LIKE '%/Music/'
@@ -86,6 +96,17 @@ kept AS (
      AND path NOT LIKE '%/miniconda3/' AND path NOT LIKE '%/anaconda3/'
      AND path NOT LIKE '%/.nvm/' AND path NOT LIKE '%/.bun/'
      AND path NOT LIKE '%/.npm/'
+),
+unlisted AS (
+  -- What the walk meant to read and could not list: see the header. `directory =` lists
+  -- hidden entries too, so a readable directory holding anything returns a row.
+  SELECT rtrim(k.path, '/') AS dir FROM kept k
+   WHERE k.hard_links > 2
+     AND NOT EXISTS (SELECT 1 FROM file c WHERE c.directory = rtrim(k.path, '/'))
+  UNION ALL
+  SELECT d.path FROM homes h CROSS JOIN file d ON d.path = h.home
+   WHERE d.hard_links > 2
+     AND NOT EXISTS (SELECT 1 FROM file c WHERE c.directory = h.home)
 ),
 pyroots AS (
   SELECT rtrim(f.path, '/') AS dir FROM kept k
@@ -153,3 +174,10 @@ UNION ALL
 SELECT 'npm', p.name, p.version, p.path, 'project', ''
   FROM nmroots r CROSS JOIN npm_packages p ON p.directory = r.dir
  WHERE p.path NOT LIKE '%/node_modules/%/node_modules/%'
+UNION ALL
+-- THE WALK'S OWN MARKER, and only when a directory was refused: one row, its `loc` every
+-- such directory. Grouped, so that no refused directory is no row at all.
+SELECT 'scan', 'projects', CAST(t.unix_time AS TEXT), group_concat(u.dir, ', '),
+       'unhealthy:incomplete', ''
+  FROM time t CROSS JOIN unlisted u
+ GROUP BY t.unix_time

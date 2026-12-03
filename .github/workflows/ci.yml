@@ -521,6 +521,12 @@ jobs:
       - name: MCP marker cases
         run: python3 osquery/test/test_mcp_sql.py --require-osqueryi
 
+      # THE PROJECTS WALK'S REFUSAL RULE: a directory it could not list makes its own marker
+      # unhealthy:incomplete, rather than reading as a home with no projects. Held against
+      # directories this account cannot list, and through discover --write's merge.
+      - name: Projects walk marker cases
+        run: python3 osquery/test/test_projects_sql.py --require-osqueryi
+
       # The pack is a separate artifact built by a different code path, and nothing ran
       # it until it shipped with four of five queries silently returning zero rows.
       - name: Run every query in the pack
@@ -866,6 +872,12 @@ jobs:
       # account having been read. It also runs discover --mcp without the extension.
       - name: MCP marker cases
         run: python3 osquery/test/test_mcp_sql.py --require-osqueryi
+
+      # THE PROJECTS WALK'S REFUSAL RULE: a directory it could not list makes its own marker
+      # unhealthy:incomplete, rather than reading as a home with no projects. Held against
+      # directories this account cannot list, and through discover --write's merge.
+      - name: Projects walk marker cases
+        run: python3 osquery/test/test_projects_sql.py --require-osqueryi
 
       - name: Run every query in the pack
         run: sudo -n python3 osquery/tools/check_pack.py

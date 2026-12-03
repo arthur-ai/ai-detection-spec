@@ -109,6 +109,8 @@ PROJECTS_NOTE = """--
 --
 -- bin/discover --write runs this as the `projects` branch under its own wall clock and
 -- writes a kind=scan marker for it; a kill discards the rows and the marker says timeout.
+-- When the walk could not list a directory it meant to read, this file returns its own
+-- `projects` marker, unhealthy:incomplete, which the merge takes over that one.
 -- Run it by hand only with a bound: `sudo osqueryi --json < dist/projects.sql` walks every
 -- home on the machine.
 """
@@ -345,11 +347,13 @@ AGENTS_SELECT = ("SELECT agent, name, classification, class,\n"
                  "  FROM hit GROUP BY agent ORDER BY class, name;\n")
 
 
-# The projects composite's statement: the matched rows, as evidence, and the environment
-# rows whole. `hit` carries no perms; none of these rows has any.
+# The projects composite's statement: the matched rows, as evidence, the environment rows
+# whole, and the walk's own `projects` marker, which it writes only when it could not list a
+# directory it meant to read. `hit` carries no perms; none of these rows has any.
 PROJECTS_SELECT = ("SELECT kind, id, ver, loc, extra, '' AS perms FROM hit\n"
                    "UNION ALL\n"
-                   "SELECT kind, id, ver, loc, extra, perms FROM ev WHERE kind IN ({env});\n")
+                   "SELECT kind, id, ver, loc, extra, perms FROM ev\n"
+                   " WHERE kind IN ({env}) OR (kind = 'scan' AND id = 'projects');\n")
 
 
 def ev_cte(parts):

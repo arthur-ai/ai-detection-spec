@@ -137,7 +137,7 @@ CATALOG = "catalog/agents.yaml"
 # runs every scenario, which costs minutes and nothing else.
 INERT = frozenset({
     "osquery/test/check_names_line.py", "osquery/test/docker_states.sh",
-    "osquery/test/test_mcp_sql.py",
+    "osquery/test/test_mcp_sql.py", "osquery/test/test_projects_sql.py",
     # The Windows writer and its test: ci.yml's Windows runtime job runs both, and the
     # Windows scenarios run osqueryi on the composed artifact, never the writer.
     "osquery/bin/discover.ps1", "osquery/test/discover_windows.ps1",

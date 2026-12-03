@@ -1287,8 +1287,10 @@ def _run(state, started):
             # query, a permission wall -- not that a daemon was unreachable.
             detail = f"the {branch} query ran and failed{at}"
         elif reason == "unhealthy:incomplete":
+            # The projects walk names the directories it could not list, which is the fix:
+            # on a Mac, the Full Disk Access a PPPC profile grants (osquery/docs/mcp.md).
             detail = (f"the {branch} source answered with part of what it covers; what it "
-                      f"did not list is unknown")
+                      f"did not list is unknown" + (f". Not listed: {where}" if where else ""))
         elif reason.startswith("unhealthy:"):
             detail = f"what answers{at or ' there'} answered {reason.split(':', 1)[1]}"
         elif reason.startswith("timeout:"):
