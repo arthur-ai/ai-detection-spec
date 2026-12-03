@@ -313,11 +313,19 @@ mcp_scan() {
   run_bounded 30 "$guard" "$osqi" "${ext[@]}" --csv --header=false
   [ -n "$BOUNDED_SIGNAL" ] || have="$BOUNDED_OUT"
   rm -f "$guard"
+  # With --extension, osqueryi's own lines say why the file did not load: missing, not
+  # executable, an unsafe owner. Without it they say only "no such table", so they are cut.
+  if [ "$have" = 0 ] && [ -n "$MCP_EXT" ]; then
+    echo "discover: the extension at $MCP_EXT did not load, so there is no mcp_servers" \
+         "table (osquery/docs/mcp.md)." >&2
+    [ -z "$err" ] || printf '%s\n' "$err" | sed 's/^/  osqueryi: /' >&2
+    mcp_marker requires:mcp_servers "$MCP_EXT"; return 3
+  fi
   if [ "$have" = 0 ]; then
     echo "discover: --mcp needs the mcp_servers table, which the Mac Admins osquery" \
          "extension provides and this osqueryi has not loaded (--extension PATH, or" \
          "osquery's extensions autoload; osquery/docs/mcp.md)." >&2
-    mcp_marker requires:mcp_servers "$MCP_EXT"; return 3
+    mcp_marker requires:mcp_servers; return 3
   fi
   echo "discover: the MCP branch did not complete" >&2
   [ -z "$err" ] || printf '%s\n' "$err" | sed 's/^/  osqueryi: /' >&2

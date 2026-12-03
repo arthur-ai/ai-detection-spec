@@ -278,6 +278,9 @@ def main():
               proc.returncode == 0 and marker == [("requires:mcp_servers", missing)]
               and any(r.get("kind") != "scan" for r in out),
               f"exit {proc.returncode}, marker {marker}: {proc.stderr.strip()[-200:]}")
+        check("--extension at a missing file: stderr names the file, not the flag to pass",
+              f"extension at {missing} did not load" in proc.stderr
+              and "--extension PATH" not in proc.stderr, proc.stderr.strip()[-300:])
     with tempfile.TemporaryDirectory() as tmp:
         proc = subprocess.run([str(discover), "--cache", os.path.join(tmp, "x.json"), "--mcp"],
                               capture_output=True, text=True)
