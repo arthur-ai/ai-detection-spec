@@ -12,18 +12,22 @@ From the root of a clone, with osquery and PyYAML installed as in the
 [osquery quickstart](../README.md#quickstart), install the extension once. On macOS:
 
 ```console
-$ cd "$(mktemp -d)"
-$ curl -fsSLO https://github.com/macadmins/osquery-extension/releases/download/v1.5.5/macadmins_extension.zip
-$ echo "08a456b6c280ed220e4545ee6467726b4eff9d0f845085c73578bad2bf471f17  macadmins_extension.zip" | shasum -a 256 -c && unzip -qo macadmins_extension.zip
-$ sudo install -d -o root -m 755 /usr/local/osquery-ext
-$ sudo install -o root -m 755 macadmins_extension/darwin/macadmins_extension.ext /usr/local/osquery-ext/macadmins_extension.ext
+$ cd "$(mktemp -d)" &&
+      curl -fsSLO https://github.com/macadmins/osquery-extension/releases/download/v1.5.5/macadmins_extension.zip &&
+      echo "08a456b6c280ed220e4545ee6467726b4eff9d0f845085c73578bad2bf471f17  macadmins_extension.zip" | shasum -a 256 -c &&
+      unzip -qo macadmins_extension.zip &&
+      sudo install -d -o root -m 755 /usr/local/osquery-ext &&
+      sudo install -o root -m 755 macadmins_extension/darwin/macadmins_extension.ext /usr/local/osquery-ext/macadmins_extension.ext
 $ cd -
 ```
 
-A wrong checksum stops the third line before `unzip`, so the last `install` has no file to
-copy. On Linux, replace `shasum -a 256 -c` with `sha256sum -c`, and in the last `install`
-replace the source with `macadmins_extension/linux/macadmins_extension.amd64.ext`, or
-`.arm64.ext`. Keep the destination, because the scan command below names that path.
+Each step runs only if the one before it succeeded, so a wrong checksum installs nothing. If
+the command fails, do not scan: `discover` would load any extension already at that path,
+without checking its version.
+
+On Linux, replace `shasum -a 256 -c` with `sha256sum -c`, and in the last `install` replace
+the source with `macadmins_extension/linux/macadmins_extension.amd64.ext`, or `.arm64.ext`.
+Keep the destination, because the scan command below names that path.
 
 Then scan:
 
