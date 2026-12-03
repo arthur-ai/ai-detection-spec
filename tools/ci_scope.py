@@ -145,6 +145,7 @@ INERT = frozenset({
     "conformance/vectors.json",
     "osquery/tools/check_no_catalog.py", "osquery/tools/check_output.py", "osquery/tools/check_pack.py",
     "tools/check_workflows.py", "tools/gates.sh", "tools/validate_catalog.py",
+    "tools/runs_on.py", "test/test_runs_on.py",
     # The runner HOST's scripts: they decide which machine a job lands on, run on that
     # machine and not in any job, and reach a host by hand (docs/macos-runners.md).
     *("test/runner-host/" + f for f in ("bake.sh", "bake-guest.sh", "common.sh",
@@ -204,7 +205,7 @@ RUNTIME_INERT = frozenset({
     "test/test_ci_scope.py", "test/test_matcher.py", "test/test_telemetry.py",
     "test/test_export.py", "tools/export.py", "osquery/tools/check_no_catalog.py",
     "tools/check_workflows.py", "tools/validate_catalog.py", "tools/check_doc_numbers.py",
-    "tools/gates.sh", "tools/scenarios.py",
+    "tools/gates.sh", "tools/scenarios.py", "tools/runs_on.py", "test/test_runs_on.py",
     *(f for f in INERT if f.startswith("test/runner-host/")),
 })
 
