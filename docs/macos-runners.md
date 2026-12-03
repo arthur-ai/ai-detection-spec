@@ -24,8 +24,8 @@ land on one of ours.
 
 `Runtime on macOS` follows the same variable: our Macs under `self-hosted`, GitHub's
 otherwise, including under `split`. On our Macs its cost bands are measured on a lighter
-image than GitHub's. `tools/check_workflows.py` fails any macOS job whose `runs-on` does not
-read the variable.
+image than GitHub's. `tools/check_workflows.py` evaluates every macOS job's `runs-on` and
+fails one that does not route this way.
 
 **The workflow sends a fork's pull request to GitHub's runners, but cannot enforce it.** A
 pull request runs its own copy of the workflow, and a fork can edit that copy to ask for

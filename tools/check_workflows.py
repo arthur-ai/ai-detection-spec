@@ -16,6 +16,7 @@ because the release checklist says to read the last Scenarios run before tagging
 
 A checklist catches that once. This catches it every time.
 """
+import json
 import pathlib
 import re
 import sys
@@ -566,24 +567,151 @@ for path in sorted(root.glob("*.y*ml")):
 # GitHub's label alone stays on GitHub's runners when the variable says `self-hosted`, and
 # nothing goes red: `Runtime on macOS` sat on macos-15 that way after every scenario moved.
 #
-# THE FORK GUARD MUST GATE THE LAB'S LABEL, not merely appear: in `A && LAB || !fork &&
-# HOSTED` a fork's pull request still gets LAB. So the lab's label appears once, and the
-# guard stands directly before the fromJSON that carries it, joined by `&&`.
-_VAR = "vars.MACOS_SCENARIO_RUNNERS == 'self-hosted'"
-_GUARD = "!github.event.pull_request.head.repo.fork && fromJSON("
-_LAB = '"self-hosted","arthur-'
+# THE ROUTE IS EVALUATED, NOT MATCHED. Two rounds of substring rules each passed an
+# expression that routed wrongly (#187): a fork guard on the hosted branch, then a variable
+# test that picked GitHub's runners under `self-hosted`. So `runs-on` is evaluated as GitHub
+# evaluates it, for every value of the variable and the dispatch input, a fork and not, and
+# the outcome is asserted. The expression subset is what the workflows use; anything else
+# fails here rather than being guessed at.
+_TOK = re.compile(r"\s*(?:('(?:[^']|'')*')|(==|!=|&&|\|\||[!(),.])|([A-Za-z_][\w-]*)|(\S))")
 
 
-def _route_problem(runs_on):
-    if _VAR not in runs_on:
-        return f"does not read {_VAR!r}, so it stays on GitHub's runners under it"
-    if runs_on.count(_LAB) != 1:
-        return f"names the lab's label {runs_on.count(_LAB)} times, not once"
-    lab, guard = runs_on.find(_LAB), runs_on.rfind(_GUARD, 0, runs_on.find(_LAB))
-    between = runs_on[guard + len(_GUARD):lab] if guard != -1 else ""
-    if guard == -1 or "||" in between or ")" in between:
-        return (f"does not put {_GUARD!r} directly before the lab's label, so a fork's "
-                f"pull request can be sent to our Macs")
+def _parse(src):
+    toks = []
+    for s, op, ident, bad in _TOK.findall(src):
+        if bad:
+            raise ValueError(f"unsupported token {bad!r}")
+        toks.append(("s", s[1:-1].replace("''", "'")) if s else ("o", op) if op else ("i", ident))
+    pos = 0
+
+    def peek():
+        return toks[pos] if pos < len(toks) else (None, None)
+
+    def take(kind=None, val=None):
+        nonlocal pos
+        t = peek()
+        if t[0] is None or (kind and t[0] != kind) or (val and t[1] != val):
+            raise ValueError(f"expected {val or kind or 'a token'}, got {t[1]!r}")
+        pos += 1
+        return t
+
+    def primary():
+        kind, val = take()
+        if kind == "s":
+            return ("lit", val)
+        if (kind, val) == ("o", "("):
+            node = or_()
+            take("o", ")")
+            return node
+        if kind != "i":
+            raise ValueError(f"unexpected {val!r}")
+        if val in ("true", "false", "null"):
+            return ("lit", {"true": True, "false": False, "null": None}[val])
+        if peek() == ("o", "("):
+            take()
+            args = []
+            while peek() != ("o", ")"):
+                args.append(or_())
+                if peek() == ("o", ","):
+                    take()
+            take("o", ")")
+            return ("call", val.lower(), args)
+        path = [val]
+        while peek() == ("o", "."):
+            take()
+            path.append(take("i")[1])
+        return ("path", ".".join(path))
+
+    def unary():  # `!` binds tighter than `==`, as in GitHub's precedence table
+        if peek() == ("o", "!"):
+            take()
+            return ("!", unary())
+        return primary()
+
+    def compare():
+        node = unary()
+        if peek() in (("o", "=="), ("o", "!=")):
+            node = (take()[1], node, unary())
+        return node
+
+    def chain(sub, op):
+        def parse():
+            node = sub()
+            while peek() == ("o", op):
+                take()
+                node = (op, node, sub())
+            return node
+        return parse
+
+    and_ = chain(compare, "&&")
+    or_ = chain(and_, "||")
+    node = or_()
+    if pos != len(toks):
+        raise ValueError(f"unexpected {toks[pos][1]!r}")
+    return node
+
+
+def _truthy(v):
+    return v not in (None, False, "", 0)
+
+
+def _eval(node, ctx):
+    tag = node[0]
+    if tag == "lit":
+        return node[1]
+    if tag == "path":
+        return ctx.get(node[1])
+    if tag == "!":
+        return not _truthy(_eval(node[1], ctx))
+    if tag in ("&&", "||"):  # GitHub returns an operand, not a boolean
+        left = _eval(node[1], ctx)
+        return (_eval(node[2], ctx) if _truthy(left) else left) if tag == "&&" else \
+            (left if _truthy(left) else _eval(node[2], ctx))
+    if tag in ("==", "!="):  # strings compare ignoring case
+        a, b = (_eval(n, ctx) for n in node[1:])
+        eq = a.lower() == b.lower() if isinstance(a, str) and isinstance(b, str) else a == b
+        return eq if tag == "==" else not eq
+    name, args = node[1], [_eval(n, ctx) for n in node[2]]
+    if name == "fromjson":
+        return json.loads(args[0])
+    if name == "format":
+        return re.sub(r"\{(\d+)\}", lambda m: str(args[1 + int(m[1])]), args[0])
+    if name == "contains" and isinstance(args[0], list):
+        return any(str(x).lower() == str(args[1]).lower() for x in args[0])
+    raise ValueError(f"unsupported function {name}()")
+
+
+def _route_problem(job, runs_on, os_label):
+    m = re.fullmatch(r"\s*\$\{\{(.*)\}\}\s*", str(runs_on), re.S)
+
+    def where(var, runners=None, fork=False, listed=None):
+        """The labels this job asks for. fork=None is a push, which has no pull_request.
+        `listed` is the scope job's split list, which names the scenario or is unset."""
+        ctx = {"vars.MACOS_SCENARIO_RUNNERS": var, "inputs.runners": runners,
+               "github.event.pull_request.head.repo.fork": fork,
+               "matrix.os": os_label, "matrix.scenario": "s",
+               f"needs.scope.outputs.{output_key('self_hosted', job)}": listed}
+        r = _eval(node, ctx) if node else runs_on
+        return [r] if isinstance(r, str) else list(r or [])
+
+    try:
+        node = _parse(m[1]) if m else None
+        for var in ("", "hosted", "self-hosted", "split"):
+            for runners in (None, "variable", "hosted", "self-hosted", "split"):
+                for listed in (None, '["s"]'):
+                    if "self-hosted" in where(var, runners, True, listed):
+                        return (f"sends a fork's pull request to our Macs (variable {var!r}, "
+                                f"input {runners!r})")
+        for fork, event in ((None, "a push"), (False, "a pull request")):
+            got = where("self-hosted", fork=fork)
+            if "self-hosted" not in got or not any(str(x).startswith("arthur-") for x in got):
+                return (f"asks for {got} on {event} under MACOS_SCENARIO_RUNNERS=self-hosted, "
+                        f"not our Macs' [self-hosted, arthur-<label>]")
+            for var in ("", "hosted"):
+                if "self-hosted" in where(var, fork=fork):
+                    return f"sends {event} to our Macs with the variable {var or 'unset'}"
+    except (ValueError, IndexError, TypeError, json.JSONDecodeError) as e:
+        return f"cannot be evaluated by this check: {e}"
     return None
 
 
@@ -595,7 +723,8 @@ for path in sorted(root.glob("*.y*ml")):
     for name, spec in sorted((doc.get("jobs") or {}).items()):
         if runner_platform(spec) != "darwin":
             continue
-        problem = _route_problem(" ".join(str(spec.get("runs-on", "")).split()))
+        labels = ((spec.get("strategy") or {}).get("matrix") or {}).get("os") or [None]
+        problem = _route_problem(name, spec.get("runs-on", ""), labels[0])
         if problem:
             print(f"FAIL: {path.name} job {name!r} runs on macOS and its `runs-on` {problem}.")
             failed = True

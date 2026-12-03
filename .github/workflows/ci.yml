@@ -136,9 +136,9 @@ jobs:
     name: Runtime on macOS
     # GITHUB'S macos-15, OR THE LAB'S under MACOS_SCENARIO_RUNNERS=self-hosted. `split` and
     # unset keep this job on GitHub's, and so does a fork's pull request, which the approval
-    # rule enforces (docs/macos-runners.md). tools/check_workflows.py holds every macOS job
-    # to this shape. Pinned either way: a reissued image adding software is drift the
-    # baseline should catch rather than silently absorb.
+    # rule enforces (docs/macos-runners.md). tools/check_workflows.py evaluates every macOS
+    # job's runs-on to hold it to this routing. Pinned either way: a reissued image adding
+    # software is drift the baseline should catch rather than silently absorb.
     runs-on: >-
       ${{ vars.MACOS_SCENARIO_RUNNERS == 'self-hosted'
           && !github.event.pull_request.head.repo.fork
