@@ -596,6 +596,9 @@ def primary(rows, rank, superseded=None, live=None):
                                   `~/.claude/`, which appears on first run; and a bundle id
                                   stays ahead of its Homebrew cask when the bundle declares
                                   no version, because the KIND decides, not the string
+      global before a project's   a row the projects walk found in a project
+                                  (extra=project) is a copy a project depends on, so a
+                                  global install of the same entry speaks for it
       current before superseded   `superseded`, when given, is one flag per row: the
                                   identifier that matched it belongs to a release the
                                   vendor has replaced (see build_index)
@@ -624,6 +627,7 @@ def primary(rows, rank, superseded=None, live=None):
         return (kind in live,
                 provenance(row) == "unreferenced",
                 kind not in INSTALL_KINDS,
+                row.get("extra") == "project",
                 bool(flags[i]),
                 rank.get(kind, len(rank)),
                 not releases[i],

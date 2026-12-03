@@ -190,9 +190,13 @@ def assert_mode(argv):
     live_found = {r["agent"] for r in live}
     inline_kinds = {k for q in R.build.queries() if q["inline"]
                     and plat in q["platforms"] for k in q["kinds"]}
+    # A row the projects walk produced (extra=project) is out of the standalone file's reach
+    # whatever its kind: npm is an inline kind, and the inline branch reads global prefixes.
+    walked = {(r.get("kind"), r.get("id"), r.get("loc")) for r in rows
+              if r.get("extra") == "project"}
     found_by = collections.defaultdict(set)
-    for agent, kind, _, _ in want:
-        found_by[agent].add(kind)
+    for agent, kind, rid, loc in want:
+        found_by[agent].add("the projects walk" if (kind, rid, loc) in walked else kind)
     for agent in sorted(must_find):
         # NOT FOUND AT ALL IS NOT A BLIND SPOT, and the two may not share a line: when npm
         # failed to install cline, this called it "found only through nothing; covered by
@@ -432,6 +436,8 @@ def main():
                     collects[(a["id"], p)].add(spec["kind"])
     # The composed artifact's kinds, and apart from them the projects walk's: an entry no
     # inline branch reaches on a platform is reached through the walk there, and only then.
+    # A framework's policy reads both, because a framework is found in a project.
+    framework_ids = {f["id"] for f in catalog.get("frameworks") or []}
     inline, walk = collections.defaultdict(set), collections.defaultdict(set)
     for q in R.build.queries():
         for p in q["platforms"]:
@@ -441,8 +447,9 @@ def main():
                 walk[p] |= set(q["kinds"])
     for d, (pname, agent, kinds, _) in zip(docs, policies):
         plat = d["spec"]["platform"]
-        want = (collects[(agent, plat)] & inline[plat]
-                or collects[(agent, plat)] & (walk[plat] - inline[plat]))
+        have = collects[(agent, plat)]
+        want = (have & (inline[plat] | walk[plat]) if agent in framework_ids
+                else have & inline[plat] or have & (walk[plat] - inline[plat]))
         check(f"policy {pname!r} reads exactly the kinds its routes collect on {plat}",
               kinds == want, f"reads {sorted(kinds)}, routes collect {sorted(want)}")
     # ONE STATEMENT PER PAYLOAD, every policy a labelled arm of it. This ran one osqueryi
@@ -494,8 +501,13 @@ def main():
             matched = {(str(r.get("kind")), str(r.get("id")), str(r.get("loc")))
                        for hits in classify.classify(rows, catalog, routes)[0].values()
                        for _, r in hits}
-            stray = [r for r in rows if r.get("kind") not in env_kinds
+            # The walk's own marker is no stray: unprivileged, a directory another account
+            # owns is refused, and the walk says so (osquery/test/test_projects_sql.py).
+            marker = [r for r in rows if r.get("kind") == "scan" and r.get("id") == "projects"]
+            stray = [r for r in rows if r.get("kind") not in env_kinds and r not in marker
                      and (str(r.get("kind")), str(r.get("id")), str(r.get("loc"))) not in matched]
+            if marker:
+                print(f"  (the walk could not list: {marker[0].get('loc')})")
             check(f"dist/projects.sql runs here and ships only matched package rows "
                   f"({len(rows)} rows, {sum(r.get('kind') in env_kinds for r in rows)} "
                   f"environments)", not stray, str(stray[:3]))

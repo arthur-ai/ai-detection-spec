@@ -49,8 +49,9 @@ QUERY="SELECT tags FROM docker_images"
 fail=0
 
 # THE PROJECTS BRANCH IS STUBBED FOR THE WHOLE SUITE. bin/discover --write runs it, and on a
-# developer Mac it walks every home for ~40s: four --write calls below would spend the
-# suite's ceiling measuring a walk test/scenarios proves. A query that returns no rows, so
+# developer Mac it walks every home for tens of seconds (queries/COST.md): four --write
+# calls below would spend the suite's ceiling measuring a walk test/scenarios proves. A
+# query that returns no rows, so
 # the branch reports ok and costs nothing, and the branch set the merge is held to still
 # carries it.
 PROJECTS_STUB="$(mktemp "${TMPDIR:-/tmp}/projects-stub.XXXXXX")"

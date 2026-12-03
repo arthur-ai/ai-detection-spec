@@ -160,7 +160,7 @@ EOF
   [ -n "$bytes" ] || { echo "FAIL: osqueryi produced no valid JSON; see $ART/$s.json" >&2; return 1; }
 
   echo "runtime ${elapsed}s | EA payload ${bytes} bytes gzip+base64"
-  if [ "$sched" = 1 ]; then
+  if [ "$sched" = true ]; then
     # The write path has no 10s budget: each branch runs under its own bound and reports
     # its own outcome. A `projects=timeout:60` is a FAIL, never a skip -- the walk did not
     # fit, and that is what this run exists to find out.

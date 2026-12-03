@@ -33,9 +33,8 @@ import build
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # bin/discover's default PROJECTS_SCAN_TIMEOUT, the bound the projects branch runs under.
-# Kept in step by hand, as DEEP_BOUND is. Set from a measurement: ~40s on a loaded developer
-# Mac with 20 venvs and 34 node projects (queries/COST.md); raise it from another, never
-# from the band.
+# Kept in step by hand, as DEEP_BOUND is. Set from the measurement in queries/COST.md;
+# raise it from another, never from the band.
 PROJECTS_BOUND = 60.0
 BANDS = {"fast": 1.0, "slow": 5.0, "expensive": float("inf"), "scheduled": PROJECTS_BOUND}
 

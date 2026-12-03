@@ -87,8 +87,8 @@ PACK="${DISCOVER_PACK:-$ROOT/dist/ai-detection-spec.conf}"
 # package in osquery's roots and in every project under a home -- cannot ship unfiltered
 # (queries/projects.sql says why), so the composite returns the matched ones and one row per
 # environment. Not in the pack, so --write alone runs it, under its own bound: a home walk
-# on a loaded developer Mac measured ~40s where every pack branch is under 5
-# (queries/COST.md). Overridable so test/docker_states.sh can hand it a stub.
+# takes far longer than any pack branch (queries/COST.md has the measurement). Overridable
+# so test/docker_states.sh can hand it a stub.
 PROJECTS="${DISCOVER_PROJECTS:-$ROOT/dist/projects.sql}"
 PROJECTS_SCAN_TIMEOUT="${PROJECTS_SCAN_TIMEOUT:-60}"
 # An array, so a socket path with a space in it survives. Appended to with `+=` and
@@ -513,7 +513,7 @@ EOF
   if [ "$branch_rc" = 0 ]; then
     printf '%s' "$BOUNDED_OUT" > "$tmpdir/projects"
   elif [ "$branch_rc" = 124 ] && [ -n "$BOUNDED_SIGNAL" ]; then
-    printf '[%s]' "$(json_row scan projects "$(date +%s)" "$PROJECTS" "timeout:${PROJECTS_SCAN_TIMEOUT}" '')" \
+    printf '[%s]' "$(json_row scan projects "$(date +%s)" '' "timeout:${PROJECTS_SCAN_TIMEOUT}" '')" \
       > "$tmpdir/projects"
     echo "discover: branch 'projects' did not complete (no answer in ${PROJECTS_SCAN_TIMEOUT}s)" >> "$tmpdir/stderr"
   else

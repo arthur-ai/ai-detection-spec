@@ -392,13 +392,16 @@ def _claims(rows):
 # finds an agent in a venv and a framework in one -- and declines the library a framework is
 # built on and the client it calls. A `pysite` row is an environment, registered on a
 # retired route, so it is reported unmatched and never dropped.
-def _pip(name):
-    return {"kind": "pip", "id": name, "ver": "1.0", "extra": "project", "perms": "",
-            "loc": "/Users/x/proj/.venv/lib/python3.12/site-packages"}
+def _pip(name, own=False):
+    """A project venv's row, or with `own` one of python_packages' own roots, the only place
+    the binding ships an agent's pip row from (tools/render_match.py's PROJECTS_SELECT)."""
+    return {"kind": "pip", "id": name, "ver": "1.0", "extra": "" if own else "project",
+            "perms": "", "loc": ("/Users/x/.pyenv/versions/3.12.4/lib/python3.12/site-packages"
+                                 if own else "/Users/x/proj/.venv/lib/python3.12/site-packages")}
 
 _rp = json.loads(subprocess.run(
     [sys.executable, str(ROOT / "bin" / "classify"), "--json", "--show-unmatched"],
-    input=json.dumps([_pip("smolagents"), _pip("aider-chat"), _pip("langchain-core"),
+    input=json.dumps([_pip("smolagents"), _pip("aider-chat", own=True), _pip("langchain-core"),
                       _pip("openai"),
                       {"kind": "pysite", "id": "/Users/x/proj/.venv/lib/python3.12/site-packages",
                        "ver": "", "loc": "/Users/x/proj/.venv/lib/python3.12/site-packages",
@@ -408,13 +411,26 @@ check("a framework in a venv is a framework finding, with the venv as its path",
       [(f["id"], f.get("path")) for f in _rp["frameworks"]]
       == [("smolagents", "/Users/x/proj/.venv/lib/python3.12/site-packages")],
       str(_rp["frameworks"]))
-check("an agent in a venv is an agent finding, through the same borrowed values",
+check("an agent in an interpreter's own site-packages is an agent finding, through "
+      "the same borrowed values",
       {f["id"] for f in _rp["findings"]} == {"aider"}, str([f["id"] for f in _rp["findings"]]))
 check("langchain-core and openai are declined, not dropped",
       {"langchain-core", "openai"} <= unmatched_ids(_rp) and not _rp.get("dropped"),
       f"unmatched={sorted(unmatched_ids(_rp))} dropped={_rp.get('dropped')}")
 check("a pysite environment row is unmatched rather than dropped",
       any(r["kind"] == "pysite" for r in _rp["unmatched"]) and not _rp.get("dropped"))
+# A GLOBAL INSTALL SPEAKS BEFORE A PROJECT'S COPY, newer or not: the project depends on the
+# package, and the finding's version and path are the install a user put there.
+_gp = json.loads(subprocess.run(
+    [sys.executable, str(ROOT / "bin" / "classify"), "--json"],
+    input=json.dumps([{"kind": "npm", "id": "ai", "ver": "5.0.0", "extra": "project", "perms": "",
+                       "loc": "/Users/x/proj/web/node_modules/ai/package.json"},
+                      {"kind": "npm", "id": "ai", "ver": "4.0.0", "extra": "", "perms": "",
+                       "loc": "/usr/local/lib/node_modules/ai"}]),
+    capture_output=True, text=True, check=True).stdout)
+check("a global install speaks for a finding before a project's newer copy",
+      [(f.get("version"), f.get("path")) for f in _gp["frameworks"]]
+      == [("4.0.0", "/usr/local/lib/node_modules/ai")], str(_gp["frameworks"]))
 
 # `matches` NAMES THE IDENTIFIER BEHIND EACH EVIDENCE ROW, in evidence order and on the route
 # that holds it: a container row is credited to `images`, whose values container_images

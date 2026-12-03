@@ -52,16 +52,19 @@ def substitute(sql, homes):
 
 
 def project(base):
-    """A venv holding smolagents and a node project holding `ai` under `base`: one framework
-    each, read the way osquery's tables read a real install."""
+    """A venv and a node project under `base`, each holding one framework and one agent's
+    package, read the way osquery's tables read a real install. Only the frameworks may
+    ship: in a project an agent's name is as often a dependency or a workspace."""
     # One string: test/test_ci_scope.py reads a bare "lib" as the test/lib directory.
     site = base / "agents/.venv/lib/python3.12/site-packages"
-    meta = site / "smolagents-1.0.0.dist-info"
-    meta.mkdir(parents=True)
-    (meta / "METADATA").write_text("Metadata-Version: 2.1\nName: smolagents\nVersion: 1.0.0\n")
-    pkg = base / "web" / "node_modules" / "ai"
-    pkg.mkdir(parents=True)
-    (pkg / "package.json").write_text(json.dumps({"name": "ai", "version": "4.0.0"}))
+    for name in ("smolagents", "aider-chat"):
+        meta = site / f"{name.replace('-', '_')}-1.0.0.dist-info"
+        meta.mkdir(parents=True)
+        (meta / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: 1.0.0\n")
+    for name in ("ai", "@anthropic-ai/claude-code"):
+        pkg = base / "web" / "node_modules" / name
+        pkg.mkdir(parents=True)
+        (pkg / "package.json").write_text(json.dumps({"name": name, "version": "4.0.0"}))
 
 
 def markers(rows):
@@ -87,7 +90,7 @@ def main():
 
         print("a home whose directories all list")
         rows = run_sql(osqi, substitute(shipped, [str(readable)]), timeout=120)
-        check("both environments and both frameworks, and no marker",
+        check("both environments and both frameworks, no agent from a project, and no marker",
               {(r["kind"], r["id"]) for r in rows if r["kind"] in ("pip", "npm")}
               == {("pip", "smolagents"), ("npm", "ai")}
               and sum(r["kind"] in ("pysite", "nodeproj") for r in rows) == 2

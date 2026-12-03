@@ -61,8 +61,9 @@
 --
 -- `extra` IS 'project' FOR A WALKED ENVIRONMENT and '' for one of python_packages' own roots,
 -- so a reader can tell a project's venv from a global install. A dependency hoisted into a
--- project's node_modules is indistinguishable by path from a direct install: a project that
--- depends on an agent's npm package reports that agent with extra=project.
+-- project's node_modules is indistinguishable by path from a direct install, and so is a
+-- workspace package, so the composite ships a project's row only when a framework matched
+-- it (tools/render_match.py says why): an agent's name in a project is no agent.
 --
 -- NESTED node_modules ARE DROPPED by the structural predicate queries/packages.sql uses, so a
 -- project is one nodeproj row and npm_packages walks its tree once. The WITH at the top is
@@ -77,10 +78,16 @@ WITH homes AS (
   SELECT rtrim(path, '/') FROM file
    WHERE path LIKE '/home/%/' OR path = '/root/' OR path LIKE '/Users/%/'
 ),
+walked AS (
+  -- Homebrew on Linux keeps its prefix in /home/linuxbrew, which nobody logs in to. Its
+  -- node_modules and site-packages are global installs, which the npm, pypi and path routes
+  -- reach (queries/homebrew.sql), and walked they would each read as a project.
+  SELECT home FROM homes WHERE home != '/home/linuxbrew'
+),
 top AS (
-  SELECT f.path, f.hard_links FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/%/'
+  SELECT f.path, f.hard_links FROM walked h CROSS JOIN file f ON f.path LIKE h.home || '/%/'
   UNION ALL
-  SELECT f.path, f.hard_links FROM homes h CROSS JOIN file f ON f.path LIKE h.home || '/.%/'
+  SELECT f.path, f.hard_links FROM walked h CROSS JOIN file f ON f.path LIKE h.home || '/.%/'
 ),
 kept AS (
   SELECT path, hard_links FROM top
@@ -96,6 +103,20 @@ kept AS (
      AND path NOT LIKE '%/miniconda3/' AND path NOT LIKE '%/anaconda3/'
      AND path NOT LIKE '%/.nvm/' AND path NOT LIKE '%/.bun/'
      AND path NOT LIKE '%/.npm/'
+     -- Other Node version managers: their node_modules are global installs, as .nvm's are.
+     AND path NOT LIKE '%/.asdf/' AND path NOT LIKE '%/.volta/'
+     AND path NOT LIKE '%/.nodenv/' AND path NOT LIKE '%/.fnm/'
+     -- A node_modules at the top of a home is the home's own project, read below. Walked as
+     -- a directory, each package's nested node_modules would read as a project of its own.
+     AND path NOT LIKE '%/node_modules/'
+     -- AN EDITOR'S OWN TREE: a hidden directory holding `extensions/`, the layout every
+     -- VS Code-family editor shares, whose extensions the vscode route reads. Walked, each
+     -- extension's bundled node_modules and the editor's own caches read as projects: 24
+     -- under one editor's directory on a developer Mac, measured. By structure, not by name,
+     -- so no editor is named here.
+     AND NOT (path LIKE '%/.%/' AND EXISTS (SELECT 1 FROM file e
+                                            WHERE e.path = top.path || 'extensions'
+                                              AND e.type = 'directory'))
 ),
 unlisted AS (
   -- What the walk meant to read and could not list: see the header. `directory =` lists
@@ -104,11 +125,11 @@ unlisted AS (
    WHERE k.hard_links > 2
      AND NOT EXISTS (SELECT 1 FROM file c WHERE c.directory = rtrim(k.path, '/'))
   UNION ALL
-  SELECT d.path FROM homes h CROSS JOIN file d ON d.path = h.home
+  SELECT d.path FROM walked h CROSS JOIN file d ON d.path = h.home
    WHERE d.hard_links > 2
      AND NOT EXISTS (SELECT 1 FROM file c WHERE c.directory = h.home)
 ),
-pyroots AS (
+pyfound AS (
   SELECT rtrim(f.path, '/') AS dir FROM kept k
    CROSS JOIN file f ON f.path LIKE k.path || 'lib/python%/site-packages/'
   UNION ALL
@@ -136,9 +157,18 @@ pyroots AS (
   SELECT rtrim(f.path, '/') FROM kept k
    CROSS JOIN file f ON f.path LIKE k.path || '%/%/%/.%/lib/python%/site-packages/'
 ),
+pyroots AS (
+  -- Once each: the `.%` patterns match `.` and `..` too, so one venv came back as
+  -- venv/lib/..., venv/./lib/..., venv/bin/../lib/... and two more, measured.
+  SELECT DISTINCT dir FROM pyfound WHERE dir NOT LIKE '%/./%' AND dir NOT LIKE '%/../%'
+),
 nmroots AS (
+  -- The home's own node_modules, from an `npm install` run in the home itself.
+  SELECT h.home AS dir FROM walked h CROSS JOIN file f ON f.path = h.home || '/node_modules'
+   WHERE f.type = 'directory'
+  UNION ALL
   -- The directory that HOLDS node_modules, which is what npm_packages.directory means.
-  SELECT substr(f.path, 1, length(f.path) - length('/node_modules/')) AS dir FROM kept k
+  SELECT substr(f.path, 1, length(f.path) - length('/node_modules/')) FROM kept k
    CROSS JOIN file f ON f.path LIKE k.path || 'node_modules/'
   UNION ALL
   SELECT substr(f.path, 1, length(f.path) - length('/node_modules/')) FROM kept k

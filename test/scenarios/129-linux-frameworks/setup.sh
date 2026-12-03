@@ -11,8 +11,10 @@
 #
 # THE NEGATIVE CONTROLS ARRIVE WITH THE INSTALLS, and two are added by hand. A model client
 # (openai) and a protocol SDK (mcp) are not frameworks; langchain-core, @langchain/core and
-# litellm arrive as dependencies of what is. Each must produce rows and no finding, and
-# expected.json names them as exact rows, because `openai` is a substring of openai-agents.
+# litellm arrive as dependencies of what is. Each must be installed and produce no finding,
+# and expected.json names them as exact rows, because `openai` is a substring of
+# openai-agents. The composite ships only matched rows, so a control that never installed
+# would read exactly as one declined: the check below the installs fails the setup instead.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
 need_curl
@@ -30,6 +32,9 @@ try_user "an npm project with every npm framework" \
   "mkdir -p \$HOME/proj/web && cd \$HOME/proj/web && npm init -y >/dev/null && npm install --no-audit --no-fund langchain @langchain/langgraph @mastra/core @openai/agents ai" || true
 try_user "a second project with only @langchain/openai, so @langchain/core arrives alone" \
   "mkdir -p \$HOME/proj/web2 && cd \$HOME/proj/web2 && npm init -y >/dev/null && npm install --no-audit --no-fund @langchain/openai" || true
+try_user "the negative controls are installed" \
+  "\$HOME/.local/bin/uv pip show -p \$HOME/proj/agents/.venv/bin/python langchain-core openai mcp litellm >/dev/null && test -f \$HOME/proj/web2/node_modules/@langchain/core/package.json" \
+  || { echo "FAIL: a negative control did not install, so declining it would prove nothing" >&2; exit 1; }
 # What landed, as osquery reads it, so a value is read off this log and never typed.
 HOMEDIR="$(getent passwd "$SCENARIO_USER" | cut -d: -f6)"
 echo "--- python_packages in the project venv:"

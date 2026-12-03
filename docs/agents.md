@@ -150,15 +150,15 @@ Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
-| **AutoGen** | macOS, Linux, Windows | autogen-agentchat | 129-linux-frameworks |
-| **CrewAI** | Linux | crewai ⚠ | 129-linux-frameworks, 72-linux-python-agents |
-| **LangChain** | macOS, Linux, Windows | langchain, langchain | 129-linux-frameworks |
-| **LangGraph** | macOS, Linux, Windows | @langchain/langgraph, langgraph | 129-linux-frameworks |
-| **Mastra** | macOS, Linux, Windows | @mastra/core | 129-linux-frameworks |
-| **OpenAI Agents SDK** | macOS, Linux, Windows | @openai/agents, openai-agents | 129-linux-frameworks |
-| **Pydantic AI** | macOS, Linux, Windows | pydantic-ai, pydantic-ai-slim | 129-linux-frameworks |
-| **smolagents** | macOS, Linux, Windows | smolagents ⚠ | 129-linux-frameworks, 25-python-agents |
-| **Vercel AI SDK** | macOS, Linux, Windows | ai ⚠ | 129-linux-frameworks, 20-cli-agents |
+| **AutoGen** | macOS, Linux | autogen-agentchat ⚠ | 129-linux-frameworks, 25-python-agents |
+| **CrewAI** | macOS, Linux | crewai ⚠ | 129-linux-frameworks, 25-python-agents, 72-linux-python-agents |
+| **LangChain** | macOS, Linux | langchain ⚠, langchain ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
+| **LangGraph** | macOS, Linux | @langchain/langgraph ⚠, langgraph ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
+| **Mastra** | macOS, Linux | @mastra/core ⚠ | 129-linux-frameworks, 20-cli-agents |
+| **OpenAI Agents SDK** | macOS, Linux | @openai/agents ⚠, openai-agents ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
+| **Pydantic AI** | macOS, Linux | pydantic-ai ⚠, pydantic-ai-slim ⚠ | 129-linux-frameworks, 25-python-agents |
+| **smolagents** | macOS, Linux | smolagents ⚠ | 129-linux-frameworks, 25-python-agents |
+| **Vercel AI SDK** | macOS, Linux | ai ⚠ | 129-linux-frameworks, 20-cli-agents |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
 
@@ -168,17 +168,17 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 
 | agent | route | identifier | state | reached by |
 |---|---|---|---|---|
-| AutoGen | PyPI | `autogen-agentchat` | no test | -- |
-| CrewAI | PyPI | `crewai` | did not appear | 72-linux-python-agents |
-| LangChain | npm | `langchain` | no test | -- |
-| LangChain | PyPI | `langchain` | no test | -- |
-| LangGraph | npm | `@langchain/langgraph` | no test | -- |
-| LangGraph | PyPI | `langgraph` | no test | -- |
-| Mastra | npm | `@mastra/core` | no test | -- |
-| OpenAI Agents SDK | npm | `@openai/agents` | no test | -- |
-| OpenAI Agents SDK | PyPI | `openai-agents` | no test | -- |
-| Pydantic AI | PyPI | `pydantic-ai` | no test | -- |
-| Pydantic AI | PyPI | `pydantic-ai-slim` | no test | -- |
+| AutoGen | PyPI | `autogen-agentchat` | did not appear | 25-python-agents |
+| CrewAI | PyPI | `crewai` | did not appear | 25-python-agents, 72-linux-python-agents |
+| LangChain | npm | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
+| LangChain | PyPI | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
+| LangGraph | npm | `@langchain/langgraph` | did not appear | 20-cli-agents, 25-python-agents |
+| LangGraph | PyPI | `langgraph` | did not appear | 20-cli-agents, 25-python-agents |
+| Mastra | npm | `@mastra/core` | did not appear | 20-cli-agents |
+| OpenAI Agents SDK | npm | `@openai/agents` | did not appear | 20-cli-agents, 25-python-agents |
+| OpenAI Agents SDK | PyPI | `openai-agents` | did not appear | 20-cli-agents, 25-python-agents |
+| Pydantic AI | PyPI | `pydantic-ai` | did not appear | 25-python-agents |
+| Pydantic AI | PyPI | `pydantic-ai-slim` | did not appear | 25-python-agents |
 | smolagents | PyPI | `smolagents` | did not appear | 25-python-agents |
 | Vercel AI SDK | npm | `ai` | did not appear | 20-cli-agents |
 
