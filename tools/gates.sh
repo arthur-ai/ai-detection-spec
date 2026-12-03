@@ -16,21 +16,24 @@ fail=0
 # explicitly rather than relied upon: see docs/telemetry.md.
 export AI_DETECTION_SPEC_TELEMETRY=0
 # A GATE THAT RAN NOTHING READS SKIP, NOT PASS. Without osqueryi, test_match_sql.py and
-# test_mcp_sql.py print SKIP first and exit 0, so status alone would call them passed. A
-# partial skip (lint without pwsh, export without jsonschema) still reads PASS, and every
-# SKIP line is printed under the status either way. String tests, not pipes: under pipefail
-# a reader that stops early can fail the pipe it ends.
+# test_mcp_sql.py print one SKIP line and exit 0, so status alone would call them passed. A
+# gate reads SKIP when SKIP lines are all it printed. A partial skip (lint without pwsh,
+# export without jsonschema) prints its checks too and reads PASS: testing the first line
+# instead called lint skipped, because its pwsh SKIP comes first. Every SKIP line is printed
+# under the status either way. Here-strings, not pipes: under pipefail a reader that stops
+# early can fail the pipe it ends.
 run() {
-  local out rc skips re='^ *SKIP'
+  local out rc skips others re='^ *SKIP' blank='^[[:space:]]*$'
   out=$("$@" 2>&1); rc=$?
   skips=$(grep -E "$re" <<<"$out" || true)
+  others=$(grep -E -v -c "$re|$blank" <<<"$out" || true)
   if [ "$rc" -ne 0 ]; then
     printf '  %-42s FAIL\n' "$*"
     printf '%s\n' "$out" | tail -4 | sed 's/^/      /'
     fail=1
     return
   fi
-  if [[ ${out%%$'\n'*} =~ $re ]]; then
+  if [ -n "$skips" ] && [ "$others" -eq 0 ]; then
     printf '  %-42s SKIP\n' "$*"
   else
     printf '  %-42s PASS\n' "$*"
