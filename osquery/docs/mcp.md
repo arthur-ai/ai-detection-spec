@@ -1,10 +1,44 @@
-# MCP servers
+# MCP servers (beta)
 
 `osquery/bin/discover --mcp` adds one row for each Model Context Protocol server that a
 client on the machine is configured to use: Claude Code, Claude Desktop, Cursor, VS Code and
 the other clients the extension below reads. The rows are server rows
 ([SPEC.md §5.3](../../SPEC.md#53-server-rows)): `bin/classify` reports them apart from the
-agents, and never as one.
+agents, and never as one. **The MCP branch is beta**: its rows and its marker may still change.
+
+## Quickstart
+
+From the root of a clone, with osquery and PyYAML installed as in the
+[osquery quickstart](../README.md#quickstart), install the extension once. On macOS:
+
+```console
+$ cd "$(mktemp -d)"
+$ curl -fsSLO https://github.com/macadmins/osquery-extension/releases/download/v1.5.5/macadmins_extension.zip
+$ echo "08a456b6c280ed220e4545ee6467726b4eff9d0f845085c73578bad2bf471f17  macadmins_extension.zip" | shasum -a 256 -c && unzip -qo macadmins_extension.zip
+$ sudo install -d -o root -m 755 /usr/local/osquery-ext
+$ sudo install -o root -m 755 macadmins_extension/darwin/macadmins_extension.ext /usr/local/osquery-ext/
+$ cd -
+```
+
+A wrong checksum stops the third line before `unzip`, so the last `install` has no file to
+copy. On Linux, replace `shasum -a 256 -c` with `sha256sum -c`, and install
+`macadmins_extension/linux/macadmins_extension.amd64.ext`, or `.arm64.ext`.
+
+Then scan:
+
+```console
+$ sudo osquery/bin/discover --extension /usr/local/osquery-ext/macadmins_extension.ext | bin/classify
+```
+
+`bin/classify` lists the servers after the agents, under `MCP servers configured`, each with
+the file that declares it. A `COULD NOT LOOK: mcp` line above the agents means some
+configuration was not read, and [the marker](#the-marker) says why. With neither, the scan
+read every account and found no server.
+
+Run the scan as root. Measured on macOS 26.6.2: without `sudo`, the extension cannot open
+root's home, and the marker reads `unhealthy:incomplete`. From a terminal, macOS charges each
+read to the terminal app, so give the terminal Full Disk Access to reach a project under
+`~/Documents` or `~/Desktop` ([below](#on-a-managed-mac-full-disk-access)).
 
 ## It needs an extension
 
@@ -18,8 +52,8 @@ says which files it reads and how it bounds the read.
 
 **This binding is built and tested against v1.5.5, and only v1.5.5.** Later commits to the
 table change its columns and its completeness rules, and `osquery/queries/mcp.sql` reads both.
-The release has one asset, `macadmins_extension.zip`, whose SHA-256 GitHub records as
-`08a456b6c280ed220e4545ee6467726b4eff9d0f845085c73578bad2bf471f17`. Inside it:
+The release has one asset, `macadmins_extension.zip`, and the [quickstart](#quickstart) checks
+it against the SHA-256 GitHub records for it. Inside it:
 
 | platform | file |
 |---|---|
@@ -39,7 +73,9 @@ must allow that Team ID or the file's hash.
 
 ## Load it
 
-- **`osquery/bin/discover --extension PATH`**, which implies `--mcp`. Prefer this.
+- **`osquery/bin/discover --extension PATH`**, which implies `--mcp`. Prefer this: the flag
+  loads the extension for that one run of `discover`, and when the extension fails to load,
+  the `requires:mcp_servers` marker carries the path in `loc`.
 - Or osquery's autoload file: `/var/osquery/extensions.load` on macOS,
   `/etc/osquery/extensions.load` on Linux, listing the path, and `--mcp`. The same file loads
   it into any `osqueryd` the machine runs.

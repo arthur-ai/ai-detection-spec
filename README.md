@@ -58,6 +58,22 @@ Grok Build  [Coding agent]
 [The osquery README](osquery/README.md) has Linux and Windows, matching on the machine for a
 Jamf Extension Attribute or a Fleet policy, and running it across a fleet.
 
+### MCP servers (beta)
+
+`osquery/bin/discover` can also list the Model Context Protocol servers that Claude Code,
+Claude Desktop, Cursor, VS Code and other clients on the machine are configured to use, on
+macOS and Linux. The MCP branch needs the Mac Admins osquery extension, which
+[the MCP quickstart](osquery/docs/mcp.md#quickstart) installs. Then:
+
+```console
+$ sudo osquery/bin/discover --extension /usr/local/osquery-ext/macadmins_extension.ext | bin/classify
+```
+
+`bin/classify` lists the servers after the agents, and never as agents. The scan never
+reports a server's environment variables, headers or arguments as written, where
+configurations keep their secrets
+([what leaves the machine](osquery/docs/mcp.md#what-leaves-the-machine)).
+
 ## Why this exists
 
 Anyone taking stock of the AI tools on a fleet runs into the same surprises. Grok Build,
