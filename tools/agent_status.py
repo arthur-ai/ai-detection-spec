@@ -15,7 +15,6 @@ row says whether a machine ever produced it. Only a scenario's observed.json, re
 from a named CI run, can. An identifier with neither is named rather than hidden.
 """
 import collections
-import datetime
 import importlib.machinery      # NOT implied by importlib.util. Importing only .util
 import importlib.util              # left importlib.machinery resolvable on a developer Mac,
                                    # where something else had already imported it, and
@@ -25,6 +24,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 
 import yaml
@@ -180,6 +180,27 @@ def _obs_sort(rec):
             rec.get("os") or "", rec.get("arch") or "")
 
 
+def _run_date(run):
+    """The UTC date CI run `run` started, read from GitHub, or None.
+
+    `last_proved` is the date of the run that last produced the identifier
+    (docs/signature-lifecycle.md), and no observation carries a date. The block printed
+    today's date instead, the day someone noticed the loss, and tools/export.py publishes
+    the field. Superseding is a maintainer's step with `gh` at hand; lint stays offline and
+    checks only the date's shape. None prints `?`, which validate_catalog refuses.
+    """
+    if not run:
+        return None
+    try:
+        res = subprocess.run(["gh", "run", "view", str(run), "--json", "createdAt",
+                              "--jq", ".createdAt"],
+                             cwd=ROOT, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    m = re.match(r"\d{4}-\d{2}-\d{2}", res.stdout.strip()) if res.returncode == 0 else None
+    return m.group(0) if m else None
+
+
 def record(artifact, scenario_dir, os_version="", arch="", platform="", run_id="",
            supersede=False, out=None, allow_shrink=False):
     """Write `out`: which identifiers a REAL run actually matched, and nothing else.
@@ -292,25 +313,34 @@ def record(artifact, scenario_dir, os_version="", arch="", platform="", run_id="
         elif supersede:
             print(f"superseding {len(lost)} identifier(s) this run no longer produces.")
             print("Paste into catalog/agents.yaml, under the agent that owns each value:\n")
+            dates = {r.get("run"): _run_date(r.get("run")) for r in lost}
             for r in sorted(lost, key=lambda x: (x["agent"], x["route"], x["value"])):
+                # DUMPED, NOT FORMATTED. A cask version carries a comma (`3.32.10,0d3b96e4`),
+                # which a flow mapping reads as the end of the entry: the f-string this
+                # replaced printed a block that parsed to `last_version: 3.32.10` and a
+                # stray key, on the first real supersede.
+                block = {"route": r["route"], "value": r["value"],
+                         "last_version": r.get("agent_version", "?"),
+                         "last_proved": dates[r.get("run")] or "?",
+                         "by": name, "run": r.get("run", "?")}
                 print(f"  # {r['agent']}")
-                print(f"  superseded:")
-                print(f"    - {{route: {r['route']}, value: {r['value']}, "
-                      f"last_version: {r.get('agent_version', '?')}, "
-                      f"last_proved: {datetime.date.today().isoformat()}, "
-                      f"by: {name}, "
-                      f"run: {r.get('run', '?')}}}")
+                print("  superseded:")
+                print("    - " + yaml.safe_dump(block, default_flow_style=True,
+                                                sort_keys=False, width=10**6).strip())
             print("\nThe value STAYS on its route. Supersession marks it; it never moves it.")
             # A `?` IN THE BLOCK IS A REFUSAL WAITING TO HAPPEN. validate_catalog
             # compares last_version and run against the archived observation field for
-            # field, so a record missing either produces an entry that cannot pass --
-            # and the reader would have pasted it without knowing why. Say so here.
-            _thin = [r for r in lost if not r.get("run") or not r.get("agent_version")]
+            # field and the date for shape, so a record missing any produces an entry that
+            # cannot pass -- and the reader would have pasted it without knowing why.
+            _thin = [r for r in lost if not r.get("run") or not r.get("agent_version")
+                     or not dates[r.get("run")]]
             if _thin:
                 print(f"\nWARNING: {len(_thin)} record(s) above carry `?` for a field "
                       f"validate_catalog checks, so the entry would be refused. A missing "
-                      f"`run` predates run identity; a missing version means the row "
-                      f"carried none. Re-record on CI before superseding.")
+                      f"`run` predates run identity and a missing version means the row "
+                      f"carried none: re-record on CI before superseding. A missing date "
+                      f"means `gh run view <run>` could not read the run: fill it from the "
+                      f"run's page.")
         else:
             print(f"dropping {len(lost)} identifier(s) this run no longer produces:")
             for r in sorted(lost, key=lambda x: (x["agent"], x["route"], x["value"])):
@@ -430,8 +460,8 @@ def ci_platforms():
     THE POINT OF DERIVING IT: an identifier for a platform CI does not run is not
     "untested through neglect", it is untested because there is no runner. Those two need
     different words, or the second silently becomes an excuse for the first -- so the gate
-    reports `no-ci-platform` for them, counts them, and names them, and starts FAILING the
-    moment that platform joins the matrix.
+    reports `no-ci-platform` for them and names them. It fails them all the same: the word
+    says why an identifier is uncovered, not that it may stay.
     """
     wf = ROOT / ".github" / "workflows" / "scenarios.yml"
     if not wf.exists():
@@ -551,8 +581,8 @@ def collect():
                 # real. A superseded identifier comes next. Nothing installs it now, and
                 # counting it as a shortfall would invite deleting it, which breaks
                 # detection on exactly the machines it exists for. `no-ci-platform` is the
-                # absence of a runner rather than a failure to observe, and --gate fails
-                # the moment that platform joins CI with identifiers still uncovered.
+                # absence of a runner rather than a failure to observe, and --gate fails it
+                # all the same: COVERED_STATES does not list it.
                 if ci_scens:
                     state = "ci-install"
                 elif (route, str(value)) in superseded_of.get(aid, ()):
@@ -682,13 +712,16 @@ BADGE = re.compile(r"(identifiers_covered_by_a_CI_test-)(\d+)(%2F)(\d+)(-)([0-9A
 def badge_for(data):
     """The one place the coverage numbers are computed. Every badge uses it.
 
-    SUPERSEDED AND NO-CI-PLATFORM IDENTIFIERS ARE OUT OF BOTH HALVES. No CI test can cover
-    either: in the numerator they would claim a test that does not exist, and in the
-    denominator alone they would cap the figure for a reason nobody can act on. The report
-    names them instead.
+    SUPERSEDED IDENTIFIERS ARE OUT OF BOTH HALVES, the one state COVERED_STATES accepts
+    without a real install. No CI test can cover one: in the numerator it would claim a test
+    that does not exist, and in the denominator alone it would cap the figure for a reason
+    nobody can act on. The report names them instead.
+
+    `no-ci-platform` WAS OUT TOO, though --gate fails it, so a tree red on one rendered
+    "Every identifier is proved". An exclusion here is a state the gate accepts, no other.
     """
     ids = [i for a in data["agents"] for i in a["identifiers"]]
-    n = sum(1 for i in ids if i["state"] not in ("superseded", "no-ci-platform"))
+    n = sum(1 for i in ids if i["state"] != "superseded")
     covered = sum(1 for i in ids if i["state"] == "ci-install")
     # Green only at complete. Anything less is amber -- a badge that reads green at 90%
     # trains the reader to stop looking at the number beside it.
@@ -713,7 +746,7 @@ def markdown(data):  # noqa: C901
     n_ident = sum(len(a["identifiers"]) for a in agents)
     n_scen = sum(1 for a in agents if a["scenarios"])
     n_st = lambda s: sum(1 for a in agents for i in a["identifiers"] if i["state"] == s)
-    n_ci = n_st("ci-install")
+    covered, coverable, _ = badge_for(data)
 
     out = [
         "<!-- GENERATED BY tools/agent_status.py -- DO NOT EDIT.",
@@ -747,9 +780,10 @@ def markdown(data):  # noqa: C901
         # two of them permanently short of their own totals by design.
         #
         # A fraction invites "91% done". This is not progress -- anything below complete is
-        # a red build, which --check enforces -- so there is ONE number, it always reads
-        # complete, and the platform detail moved to the per-identifier table below, where
-        # it is a fact someone can act on instead of a score to interpret.
+        # a red build, which --check enforces, except an identifier waiting for its first
+        # recorded run -- so there is ONE number, complete on main, and the platform detail
+        # moved to the per-identifier table below, where it is a fact someone can act on
+        # instead of a score to interpret.
         # SAID ONCE. Three statements stood here in a row -- the coverage fact, then "a real
         # install is the standard, and every entry meets it", then a count of agents and
         # identifiers the badges above already carried. All three were true and the second
@@ -757,16 +791,28 @@ def markdown(data):  # noqa: C901
         # THE STRONG CLAIM ONLY WHEN IT IS TRUE. This read "covered by a CI test that
         # installs the real software -- 48 of 48" directly above "47 are proved by a real
         # install", which is a contradiction of exactly one: the headline was counting
-        # every covered identifier and describing only the real-install ones.
-        (f"**Every identifier is proved by a real install in CI** — {n_ci} of "
-         f"{n_ident - n_st('superseded')}.")
-        + (f" {n_st('superseded')} superseded identifier(s) are excluded: the release that "
-           f"produced them is gone, and each names the run that last did."
-           if n_st("superseded") else "")
-        + " Anything below complete is a red build, so there is no partial number to read"
-          " here. An agent with no test that installs it cannot be added to the catalog at"
-          " all, nor listed on a platform where no CI install has produced any of its"
-          " identifiers; the build rejects both.",
+        # every covered identifier and describing only the real-install ones. It then read
+        # "Every identifier is proved ... 232 of 242" on PR #182, because a branch that adds
+        # identifiers renders this before their first recorded run, and --pending-ok keeps
+        # that build green. The shortfall is worded neutrally because this page cannot tell
+        # an identifier waiting for its first run from one a run did not produce; only the
+        # gate's --pending-ok and --reported can. The numbers are badge_for's, as every
+        # badge's are.
+        ((f"**Every identifier is proved by a real install in CI** — {covered} of "
+          f"{coverable}." if covered == coverable else
+          f"**{covered} of {coverable} identifiers are proved by a real install in CI.** "
+          f"The other {coverable - covered} are not yet proved by a real install: observations "
+          f"are recorded only on main, so an identifier a change adds is counted once its "
+          f"scenario runs there, and a scenario run that does not produce it fails the "
+          f"build.")
+         + (f" {n_st('superseded')} superseded identifier(s) are excluded: the release that "
+            f"produced them is gone, and each names the run that last did."
+            if n_st("superseded") else "")
+         + (" Anything below complete is a red build, so there is no partial number to read"
+            " here." if covered == coverable else "")
+         + " An agent with no test that installs it cannot be added to the catalog at"
+           " all, nor listed on a platform where no CI install has produced any of its"
+           " identifiers; the build rejects both."),
         "",
         "## 🧪 Why a real install is the bar",
         "",
@@ -1230,10 +1276,8 @@ def main():
     print(f"\n{len(agents)} agents, {n_ident} identifiers.")
     print("  every one backed by a real install, or validate_catalog would have failed")
     n = lambda s: sum(1 for a in agents for i in a["identifiers"] if i["state"] == s)
-    covered = n("ci-install")
-    # Superseded identifiers are out of the denominator. No install produces them, so
-    # including them would cap the number below complete for a reason nobody can act on.
-    coverable = n_ident - n("superseded")
+    # The same numbers as every badge and the page, from badge_for.
+    covered, coverable, _ = badge_for(data)
     print(f"\nIDENTIFIERS COVERED BY A CI TEST   {covered}/{coverable}"
           f"   ({100 * covered // coverable}%)")
     # ONLY THE STATES THAT ARE ACTUALLY POPULATED, for the same reason the page no longer

@@ -29,6 +29,7 @@ except ImportError:
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ci_scope import (HARNESS, HARNESS_ENV, harness_jobs, job_scenarios, output_key,  # noqa: E402
                       runner_platform)
+from runs_on import form_problem  # noqa: E402
 import scenarios  # noqa: E402
 
 # EVERY JOB DECLARES A BOUND, AND NO BOUND IS NEAR THE DEFAULT. GitHub's is 360 minutes,
@@ -572,6 +573,30 @@ for path in sorted(root.glob("*.y*ml")):
                   f"{sorted(set(needs) & set(costly))} without reading the scope gate "
                   f"itself. When they skip it still runs, on whatever they did not "
                   f"produce.")
+            failed = True
+
+
+# EVERY macOS JOB FOLLOWS MACOS_SCENARIO_RUNNERS (docs/macos-runners.md). A job that names
+# GitHub's label alone stays on GitHub's runners when the variable says `self-hosted`, and
+# nothing goes red: `Runtime on macOS` sat on macos-15 that way after every scenario moved.
+# So every macOS job's `runs-on` is one of the two forms tools/runs_on.py pins, which
+# test/test_runs_on.py proves route as the docs say; its docstring says why the text is
+# pinned rather than interpreted.
+for path in sorted(root.glob("*.y*ml")):
+    try:
+        doc = yaml.safe_load(path.read_text())
+    except yaml.YAMLError:
+        continue  # already reported at the top of this file
+    for name, spec in sorted((doc.get("jobs") or {}).items()):
+        if runner_platform(spec) != "darwin":
+            continue
+        # A scenario job takes the form that reads its split list: the same jobs the split
+        # check above holds to reading one, from job_scenarios.
+        scenario_job = path.name == "scenarios.yml" and name in _jobs and name not in _harness
+        problem = form_problem(spec.get("runs-on", ""), scenario_job,
+                               f"needs.scope.outputs.{output_key('self_hosted', name)}")
+        if problem:
+            print(f"FAIL: {path.name} job {name!r} runs on macOS and its `runs-on` {problem}.")
             failed = True
 
 

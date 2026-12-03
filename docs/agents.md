@@ -10,16 +10,16 @@ Every AI agent this repo finds, every identifier it is matched on,
 and the CI test behind each one.
 
 ![agents](https://img.shields.io/badge/agents-72-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-246-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-236%2F246-A26A16)
-![real install](https://img.shields.io/badge/by_real_install-236-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-247-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-235%2F246-A26A16)
+![real install](https://img.shields.io/badge/by_real_install-235-2E7D57)
 
 </div>
 
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 236 of 246. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**235 of 246 identifiers are proved by a real install in CI.** The other 11 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -61,14 +61,14 @@ Operates on a codebase, usually with shell access.
 | **Continue** | macOS, Linux, Windows | **`@continuedev/cli`**, **`continue.continue`**, **`continue-intellij-extension`** | 103-windows-vscode-agents, 20-cli-agents, 71-linux-cli-agents, 78-linux-vscode, 80-linux-jetbrains |
 | **GitHub Copilot** | macOS, Linux, Windows | **`copilot-cli`**, **`@github/copilot`**, **`github-copilot-intellij`** | 101-windows-cli-agents, 20-cli-agents, 21-cli-agents-homebrew, 71-linux-cli-agents, 86-linux-jetbrains-agents |
 | **Crush** | Linux | **`@charmland/crush`**, **`crush`**, **`crush`** | 93-linux-cli-agents-more, 95-linux-crush-packages |
-| **Cursor** | macOS, Linux, Windows | **`com.todesktop.230313mzl4w4u92`**, **`cursor`**, **`cursor-cli`**, **`~/.local/bin/cursor-agent`**, **`~/AppData/Local/Programs/cursor/`**, **`cursor`**, **`cursor`**, **`cursor.desktop`**, **`{DADADADA-ADAD-ADAD-ADAD-ADADADADADAD}}_is1`** | 10-desktop-apps, 105-windows-desktop-apps, 21-cli-agents-homebrew, 73-linux-deb, 77-linux-rpm, 84-linux-installers |
+| **Grok Build** | macOS, Linux, Windows | **`com.todesktop.230313mzl4w4u92`**, ~~`cursor`~~, grok-build-app ⚠, **`cursor-cli`**, **`~/.local/bin/cursor-agent`**, **`~/AppData/Local/Programs/cursor/`**, **`cursor`**, **`cursor`**, **`cursor.desktop`**, **`{DADADADA-ADAD-ADAD-ADAD-ADADADADADAD}}_is1`** | 10-desktop-apps, 105-windows-desktop-apps, 21-cli-agents-homebrew, 73-linux-deb, 77-linux-rpm, 84-linux-installers |
 | **DeepSeek Harness** | Linux | **`@deepseek-ai/dsh`** | 93-linux-cli-agents-more |
 | **Devin CLI** | macOS, Linux | **`devin-cli`**, **`devin`**, **`~/.local/bin/devin`** | 22-cli-agents-homebrew-more, 97-linux-cli-agents-npm-more, 98-linux-installers-more |
 | **Factory Droid** | macOS, Linux | **`droid`**, **`@factory/cli`**, **`droid`**, **`~/.factory`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
 | **Gemini CLI** | macOS, Linux, Windows | **`gemini-cli`**, **`@google/gemini-cli`** | 101-windows-cli-agents, 20-cli-agents, 21-cli-agents-homebrew, 71-linux-cli-agents, 81-linux-bun |
 | **Gemini Code Assist** | macOS, Linux | **`google.geminicodeassist`**, **`gemini`** | 30-ide-agents, 85-linux-vscode-agents, 86-linux-jetbrains-agents |
 | **goose** | macOS, Linux | **`com.electron.goose`**, **`block-goose-cli`**, **`block-goose`**, **`ghcr.io/block/goose`**, **`https://github.com/block/goose`**, **`~/.local/bin/goose`** | 13-desktop-apps-more, 21-cli-agents-homebrew, 79-linux-image, 84-linux-installers |
-| **Grok Build** | macOS, Linux | **`~/.grok`** | 20-cli-agents, 84-linux-installers |
+| **Grok Build TUI** | macOS, Linux | **`~/.grok`** | 20-cli-agents, 84-linux-installers |
 | **Jules CLI** | Linux | **`@google/jules`**, **`~/.jules`** | 93-linux-cli-agents-more |
 | **Junie CLI** | Linux | **`@jetbrains/junie`**, **`@jetbrains/junie-cli`**, **`~/.junie`**, **`~/.local/bin/junie`** | 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
 | **Kilo Code** | macOS, Linux, Windows | **`kilo`**, **`@kilocode/cli`**, **`kilocode.kilo-code`**, **`~/.kilo`** | 103-windows-vscode-agents, 110-windows-installers-more, 20-cli-agents, 22-cli-agents-homebrew-more, 71-linux-cli-agents, 85-linux-vscode-agents, 98-linux-installers-more |
@@ -153,6 +153,7 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 
 | agent | route | identifier | state | reached by |
 |---|---|---|---|---|
+| Grok Build | homebrew | `grok-build-app` | did not appear | 10-desktop-apps, 21-cli-agents-homebrew |
 | Mistral Vibe | bundle id | `ai.mistral.lechat.desktop` | did not appear | 21-cli-agents-homebrew |
 | Mistral Vibe | homebrew | `mistral-vibe-app` | did not appear | 21-cli-agents-homebrew |
 | Mistral Vibe | uninstall_keys | `102a3a1f-fbe2-52e4-bb21-8e6b977cc08e` | no test | -- |

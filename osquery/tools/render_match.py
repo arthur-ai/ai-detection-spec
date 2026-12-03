@@ -186,9 +186,12 @@ def ecma(pattern):
     return re.sub(r"(?<!\\)((?:\\\\)*)\\Z", r"\1(?![\\s\\S])", pattern)
 
 
-def signatures(classify, catalog, registry):
+def signatures(classify, catalog, registry, platform=None):
     """Every signature as (agent, name, classification, kind, mode, value, superseded),
-    sorted. `mode` is the SQL predicate: exact, prefix, path, image or tool-dir."""
+    sorted. `mode` is the SQL predicate: exact, prefix, path, image or tool-dir.
+
+    With `platform`, only the signatures of routes that collect evidence there (a route's
+    `platform`, SPEC.md 4.3), which is how targets() picks the kinds a Fleet policy reads."""
     exact, prefix, glob = classify.build_index(catalog, registry)
     kind_of = {r: spec["kind"] for r, spec in registry.routes.items()}
     # The classifier's bridge: a pipx or uv directory named for a package is looked up on
@@ -196,8 +199,10 @@ def signatures(classify, catalog, registry):
     bridged = set(registry.bridged())
     rows = set()
 
-    def add(meta, kind, mode, value):
-        rows.add((meta["id"], meta["name"], meta["classification"], kind, mode,
+    def add(route, meta, mode, value):
+        if platform and platform not in registry.platforms_of(route):
+            return
+        rows.add((meta["id"], meta["name"], meta["classification"], kind_of[route], mode,
                   str(value), 1 if meta.get("superseded") else 0))
 
     for (route, value), meta in exact.items():
@@ -208,11 +213,11 @@ def signatures(classify, catalog, registry):
                      f"a retired route is not rendered")
         mode = registry.match[route]
         if mode == "exact":
-            add(meta, kind_of[route], "exact", value)
+            add(route, meta, "exact", value)
         elif mode == "tool-dir" and route in bridged:
-            add(meta, kind_of[route], "tool-dir", value)
+            add(route, meta, "tool-dir", value)
         elif mode == "exact-normalised":
-            add(meta, kind_of[route], "image", image_regex(value))
+            add(route, meta, "image", image_regex(value))
         else:
             sys.exit(f"render_match: route {route} has match mode {mode!r}, which has "
                      f"no renderer here. Add one; do not skip the route.")
@@ -223,9 +228,9 @@ def signatures(classify, catalog, registry):
             # express. Nothing in the catalog uses one; say so loudly if that changes.
             sys.exit(f"render_match: {route} carries the prefix value {pre + '*'!r} on a "
                      f"{registry.match[route]} route, which is not rendered")
-        add(meta, kind_of[route], "prefix", pre)
+        add(route, meta, "prefix", pre)
     for pattern, route, meta in glob:
-        add(meta, kind_of[route], "path", ecma(pattern.pattern))
+        add(route, meta, "path", ecma(pattern.pattern))
 
     rows = sorted(rows)
     if len(rows) > MAX_SIGS:
@@ -360,16 +365,20 @@ def targets():
             + ev_cte(parts) + frag + AGENTS_SELECT)
 
     docs = [FLEET_HEAD.format(sha=sha, image_only=image_only_text)]
+    here = {plat: signatures(classify, catalog, registry, plat) for plat in platforms}
     for agent in catalog["agents"]:
         for plat in agent["platforms"]:
             if plat not in platforms:
                 continue
-            # Only the signatures this platform's branches can meet: a macOS policy does
-            # not carry deb values, and a policy reads only the files whose kinds its
-            # signatures name. What is left out is exactly what could never match here.
+            # ONLY THE KINDS THIS AGENT'S ROUTES COLLECT ON THIS PLATFORM, and every signature
+            # of those kinds. Picked by kind alone, a bundle id, which running_apps reads as a
+            # `proc` value on macOS, put running.sql's process scan into the agent's Linux and
+            # Windows policies, where nothing it could match is collected. Rejected: dropping
+            # the signatures by route instead, because a policy that does read processes
+            # would then miss a row bin/classify matches, which SPEC.md 6.2 forbids.
             plat_kinds = {k for q in qs if plat in q["platforms"] for k in q["kinds"]}
-            mine = [s for s in sigs if s[0] == agent["id"] and s[3] in plat_kinds]
-            kinds = {s[3] for s in mine}
+            kinds = {s[3] for s in here[plat] if s[0] == agent["id"]} & plat_kinds
+            mine = [s for s in sigs if s[0] == agent["id"] and s[3] in kinds]
             parts = [f"-- from {q['path'].name}\n{q['sql']}" for q in qs
                      if plat in q["platforms"] and kinds & set(q["kinds"])]
             if not parts:

@@ -452,56 +452,6 @@
       "run": "46486334892"
     },
     {
-      "agent": "cursor",
-      "route": "homebrew",
-      "value": "cursor",
-      "agent_version": "3.29.15,86776fcb52ca505783155631089b65d646f9b03f",
-      "platform": "darwin",
-      "os": "15.7.7",
-      "arch": "arm64",
-      "run": "42950761536"
-    },
-    {
-      "agent": "cursor",
-      "route": "homebrew",
-      "value": "cursor",
-      "agent_version": "3.19.13,dd066f332fcea7382764400fde902f61920648d5",
-      "platform": "darwin",
-      "os": "15.7.9",
-      "arch": "arm64",
-      "run": "40764483708"
-    },
-    {
-      "agent": "cursor",
-      "route": "homebrew",
-      "value": "cursor",
-      "agent_version": "3.32.10,0d3b96e46ce65af82ed74bc6f14883b33e1a0597",
-      "platform": "darwin",
-      "os": "15.8.2",
-      "arch": "arm64",
-      "run": "46463941412"
-    },
-    {
-      "agent": "cursor",
-      "route": "homebrew",
-      "value": "cursor",
-      "agent_version": "3.29.15,86776fcb52ca505783155631089b65d646f9b03f",
-      "platform": "darwin",
-      "os": "26.6.2",
-      "arch": "arm64",
-      "run": "42950761536"
-    },
-    {
-      "agent": "cursor",
-      "route": "homebrew",
-      "value": "cursor",
-      "agent_version": "3.32.10,0d3b96e46ce65af82ed74bc6f14883b33e1a0597",
-      "platform": "darwin",
-      "os": "26.7.2",
-      "arch": "arm64",
-      "run": "46486334892"
-    },
-    {
       "agent": "kiro",
       "route": "bundle_ids",
       "value": "dev.kiro.desktop",
@@ -896,6 +846,58 @@
       "route": "homebrew",
       "value": "devin-desktop",
       "agent_version": "3.14.30833,a165b2eb0a68542b92a3c89cc68b4700e819a409",
+      "platform": "darwin",
+      "os": "26.7.2",
+      "arch": "arm64",
+      "run": "46486334892"
+    }
+  ],
+  "archived": [
+    {
+      "agent": "cursor",
+      "route": "homebrew",
+      "value": "cursor",
+      "agent_version": "3.29.15,86776fcb52ca505783155631089b65d646f9b03f",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "42950761536"
+    },
+    {
+      "agent": "cursor",
+      "route": "homebrew",
+      "value": "cursor",
+      "agent_version": "3.19.13,dd066f332fcea7382764400fde902f61920648d5",
+      "platform": "darwin",
+      "os": "15.7.9",
+      "arch": "arm64",
+      "run": "40764483708"
+    },
+    {
+      "agent": "cursor",
+      "route": "homebrew",
+      "value": "cursor",
+      "agent_version": "3.32.10,0d3b96e46ce65af82ed74bc6f14883b33e1a0597",
+      "platform": "darwin",
+      "os": "15.8.2",
+      "arch": "arm64",
+      "run": "46463941412"
+    },
+    {
+      "agent": "cursor",
+      "route": "homebrew",
+      "value": "cursor",
+      "agent_version": "3.29.15,86776fcb52ca505783155631089b65d646f9b03f",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "42950761536"
+    },
+    {
+      "agent": "cursor",
+      "route": "homebrew",
+      "value": "cursor",
+      "agent_version": "3.32.10,0d3b96e46ce65af82ed74bc6f14883b33e1a0597",
       "platform": "darwin",
       "os": "26.7.2",
       "arch": "arm64",
