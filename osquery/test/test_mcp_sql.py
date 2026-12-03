@@ -19,7 +19,8 @@ prefix hid it. The refused file is the row a root LaunchDaemon without Full Disk
 for a `.mcp.json` in ~/Documents, measured in a macOS 26.6.2 VM with SIP on.
 
 It also runs bin/discover: --mcp on a machine without the extension must say
-`requires:mcp_servers` and keep the base rows, and --cache with --mcp is refused.
+`requires:mcp_servers` and keep the base rows, so must --extension at a missing file, naming
+it in `loc`, and --cache with --mcp is refused.
 """
 import json
 import os
@@ -261,6 +262,20 @@ def main():
         marker = [r["extra"] for r in out if r.get("kind") == "scan" and r.get("id") == "mcp"]
         check("--mcp without the extension: the base rows and requires:mcp_servers",
               proc.returncode == 0 and marker == ["requires:mcp_servers"]
+              and any(r.get("kind") != "scan" for r in out),
+              f"exit {proc.returncode}, marker {marker}: {proc.stderr.strip()[-200:]}")
+        # An extension installed under another name, such as the Linux build's `.amd64.ext`,
+        # read `error` with an empty `loc`: osqueryi's watcher cannot launch the file, so the
+        # registry guard exits 78, and discover dropped the guard's answer.
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = os.path.join(tmp, "macadmins_extension.ext")
+            proc = subprocess.run([str(discover), "--extension", missing], capture_output=True,
+                                  text=True, env={**os.environ, "OSQI": osqi})
+        out = json.loads(proc.stdout or "[]") if proc.returncode == 0 else []
+        marker = [(r["extra"], r["loc"]) for r in out
+                  if r.get("kind") == "scan" and r.get("id") == "mcp"]
+        check("--extension at a missing file: the base rows and requires:mcp_servers at it",
+              proc.returncode == 0 and marker == [("requires:mcp_servers", missing)]
               and any(r.get("kind") != "scan" for r in out),
               f"exit {proc.returncode}, marker {marker}: {proc.stderr.strip()[-200:]}")
     with tempfile.TemporaryDirectory() as tmp:

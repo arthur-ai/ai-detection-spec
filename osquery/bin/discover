@@ -302,10 +302,16 @@ mcp_scan() {
   err="$BOUNDED_ERR"
   guard="$(mktemp "${TMPDIR:-/tmp}/discover.mcp.XXXXXX")" || { mcp_marker error; return 1; }
   printf "SELECT count(*) AS n FROM osquery_registry WHERE registry='table' AND name='mcp_servers';\n" > "$guard"
+  # THE GUARD'S ANSWER IS ITS COUNT, NOT ITS EXIT. Measured on 5.24.0 on macOS, with
+  # --extension at a missing or non-executable file, osqueryi's watcher cannot launch it,
+  # and the statement still runs after the wait, prints 0 and exits 78; at a binary that
+  # runs and never registers, it prints 0 and exits 0. Gating on the exit dropped that 0,
+  # and a misinstalled extension read `error`, the table present, with no path. A count is a
+  # row the statement returned, not the stand-in `[\n\n]` a parse failure prints, so only
+  # the kill discards it.
   have=""
-  if run_bounded 30 "$guard" "$osqi" "${ext[@]}" --csv --header=false; then
-    have="$BOUNDED_OUT"
-  fi
+  run_bounded 30 "$guard" "$osqi" "${ext[@]}" --csv --header=false
+  [ -n "$BOUNDED_SIGNAL" ] || have="$BOUNDED_OUT"
   rm -f "$guard"
   if [ "$have" = 0 ]; then
     echo "discover: --mcp needs the mcp_servers table, which the Mac Admins osquery" \
