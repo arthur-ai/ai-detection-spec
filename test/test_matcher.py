@@ -71,6 +71,21 @@ check("an MCP SDK install is NOT an agent finding",
       "the SDK is a library an agent is built with. Detecting it says a developer "
       "imported a protocol, not that anything is acting on a user's behalf")
 
+# --- a framework is reported apart, never as an agent (SPEC.md 3.1) ------------------
+# The fixture holds crewai in the same uv tool-dir shape as aider: one is an agent and one
+# is a library an agent is built with, and the output must keep them apart.
+_fw = {f["id"]: f for f in r["frameworks"]}
+check("a framework in a uv tool dir is NOT an agent finding", "crewai" not in found,
+      "a framework says an agent may be built here, never that one is")
+check("...and IS a framework finding, matched on the same tool-dir route",
+      _fw.get("crewai", {}).get("matches") == [{"route": "pypi", "value": "crewai"}],
+      str(_fw.get("crewai")))
+check("a framework finding carries no classification",
+      "crewai" in _fw and "classification" not in _fw["crewai"],
+      "the classifications are the agents' vocabulary (SPEC.md 4.5)")
+check("the frameworks list is always present, so an empty one says none matched",
+      "frameworks" in run("no-agents.json") and run("no-agents.json")["frameworks"] == [])
+
 # --- PyPI agents installed through pipx or uv -----------------------------------
 # The endpoint cannot query python_packages (15.6s, no WHERE push-down), so it globs
 # the tool directories instead and those rows arrive as kind 'file'. aider installs as
@@ -742,6 +757,22 @@ check("recording does NOT credit a state dir the run never produced",
       not any(r == "state_dirs" for r, _ in _got),
       "~/.aider appears in no row here; crediting it would report the strongest evidence "
       "for a path no machine produced")
+
+# A ROW REACHED ONLY THROUGH A values_from ROUTE CREDITS THE ROUTE THAT OWNS THE VALUE.
+# running_npm borrows npm's values, so a `proc` row naming the package proves (npm, value).
+# It used to prove nothing: the borrowing route has no key of its own in the catalog, so the
+# recorder read an empty list under its name -- unnoticed while every scenario also produced
+# the owning route's row, and fatal to an entry those rows alone find.
+_rows_vf = [{"kind": "proc", "id": "@openai/codex", "ver": "", "loc": "", "extra": "",
+             "perms": ""}]
+with _tf2.NamedTemporaryFile("w", suffix=".json", delete=False) as _fh_vf:
+    json.dump(_rows_vf, _fh_vf)
+with _tf2.TemporaryDirectory() as _d:
+    _st.record(_fh_vf.name, _d, out=pathlib.Path(_d) / "observed.json")
+    _rec_vf =json.loads((pathlib.Path(_d) / "observed.json").read_text())["identifiers"]
+check("recording credits the owning route for a row a values_from route matched",
+      {(x["route"], x["value"]) for x in _rec_vf} == {("npm", "@openai/codex")},
+      str(_rec_vf))
 
 # A SCENARIO IS EXPECTED TO PRODUCE ONLY WHAT ITS PLATFORM CAN. macOS and Linux scenarios find
 # Cursor too, and counting them toward its Windows Uninstall key read the key as tested-absent

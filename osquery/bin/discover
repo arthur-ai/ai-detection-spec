@@ -23,6 +23,9 @@
 #     Claude Code 2.0.1, Cursor 1.7.44; ok 2026-10-05T13:20:11Z rows=775 apps=ok ... containers=absent
 #     none; degraded 2026-10-05T13:20:11Z rows=612 ... containers=timeout:6
 #
+# A framework -- a library an agent is built with, never an agent (SPEC.md 3.1) -- follows
+# the agents in the names half with a `framework:` prefix: `Cursor 1.7.44, framework:CrewAI`.
+#
 # TWO ARTIFACTS, TWO PROCESSES. dist/discovery-<platform>.sql composes every fast and slow
 # query and cannot block. dist/discovery-deep.sql can block forever, so bin/container-scan
 # runs it behind a health guard and a wall-clock kill. osquery has no per-query timeout, and
@@ -208,11 +211,16 @@ status_sql() {
 #
 # THE VERSION IS ONE OF THOSE SEEN, NOT THE HIGHEST. max() over strings is alphabetical, so
 # 1.9.0 beats 1.10.0; comparing versions properly is not a thing this SQL should attempt.
+# A FRAMEWORK IS PREFIXED AND LAST, NEVER LISTED AS AN AGENT. `class` comes from the
+# signature table: 'agent' or 'framework' (SPEC.md 3.1). The prefix keeps a Smart Group
+# matching "Cursor" from matching a library, and `contains "framework:"` finds the machines an
+# agent may be built on. It lives inside the names half because test/check_names_line.py holds
+# the status half byte-equal to status.txt.
 names_sql() {
   printf "(SELECT coalesce(group_concat(name || CASE WHEN ver != '' THEN ' ' || ver"
-  printf " ELSE '' END, ', '), 'none') FROM (SELECT name,"
-  printf " max(ver) AS ver FROM hit"
-  printf " GROUP BY agent ORDER BY name))"
+  printf " ELSE '' END, ', '), 'none') FROM (SELECT CASE class WHEN 'framework'"
+  printf " THEN 'framework:' || name ELSE name END AS name, max(ver) AS ver, class FROM hit"
+  printf " GROUP BY agent ORDER BY class, name))"
 }
 
 # One osqueryi call, both answers, into SUMMARY_STATUS and SUMMARY_NAMES -- bash 3.2 has no

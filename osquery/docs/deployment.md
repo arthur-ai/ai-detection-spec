@@ -120,6 +120,10 @@ finds Claude Code, and `contains "degraded"` finds machines where part of the sc
 Grok Build: check Smart Groups when you redeploy. `none; degraded …` is not
 a clean machine.
 
+A framework an agent is built with follows the agents with a `framework:` prefix, as
+`Cursor 1.7.44, framework:CrewAI`. It is never listed as an agent: finding one says an agent
+may be built on the machine, not that one is. `contains "framework:"` finds those machines.
+
 - If the writer has never run, it prints `none; degraded <time> rows=1 inventory=no-cache`
   and exits 1. If the summary itself fails, it prints nothing and exits 1.
 - The version is one of those seen, not necessarily the highest.

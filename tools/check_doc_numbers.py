@@ -45,7 +45,9 @@ def truth():
             print(f"  {line}")
         sys.exit(1)
     st = json.loads(proc.stdout)
-    idents = [i for a in st["agents"] for i in a["identifiers"]]
+    # Identifiers are one count over agents and frameworks alike: each is proved the same
+    # way, and the badge counts them together. The entry counts stay apart.
+    idents = [i for a in st["agents"] + st.get("frameworks", []) for i in a["identifiers"]]
     # THE COVERAGE FORMULA IS BORROWED, NOT REPEATED. This file carried its own copy --
     # excluding only `alias` from the denominator while agent_status.badge_for() also
     # excluded `no-ci-platform`. The two agreed purely because no identifier had ever
@@ -63,6 +65,7 @@ def truth():
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "scenarios.yml").read_text())
     return {
         "agents": len(cat["agents"]),
+        "frameworks": len(cat.get("frameworks") or []),
         "identifiers": len(idents),
         "scenarios": len(wf["jobs"]["scenario"]["strategy"]["matrix"]["scenario"]),
         "blind spots": len(st["blind_spots"]),
@@ -72,6 +75,9 @@ def truth():
 
 PATTERNS = [(re.compile(rf"(\d+)\s+{word}\b"), word)
             for word in ("agents", "identifiers", "scenarios", "blind spots")]
+# `1 framework` is a count too: the singular is matched, so the first entry cannot
+# escape the check by being alone.
+PATTERNS.append((re.compile(r"(\d+)\s+frameworks?\b"), "frameworks"))
 COVERAGE = re.compile(r"(\d+)\s*/\s*(\d+)\s*(?:identifiers|coverage)?")
 
 
@@ -208,7 +214,8 @@ def main():
             print(f"  {b}")
         sys.exit(1)
     print(f"doc-numbers: ok, prose agrees with the tree "
-          f"({facts['agents']} agents, {facts['identifiers']} identifiers, "
+          f"({facts['agents']} agents, {facts['frameworks']} frameworks, "
+          f"{facts['identifiers']} identifiers, "
           f"{facts['coverage'][0]}/{facts['coverage'][1]} covered)")
 
 

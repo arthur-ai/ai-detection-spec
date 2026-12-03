@@ -82,12 +82,15 @@ def result(classify, vector):
     def idx(listed):
         return sorted(int(r[ROW]) for r in listed)
 
-    matches, findings = [None] * len(rows), {}
-    for f in out["findings"]:
-        evidence = [int(r[ROW]) for r in f["evidence"]]
-        for i in evidence:
-            matches[i] = f["id"]
-        findings[f["id"]] = {"evidence": evidence,
+    matches, findings, frameworks = [None] * len(rows), {}, {}
+    # The two lists are read the same way and kept apart, as SPEC.md 6.6 reports them: a
+    # framework finding in `findings`, or an agent's in `frameworks`, is the disagreement.
+    for into, listed in ((findings, out["findings"]), (frameworks, out.get("frameworks", []))):
+        for f in listed:
+            evidence = [int(r[ROW]) for r in f["evidence"]]
+            for i in evidence:
+                matches[i] = f["id"]
+            into[f["id"]] = {"evidence": evidence,
                              **{k: f[k] for k in ("running", "superseded", "only_superseded")
                                 if k in f}}
     gap, absent = idx(out.get("gaps", [])), idx(out.get("absences", []))
@@ -106,7 +109,7 @@ def result(classify, vector):
     if len(dropped) != out.get("dropped", 0):
         dropped = [f"bin/classify counted {out.get('dropped', 0)} dropped"]
     got.update(matches=matches, unmatched=unmatched, dropped=dropped, servers=servers,
-               scans=ok, absences=absent, gaps=gap, findings=findings)
+               scans=ok, absences=absent, gaps=gap, findings=findings, frameworks=frameworks)
     return got
 
 
@@ -118,7 +121,7 @@ def _finding(f):
 
 def compare(got, expect,
             keys=("matches", "unmatched", "dropped", "servers", "scans", "absences", "gaps",
-                  "findings")):
+                  "findings", "frameworks")):
     """Where a matcher's result differs from a vector's expectation, as short strings.
     Only the members the vector states are compared, and only those in `keys`."""
     problems = []
@@ -126,7 +129,7 @@ def compare(got, expect,
         if key not in expect:
             continue
         want, have = expect[key], got.get(key)
-        if key == "findings":
+        if key in ("findings", "frameworks"):
             want = {a: _finding(f) for a, f in want.items()}
             have = {a: _finding(f) for a, f in (have or {}).items()}
         if want != have:

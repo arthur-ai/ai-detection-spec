@@ -288,6 +288,7 @@ def main():
         ("file", "/home/u/.local/bin/claude-monitor", None),
         ("file", "/home/u/.local/share/uv/tools/openclaw/", None),   # pypi only, no npm half
         ("file", "/root/.local/pipx/venvs/aider-chat/", "aider"),          # tool-dir
+        ("file", "/home/u/.local/share/uv/tools/crewai/", "crewai"),   # a framework, apart (SPEC.md 3.1)
         ("image", "docker.io/paulgauthier/aider:v1,paulgauthier/aider:latest", "aider"),
         ("image", "paulgauthier/aider-fork:latest", None),
         ("image", "notpaulgauthier/aider:latest", None),
@@ -413,7 +414,7 @@ def main():
     # rather than from render_match's signatures(); targets() there says why. Both ways:
     # the verdicts below take their kinds from the policy, so they cannot see a missing one.
     collects = collections.defaultdict(set)
-    for a in catalog["agents"]:
+    for a in catalog["agents"] + (catalog.get("frameworks") or []):
         for route, spec in registry.routes.items():
             if route not in registry.retired and a.get(registry.values_from.get(route, route)):
                 for p in registry.platforms_of(route):
@@ -468,7 +469,7 @@ def main():
     inline_kinds = {k for q in qs for k in q["kinds"]}
     image_only = R.image_only_agents(sigs, inline_kinds)
     by_kinds = sorted({a for a, *_ in sigs}
-                      - {a for a, _, _, k, _, _, _ in sigs if k not in {"image", "container", "ilabel"}})
+                      - {a for a, _, _, k, *_ in sigs if k not in {"image", "container", "ilabel"}})
     check(f"image-only agents are exactly those with no inline kind: {image_only}",
           image_only == by_kinds, str(by_kinds))
     for p in [o for o in R.OUTPUTS if o != "signatures.sql"]:

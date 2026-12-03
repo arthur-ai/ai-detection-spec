@@ -1,6 +1,6 @@
 # ai-detection-spec
 
-Version 0.3.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
+Version 0.4.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
 Apache License 2.0.
 
 ai-detection-spec is an open specification for telling whether an AI agent is installed or
@@ -46,6 +46,7 @@ interpreted as described in RFC 2119 and RFC 8174 when, and only when, they appe
 | term | meaning |
 |---|---|
 | agent | software that acts on a user's behalf (§3) |
+| framework | a library an agent is built with, listed apart from agents (§3.1) |
 | catalog | a document listing agents and how to recognise them (§4) |
 | route | one way an agent's identity reaches a binding, such as a package name in npm's global packages |
 | identifier | a value on a route, such as `@anthropic-ai/claude-code` on an `npm` route |
@@ -65,7 +66,7 @@ These classes fail the test:
 
 | class | why it is not an agent |
 |---|---|
-| a library an agent is built with | detecting it says a developer imported a protocol |
+| a library an agent is built with | detecting it says a developer imported a protocol. One subclass, the framework, is listed apart under its own test (§3.1) |
 | a gateway an agent calls through | detecting it says traffic may be proxied |
 | a container or language runtime | it is how a binding looks, not what it looks for |
 | a model runner | it serves models; an agent is what drives one |
@@ -79,6 +80,18 @@ from the agents and MUST NOT count one as an agent found.
 A catalog declares its own classification vocabulary, with a definition for each term (§4.2).
 This version does not fix that vocabulary.
 
+### 3.1 Frameworks
+
+A framework is a library whose purpose is building software that acts on a user's behalf: it
+runs the loop in which a model chooses a tool and the library executes it. A model client, a
+protocol SDK, a gateway, a vector store and an observability library are not frameworks: each
+is used by agents and by software that is not one.
+
+A catalog MAY list frameworks, under `frameworks` (§4.5) and never under `agents`. A framework
+finding says that an agent MAY be built or run on the machine, never that one is. A matcher
+MUST report frameworks apart from agents (§6.6) and MUST NOT count them among the agents
+found.
+
 ## 4. Catalog
 
 A catalog is a JSON document that validates against `schema/catalog.schema.json`. A consumer
@@ -88,12 +101,13 @@ MUST reject a catalog that does not.
 
 | member | |
 |---|---|
-| `format` | REQUIRED. `ai-detection-spec/<major>.<minor>`; this version is `ai-detection-spec/0.3` |
+| `format` | REQUIRED. `ai-detection-spec/<major>.<minor>`; this version is `ai-detection-spec/0.4` |
 | `platforms` | REQUIRED. The platform names a route may use: `darwin`, `linux`, `windows` |
 | `platform_groups` | REQUIRED. Names for sets of platforms, usable wherever a route names a platform. `posix`, for example, is `darwin` and `linux` |
 | `classifications` | REQUIRED. §4.2 |
 | `routes` | REQUIRED. §4.3 |
 | `agents` | REQUIRED. §4.4 |
+| `frameworks` | OPTIONAL. §4.5 |
 | `removed` | OPTIONAL. Software the catalog once listed and removed for failing §3, as `{id, what_it_is}`, so that the reason survives the entry |
 | `source` | OPTIONAL. Where the document was produced from, for a reader who needs to trace it |
 
@@ -143,6 +157,14 @@ A conforming catalog MUST meet all of these:
 7. An identifier on a route that declares `purl` carries `purl`: the package URL of that
    type that the identifier names, with no version. One on any other route carries none.
    Route names are the catalog's own, so the schema cannot check this.
+
+### 4.5 Frameworks
+
+A framework (§3.1) is `{id, name, platforms, identifiers}`: the members of §4.4 except
+`classification`, which a framework does not carry. The rules of §4.4 apply to a framework as
+they apply to an agent, and across the two lists together: an `id` is unique among agents and
+frameworks alike, and rule 6 holds between an agent and a framework as it holds between two
+agents.
 
 ## 5. Evidence
 
@@ -232,8 +254,9 @@ A reader MUST ignore a member of `extra` it does not know.
 
 ## 6. Matching
 
-A matcher takes a catalog and a list of evidence rows. It reports findings, unmatched rows,
-dropped rows, server rows, and the scan markers sorted into three groups (§6.7).
+A matcher takes a catalog and a list of evidence rows. It reports findings, framework findings
+(§6.6), unmatched rows, dropped rows, server rows, and the scan markers sorted into three
+groups (§6.7).
 
 A matcher MUST reject a catalog with an identifier on a route it cannot index: one the
 catalog does not declare, one with `values_from`, or a retired one (§4.4, rules 1 and 2).
@@ -355,9 +378,9 @@ For each row that is not a scan marker:
    each route, the `exact` identifiers are tried first, then `prefix`, then `home-dir` and
    `home-prefix`, each in the order the agents appear.
 
-The first identifier that matches assigns the row to that identifier's agent. A row belongs to
-at most one agent. In a conforming catalog, the order decides only which identifier is
-credited, never which agent (§4.4, rule 6).
+The first identifier that matches assigns the row to that identifier's agent or framework. A
+row belongs to at most one of them. In a conforming catalog, the order decides only which
+identifier is credited, never which agent or framework (§4.4, rule 6; §4.5).
 
 ### 6.6 Findings
 
@@ -372,6 +395,11 @@ For each agent with at least one matched row, a matcher reports a finding with:
 
 Findings are reported in order of agent `id`. A superseded identifier still produces a finding:
 a matcher MUST NOT withhold or downgrade it (§7.1). A matcher MAY add members.
+
+For each framework (§3.1) with at least one matched row, a matcher reports a framework finding
+with the same members except `classification`, in order of framework `id`, apart from the
+agents' findings. A framework finding MUST NOT be reported among the agents' findings or
+counted with them.
 
 ### 6.7 Scans, absences and gaps
 
@@ -467,23 +495,23 @@ The binding named `osquery` declares two fields on each route:
 - **A binding conforms** when its output validates against `schema/evidence.schema.json` and it
   meets §8.
 
-Conformance is claimed per role and per version: *an ai-detection-spec 0.3 matcher*. A catalog
+Conformance is claimed per role and per version: *an ai-detection-spec 0.4 matcher*. A catalog
 states its version in `format`.
 
 Each vector names the section it tests. It carries a catalog, a list of rows and the expected
 result:
 
-- which agent each row belongs to, if any;
+- which agent or framework each row belongs to, if any;
 - which rows are unmatched or dropped, and which are server rows;
 - how the scan markers are grouped;
-- the `running` and `superseded` members of the findings;
+- the `running` and `superseded` members of the findings, and which findings are frameworks';
 - or, for a catalog a matcher must refuse (§6.4.8, §10), `error`: what the refusal names.
 
 Every match mode has at least one row that must match and one that must not.
 
 ## 10. Versioning
 
-The `format` member carries the major and minor version. This document is version 0.3.0.
+The `format` member carries the major and minor version. This document is version 0.4.0.
 
 - A change that alters what a conforming matcher reports for an existing catalog and rows, or
   that removes or renames a member, increases the major version.

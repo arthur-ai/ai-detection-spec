@@ -46,7 +46,7 @@ does leave live coverage.
 
 ## How an identifier is proved
 
-`tools/validate_catalog.py` refuses an agent no scenario installs, and
+`tools/validate_catalog.py` refuses an agent, or a framework, no scenario installs, and
 `tools/agent_status.py --check` fails the build on an identifier no CI scenario produced.
 Coverage is counted per identifier, because an agent can pass while carrying one nothing
 exercised, and only from scenarios in the `scenarios.yml` matrix: a scenario that passes only on

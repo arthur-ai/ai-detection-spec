@@ -121,6 +121,14 @@
   },
   {
     "kind": "file",
+    "id": "/Users/alice/.local/share/uv/tools/crewai/",
+    "ver": "",
+    "loc": "/Users/alice/.local/share/uv/tools/crewai/",
+    "extra": "",
+    "perms": ""
+  },
+  {
+    "kind": "file",
     "id": "/Users/alice/.local/pipx/venvs/litellm/",
     "ver": "",
     "loc": "/Users/alice/.local/pipx/venvs/litellm/",
