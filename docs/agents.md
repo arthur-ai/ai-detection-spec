@@ -151,7 +151,7 @@ Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
 | **AutoGen** | macOS, Linux, Windows | autogen-agentchat | 129-linux-frameworks |
-| **CrewAI** | macOS, Linux, Windows | crewai ⚠ | 129-linux-frameworks, 72-linux-python-agents |
+| **CrewAI** | Linux | crewai ⚠ | 129-linux-frameworks, 72-linux-python-agents |
 | **LangChain** | macOS, Linux, Windows | langchain, langchain | 129-linux-frameworks |
 | **LangGraph** | macOS, Linux, Windows | @langchain/langgraph, langgraph | 129-linux-frameworks |
 | **Mastra** | macOS, Linux, Windows | @mastra/core | 129-linux-frameworks |

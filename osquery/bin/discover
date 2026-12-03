@@ -226,11 +226,16 @@ status_sql() {
 # matching "Cursor" from matching a library, and `contains "framework:"` finds the machines an
 # agent may be built on. It lives inside the names half because test/check_names_line.py holds
 # the status half byte-equal to status.txt.
+# THE AGENTS COME FIRST, OR `none`, EVEN BESIDE A FRAMEWORK: a machine with LangChain in a
+# venv and no agent prints `none, framework:LangChain`, so a Smart Group reading "begins with
+# none" as "no agent" still does. One list of both read `framework:LangChain` there.
 names_sql() {
-  printf "(SELECT coalesce(group_concat(name || CASE WHEN ver != '' THEN ' ' || ver"
-  printf " ELSE '' END, ', '), 'none') FROM (SELECT CASE class WHEN 'framework'"
-  printf " THEN 'framework:' || name ELSE name END AS name, max(ver) AS ver, class FROM hit"
-  printf " GROUP BY agent ORDER BY class, name))"
+  printf "(SELECT coalesce((SELECT group_concat(n, ', ') FROM (SELECT name"
+  printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
+  printf " WHERE class = 'agent' GROUP BY agent ORDER BY name)), 'none')"
+  printf " || coalesce(', ' || (SELECT group_concat(n, ', ') FROM (SELECT 'framework:' || name"
+  printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
+  printf " WHERE class = 'framework' GROUP BY agent ORDER BY name)), ''))"
 }
 
 # One osqueryi call, both answers, into SUMMARY_STATUS and SUMMARY_NAMES -- bash 3.2 has no

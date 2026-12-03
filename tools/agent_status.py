@@ -1085,12 +1085,12 @@ def _reported(argv):
 
 
 def _unproven(data, argv):
-    """(failures, pending): each platform an agent lists where no CI run produced any of its
-    identifiers. Pending under --pending-ok by _pending()'s rule: a CI scenario on that
+    """(failures, pending): each platform an agent or framework lists where no CI run produced
+    any of its identifiers. Pending under --pending-ok by _pending()'s rule: a CI scenario on that
     platform asserts the agent and has not reported in this evaluation."""
     pending_ok, reported = "--pending-ok" in argv, _reported(argv)
     bad, waits = [], []
-    for a in data["agents"]:
+    for a in entries(data):
         for u in a["unproven"]:
             asserts = set(u["asserted_by_ci"])
             if pending_ok and asserts and not asserts & reported:
