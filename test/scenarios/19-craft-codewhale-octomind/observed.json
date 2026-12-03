@@ -7,9 +7,29 @@
       "value": "codewhale",
       "agent_version": "0.10.4",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "codewhale",
+      "route": "homebrew",
+      "value": "codewhale",
+      "agent_version": "0.10.4",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46757754878"
+    },
+    {
+      "agent": "codewhale",
+      "route": "homebrew",
+      "value": "codewhale",
+      "agent_version": "0.10.4",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "codewhale",
@@ -27,9 +47,29 @@
       "value": "com.lukilabs.craft-agent",
       "agent_version": "0.16.2",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "bundle_ids",
+      "value": "com.lukilabs.craft-agent",
+      "agent_version": "0.16.2",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46757754878"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "bundle_ids",
+      "value": "com.lukilabs.craft-agent",
+      "agent_version": "0.16.2",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "craft-agents",
@@ -47,9 +87,29 @@
       "value": "craft-agents",
       "agent_version": "0.16.2",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "homebrew",
+      "value": "craft-agents",
+      "agent_version": "0.16.2",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46757754878"
+    },
+    {
+      "agent": "craft-agents",
+      "route": "homebrew",
+      "value": "craft-agents",
+      "agent_version": "0.16.2",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "craft-agents",
@@ -67,9 +127,29 @@
       "value": "qa",
       "agent_version": "0.40.1",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "momentic-qa",
+      "route": "npm",
+      "value": "qa",
+      "agent_version": "0.40.1",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46757754878"
+    },
+    {
+      "agent": "momentic-qa",
+      "route": "npm",
+      "value": "qa",
+      "agent_version": "0.40.1",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "momentic-qa",
@@ -87,9 +167,29 @@
       "value": "octomind",
       "agent_version": "0.76.7",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "octomind",
+      "route": "homebrew",
+      "value": "octomind",
+      "agent_version": "0.76.7",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46757754878"
+    },
+    {
+      "agent": "octomind",
+      "route": "homebrew",
+      "value": "octomind",
+      "agent_version": "0.76.7",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "octomind",

@@ -1,0 +1,43 @@
+{
+  "scenario": "125-linux-pinvou-agent",
+  "identifiers": [
+    {
+      "agent": "pinvou-agent",
+      "route": "deb_packages",
+      "value": "pinvou3",
+      "agent_version": "1.0.4",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "pinvou-agent",
+      "route": "deb_packages",
+      "value": "pinvou3",
+      "agent_version": "1.0.4",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "pinvou-agent",
+      "route": "desktop_ids",
+      "value": "pinvou3.desktop",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "pinvou-agent",
+      "route": "desktop_ids",
+      "value": "pinvou3.desktop",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "47144584632"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "scenario": "123-windows-mistral-vibe",
+  "identifiers": [
+    {
+      "agent": "mistral-vibe",
+      "route": "state_dirs",
+      "value": "~/.vibe",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "mistral-vibe",
+      "route": "uninstall_keys",
+      "value": "102a3a1f-fbe2-52e4-bb21-8e6b977cc08e",
+      "agent_version": "1.7.0",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "mistral-vibe",
+      "route": "uninstall_keys",
+      "value": "MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe",
+      "agent_version": "3.2.0",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "mistral-vibe",
+      "route": "uninstall_keys",
+      "value": "MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe",
+      "agent_version": "2.26.1",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "47144584632"
+    }
+  ]
+}

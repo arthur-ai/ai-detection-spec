@@ -6,9 +6,27 @@
       "route": "binaries",
       "value": "~/.local/share/mise/installs/agy",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/agy",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "antigravity",
@@ -24,9 +42,27 @@
       "route": "binaries",
       "value": "~/.local/share/mise/installs/antigravity-cli",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46757754878"
+    },
+    {
+      "agent": "antigravity",
+      "route": "binaries",
+      "value": "~/.local/share/mise/installs/antigravity-cli",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "antigravity",

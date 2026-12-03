@@ -1,0 +1,25 @@
+{
+  "scenario": "27-pinvou-agent",
+  "identifiers": [
+    {
+      "agent": "pinvou-agent",
+      "route": "bundle_ids",
+      "value": "com.pinvou.pinvou3",
+      "agent_version": "1.0.4",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "pinvou-agent",
+      "route": "bundle_ids",
+      "value": "com.pinvou.pinvou3",
+      "agent_version": "1.0.4",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
+    }
+  ]
+}

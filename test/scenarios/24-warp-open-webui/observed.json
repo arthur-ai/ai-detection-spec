@@ -7,9 +7,29 @@
       "value": "com.openwebui.desktop",
       "agent_version": "0.1.4",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "open-webui",
+      "route": "bundle_ids",
+      "value": "com.openwebui.desktop",
+      "agent_version": "0.1.4",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46463941412"
+    },
+    {
+      "agent": "open-webui",
+      "route": "bundle_ids",
+      "value": "com.openwebui.desktop",
+      "agent_version": "0.1.4",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "open-webui",
@@ -27,9 +47,29 @@
       "value": "open-webui",
       "agent_version": "0.1.4",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "open-webui",
+      "route": "homebrew",
+      "value": "open-webui",
+      "agent_version": "0.1.4",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46463941412"
+    },
+    {
+      "agent": "open-webui",
+      "route": "homebrew",
+      "value": "open-webui",
+      "agent_version": "0.1.4",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "open-webui",
@@ -46,9 +86,27 @@
       "route": "pypi",
       "value": "open-webui",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "open-webui",
+      "route": "pypi",
+      "value": "open-webui",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46463941412"
+    },
+    {
+      "agent": "open-webui",
+      "route": "pypi",
+      "value": "open-webui",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "open-webui",
@@ -65,9 +123,29 @@
       "value": "dev.warp.Warp-Stable",
       "agent_version": "0.2026.11.18.08.17.06",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "warp",
+      "route": "bundle_ids",
+      "value": "dev.warp.Warp-Stable",
+      "agent_version": "0.2026.11.18.08.17.06",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46463941412"
+    },
+    {
+      "agent": "warp",
+      "route": "bundle_ids",
+      "value": "dev.warp.Warp-Stable",
+      "agent_version": "0.2026.11.18.08.17.06",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "warp",
@@ -85,9 +163,29 @@
       "value": "warp",
       "agent_version": "0.2026.11.18.08.17.stable_06",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "warp",
+      "route": "homebrew",
+      "value": "warp",
+      "agent_version": "0.2026.11.18.08.17.stable_06",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46463941412"
+    },
+    {
+      "agent": "warp",
+      "route": "homebrew",
+      "value": "warp",
+      "agent_version": "0.2026.11.18.08.17.stable_06",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "warp",

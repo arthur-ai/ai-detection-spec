@@ -5,21 +5,21 @@
       "agent": "chatgpt-extension",
       "route": "extension_ids",
       "value": "hehggadaopoacecdllhhajmbjkdcmajg",
-      "agent_version": "1.26.1120.11331",
+      "agent_version": "1.26.1130.10935",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "46486334892"
+      "run": "47144584632"
     },
     {
       "agent": "claude-desktop",
       "route": "msix_families",
       "value": "Claude_pzs8sxrjxfjjc",
-      "agent_version": "6.28899.6.0",
+      "agent_version": "18.19841.1.0",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "46486334892"
+      "run": "47144584632"
     },
     {
       "agent": "claude-desktop",
@@ -28,7 +28,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "46486334892"
+      "run": "47144584632"
     },
     {
       "agent": "claude-in-chrome",
@@ -38,17 +38,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "46486334892"
+      "run": "47144584632"
     },
     {
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.2.0",
+      "agent_version": "19.4.0",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "46486334892"
+      "run": "47144584632"
     },
     {
       "agent": "merlin",
@@ -58,7 +58,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "46486334892"
+      "run": "47144584632"
     },
     {
       "agent": "monica",
@@ -68,17 +68,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "46486334892"
+      "run": "47144584632"
     },
     {
       "agent": "sider",
       "route": "extension_ids",
       "value": "difoiogjjojoaoomphldepapgpbgkhkb",
-      "agent_version": "5.35.10",
+      "agent_version": "5.35.11",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "46486334892"
+      "run": "47144584632"
     }
   ]
 }

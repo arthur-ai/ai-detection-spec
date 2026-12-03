@@ -7,9 +7,29 @@
       "value": "com.nousresearch.hermes-bundled",
       "agent_version": "0.22.0",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "hermes",
+      "route": "bundle_ids",
+      "value": "com.nousresearch.hermes-bundled",
+      "agent_version": "0.22.0",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46463941412"
+    },
+    {
+      "agent": "hermes",
+      "route": "bundle_ids",
+      "value": "com.nousresearch.hermes-bundled",
+      "agent_version": "0.22.0",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "hermes",

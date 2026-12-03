@@ -1,0 +1,24 @@
+{
+  "scenario": "124-windows-pinvou-agent",
+  "identifiers": [
+    {
+      "agent": "pinvou-agent",
+      "route": "state_dirs",
+      "value": "~/.pinvou3",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "pinvou-agent",
+      "route": "uninstall_keys",
+      "value": "pinvou3",
+      "agent_version": "1.0.4",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "47144584632"
+    }
+  ]
+}

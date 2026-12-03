@@ -5,21 +5,21 @@
       "agent": "claude-code",
       "route": "rpm_packages",
       "value": "claude-code",
-      "agent_version": "2.1.331",
+      "agent_version": "2.1.332",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "46757754878"
+      "run": "47144584632"
     },
     {
       "agent": "claude-code",
       "route": "rpm_packages",
       "value": "claude-code",
-      "agent_version": "2.1.331",
+      "agent_version": "2.1.332",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "46757754878"
+      "run": "47144584632"
     },
     {
       "agent": "claude-code",
@@ -35,11 +35,11 @@
       "agent": "claude-code",
       "route": "rpm_packages",
       "value": "claude-code",
-      "agent_version": "2.1.331",
+      "agent_version": "2.1.332",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "46757754878"
+      "run": "47144584632"
     }
   ]
 }

@@ -7,9 +7,29 @@
       "value": "com.anysphere.sand",
       "agent_version": "1.6.0",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "grok-bot",
+      "route": "bundle_ids",
+      "value": "com.anysphere.sand",
+      "agent_version": "1.6.0",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46757754878"
+    },
+    {
+      "agent": "grok-bot",
+      "route": "bundle_ids",
+      "value": "com.anysphere.sand",
+      "agent_version": "1.6.0",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "grok-bot",
@@ -27,9 +47,29 @@
       "value": "grok-bot",
       "agent_version": "1.6.0",
       "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "47144584632"
+    },
+    {
+      "agent": "grok-bot",
+      "route": "homebrew",
+      "value": "grok-bot",
+      "agent_version": "1.6.0",
+      "platform": "darwin",
       "os": "15.8.2",
       "arch": "arm64",
       "run": "46757754878"
+    },
+    {
+      "agent": "grok-bot",
+      "route": "homebrew",
+      "value": "grok-bot",
+      "agent_version": "1.6.0",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "47144584632"
     },
     {
       "agent": "grok-bot",
