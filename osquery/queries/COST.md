@@ -9,7 +9,10 @@ on this page, so re-measure rather than extrapolate.
 Bands: `fast` under 1s, `slow` 1 to 5s, `expensive` excluded from the composed artifacts and
 composed into `osquery/dist/discovery-deep.sql` instead. `expensive` covers two facts: a slow
 query such as `python_packages` at 15.6s, and an **unbounded** one, `docker_images` against a
-wedged daemon, which needs a process around it that can be killed.
+wedged daemon, which needs a process around it that can be killed. `scheduled` is composed
+into nothing: `osquery/tools/render_match.py` wraps it with the signature table into
+`osquery/dist/projects.sql`, which `bin/discover --write` alone runs, under
+`PROJECTS_SCAN_TIMEOUT` (60s). [The projects walk](#the-projects-walk) below has its numbers.
 
 `extension` is not a band. It marks a query whose table core osquery does not have, composed
 alone into `osquery/dist/discovery-mcp.sql` and run only by `osquery/bin/discover --mcp`.
@@ -202,11 +205,31 @@ After Opera Neon's installer, with nothing launched, it returns **1**, `opera.ex
 warm, because `programs` reads every MSIX package's manifest off disk (survey run
 40396366136). That cold number is what an endpoint's first scheduled scan pays. The 429
 Uninstall keys are the runner image's own installs, most of the composed artifact's rows.
+## The projects walk
+
+`osquery/queries/projects.sql`, the one `scheduled` query, on a loaded developer Mac
+(2026-10-27, osquery 5.23.1, 20 venvs and 34 `node_modules` projects under one home). The
+rows are why the branch is matched on the endpoint: unfiltered, one conda root is half the
+payload cap.
+
+| what | seconds | rows |
+|---|---|---|
+| `python_packages`, no `directory` (osquery's own roots) | 18 | 41 roots; 508 packages in `/opt/anaconda3`, counted twice through a `python3.1` symlink |
+| a flat `/Users/%/%/…/site-packages/` walk to five levels, 12 patterns, with the parse | 123 | |
+| the two-stage walk, pruned by name, walk only | 4 | 55 top-level dirs, 20 site-packages, 34 project roots |
+| the two-stage walk with `python_packages` per root | 14 | 1,949 |
+| the two-stage walk with `npm_packages` per project, depth 0 | 4 | 5,467 |
+
+So the whole branch is ~40s here, and `PROJECTS_SCAN_TIMEOUT` is 60. Three osquery facts
+the query encodes, each measured as a silent empty: `%` never matches a dot-directory; `%%`
+recurses only at the end of a pattern (mid-pattern it returned 1 of 70, exit 0); and a
+directory row's `filename` is `.`.
 
 ## Deliberately not collected
 
-`python_packages`: 15.6s per scan, no WHERE push-down. It took the full query from 2.0s to
-78s. If it is ever wanted, it belongs in the scheduled writer.
+`python_packages` in the synchronous path: 15.6s per scan, no WHERE push-down. It took the
+full query from 2.0s to 78s. It is collected by the projects walk above, in the scheduled
+writer, and matched on the endpoint.
 
 **A machine without the dependency is not a baseline for a query that touches one.**
 `docker_images` measures 0.35s with Docker absent and 10.24s with Docker installed and not

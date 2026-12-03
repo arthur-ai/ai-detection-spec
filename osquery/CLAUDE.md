@@ -38,8 +38,9 @@ side by side. What keeps the rendered files honest:
 - A route whose match mode the renderer cannot express **fails the build**, and so does a
   value two agents claim, because those are the two ways the SQL and the classifier could
   disagree.
-- `osquery/tools/check_no_catalog.py` exempts those four files **by name** and requires each
-  to carry identifiers; every other file in `osquery/dist/` must carry none.
+- `osquery/tools/check_no_catalog.py` exempts the files `render_match.OUTPUTS` names **by
+  name** and requires each to carry identifiers; every other file in `osquery/dist/` must
+  carry none.
 - `regex_match` returns NULL on a miss, an invalid pattern aborts the statement, and `LIKE` is
   case-insensitive, so the join is a `CASE`, every regex is compiled before it is written,
   and a prefix is `substr`.
@@ -49,8 +50,11 @@ side by side. What keeps the rendered files honest:
   instr() finds it there. The conformance vectors' line-break rows hold both, on every
   platform's osqueryi.
 - A new signature reaches the rendered files only when they are redeployed. The payload
-  re-matches without that. The bundle carries `signatures.sql` for `--names` and nothing
-  else that names an agent.
+  re-matches without that, except for the `projects` branch: `osquery/dist/projects.sql` is
+  rendered and **matched on the endpoint**, because a developer machine's package rows run to
+  tens of thousands and cannot ship unfiltered. Its enumeration, `osquery/queries/projects.sql`,
+  still holds no catalog. The bundle carries `signatures.sql` for `--names`, `projects.sql` for
+  `--write`, and nothing else that names an agent.
 - A framework ([SPEC.md §3.1](../SPEC.md#31-frameworks)) is a signature row whose `class` is
   `framework`. `agents-<platform>.sql` returns it after the agents with that column, and
   `--names` prints it after them with a `framework:` prefix, so neither reads it as an agent.
@@ -113,8 +117,9 @@ is present and says so when it is not; `render_match.py --check` is its own gate
 | `osquery/dist/discovery-deep.sql` | the `expensive` queries, a supplement. One file because every expensive query is `posix`; `build.py` fails if one stops being |
 | `osquery/dist/ai-detection-spec.conf` | the osqueryd pack, every platform's queries with osqueryd's per-query `platform` field. `--write` runs it, on every platform |
 | `osquery/dist/signatures.sql` | **rendered from the catalog**: the signature table and the match, as a fragment over an `ev` CTE the caller supplies |
-| `osquery/dist/agents-<platform>.sql` | the enumeration wrapped in that match, one row per agent, for each platform. They never see image-only agents, because the container branch needs a bound |
-| `osquery/dist/fleet-policies.yml` | one Fleet policy per agent per platform, passing when absent, each wrapping only the branches its agent's routes need |
+| `osquery/dist/agents-<platform>.sql` | the enumeration wrapped in that match, one row per agent, for each platform. They never see image-only agents, because the container branch needs a bound, nor what only the projects walk finds |
+| `osquery/dist/projects.sql` | **rendered and matched on the endpoint**: the `scheduled` queries wrapped in the match, returning the six-column rows a signature matched plus one row per environment. `osquery/bin/discover --write` runs it as the `projects` branch under `PROJECTS_SCAN_TIMEOUT`; one shared file because every scheduled query is `posix`, as the deep artifact is |
+| `osquery/dist/fleet-policies.yml` | one Fleet policy per agent per platform, passing when absent, each wrapping only the branches its agent's routes need; an entry only the walk finds carries the walk, with the watchdog caveat in its header |
 
 **There is no unqualified `discovery.sql`.** Fed to the wrong platform's `osqueryi`, an
 artifact prints `[\n\n]`, valid empty JSON, and exits 1. `osquery/bin/discover` picks by

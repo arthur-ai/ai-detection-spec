@@ -499,16 +499,29 @@ check("osquery/dist/discovery-linux.sql runs exactly the Linux scenarios",
 check("osquery/dist/discovery-windows.sql runs exactly the Windows scenarios",
       scenarios(["osquery/dist/discovery-windows.sql"]) == WINDOWS)
 DEEP = {n for n in _LISTED if _expected(n).get("deep")}
-check("the deep artifact runs the deep scenarios, the only ones that run osquery/bin/discover",
-      bool(DEEP) and scenarios(["osquery/dist/discovery-deep.sql"]) == DEEP, str(sorted(DEEP)))
-check("so do the scanner and what it calls",
-      scenarios(["osquery/bin/discover", "osquery/bin/container-scan"]) == DEEP)
-check("so does the pack", scenarios(["osquery/dist/ai-detection-spec.conf"]) == DEEP)
+SCHEDULED = {n for n in _LISTED if _expected(n).get("scheduled")}
+EXTENSION = {n for n in _LISTED if _expected(n).get("osquery_extension")}
+check("the deep artifact runs the deep and scheduled scenarios, whose discover modes read it",
+      bool(DEEP) and bool(SCHEDULED)
+      and scenarios(["osquery/dist/discovery-deep.sql"]) == DEEP | SCHEDULED,
+      str(sorted(DEEP | SCHEDULED)))
+check("so does the pack", scenarios(["osquery/dist/ai-detection-spec.conf"]) == DEEP | SCHEDULED)
+# An extension scenario runs osquery/bin/discover --extension, so an edit to the scanner runs
+# it too. It did not while this set was the deep scenarios alone.
+check("the scanner and what it calls run every scenario that runs osquery/bin/discover",
+      bool(EXTENSION) and scenarios(["osquery/bin/discover", "osquery/bin/container-scan"])
+      == DEEP | SCHEDULED | EXTENSION, str(sorted(EXTENSION)))
+check("the projects composite runs the scheduled scenarios, the only ones that run --write",
+      scenarios(["osquery/dist/projects.sql"]) == SCHEDULED, str(sorted(SCHEDULED)))
+check("so does a scheduled query", scenarios(["osquery/queries/projects.sql"]) == SCHEDULED)
+check("and beside a catalog edit the composite adds nothing",
+      scenarios([ci_scope.CATALOG, "osquery/dist/projects.sql"],
+                head=_with_agent("pi", name="edited")) == _edit("pi"))
 # What a darwin query edit actually touches, so the platform rule is seen to save something.
 _dq = scenarios(["osquery/queries/runtime.sql", "osquery/dist/discovery-darwin.sql", "osquery/dist/agents-darwin.sql",
                  "osquery/dist/ai-detection-spec.conf"])
-check("a darwin query PR, with its generated files, runs no Linux scenario but the deep one",
-      _dq == DARWIN | DEEP, str(sorted(_dq - DARWIN)))
+check("a darwin query PR, with its generated files, runs no Linux scenario but the deep and "
+      "scheduled ones", _dq == DARWIN | DEEP | SCHEDULED, str(sorted(_dq - DARWIN)))
 # A scenario whose own facts cannot be read is run by every rule that consults them.
 check("an unreadable expected.json is run by a rule for the other platform",
       "00-baseline" in scenarios(["osquery/dist/discovery-linux.sql"], head={

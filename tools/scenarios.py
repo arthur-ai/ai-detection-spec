@@ -135,6 +135,10 @@ def _top(columns):
         "counts": (True, _counts),
         "classified": (True, None),
         "deep": (False, _true),
+        # scheduled: the query step runs osquery/bin/discover --write, every branch with the
+        # projects walk included, which no composed artifact carries, and asserts on the
+        # cache it writes.
+        "scheduled": (False, _true),
         "control": (False, _true),
         "must_contain": (False, _probes),
         # must_not_contain: a string no row's JSON contains, such as a secret the setup
@@ -167,6 +171,11 @@ CLASSIFIED = {
     # A string that must appear in no finding's evidence: rows a stock machine carries,
     # like libxcursor1, that must not become evidence for Cursor.
     "forbid_evidence": (False, _texts),
+    # A row, by its fields EXACTLY, that no finding may carry. The substring form above
+    # cannot say `openai` without also saying `openai-agents`, and a scenario that installs
+    # both needs the first declined and the second found.
+    "forbid_evidence_rows": (False, lambda v: _rows(
+        v, _columns(), lambda x, _: _text(x) is None, "an exact non-empty string")),
     "every_extension": (False, _true),
 }
 # requires.json: a macOS floor, for a scenario whose software needs a newer guest than a
@@ -175,7 +184,7 @@ REQUIRES = {"min_macos": (True, lambda v: None if isinstance(v, int) and not isi
                           and v >= 11 else "a macOS major version, 11 or later"),
             "why": (True, _text)}
 # What a shell harness may ask for, and the answer when a scenario does not say.
-FIELDS = {"platform": None, "deep": False, "osquery_extension": "",
+FIELDS = {"platform": None, "deep": False, "scheduled": False, "osquery_extension": "",
           "requires.min_macos": 0, "requires.why": ""}
 
 
@@ -569,6 +578,13 @@ def classified_verdict(result, exp, want, evidence=()):
                           if any(probe in str(v)
                                  for v in (e.values() if isinstance(e, dict) else [e]))})
         lines.append(f"  forbid_evidence {probe!r}: "
+                     + ("ok" if not claimed else "FAIL - claimed by " + ", ".join(claimed)))
+        ok_all &= not claimed
+    for probe in cls.get("forbid_evidence_rows", []):
+        claimed = sorted({f["id"] for f in findings for e in f.get("evidence", [])
+                          if isinstance(e, dict)
+                          and all(str(e.get(k, "")) == v for k, v in probe.items())})
+        lines.append(f"  forbid_evidence_rows {json.dumps(probe, sort_keys=True)}: "
                      + ("ok" if not claimed else "FAIL - claimed by " + ", ".join(claimed)))
         ok_all &= not claimed
     return lines, ok_all

@@ -559,10 +559,10 @@ def provenance(row):
 #   PATH_KINDS     `loc` is where the agent is installed. Not `proc`, whose `loc` may be the
 #                  interpreter running it, nor `image`, `container` or `ilabel`, whose `loc`
 #                  is an id, nor `uninstall`, whose `loc` is a registry key
-INSTALL_KINDS = frozenset({"app", "brew", "deb", "ext", "jbplugin", "msix", "npm", "rpm",
+INSTALL_KINDS = frozenset({"app", "brew", "deb", "ext", "jbplugin", "msix", "npm", "pip", "rpm",
                            "uninstall", "vscodeext"})
 PATH_KINDS = frozenset({"app", "brew", "daemon", "desktop", "ext", "file", "jbplugin", "msix",
-                        "nmh", "npm", "port", "unit", "vscodeext"})
+                        "nmh", "nodeproj", "npm", "pip", "port", "pysite", "unit", "vscodeext"})
 
 
 def kind_rank(routes):

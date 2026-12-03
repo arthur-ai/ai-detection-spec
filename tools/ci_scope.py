@@ -65,8 +65,13 @@ selected by every rule that would have consulted them. The rules, and what each 
                          that reads them.
   composed artifacts,    the platform that runs them. A query's platform is its own
   osquery/queries/*.sql  `-- platform:` line; `posix` and an unreadable one run both.
-  deep artifact, pack,   the `deep: true` scenarios, the only ones that run osquery/bin/discover.
-  osquery/bin/*
+  osquery/bin/*          the scenarios that run osquery/bin/discover: `deep: true`
+                         (--deep), `scheduled: true` (--write), and those naming an
+                         `osquery_extension` (--extension).
+  deep artifact, pack    the `deep: true` and `scheduled: true` scenarios, whose discover
+                         modes read them.
+  projects composite,    the `scheduled: true` scenarios, the only ones that run
+  scheduled queries      osquery/bin/discover --write.
   scenarios.yml          compared parsed, job by job: a scenario job that changed runs its
                          list; a job that needs every scenario job, which only consumes
                          their uploads, one scenario per job; a job the scenario jobs need,
@@ -218,12 +223,16 @@ RENDERED = {"osquery/dist/signatures.sql": None,
 # Which platform's jobs run a composed artifact.
 COMPOSED = {"osquery/dist/discovery-darwin.sql": "darwin", "osquery/dist/discovery-linux.sql": "linux",
             "osquery/dist/discovery-windows.sql": "windows"}
-# Run or read only by a `deep: true` scenario: osquery/bin/discover, the scanner it calls, and
-# what it reads. ci.yml runs discover on every push, which is that workflow's own business;
-# in scenarios.yml and test/run-linux.sh only the deep branch does. discover reads the pack
-# only under --write today; the deep scenarios are the bound, not that flag.
-DEEP_ONLY = {"osquery/bin/discover", "osquery/bin/container-scan",
-             "osquery/dist/discovery-deep.sql", "osquery/dist/ai-detection-spec.conf"}
+# Run only by a scenario that runs osquery/bin/discover: `deep: true` (--deep), `scheduled:
+# true` (--write) or one naming an `osquery_extension` (--extension). ci.yml runs discover on
+# every push, which is that workflow's own business; in scenarios.yml and test/run-linux.sh
+# only those three branches do.
+DISCOVER = {"osquery/bin/discover", "osquery/bin/container-scan"}
+# Read only by discover --deep (the deep artifact) and --write (the pack as well).
+DEEP_ONLY = {"osquery/dist/discovery-deep.sql", "osquery/dist/ai-detection-spec.conf"}
+# Rendered from the catalog like RENDERED, and read only by osquery/bin/discover --write,
+# which only a `scheduled: true` scenario runs.
+SCHEDULED_ONLY = {"osquery/dist/projects.sql"}
 
 EVERY = None  # a selection of every scenario, which an empty set must never be mistaken for
 
@@ -407,6 +416,8 @@ class Scope:
         cls = exp["classified"]
         seen = {r.get("agent") for r in obs.get("identifiers", []) + obs.get("archived", [])}
         return {"platform": exp["platform"], "deep": bool(exp.get("deep")),
+                "scheduled": bool(exp.get("scheduled")),
+                "extension": bool(exp.get("osquery_extension")),
                 "control": bool(exp.get("control")),
                 "agents": found | set(cls.get("forbid") or []) | seen,
                 "must_find": found,
@@ -500,9 +511,21 @@ class Scope:
         if path in COMPOSED:
             return self.on(COMPOSED[path]), f"run only by {COMPOSED[path]} scenarios"
         if path in DEEP_ONLY:
-            return self.where(lambda i: i["deep"]), "run or read only by a `deep: true` scenario"
+            return (self.where(lambda i: i["deep"] or i["scheduled"]),
+                    "read only by osquery/bin/discover --deep and --write")
+        if path in DISCOVER:
+            return (self.where(lambda i: i["deep"] or i["scheduled"] or i["extension"]),
+                    "run only by the scenarios that run osquery/bin/discover")
+        if path in SCHEDULED_ONLY:
+            if CATALOG in self.paths:
+                return frozenset(), "rendered from the catalog, which is scoped on its own"
+            return (self.where(lambda i: i["scheduled"]),
+                    "the projects composite, read only by osquery/bin/discover --write")
         if re.fullmatch(r"osquery/queries/[^/]+\.sql", path):
             text = self.read("head", path) or self.read("base", path) or ""
+            # A scheduled query reaches a scenario only through the projects composite.
+            if re.search(r"^-- cost:\s*scheduled\b", text, re.M):
+                return self.where(lambda i: i["scheduled"]), "a scheduled query"
             plat = re.search(r"^-- platform:\s*(\w+)", text, re.M)
             plat = plat.group(1) if plat else None
             plats = self.platforms(plat) if plat else None

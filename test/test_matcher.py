@@ -386,6 +386,36 @@ def _claims(rows):
     r = classify_json(rows)
     return {e["id"]: f["id"] for f in r["findings"] for e in f["evidence"]}, unmatched_ids(r)
 
+# --- a `pip` row is an installed Python package, matched on pypi's values -------------
+# osquery's python_packages reaches a venv the tool-dir glob never sees, and the
+# python_packages route borrows the pypi route's list (routes.yaml), so one `pypi:` value
+# finds an agent in a venv and a framework in one -- and declines the library a framework is
+# built on and the client it calls. A `pysite` row is an environment, registered on a
+# retired route, so it is reported unmatched and never dropped.
+def _pip(name):
+    return {"kind": "pip", "id": name, "ver": "1.0", "extra": "project", "perms": "",
+            "loc": "/Users/x/proj/.venv/lib/python3.12/site-packages"}
+
+_rp = json.loads(subprocess.run(
+    [sys.executable, str(ROOT / "bin" / "classify"), "--json", "--show-unmatched"],
+    input=json.dumps([_pip("smolagents"), _pip("aider-chat"), _pip("langchain-core"),
+                      _pip("openai"),
+                      {"kind": "pysite", "id": "/Users/x/proj/.venv/lib/python3.12/site-packages",
+                       "ver": "", "loc": "/Users/x/proj/.venv/lib/python3.12/site-packages",
+                       "extra": "", "perms": ""}]),
+    capture_output=True, text=True, check=True).stdout)
+check("a framework in a venv is a framework finding, with the venv as its path",
+      [(f["id"], f.get("path")) for f in _rp["frameworks"]]
+      == [("smolagents", "/Users/x/proj/.venv/lib/python3.12/site-packages")],
+      str(_rp["frameworks"]))
+check("an agent in a venv is an agent finding, through the same borrowed values",
+      {f["id"] for f in _rp["findings"]} == {"aider"}, str([f["id"] for f in _rp["findings"]]))
+check("langchain-core and openai are declined, not dropped",
+      {"langchain-core", "openai"} <= unmatched_ids(_rp) and not _rp.get("dropped"),
+      f"unmatched={sorted(unmatched_ids(_rp))} dropped={_rp.get('dropped')}")
+check("a pysite environment row is unmatched rather than dropped",
+      any(r["kind"] == "pysite" for r in _rp["unmatched"]) and not _rp.get("dropped"))
+
 # `matches` NAMES THE IDENTIFIER BEHIND EACH EVIDENCE ROW, in evidence order and on the route
 # that holds it: a container row is credited to `images`, whose values container_images
 # borrows, and a uv directory to `pypi`.

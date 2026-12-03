@@ -235,8 +235,13 @@ if [ "$rc" = 3 ]; then log "--- $SC SKIP"; exit 3; fi
 if [ "$rc" != 0 ]; then log "--- $SC FAIL (setup exit $rc)"; exit 1; fi
 deep=$(python3 tools/scenarios.py field "$SC" deep) || {
   log "--- $SC FAIL (tools/scenarios.py refused its files)"; exit 1; }
+sched=$(python3 tools/scenarios.py field "$SC" scheduled) || exit 1
 if [ "$deep" = true ]; then
   sudo osquery/bin/discover --deep > "$OUT/payload.json" 2>"$OUT/payload.err"
+elif [ "$sched" = true ]; then
+  # Every branch, the projects walk included; the same choice test/run-linux.sh makes.
+  sudo osquery/bin/discover --write "$OUT/payload.json" --status "$OUT/status.txt" >/dev/null 2>"$OUT/payload.err"
+  log "status: $(cat "$OUT/status.txt" 2>/dev/null)"
 else
   sudo osqueryi --json < osquery/dist/discovery-linux.sql > "$OUT/payload.json" 2>"$OUT/payload.err"
 fi

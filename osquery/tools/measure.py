@@ -32,7 +32,12 @@ import time
 import build
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BANDS = {"fast": 1.0, "slow": 5.0, "expensive": float("inf")}
+# bin/discover's default PROJECTS_SCAN_TIMEOUT, the bound the projects branch runs under.
+# Kept in step by hand, as DEEP_BOUND is. Set from a measurement: ~40s on a loaded developer
+# Mac with 20 venvs and 34 node projects (queries/COST.md); raise it from another, never
+# from the band.
+PROJECTS_BOUND = 60.0
+BANDS = {"fast": 1.0, "slow": 5.0, "expensive": float("inf"), "scheduled": PROJECTS_BOUND}
 
 # The gate fires at band * TOLERANCE, not at the band itself.
 #
@@ -80,7 +85,7 @@ def body(text):
     return "\n".join(lines[start:]).strip().rstrip(";")
 
 
-def measure(binary, sql):
+def measure(binary, sql, runs=RUNS, timeout=TIMEOUT):
     """Best of N. The floor is the honest number: anything above it is scheduler
     noise, and we are looking for queries that block, not for microbenchmarks.
 
@@ -94,14 +99,14 @@ def measure(binary, sql):
     that block are measured by test/docker_states.sh, which can produce them on demand.
     """
     best, rows = float("inf"), 0
-    for _ in range(RUNS):
+    for _ in range(runs):
         start = time.time()
         # ON STDIN, as bin/discover runs an artifact: an argument beginning with `--` is read
         # as a flag, and Windows caps a command line at 32,767 characters.
         try:
             out = subprocess.run([binary, *DOCKER_FLAGS, "--json"], input=sql + ";\n",
                                  capture_output=True, text=True, encoding="utf-8",
-                                 timeout=TIMEOUT)
+                                 timeout=timeout)
         except subprocess.TimeoutExpired:
             return float("inf"), -1
         best = min(best, time.time() - start)
@@ -152,9 +157,14 @@ def main():
             # Skipped by name, as the other platform's queries are.
             skipped.append(f"{path.name}(extension)")
             continue
-        seconds, rows = measure(binary, body(text))
         budget = BANDS[band]
         ceiling = budget * TOLERANCE
+        # A scheduled query is a home walk measured once, under its own ceiling: three runs
+        # of forty seconds is two minutes of the gate for a number the disk decides, not the
+        # scheduler, and the 60s subprocess cap would report its band as inf.
+        sched = band == "scheduled"
+        seconds, rows = measure(binary, body(text), runs=1 if sched else RUNS,
+                                timeout=max(TIMEOUT, ceiling) if sched else TIMEOUT)
         over = seconds > ceiling
         results.append({"query": path.name, "band": band, "seconds": round(seconds, 2),
                         "rows": rows, "over_budget": over,
@@ -190,6 +200,21 @@ def main():
             failures.append(f"dist/discovery-deep.sql: {secs:.2f}s exceeds the {DEEP_BOUND}s "
                             f"wall clock bin/container-scan allows it, with no daemon to "
                             f"answer -- so it would time out on every endpoint")
+
+    # The projects composite, against the bound bin/discover --write gives it, for the same
+    # reason as the deep artifact. Once, unprivileged: it walks this account's home, which is
+    # the walk an endpoint pays per user.
+    projects = ROOT / "dist" / "projects.sql"
+    if projects.exists() and build.runs_on("posix", plat):
+        secs, rows = measure(binary, body(projects.read_text()), runs=1,
+                             timeout=max(TIMEOUT, PROJECTS_BOUND * TOLERANCE))
+        results.append({"query": "dist/projects.sql", "band": "projects",
+                        "seconds": round(secs, 2), "rows": rows,
+                        "over_budget": secs > PROJECTS_BOUND})
+        if secs > PROJECTS_BOUND:
+            failures.append(f"dist/projects.sql: {secs:.2f}s exceeds the {PROJECTS_BOUND}s "
+                            f"bound bin/discover --write gives the projects branch, so it "
+                            f"would be killed and report timeout:{int(PROJECTS_BOUND)}")
 
     # STDERR, NOT STDOUT. `--json` output is piped into tools/check_output.py, so
     # anything else on stdout corrupts it -- this line went to stdout first and broke the

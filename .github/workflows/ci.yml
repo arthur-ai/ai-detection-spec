@@ -317,8 +317,10 @@ jobs:
           # being a per-branch check and becomes a check that at least six of them
           # reported -- which is exactly the attribution this row exists to give.
           pack = json.load(open("osquery/dist/ai-detection-spec.conf"))["queries"]
+          # Plus `projects`, the one branch outside the pack: osquery/bin/discover --write
+          # runs osquery/dist/projects.sql itself, under its own bound.
           want = {n for n, q in pack.items()
-                  if q.get("platform") in ("darwin", "posix", "all")}
+                  if q.get("platform") in ("darwin", "posix", "all")} | {"projects"}
           if set(scans) != want:
               sys.exit(f"::error::expected one scan row per darwin branch. "
                        f"missing={sorted(want - set(scans))} "
@@ -366,7 +368,8 @@ jobs:
           # that the portable branches were split out of their macOS neighbours. This job
           # runs on macOS, so it demands the darwin+posix set.
           for need in ("apps", "browser", "containers", "filesystem", "homebrew",
-                       "native-messaging", "packages", "ports", "runtime", "vscode"):
+                       "native-messaging", "packages", "ports", "projects", "runtime",
+                       "vscode"):
               if need not in tokens:
                   sys.exit(f"::error::status has no token for branch {need!r}: {rest!r}")
           # THE VOCABULARY IS THE SPEC'S, read from its schema rather than listed here,
@@ -703,7 +706,7 @@ jobs:
           scans = {r["id"]: r for r in inv if r["kind"] == "scan"}
           pack = json.load(open("osquery/dist/ai-detection-spec.conf"))["queries"]
           want = {n for n, q in pack.items()
-                  if q.get("platform") in ("linux", "posix", "all")}
+                  if q.get("platform") in ("linux", "posix", "all")} | {"projects"}
           # ONE MARKER PER BRANCH, PLUS `systemd`. osquery/queries/runtime-linux.sql emits a
           # kind=scan row of its own -- systemd_units returns zero rows and exits 0 with no
           # system bus, so the marker is the only thing separating "no agent units" from

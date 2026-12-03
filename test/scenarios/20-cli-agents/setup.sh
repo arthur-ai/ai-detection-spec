@@ -58,3 +58,11 @@ retry "the Grok Build TUI installer" grok_once || true
 # The run records what actually appeared; if the directory shows up, coverage reports it,
 # and if it does not, the gap stays visible and honest.
 command -v codex >/dev/null 2>&1 && (codex --version >/dev/null 2>&1 || true)
+# A PROJECT THAT DEPENDS ON AN npm FRAMEWORK, which only the projects walk reaches
+# (osquery/queries/projects.sql), so this scenario is `scheduled: true` and asserts on what
+# bin/discover --write writes: `ai`, Vercel's SDK, in a project's node_modules and in no
+# global. 129-linux-frameworks installs the others; this proves the darwin walk for npm.
+mkdir -p "$HOME/proj/web"
+( cd "$HOME/proj/web" && npm init -y >/dev/null && npm install --no-audit --no-fund ai ) \
+  || echo "WARN: the ai project install failed"
+ls "$HOME/proj/web/node_modules" 2>/dev/null | head -3 | sed 's/^/  node_modules: /'

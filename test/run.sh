@@ -100,19 +100,32 @@ run_scenario() {
   # scenarios run in containers -- test/run-linux.sh -- and on the CI runner directly.
   #
   # A scenario that installs an osquery extension asserts on rows only discover --extension
-  # adds, as scenarios.yml's macOS job says. The guest gets the darwin bundle, which carries
-  # discover and every file it reads, rather than a hand-picked copy of the tree.
-  local ext start
+  # adds, as scenarios.yml's macOS job says, and a `scheduled: true` one asserts on what
+  # --write writes: every branch, the projects walk included, which no composed artifact
+  # carries. Either way the guest gets the darwin bundle, which carries discover and every
+  # file it reads, rather than a hand-picked copy of the tree: the artifact a management
+  # platform would run, exercised the way it ships.
+  local ext sched start
   ext=$(python3 "$SCENARIOS_PY" field "$s" osquery_extension) || return 1
-  if [ -n "$ext" ]; then
+  sched=$(python3 "$SCENARIOS_PY" field "$s" scheduled) || return 1
+  if [ -n "$ext" ] || [ "$sched" = true ]; then
     python3 "$HERE/../osquery/tools/bundle.py" --platform darwin \
       --out "$ART/bundle-darwin.sh" >/dev/null \
       || { echo "FAIL: osquery/tools/bundle.py could not build the darwin bundle" >&2; return 1; }
     vm_put "$vm" "$ART/bundle-darwin.sh" /tmp/bundle-darwin.sh
+  fi
+  if [ -n "$ext" ]; then
     start=$(date +%s)
     vm_ssh "$vm" "sudo -n bash /tmp/bundle-darwin.sh --extension '$ext'" > "$ART/$s.json" \
       || { echo "FAIL: the darwin bundle did not run with --extension; see $ART/$s.json" >&2
            return 1; }
+  elif [ "$sched" = true ]; then
+    start=$(date +%s)
+    vm_ssh "$vm" "sudo -n bash /tmp/bundle-darwin.sh --write /tmp/out.json --status /tmp/status.txt >/dev/null && cat /tmp/out.json" > "$ART/$s.json" \
+      || { echo "FAIL: the write path did not run in the guest; see $ART/$s.json" >&2; return 1; }
+    # Printed so a `projects=timeout:60` is read beside the assertion that follows it.
+    vm_ssh "$vm" "cat /tmp/status.txt" > "$ART/$s.status"
+    echo "status: $(cat "$ART/$s.status")"
   else
     vm_put "$vm" "$HERE/../osquery/dist/discovery-darwin.sql" /tmp/discovery.sql
     start=$(date +%s)
@@ -147,7 +160,15 @@ EOF
   [ -n "$bytes" ] || { echo "FAIL: osqueryi produced no valid JSON; see $ART/$s.json" >&2; return 1; }
 
   echo "runtime ${elapsed}s | EA payload ${bytes} bytes gzip+base64"
-  [ "$elapsed" -le 10 ] || { echo "FAIL: runtime ${elapsed}s exceeds the 10s EA budget" >&2; rc=1; }
+  if [ "$sched" = 1 ]; then
+    # The write path has no 10s budget: each branch runs under its own bound and reports
+    # its own outcome. A `projects=timeout:60` is a FAIL, never a skip -- the walk did not
+    # fit, and that is what this run exists to find out.
+    grep -q ' projects=ok' "$ART/$s.status" \
+      || { echo "FAIL: the projects branch did not report ok: $(cat "$ART/$s.status")" >&2; rc=1; }
+  else
+    [ "$elapsed" -le 10 ] || { echo "FAIL: runtime ${elapsed}s exceeds the 10s EA budget" >&2; rc=1; }
+  fi
   [ "$bytes" -le 30000 ] || { echo "FAIL: payload ${bytes} exceeds the 30000 byte EA budget" >&2; rc=1; }
 
   # BOTH layers, the same two test/assert.sh runs in CI. run.sh called only assert_counts,

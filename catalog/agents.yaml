@@ -1862,3 +1862,49 @@ frameworks:
     name: CrewAI
     platforms: [darwin, linux, windows]
     pypi: [crewai]
+  # The rest were read off one real install each on 2026-10-27 (uv 0.11.3 and npm 10.9.2,
+  # osqueryi 5.23.1 reading the venv's site-packages and the project's node_modules), and
+  # 129-linux-frameworks installs them the same way in CI. Values are the METADATA `Name:`
+  # and the package.json `name`, as python_packages and npm_packages report them. What each
+  # install also wrote, and is NOT a value: langchain-core and @langchain/core (the
+  # abstractions every LangChain integration depends on, agent or not), langgraph-prebuilt,
+  # -checkpoint and -sdk, crewai-core and crewai-cli, autogen-core, @openai/agents-core,
+  # @mastra/schema-compat. The top-level package is the one whose presence means the loop.
+  - id: langchain
+    name: LangChain
+    platforms: [darwin, linux, windows]
+    pypi: [langchain]
+    npm: [langchain]
+  - id: langgraph
+    name: LangGraph
+    platforms: [darwin, linux, windows]
+    pypi: [langgraph]
+    npm: ["@langchain/langgraph"]
+  - id: mastra
+    name: Mastra
+    platforms: [darwin, linux, windows]
+    npm: ["@mastra/core"]
+  - id: openai-agents
+    name: OpenAI Agents SDK
+    platforms: [darwin, linux, windows]
+    pypi: [openai-agents]
+    npm: ["@openai/agents"]
+  # Vercel's AI SDK: a plain name, matched exactly, as every npm value is.
+  - id: vercel-ai
+    name: Vercel AI SDK
+    platforms: [darwin, linux, windows]
+    npm: [ai]
+  - id: autogen
+    name: AutoGen
+    platforms: [darwin, linux, windows]
+    pypi: [autogen-agentchat]
+  # `pip install pydantic-ai` writes both; `pydantic-ai-slim` alone is the documented
+  # minimal install and is the framework, so both are values.
+  - id: pydantic-ai
+    name: Pydantic AI
+    platforms: [darwin, linux, windows]
+    pypi: [pydantic-ai, pydantic-ai-slim]
+  - id: smolagents
+    name: smolagents
+    platforms: [darwin, linux, windows]
+    pypi: [smolagents]

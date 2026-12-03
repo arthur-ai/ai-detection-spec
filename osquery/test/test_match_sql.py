@@ -62,15 +62,16 @@ def osqueryi_path():
     return None
 
 
-def run_sql(osqi, sql, privileged=False):
+def run_sql(osqi, sql, privileged=False, timeout=None):
     """osqueryi --json over `sql` on stdin. `privileged` adds `sudo -n` when not root,
     for the standalone artifact, which reads other users' homes; the parity wrapper
-    reads a document and never needs it."""
+    reads a document and never needs it. `timeout` bounds the projects composite, which
+    walks a home."""
     cmd = [osqi, "--json"]
     # No sudo on Windows: a CI runner there is already elevated, and os.geteuid() is POSIX.
     if privileged and hasattr(os, "geteuid") and os.geteuid() != 0:
         proc = subprocess.run(["sudo", "-n"] + cmd, input=sql, capture_output=True, text=True,
-                              encoding="utf-8")
+                              encoding="utf-8", timeout=timeout)
         if proc.returncode == 0:
             return json.loads(proc.stdout or "[]")
         if "password" not in proc.stderr:
@@ -81,7 +82,8 @@ def run_sql(osqi, sql, privileged=False):
         # it would otherwise have seen. CI runners and the containers never land here.
         print("  (sudo -n refused; running the live artifact unprivileged, so other "
               "users' homes are unread)")
-    proc = subprocess.run(cmd, input=sql, capture_output=True, text=True, encoding="utf-8")
+    proc = subprocess.run(cmd, input=sql, capture_output=True, text=True, encoding="utf-8",
+                          timeout=timeout)
     if proc.returncode != 0:
         raise RuntimeError(f"osqueryi exited {proc.returncode}: {proc.stderr.strip()[:300]}")
     return json.loads(proc.stdout or "[]")
@@ -297,6 +299,13 @@ def main():
         ("deb", "cursor", "cursor"),
         ("npm", "@anthropic-ai/claude-code", "claude-code"),
         ("npm", "mcp", None),
+        ("npm", "@langchain/langgraph", "langgraph"),         # a framework's npm half
+        ("npm", "@langchain/core", None),                      # a dependency of non-agents
+        ("pip", "smolagents", "smolagents"),                   # python_packages reads pypi's values
+        ("pip", "aider-chat", "aider"),                        # ...for an agent too
+        ("pip", "langchain-core", None),
+        ("pip", "openai", None),                               # a model client is not a framework
+        ("pysite", "/Users/u/proj/.venv/lib/python3.12/site-packages", None),   # retired kind
         ("proc", "ai.openclaw.mac", "openclaw"),               # running_apps reads bundle_ids
         ("proc", "@openai/codex", "codex-cli"),                # running_npm reads npm
         ("proc", "com.apple.finder", None),
@@ -419,14 +428,19 @@ def main():
             if route not in registry.retired and a.get(registry.values_from.get(route, route)):
                 for p in registry.platforms_of(route):
                     collects[(a["id"], p)].add(spec["kind"])
-    inline = collections.defaultdict(set)
+    # The composed artifact's kinds, and apart from them the projects walk's: an entry no
+    # inline branch reaches on a platform is reached through the walk there, and only then.
+    inline, walk = collections.defaultdict(set), collections.defaultdict(set)
     for q in R.build.queries():
-        if not q["expensive"]:
-            for p in q["platforms"]:
+        for p in q["platforms"]:
+            if q["inline"]:
                 inline[p] |= set(q["kinds"])
+            elif q["scheduled"]:
+                walk[p] |= set(q["kinds"])
     for d, (pname, agent, kinds, _) in zip(docs, policies):
         plat = d["spec"]["platform"]
-        want = collects[(agent, plat)] & inline[plat]
+        want = (collects[(agent, plat)] & inline[plat]
+                or collects[(agent, plat)] & (walk[plat] - inline[plat]))
         check(f"policy {pname!r} reads exactly the kinds its routes collect on {plat}",
               kinds == want, f"reads {sorted(kinds)}, routes collect {sorted(want)}")
     # ONE STATEMENT PER PAYLOAD, every policy a labelled arm of it. This ran one osqueryi
@@ -464,13 +478,42 @@ def main():
         except RuntimeError as exc:
             check(f"dist/agents-{plat}.sql runs here", False, str(exc))
 
-    # --- agents the standalone files can never find are named in their headers ------
-    qs = [q for q in R.build.queries() if q["inline"]]
+    # --- the projects composite ships only what a signature matched ----------------
+    # THE CHECK THAT PROVES THE HIT FILTER IS LOAD-BEARING. Unprivileged, so it walks this
+    # account's home: every row it returns is either an environment row, whose kind a retired
+    # route registers, or a package row bin/classify matches from the row alone. Anything
+    # else is a row that left the machine unmatched -- the payload the composite exists to
+    # withhold. Bounded, because it is a home walk.
+    projects = ROOT / "dist" / "projects.sql"
+    if plat and projects.exists() and R.build.runs_on("posix", plat):
+        try:
+            rows = run_sql(osqi, projects.read_text(), timeout=300)
+            env_kinds = {registry.routes[r]["kind"] for r in registry.retired}
+            matched = {(str(r.get("kind")), str(r.get("id")), str(r.get("loc")))
+                       for hits in classify.classify(rows, catalog, routes)[0].values()
+                       for _, r in hits}
+            stray = [r for r in rows if r.get("kind") not in env_kinds
+                     and (str(r.get("kind")), str(r.get("id")), str(r.get("loc"))) not in matched]
+            check(f"dist/projects.sql runs here and ships only matched package rows "
+                  f"({len(rows)} rows, {sum(r.get('kind') in env_kinds for r in rows)} "
+                  f"environments)", not stray, str(stray[:3]))
+            check("every projects row is the six-column contract",
+                  all(set(r) == set(R.build.COLUMNS) for r in rows),
+                  str([sorted(r) for r in rows[:1]]))
+        except (RuntimeError, subprocess.TimeoutExpired) as exc:
+            check("dist/projects.sql runs here", False, str(exc)[:300])
+
+    # --- entries the standalone files can never find are named in their headers -----
+    every = R.build.queries()
+    qs = [q for q in every if q["inline"]]
     inline_kinds = {k for q in qs for k in q["kinds"]}
+    # A kind only a scheduled query emits is as unreachable here as an image kind.
+    sched_only = {k for q in every if q["scheduled"] for k in q["kinds"]} - inline_kinds
     image_only = R.image_only_agents(sigs, inline_kinds)
     by_kinds = sorted({a for a, *_ in sigs}
-                      - {a for a, _, _, k, *_ in sigs if k not in {"image", "container", "ilabel"}})
-    check(f"image-only agents are exactly those with no inline kind: {image_only}",
+                      - {a for a, _, _, k, *_ in sigs
+                         if k not in {"image", "container", "ilabel"} | sched_only})
+    check(f"unreachable entries are exactly those with no inline kind: {image_only}",
           image_only == by_kinds, str(by_kinds))
     for p in [o for o in R.OUTPUTS if o != "signatures.sql"]:
         text = (ROOT / "dist" / p).read_text()

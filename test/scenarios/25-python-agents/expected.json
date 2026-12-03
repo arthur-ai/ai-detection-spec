@@ -1,6 +1,7 @@
 {
-  "description": "PyPI-published agents installed with uv - the ecosystem the query used to miss entirely.",
+  "description": "PyPI-published agents installed with uv, and a framework in a project venv that only the projects walk reaches.",
   "platform": "darwin",
+  "scheduled": true,
   "demo_beat": "coverage - Python-packaged agents",
   "counts": {
     "file": ">=3",
@@ -13,21 +14,37 @@
     "port": ">=0",
     "vscodeext": ">=0",
     "jbplugin": ">=0",
-    "proc": ">=0"
+    "proc": ">=0",
+    "pip": ">=1",
+    "pysite": ">=2",
+    "nodeproj": ">=0",
+    "scan": ">=1",
+    "image": ">=0",
+    "container": ">=0",
+    "ilabel": ">=0"
   },
   "classified": {
     "must_find": [
       "aider",
-      "hermes"
+      "hermes",
+      "smolagents"
     ],
     "forbid": [
       "openclaw"
+    ],
+    "forbid_evidence_rows": [
+      {
+        "kind": "pip",
+        "id": "langchain-core"
+      }
     ]
   },
-  "why": "pipx and uv tool directories were already product-free globs and are unchanged. python_packages stays out of the query at 15.6s with no WHERE push-down, so these globs are the only thing standing between us and an invisible PyPI ecosystem. file >= 3 because Hermes arrives twice under enumeration -- the uv tool directory named for the package, `hermes-agent`, and the `hermes` command uv writes into ~/.local/bin -- and those are two different catalog routes reading the same install. It is a floor, not an equality: uv writes three commands and the state directory may or may not appear on first run, and neither count is ours to predict.",
+  "why": "pipx and uv tool directories were already product-free globs and are unchanged. python_packages stays out of the query at 15.6s with no WHERE push-down, so these globs are the only thing standing between us and an invisible PyPI ecosystem. file >= 3 because Hermes arrives twice under enumeration -- the uv tool directory named for the package, `hermes-agent`, and the `hermes` command uv writes into ~/.local/bin -- and those are two different catalog routes reading the same install. It is a floor, not an equality: uv writes three commands and the state directory may or may not appear on first run, and neither count is ours to predict. scheduled: the payload is bin/discover --write's, so pysite >= 2 is the two project venvs the walk found, and pip >= 1 says it parsed one; smolagents must land under `frameworks`, and langchain-core, alone in the second venv, under nobody.",
   "must_contain": [
     "aider",
     "uv/tools",
-    "hermes-agent"
+    "hermes-agent",
+    "proj/agent/.venv",
+    "proj/plain/.venv"
   ]
 }
