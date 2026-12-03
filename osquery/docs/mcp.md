@@ -16,13 +16,14 @@ $ cd "$(mktemp -d)"
 $ curl -fsSLO https://github.com/macadmins/osquery-extension/releases/download/v1.5.5/macadmins_extension.zip
 $ echo "08a456b6c280ed220e4545ee6467726b4eff9d0f845085c73578bad2bf471f17  macadmins_extension.zip" | shasum -a 256 -c && unzip -qo macadmins_extension.zip
 $ sudo install -d -o root -m 755 /usr/local/osquery-ext
-$ sudo install -o root -m 755 macadmins_extension/darwin/macadmins_extension.ext /usr/local/osquery-ext/
+$ sudo install -o root -m 755 macadmins_extension/darwin/macadmins_extension.ext /usr/local/osquery-ext/macadmins_extension.ext
 $ cd -
 ```
 
 A wrong checksum stops the third line before `unzip`, so the last `install` has no file to
-copy. On Linux, replace `shasum -a 256 -c` with `sha256sum -c`, and install
-`macadmins_extension/linux/macadmins_extension.amd64.ext`, or `.arm64.ext`.
+copy. On Linux, replace `shasum -a 256 -c` with `sha256sum -c`, and in the last `install`
+replace the source with `macadmins_extension/linux/macadmins_extension.amd64.ext`, or
+`.arm64.ext`. Keep the destination, because the scan command below names that path.
 
 Then scan:
 
@@ -74,8 +75,7 @@ must allow that Team ID or the file's hash.
 ## Load it
 
 - **`osquery/bin/discover --extension PATH`**, which implies `--mcp`. Prefer this: the flag
-  loads the extension for that one run of `discover`, and when the extension fails to load,
-  the `requires:mcp_servers` marker carries the path in `loc`.
+  loads the extension for that one run of `discover`.
 - Or osquery's autoload file: `/var/osquery/extensions.load` on macOS,
   `/etc/osquery/extensions.load` on Linux, listing the path, and `--mcp`. The same file loads
   it into any `osqueryd` the machine runs.
