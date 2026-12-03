@@ -62,10 +62,12 @@ Jamf Extension Attribute or a Fleet policy, and running it across a fleet.
 
 `osquery/bin/discover` can also list the Model Context Protocol servers that Claude Code,
 Claude Desktop, Cursor, VS Code and other clients on the machine are configured to use, on
-macOS and Linux. The MCP branch needs the Mac Admins osquery extension, which
-[the MCP quickstart](osquery/docs/mcp.md#quickstart) installs. Then:
+macOS and Linux. The MCP branch needs the Mac Admins osquery extension, which the first line
+installs, checked against the version this repo pins
+([the MCP quickstart](osquery/docs/mcp.md#quickstart)):
 
 ```console
+$ sudo osquery/bin/install-extension
 $ sudo osquery/bin/discover --extension /usr/local/osquery-ext/macadmins_extension.ext | bin/classify
 ```
 

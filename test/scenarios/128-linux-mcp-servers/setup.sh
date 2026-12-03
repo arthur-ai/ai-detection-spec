@@ -28,4 +28,8 @@ for n in 1111 2222 3333 4444 5555; do
     exit 1; }
 done
 
-install_macadmins_extension /usr/local/osquery-ext/macadmins_extension.ext || exit 1
+# The installer osquery/docs/mcp.md's quickstart runs, from this tree, so what CI installs is
+# what a reader installs. retry() for the download, as every other install here has.
+retry "the Mac Admins osquery extension" sudo_maybe \
+  "$(cd "$(dirname "$0")/../../.." && pwd)/osquery/bin/install-extension" \
+  /usr/local/osquery-ext/macadmins_extension.ext || exit 1

@@ -9,31 +9,19 @@ agents, and never as one. **The MCP branch is beta**: its rows and its marker ma
 ## Quickstart
 
 From the root of a clone, with osquery and PyYAML installed as in the
-[osquery quickstart](../README.md#quickstart), install the extension once. On macOS:
+[osquery quickstart](../README.md#quickstart), on macOS or Linux, install the extension once,
+then scan:
 
 ```console
-$ cd "$(mktemp -d)" &&
-      curl -fsSLO https://github.com/macadmins/osquery-extension/releases/download/v1.5.5/macadmins_extension.zip &&
-      echo "08a456b6c280ed220e4545ee6467726b4eff9d0f845085c73578bad2bf471f17  macadmins_extension.zip" | shasum -a 256 -c &&
-      unzip -qo macadmins_extension.zip &&
-      sudo install -d -o root -m 755 /usr/local/osquery-ext &&
-      sudo install -o root -m 755 macadmins_extension/darwin/macadmins_extension.ext /usr/local/osquery-ext/macadmins_extension.ext
-$ cd -
-```
-
-Each step runs only if the one before it succeeded, so a wrong checksum installs nothing. If
-the command fails, do not scan: `discover` would load any extension already at that path,
-without checking its version.
-
-On Linux, replace `shasum -a 256 -c` with `sha256sum -c`, and in the last `install` replace
-the source with `macadmins_extension/linux/macadmins_extension.amd64.ext`, or `.arm64.ext`.
-Keep the destination, because the scan command below names that path.
-
-Then scan:
-
-```console
+$ sudo osquery/bin/install-extension
 $ sudo osquery/bin/discover --extension /usr/local/osquery-ext/macadmins_extension.ext | bin/classify
 ```
+
+`osquery/bin/install-extension` downloads v1.5.5, checks it against the SHA-256 it pins, and
+installs this machine's build at `/usr/local/osquery-ext/macadmins_extension.ext`, owned by
+root. Nothing there changes unless the download matches. The MCP scenarios install with the
+same script. If it fails, do not scan: `discover` would load any extension already at that
+path, without checking its version.
 
 `bin/classify` lists the servers after the agents, under `MCP servers configured`, each with
 the file that declares it. A `COULD NOT LOOK: mcp` line above the agents means some
@@ -57,8 +45,8 @@ says which files it reads and how it bounds the read.
 
 **This binding is built and tested against v1.5.5, and only v1.5.5.** Later commits to the
 table change its columns and its completeness rules, and `osquery/queries/mcp.sql` reads both.
-The release has one asset, `macadmins_extension.zip`, and the [quickstart](#quickstart) checks
-it against the SHA-256 GitHub records for it. Inside it:
+The release has one asset, `macadmins_extension.zip`, and `osquery/bin/install-extension`
+holds the SHA-256 GitHub records for it. Inside it:
 
 | platform | file |
 |---|---|
@@ -66,10 +54,9 @@ it against the SHA-256 GitHub records for it. Inside it:
 | Linux | `macadmins_extension/linux/macadmins_extension.amd64.ext`, `.arm64.ext` |
 | Windows | `macadmins_extension/windows/macadmins_extension.amd64.ext.exe`, which this binding does not use |
 
-Install the file owned by root, mode 755, in a directory only root can write, such as
-`/usr/local/osquery-ext/macadmins_extension.ext`. osquery refuses an extension that a user
-other than root could have written. `install_macadmins_extension` in `test/lib/guest.sh`
-does exactly this for the CI scenarios.
+To install it another way, such as in an MDM package, install the file owned by root, mode
+755, in a directory only root can write, as `osquery/bin/install-extension` does. osquery
+refuses an extension that a user other than root could have written.
 
 On macOS the binary is signed with the Mac Admins Developer ID (Team ID `T4SK8ZXCXG`) and is
 not notarized. Gatekeeper checks only quarantined files, and an MDM package install adds no
