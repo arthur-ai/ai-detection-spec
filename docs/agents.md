@@ -150,7 +150,7 @@ Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
-| **CrewAI** | macOS, Linux, Windows | crewai ⚠ | 72-linux-python-agents |
+| **CrewAI** | Linux | crewai ⚠ | 72-linux-python-agents |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
 

@@ -1857,8 +1857,9 @@ agents:
 # as dependencies of software that is not an agent, and the fixtures hold them unmatched.
 frameworks:
   # `uv tool install crewai` is the install CrewAI documents, so it lands in a uv tool
-  # directory and the `pypi` route reads the name back. Read off 72-linux-python-agents.
+  # directory and the `pypi` route reads the name back. Read off 72-linux-python-agents,
+  # the only platform a CI install has produced it on, so the only one listed.
   - id: crewai
     name: CrewAI
-    platforms: [darwin, linux, windows]
+    platforms: [linux]
     pypi: [crewai]

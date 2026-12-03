@@ -33,6 +33,8 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent  # osquery/, the binding
 FIXTURES = ROOT.parent / "test" / "fixtures"  # the matcher's, at the repository root
@@ -483,6 +485,29 @@ def main():
     known = json.loads((FIXTURES / "known-agents.json").read_text())
     check("dropping openclaw from the fragment is detected",
           classify_hits(classify, known, catalog, routes) != sql_hits(osqi, known, broken))
+
+    # --- the names half: the agents or `none`, then the frameworks ----------------------
+    # A Smart Group reads "begins with none" as "no agent", so a framework alone must not
+    # take `none`'s place. It did while both classes shared one list.
+    now = str(int(time.time()))
+    scan = {"kind": "scan", "id": "apps", "ver": now, "loc": "", "extra": "ok", "perms": ""}
+    tool = "/Users/x/.local/share/uv/tools/crewai/"
+    fw = {"kind": "file", "id": tool, "ver": "", "loc": tool, "extra": "", "perms": ""}
+    ag = {"kind": "npm", "id": "@anthropic-ai/claude-code", "ver": "2.1.0",
+          "loc": "/usr/local/lib/node_modules/@anthropic-ai/claude-code", "extra": "", "perms": ""}
+    with tempfile.TemporaryDirectory() as tmp:
+        for label, rows, want in (("a framework alone", [scan, fw], "none, framework:CrewAI"),
+                                  ("an agent and a framework", [scan, fw, ag],
+                                   "Claude Code 2.1.0, framework:CrewAI"),
+                                  ("nothing", [scan], "none")):
+            cache = pathlib.Path(tmp) / "cache.json"
+            cache.write_text(json.dumps(rows))
+            proc = subprocess.run([str(ROOT / "bin" / "discover"), "--names", "--cache",
+                                   str(cache)], capture_output=True, text=True,
+                                  env={**os.environ, "OSQI": osqi})
+            got = proc.stdout.split(";")[0].strip()
+            check(f"--names over {label} reads {want!r}", got == want,
+                  f"got {got!r}, exit {proc.returncode}: {proc.stderr.strip()[-200:]}")
 
     print()
     if failures:
