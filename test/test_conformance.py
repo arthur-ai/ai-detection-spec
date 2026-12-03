@@ -12,8 +12,9 @@ What is held here, and why each one:
   * every match mode the schema declares has a vector with a row that must match and one
     that must not -- a mode with only positive cases passes a matcher that matches anything;
   * every vector's section is a heading in SPEC.md, so a citation cannot point at nothing;
-  * bin/classify's MATCH_MODES equals the schema's list: the set is written in both, and two
-    copies that are not checked are the `ext` bug;
+  * bin/classify's MATCH_MODES equals the schema's list, and its RESERVED_KINDS the kinds the
+    schema refuses on a route: each set is written in both, and two copies that are not
+    checked are the `ext` bug;
   * the evidence fixtures validate against the evidence schema, so the rows this repository
     produces are rows the spec describes;
   * SPEC.md, schema/ and conformance/ name no implementation path. The spec may not come
@@ -119,6 +120,11 @@ def main():
               re.search(rf"^#+ {re.escape(v['section'])}\.? ", spec, re.M) is not None)
     check("bin/classify's MATCH_MODES is the schema's list", set(classify.MATCH_MODES) == modes,
           f"classify {sorted(classify.MATCH_MODES)}, schema {sorted(modes)}")
+    kind_rules = catalog_schema["$defs"]["route"]["properties"]["kind"]["allOf"]
+    reserved = {k for rule in kind_rules for k in rule.get("not", {}).get("enum", [])}
+    check("bin/classify's RESERVED_KINDS is the schema's list",
+          reserved and set(classify.RESERVED_KINDS) == reserved,
+          f"classify {sorted(classify.RESERVED_KINDS)}, schema {sorted(reserved)}")
 
     print("\nthis repository's rows, against the evidence schema")
     for path in sorted((ROOT / "test" / "fixtures").glob("*.json")):

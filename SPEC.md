@@ -1,6 +1,6 @@
 # ai-detection-spec
 
-Version 0.2.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
+Version 0.3.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
 Apache License 2.0.
 
 ai-detection-spec is an open specification for telling whether an AI agent is installed or
@@ -71,6 +71,11 @@ These classes fail the test:
 | a model runner | it serves models; an agent is what drives one |
 | a completion engine | it suggests, and the user accepts |
 
+A server that an agent calls for its tools, such as a Model Context Protocol server, fails
+the test as well: it is what an agent can reach, not something that acts. A binding MAY report
+the servers a client is configured to use, as server rows (§5.3). A matcher reports them apart
+from the agents and MUST NOT count one as an agent found.
+
 A catalog declares its own classification vocabulary, with a definition for each term (§4.2).
 This version does not fix that vocabulary.
 
@@ -83,7 +88,7 @@ MUST reject a catalog that does not.
 
 | member | |
 |---|---|
-| `format` | REQUIRED. `ai-detection-spec/<major>.<minor>`; this version is `ai-detection-spec/0.2` |
+| `format` | REQUIRED. `ai-detection-spec/<major>.<minor>`; this version is `ai-detection-spec/0.3` |
 | `platforms` | REQUIRED. The platform names a route may use: `darwin`, `linux`, `windows` |
 | `platform_groups` | REQUIRED. Names for sets of platforms, usable wherever a route names a platform. `posix`, for example, is `darwin` and `linux` |
 | `classifications` | REQUIRED. §4.2 |
@@ -103,7 +108,7 @@ of the names.
 
 | member | |
 |---|---|
-| `kind` | REQUIRED. The evidence row kind that carries the route (§5.1) |
+| `kind` | REQUIRED. The evidence row kind that carries the route (§5.1). Not `scan` or `mcp`, which are reserved for scan markers (§5.2) and server rows (§5.3) |
 | `match` | REQUIRED. How an identifier is compared with a row (§6.4) |
 | `platform` | REQUIRED. A platform or platform group. Where the route's evidence is collected; it does not filter matching (§6.2) |
 | `bindings` | REQUIRED. At least one binding's fields for this route (§8). A route no binding feeds can match nothing |
@@ -148,7 +153,7 @@ A binding reports a JSON array of objects that validates against
 
 | member | |
 |---|---|
-| `kind` | REQUIRED. What sort of thing was observed, matching some route's `kind` |
+| `kind` | REQUIRED. What sort of thing was observed, matching some route's `kind`, or one of the reserved kinds `scan` (§5.2) and `mcp` (§5.3) |
 | `id` | REQUIRED. The identifier, in the form that route compares |
 | `loc` | Where it lives, usually a path |
 | `ver` | Its version, where the source records one, and empty otherwise. A scan marker's is a time (§5.2) |
@@ -171,6 +176,7 @@ unix seconds. `loc` MAY say where the source was looked for. `extra` is the outc
 | `error` | reading the source failed |
 | `no-cache` | a cached payload was asked for and none existed |
 | `unreadable:<runtime>` | the source exists in a form the binding does not read, named |
+| `requires:<what>` | the binding did not read the source, because something reading it needs is not on the machine. `<what>` names it, such as a table an osquery extension provides |
 | `unhealthy:<reason>` | the source answered, but not with its contents. `<reason>` says why, such as an HTTP status |
 | `timeout:<seconds>` | reading was stopped after the given bound |
 
@@ -178,27 +184,71 @@ unix seconds. `loc` MAY say where the source was looked for. `extra` is the outc
    reading fails, it MUST emit a scan marker whose outcome is neither `ok` nor `absent`.
 2. A binding SHOULD emit an `ok` marker for each source it read.
 3. A binding MUST use `absent` only when it read the machine and found nothing of the source's
-   kind. A source that is present and that it did not read is `unreadable:<runtime>`. Declining
-   to look and finding nothing MUST NOT share a word.
+   kind. A source that is present and that it did not read is `unreadable:<runtime>`, and one it
+   could not look for is `requires:<what>`. Declining to look and finding nothing MUST NOT share
+   a word.
 4. The vocabulary above is closed in this version. `schema/evidence.schema.json` declares it, and
    adding an outcome is a change to the specification (§10).
 5. A binding does not judge staleness. A reader computes a marker's age from `ver` and applies
    its own threshold.
 
+### 5.3 Server rows
+
+A row of kind `mcp` reports one Model Context Protocol server that a client on the machine is
+configured to use. It is not evidence for an agent (§3).
+
+| member | |
+|---|---|
+| `id` | REQUIRED. The server's name, as the client's configuration gives it |
+| `loc` | The configuration file that declares the server |
+| `ver` | The version the configuration pins, and empty when it pins none. Never the version installed |
+| `extra` | A JSON object, as a string, of what the binding established about the server |
+
+The members of `extra`, each a string unless said otherwise and each empty when it does not
+apply:
+
+| member | |
+|---|---|
+| `client` | The client whose configuration declares the server |
+| `transport` | `stdio`, `http`, `sse` or `unknown` |
+| `launcher` | For a server the client starts: the name of the executable, without its directory |
+| `manager` | The package manager or runtime the launcher is, such as `npx`, `uvx` or `docker` |
+| `package` | The package or image the launcher runs |
+| `endpoint` | For a server the client connects to: its scheme, host and port |
+| `state` | Whether the client would load the server: `enabled`, `disabled`, `not_approved`, `unknown`, or `not_applicable` for a client that asks no approval |
+| `complete` | The number `1` when every server `loc` declares was reported, and `0` otherwise |
+
+A reader MUST ignore a member of `extra` it does not know.
+
+1. **A binding MUST NOT report a credential.** From a server's configuration it MUST NOT report
+   the value of an environment variable or a header, an argument as written, or any part of a
+   URL other than its scheme, host and port. Those are where a configuration keeps its secrets.
+   The one thing it MAY take from the arguments is what `package` and `ver` hold: the package or
+   image the launcher runs, and the version pinned on it, each parsed out on its own.
+2. A binding that cannot report a server's name safely MUST report the row under a placeholder
+   that names `loc`, and MUST NOT leave the row out.
+3. A binding that reports server rows MUST emit a scan marker (§5.2) for the source it read
+   them from. No server rows, without an `ok` marker, is not a machine with no servers.
+
 ## 6. Matching
 
 A matcher takes a catalog and a list of evidence rows. It reports findings, unmatched rows,
-dropped rows, and the scan markers sorted into three groups (§6.7).
+dropped rows, server rows, and the scan markers sorted into three groups (§6.7).
 
 A matcher MUST reject a catalog with an identifier on a route it cannot index: one the
 catalog does not declare, one with `values_from`, or a retired one (§4.4, rules 1 and 2).
-Such an identifier would match nothing, and say nothing.
+Such an identifier would match nothing, and say nothing. A matcher MUST also reject a catalog
+that declares a route of a reserved kind (§4.3): rows of that kind are never compared with a
+route, so the route could match nothing either.
 
 ### 6.1 Rows and kinds
 
 A row is compared only with routes of its own kind.
 
 - A row of kind `scan` is a scan marker (§5.2). It is never evidence for an agent.
+- A row of kind `mcp` is a server row (§5.3). It is never evidence for an agent, whatever its
+  `id` equals, and it is neither unmatched nor dropped. A matcher MUST report server rows apart
+  from the findings, unchanged and in input order.
 - A row whose kind no route in the catalog declares is **dropped**. A matcher MUST count dropped
   rows and SHOULD report the count. A kind missing from a catalog otherwise makes evidence
   vanish without a trace.
@@ -417,14 +467,14 @@ The binding named `osquery` declares two fields on each route:
 - **A binding conforms** when its output validates against `schema/evidence.schema.json` and it
   meets §8.
 
-Conformance is claimed per role and per version: *an ai-detection-spec 0.2 matcher*. A catalog
+Conformance is claimed per role and per version: *an ai-detection-spec 0.3 matcher*. A catalog
 states its version in `format`.
 
 Each vector names the section it tests. It carries a catalog, a list of rows and the expected
 result:
 
 - which agent each row belongs to, if any;
-- which rows are unmatched or dropped;
+- which rows are unmatched or dropped, and which are server rows;
 - how the scan markers are grouped;
 - the `running` and `superseded` members of the findings;
 - or, for a catalog a matcher must refuse (§6.4.8, §10), `error`: what the refusal names.
@@ -433,7 +483,7 @@ Every match mode has at least one row that must match and one that must not.
 
 ## 10. Versioning
 
-The `format` member carries the major and minor version. This document is version 0.2.0.
+The `format` member carries the major and minor version. This document is version 0.3.0.
 
 - A change that alters what a conforming matcher reports for an existing catalog and rows, or
   that removes or renames a member, increases the major version.

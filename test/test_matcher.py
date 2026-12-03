@@ -1465,6 +1465,23 @@ check("an unclaimed label row is UNMATCHED, not dropped",
       "https://github.com/BerriAI/litellm" in unmatched_ids(r),
       "a gateway is not an agent, and its source URL must be visibly declined")
 
+# A SERVER ROW IS NOT EVIDENCE, even when its name is an agent's identifier (SPEC.md 5.3).
+# The first row is a control: the same value on the npm route does find the agent, so the
+# server row below it is declined rather than never looked at.
+_server = {"kind": "mcp", "id": "@anthropic-ai/claude-code", "ver": "",
+           "loc": "/Users/u/.cursor/mcp.json", "extra": '{"client":"cursor"}', "perms": ""}
+r = classify_json([{"kind": "npm", "id": "@anthropic-ai/claude-code", "ver": "1.0.0",
+                    "loc": "", "extra": "", "perms": ""}])
+check("the control: that value on the npm route is Claude Code",
+      [f["id"] for f in r["findings"]] == ["claude-code"], f"got {r['findings']}")
+r = classify_json([_server])
+check("a server row named like an agent's identifier finds no agent",
+      not r["findings"], f"got {[f['id'] for f in r['findings']]}")
+check("a server row is reported as a server, unchanged",
+      r.get("servers") == [_server], f"got {r.get('servers')}")
+check("a server row is neither unmatched nor dropped",
+      not r.get("unmatched") and "dropped" not in r, f"got {r}")
+
 r = classify_json([_ilabel("https://github.com/OpenHands/OpenHands"),
                    _ilabel("https://github.com/block/goose")])
 check("a vendor-set OCI source label identifies its agent",

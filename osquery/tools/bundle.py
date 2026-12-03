@@ -71,8 +71,10 @@ UNAME = {"darwin": "Darwin", "linux": "Linux"}
 OTHER = {"darwin": "linux", "linux": "darwin"}
 
 # WHAT THE RUNNER ACTUALLY OPENS, and no more. bin/discover reads the composed artifact for
-# its platform, the deep artifact through bin/container-scan, and the pack (DISCOVER_PACK)
-# to get one named query per branch on the --write path. Everything else in the repo is for
+# its platform, the deep artifact through bin/container-scan, the pack (DISCOVER_PACK) to get
+# one named query per branch on the --write path, and the MCP artifact under --mcp. The
+# extension that artifact needs is not in the payload: it is a third party's signed binary,
+# which an MDM installs once, where this file is fetched on every run. Everything else in the repo is for
 # a reader, a maintainer or a test.
 #
 # ONE PLATFORM PER BUNDLE. The composed artifacts name disjoint sets of tables and
@@ -87,7 +89,7 @@ def payload_files(platform):
         return ("bin/discover.ps1", "dist/ai-detection-spec.conf")
     return ("bin/discover", "bin/container-scan",
             f"dist/discovery-{platform}.sql", "dist/discovery-deep.sql",
-            "dist/ai-detection-spec.conf", "dist/signatures.sql")
+            "dist/discovery-mcp.sql", "dist/ai-detection-spec.conf", "dist/signatures.sql")
 
 FORBIDDEN = ("catalog/", "agents.yaml", "routes.yaml", "catalog.json", "bin/classify")
 

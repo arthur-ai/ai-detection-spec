@@ -153,7 +153,8 @@ jobs:
           gh release upload "$TAG" \
             osquery/dist/discovery-darwin.sql osquery/dist/discovery-linux.sql \
             osquery/dist/discovery-windows.sql \
-            osquery/dist/discovery-deep.sql osquery/dist/ai-detection-spec.conf \
+            osquery/dist/discovery-deep.sql osquery/dist/discovery-mcp.sql \
+            osquery/dist/ai-detection-spec.conf \
             osquery/dist/signatures.sql osquery/dist/agents-darwin.sql osquery/dist/agents-linux.sql \
             osquery/dist/agents-windows.sql osquery/dist/fleet-policies.yml \
             osquery/bin/discover osquery/bin/discover.ps1 osquery/bin/container-scan bin/classify \

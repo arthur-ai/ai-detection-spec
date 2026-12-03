@@ -146,6 +146,12 @@ def main():
             skipped.append(f"{path.name}({declared})")
             continue
         band = (re.search(r"^--\s*cost:\s*(\w+)", text, re.M) or [None, "fast"])[1]
+        if band == "extension":
+            # Its table is not in core osquery, so on a runner without the extension the
+            # statement fails in milliseconds, and a failure timed is a speed recorded.
+            # Skipped by name, as the other platform's queries are.
+            skipped.append(f"{path.name}(extension)")
+            continue
         seconds, rows = measure(binary, body(text))
         budget = BANDS[band]
         ceiling = budget * TOLERANCE

@@ -394,6 +394,14 @@ gapful.write_text(json.dumps([
     # in this payload.
     {"kind": "scan", "id": "containers", "ver": str(now), "loc": "/usr/bin/podman",
      "extra": "unreadable:podman", "perms": ""},
+    # The MCP branch asked for without the extension that provides its table. The table's
+    # name stays on the endpoint, as the runtime's does.
+    {"kind": "scan", "id": "mcp", "ver": str(now), "loc": "", "extra": "requires:mcp_servers",
+     "perms": ""},
+    # A server row (SPEC.md 5.3). Its kind is a word of the spec's, so it travels by name;
+    # its server name and file do not travel at all.
+    {"kind": "mcp", "id": "github", "ver": "", "loc": "/Users/dana/.cursor/mcp.json",
+     "extra": "{\"client\":\"cursor\"}", "perms": ""},
     {"kind": "scan", "id": "martian", "ver": str(now), "loc": "/Users/dana/secret",
      "extra": "exploded-in-/Users/dana", "perms": ""},
     {"kind": "scan", "id": "npm", "ver": str(now - 90000), "loc": "", "extra": "ok",
@@ -416,7 +424,8 @@ check("GAP_REASONS is the evidence schema's outcomes other than ok",
       set(classify_mod.GAP_REASONS) == _heads,
       f"classify {sorted(classify_mod.GAP_REASONS)}, schema {sorted(_heads)}")
 check("every gap reason a scan row can carry arrives normalised",
-      gp.get("gap_reasons") == "absent,error,no-cache,other,timeout,unhealthy,unreadable",
+      gp.get("gap_reasons")
+      == "absent,error,no-cache,other,requires,timeout,unhealthy,unreadable",
       f"{gp.get('gap_reasons')!r}")
 check("...with the unhealthy code and the timeout kept as numbers",
       gp.get("gap_unhealthy_code") == 500 and gp.get("gap_timeout_seconds") == 6,
@@ -424,7 +433,7 @@ check("...with the unhealthy code and the timeout kept as numbers",
 check("an unknown reason is reported as 'other', never forwarded verbatim",
       "exploded" not in cap_gap.read_text() and "/Users/dana" not in cap_gap.read_text())
 check("...and a known reason's parameter does not travel either",
-      "podman" not in cap_gap.read_text(),
+      "podman" not in cap_gap.read_text() and "mcp_servers" not in cap_gap.read_text(),
       "gap_reasons carries the head of the vocabulary, never the tail")
 check("a stale branch is counted", gp.get("stale_branches") == 1,
       f"{gp.get('stale_branches')}")
@@ -436,6 +445,11 @@ check("a row whose kind no route claims is counted as DROPPED",
       f"{gp.get('dropped_rows')} -- this number is the ext bug, made visible")
 check("...and its kind is reported as 'other' rather than by name",
       "other" in gp.get("kinds_seen", "") and "bogus" not in cap_gap.read_text())
+check("a server row is counted by its kind, neither dropped nor 'other'",
+      "mcp" in gp.get("kinds_seen", "").split(",") and gp.get("dropped_rows") == 1,
+      f"kinds_seen={gp.get('kinds_seen')!r} dropped={gp.get('dropped_rows')}")
+check("...and nothing of the server itself travels",
+      "github" not in cap_gap.read_text() and ".cursor" not in cap_gap.read_text())
 
 # --- crashes -----------------------------------------------------------------------
 broken = TMP / "not-json.json"

@@ -15,21 +15,36 @@ fail=0
 # an event for every fixture it classifies and the field data would be mostly us. Set
 # explicitly rather than relied upon: see docs/telemetry.md.
 export AI_DETECTION_SPEC_TELEMETRY=0
+# A GATE THAT RAN NOTHING READS SKIP, NOT PASS. Without osqueryi, test_match_sql.py and
+# test_mcp_sql.py print one SKIP line and exit 0, so status alone would call them passed. A
+# gate reads SKIP when SKIP lines are all it printed. A partial skip (lint without pwsh,
+# export without jsonschema) prints its checks too and reads PASS: testing the first line
+# instead called lint skipped, because its pwsh SKIP comes first. Every SKIP line is printed
+# under the status either way. Here-strings, not pipes: under pipefail a reader that stops
+# early can fail the pipe it ends.
 run() {
-  local out rc
+  local out rc skips others re='^ *SKIP' blank='^[[:space:]]*$'
   out=$("$@" 2>&1); rc=$?
-  if [ "$rc" -eq 0 ]; then
-    printf '  %-42s PASS\n' "$*"
-  else
+  skips=$(grep -E "$re" <<<"$out" || true)
+  others=$(grep -E -v -c "$re|$blank" <<<"$out" || true)
+  if [ "$rc" -ne 0 ]; then
     printf '  %-42s FAIL\n' "$*"
     printf '%s\n' "$out" | tail -4 | sed 's/^/      /'
     fail=1
+    return
   fi
+  if [ -n "$skips" ] && [ "$others" -eq 0 ]; then
+    printf '  %-42s SKIP\n' "$*"
+  else
+    printf '  %-42s PASS\n' "$*"
+  fi
+  if [ -n "$skips" ]; then printf '%s\n' "$skips" | sed 's/^ */      /'; fi
 }
 run test/lint.sh
 run python3 osquery/tools/build.py --check
 run python3 osquery/tools/render_match.py --check
 run python3 osquery/test/test_match_sql.py
+run python3 osquery/test/test_mcp_sql.py
 run python3 tools/validate_catalog.py
 run python3 tools/agent_status.py --check
 run python3 tools/agent_status.py --json

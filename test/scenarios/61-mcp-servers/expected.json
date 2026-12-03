@@ -1,0 +1,43 @@
+{
+  "description": "MCP servers a real Claude Code is configured with, read through the Mac Admins osquery extension, on macOS.",
+  "platform": "darwin",
+  "osquery_extension": "/usr/local/osquery-ext/macadmins_extension.ext",
+  "counts": {
+    "app": ">=0",
+    "brew": ">=0",
+    "daemon": ">=0",
+    "ext": ">=0",
+    "file": ">=1",
+    "jbplugin": ">=0",
+    "mcp": 4,
+    "nmh": ">=0",
+    "npm": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "claude-code"
+    ]
+  },
+  "why": "The MCP branch on macOS, where the Jamf pilot runs. The same four `claude mcp add` servers as 128-linux-mcp-servers, read as root through osquery/bin/discover --extension with the macOS build of the extension v1.5.5, pinned by SHA-256. Each require_rows holds one server to the fields parsed from its own configuration, `mcp` is an exact count, the marker must read ok, and must_not_contain holds the payload to none of the five secrets the setup planted and proved present.",
+  "require_rows": [
+    {"kind": "mcp", "id": "github-fake", "loc": "/.claude.json", "ver": "2025.4.8",
+     "extra": ["\"client\":\"claude_code\"", "\"transport\":\"stdio\"", "\"manager\":\"npx\"", "\"package\":\"@modelcontextprotocol/server-github\""]},
+    {"kind": "mcp", "id": "remote-fake", "loc": "/.claude.json",
+     "extra": ["\"transport\":\"http\"", "\"endpoint\":\"https://mcp.example.com\""]},
+    {"kind": "mcp", "id": "proj-fake", "loc": "/proj/.mcp.json", "ver": "2025.1.1",
+     "extra": ["\"manager\":\"uvx\"", "\"package\":\"mcp-server-fetch\"", "\"state\":\"not_approved\""]},
+    {"kind": "mcp", "id": "local-fake", "loc": "/.claude.json",
+     "extra": ["\"manager\":\"docker\"", "\"package\":\"ghcr.io/github/github-mcp-server\""]},
+    {"kind": "scan", "id": "mcp", "extra": "ok"}
+  ],
+  "must_not_contain": [
+    "FAKE_SECRET"
+  ],
+  "known_gaps": [
+    "A CI runner is not a managed Mac, and this scenario does not show what macOS privacy protection does to a scan. Measured instead, in a macOS 26.6.2 VM with SIP on: a root LaunchDaemon without the grant had a .mcp.json in ~/Documents refused, the extension reported it as a warning row, and the marker read unhealthy:incomplete. osquery/test/test_mcp_sql.py holds that row's case."
+  ]
+}

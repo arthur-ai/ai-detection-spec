@@ -98,11 +98,27 @@ run_scenario() {
   # the endpoint runs osquery/bin/discover, which the Linux harness exercises directly.)
   # The DARWIN artifact: this harness boots a macOS guest under Tart. The Linux
   # scenarios run in containers -- test/run-linux.sh -- and on the CI runner directly.
-  vm_put "$vm" "$HERE/../osquery/dist/discovery-darwin.sql" /tmp/discovery.sql
-
-  local start; start=$(date +%s)
-  vm_ssh "$vm" "sudo -n /usr/local/bin/osqueryi --json < /tmp/discovery.sql" > "$ART/$s.json" \
-    || { echo "FAIL: the composed darwin artifact did not run; see $ART/$s.json" >&2; return 1; }
+  #
+  # A scenario that installs an osquery extension asserts on rows only discover --extension
+  # adds, as scenarios.yml's macOS job says. The guest gets the darwin bundle, which carries
+  # discover and every file it reads, rather than a hand-picked copy of the tree.
+  local ext start
+  ext=$(python3 "$SCENARIOS_PY" field "$s" osquery_extension) || return 1
+  if [ -n "$ext" ]; then
+    python3 "$HERE/../osquery/tools/bundle.py" --platform darwin \
+      --out "$ART/bundle-darwin.sh" >/dev/null \
+      || { echo "FAIL: osquery/tools/bundle.py could not build the darwin bundle" >&2; return 1; }
+    vm_put "$vm" "$ART/bundle-darwin.sh" /tmp/bundle-darwin.sh
+    start=$(date +%s)
+    vm_ssh "$vm" "sudo -n bash /tmp/bundle-darwin.sh --extension '$ext'" > "$ART/$s.json" \
+      || { echo "FAIL: the darwin bundle did not run with --extension; see $ART/$s.json" >&2
+           return 1; }
+  else
+    vm_put "$vm" "$HERE/../osquery/dist/discovery-darwin.sql" /tmp/discovery.sql
+    start=$(date +%s)
+    vm_ssh "$vm" "sudo -n /usr/local/bin/osqueryi --json < /tmp/discovery.sql" > "$ART/$s.json" \
+      || { echo "FAIL: the composed darwin artifact did not run; see $ART/$s.json" >&2; return 1; }
+  fi
   local elapsed=$(( $(date +%s) - start ))
 
   # The rendered match SQL, in the same guest, the same way -- and the parity wrapper over

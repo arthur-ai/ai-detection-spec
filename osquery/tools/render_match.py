@@ -348,7 +348,7 @@ def targets():
     tool_dirs = [p.pattern for p in classify.TOOL_DIRS]
     sha = catalog_sha()
     frag = fragment(sigs, tool_dirs)
-    qs = [q for q in build.queries() if not q["expensive"]]
+    qs = [q for q in build.queries() if q["inline"]]
     inline_kinds = {k for q in qs for k in q["kinds"]}
     image_only = image_only_agents(sigs, inline_kinds)
     image_only_text = ", ".join(image_only) if image_only else "none today"

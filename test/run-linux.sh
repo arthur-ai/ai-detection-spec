@@ -169,9 +169,14 @@ rc=\$?
 # the branch is what keeps a local run with a mounted socket honest.
 deep=\$(python3 tools/scenarios.py field $s deep) || {
   echo 'FAIL: tools/scenarios.py refused the scenario'; exit 1; }
+ext=\$(python3 tools/scenarios.py field $s osquery_extension) || exit 1
 if [ \"\$deep\" = true ]; then
   osquery/bin/discover --deep > /tmp/out.json 2>/tmp/err.txt || {
     echo 'FAIL: the deep path did not run'; cat /tmp/err.txt; exit 1; }
+elif [ -n \"\$ext\" ]; then
+  # An extension's rows come only through discover --extension; scenarios.yml says why.
+  osquery/bin/discover --extension \"\$ext\" > /tmp/out.json 2>/tmp/err.txt || {
+    echo 'FAIL: discover --extension did not run'; cat /tmp/err.txt; exit 1; }
 else
   osqueryi --json < osquery/dist/discovery-linux.sql > /tmp/out.json 2>/tmp/err.txt || {
     echo 'FAIL: the composed Linux artifact did not run'; cat /tmp/err.txt; exit 1; }

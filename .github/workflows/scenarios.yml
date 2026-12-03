@@ -295,6 +295,7 @@ jobs:
           - 56-openclaw-retired-names
           - 57-clawdbot-era
           - 60-persistence
+          - 61-mcp-servers
         # The scenarios this diff cannot move. The lists above stay the whole suite, which
         # is what tools/check_workflows.py checks and what the schedule runs.
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario || '[]') }}
@@ -358,10 +359,19 @@ jobs:
         # on 2026-09-29, a slow-download day. A tighter bound fails a slow mirror as a hang.
         timeout-minutes: 50
         run: test/scenarios/${{ matrix.scenario }}/setup.sh
+      # A scenario that installs an osquery extension asserts on rows only the extension's
+      # table produces, which no composed artifact asks for: osquery/bin/discover --extension
+      # adds its branch to the composed artifact's rows. tools/check_workflows.py asserts
+      # such a scenario is under a job that does this.
       - name: Query and assert
         if: steps.runnable.outputs.runnable == 'true'
         run: |
-          sudo -n /usr/local/bin/osqueryi --json < osquery/dist/discovery-darwin.sql > /tmp/out.json
+          ext=$(python3 tools/scenarios.py field "${{ matrix.scenario }}" osquery_extension)
+          if [ -n "$ext" ]; then
+            sudo -n osquery/bin/discover --extension "$ext" > /tmp/out.json
+          else
+            sudo -n /usr/local/bin/osqueryi --json < osquery/dist/discovery-darwin.sql > /tmp/out.json
+          fi
           test/assert.sh /tmp/out.json test/scenarios/${{ matrix.scenario }}/expected.json
 
       # These runners install the REAL software, so this job's output is real-install
@@ -499,6 +509,7 @@ jobs:
           - 122-linux-codewhale-pre-rename
           - 125-linux-pinvou-agent
           - 127-linux-antigravity-mise
+          - 128-linux-mcp-servers
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
           # they are under the container job only. A scenario listed where it can never
           # run spends a runner on exiting 3; tools/check_workflows.py still fails one
@@ -561,8 +572,12 @@ jobs:
           # Its own statement, so a refused scenario fails here under -e rather than
           # reading as not deep.
           deep=$(python3 tools/scenarios.py field "${{ matrix.scenario }}" deep)
+          ext=$(python3 tools/scenarios.py field "${{ matrix.scenario }}" osquery_extension)
           if [ "$deep" = true ]; then
             sudo -n osquery/bin/discover --deep > /tmp/out.json
+          elif [ -n "$ext" ]; then
+            # The macOS job says why.
+            sudo -n osquery/bin/discover --extension "$ext" > /tmp/out.json
           else
             sudo -n /usr/bin/osqueryi --json < osquery/dist/discovery-linux.sql > /tmp/out.json
           fi
