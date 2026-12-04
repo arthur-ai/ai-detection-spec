@@ -485,11 +485,20 @@ check("osquery/dist/discovery-linux.sql runs exactly the Linux scenarios",
 check("osquery/dist/discovery-windows.sql runs exactly the Windows scenarios",
       scenarios(["osquery/dist/discovery-windows.sql"]) == WINDOWS)
 DEEP = {n for n in _LISTED if _expected(n).get("deep")}
-check("the deep artifact runs the deep scenarios, the only ones that run osquery/bin/discover",
+EXT = {n for n in _LISTED if _expected(n).get("osquery_extension")}
+check("the deep artifact runs the deep scenarios, the only ones that read it",
       bool(DEEP) and scenarios(["osquery/dist/discovery-deep.sql"]) == DEEP, str(sorted(DEEP)))
-check("so do the scanner and what it calls",
-      scenarios(["osquery/bin/discover", "osquery/bin/container-scan"]) == DEEP)
 check("so does the pack", scenarios(["osquery/dist/ai-detection-spec.conf"]) == DEEP)
+# The extension scenarios run discover too, with --extension. The rule once named the deep
+# ones alone, and a change to discover's MCP branch ran neither MCP scenario.
+check("there is an extension scenario on macOS and on Linux",
+      {_expected(n)["platform"] for n in EXT} >= {"darwin", "linux"}, str(sorted(EXT)))
+check("discover and the scanner it sources run every scenario that runs discover",
+      scenarios(["osquery/bin/discover", "osquery/bin/container-scan"]) == DEEP | EXT,
+      str(sorted(scenarios(["osquery/bin/discover"]) ^ (DEEP | EXT))))
+check("the MCP artifact and the extension installer run the extension scenarios alone",
+      scenarios(["osquery/dist/discovery-mcp.sql"]) == EXT
+      and scenarios(["osquery/bin/install-extension"]) == EXT, str(sorted(EXT)))
 # What a darwin query edit actually touches, so the platform rule is seen to save something.
 _dq = scenarios(["osquery/queries/runtime.sql", "osquery/dist/discovery-darwin.sql", "osquery/dist/agents-darwin.sql",
                  "osquery/dist/ai-detection-spec.conf"])

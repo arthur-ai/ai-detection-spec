@@ -5,31 +5,31 @@
       "agent": "codebuddy",
       "route": "npm",
       "value": "@tencent-ai/codebuddy-code",
-      "agent_version": "2.188.1",
+      "agent_version": "2.189.0",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
       "route": "npm",
       "value": "@tencent-ai/codebuddy-code",
-      "agent_version": "2.188.1",
+      "agent_version": "2.189.0",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
       "route": "npm",
       "value": "@tencent-ai/codebuddy-code",
-      "agent_version": "2.188.1",
+      "agent_version": "2.189.0",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
@@ -45,31 +45,31 @@
       "agent": "codebuddy",
       "route": "npm",
       "value": "@tencent-ai/codebuddy-code",
-      "agent_version": "2.188.1",
+      "agent_version": "2.189.0",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
       "route": "npm",
       "value": "@tencent-ai/codebuddy-code",
-      "agent_version": "2.188.1",
+      "agent_version": "2.189.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
       "route": "npm",
       "value": "@tencent-ai/codebuddy-code",
-      "agent_version": "2.188.1",
+      "agent_version": "2.189.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
@@ -78,7 +78,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
@@ -87,7 +87,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
@@ -96,7 +96,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
@@ -114,7 +114,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
@@ -123,7 +123,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "codebuddy",
@@ -132,7 +132,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -142,7 +142,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -152,7 +152,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -162,7 +162,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -182,7 +182,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -192,7 +192,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -202,7 +202,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -211,7 +211,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -220,7 +220,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -229,7 +229,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -247,7 +247,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -256,7 +256,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "kimi-code",
@@ -265,37 +265,37 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
       "route": "npm",
       "value": "@letta-ai/letta-code",
-      "agent_version": "0.34.85",
+      "agent_version": "0.34.89",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
       "route": "npm",
       "value": "@letta-ai/letta-code",
-      "agent_version": "0.34.85",
+      "agent_version": "0.34.89",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
       "route": "npm",
       "value": "@letta-ai/letta-code",
-      "agent_version": "0.34.85",
+      "agent_version": "0.34.89",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
@@ -311,31 +311,31 @@
       "agent": "letta",
       "route": "npm",
       "value": "@letta-ai/letta-code",
-      "agent_version": "0.34.85",
+      "agent_version": "0.34.89",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
       "route": "npm",
       "value": "@letta-ai/letta-code",
-      "agent_version": "0.34.85",
+      "agent_version": "0.34.89",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
       "route": "npm",
       "value": "@letta-ai/letta-code",
-      "agent_version": "0.34.85",
+      "agent_version": "0.34.89",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
@@ -344,7 +344,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
@@ -353,7 +353,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
@@ -362,7 +362,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
@@ -380,7 +380,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
@@ -389,7 +389,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "letta",
@@ -398,37 +398,37 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
       "route": "npm",
       "value": "@qoder-ai/qodercli",
-      "agent_version": "1.1.105",
+      "agent_version": "1.1.106",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
       "route": "npm",
       "value": "@qoder-ai/qodercli",
-      "agent_version": "1.1.105",
+      "agent_version": "1.1.106",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
       "route": "npm",
       "value": "@qoder-ai/qodercli",
-      "agent_version": "1.1.105",
+      "agent_version": "1.1.106",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
@@ -444,31 +444,31 @@
       "agent": "qoder",
       "route": "npm",
       "value": "@qoder-ai/qodercli",
-      "agent_version": "1.1.105",
+      "agent_version": "1.1.106",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
       "route": "npm",
       "value": "@qoder-ai/qodercli",
-      "agent_version": "1.1.105",
+      "agent_version": "1.1.106",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
       "route": "npm",
       "value": "@qoder-ai/qodercli",
-      "agent_version": "1.1.105",
+      "agent_version": "1.1.106",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
@@ -477,7 +477,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
@@ -486,7 +486,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
@@ -495,7 +495,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
@@ -513,7 +513,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
@@ -522,7 +522,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "qoder",
@@ -531,7 +531,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47397157209"
     }
   ]
 }

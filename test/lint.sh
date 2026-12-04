@@ -117,12 +117,11 @@ else
   echo "scenarios: every apt-get and dpkg as root has a time limit"
 fi
 
-# ONE retry, IN TWO FILES. lib/guest.sh is the only file run.sh copies into a macOS guest,
-# so the helper cannot be shared by sourcing, and two copies that drift is the shape of the
-# su bug above. Held byte-identical instead, from `retry() {` to its closing brace.
-# install_macadmins_extension() is held the same way, for the same reason.
+# ONE retry, IN TWO FILES. lib/guest.sh is the only library run.sh copies into a macOS
+# guest, so the helper cannot be shared by sourcing, and two copies that drift is the shape
+# of the su bug above. Held byte-identical instead, from `retry() {` to its closing brace.
 _retry_body() { sed -n "/^$2() {\$/,/^}\$/p" "$1"; }
-for _helper in retry install_macadmins_extension; do
+for _helper in retry; do
   _helper_mac=$(_retry_body "$HERE/lib/guest.sh" "$_helper")
   if [ -z "$_helper_mac" ] \
      || [ "$_helper_mac" != "$(_retry_body "$HERE/lib/guest-linux.sh" "$_helper")" ]; then
