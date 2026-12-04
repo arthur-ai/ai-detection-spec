@@ -77,6 +77,11 @@ GNU-only flag either, because a Mac has BSD `sed` and `date`. `osqueryi` is the 
 and the shell is the serializer: `json_str`/`json_row` build a row with `printf`, and
 `osq_run`, `json_concat` and `merge_sql` read documents with the SQLite that wrote them.
 
+**`osquery/bin/install-extension` is outside the list**, because an operator runs it once, by
+hand, to install the extension the MCP branch reads, and nothing schedules it. It needs `curl`,
+`unzip` and a SHA-256 tool, and it holds the extension's only pin, which the quickstart and
+the MCP scenarios both run.
+
 **A marker row may not depend on anything that could be the thing it reports.** The
 `no-cache` row was once built by `python3`, which on a Mac without Command Line Tools is a
 stub that exits 1 with empty stdout, so the row saying the writer never ran was never

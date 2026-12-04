@@ -5,11 +5,11 @@
       "agent": "perplexity-desktop",
       "route": "bundle_ids",
       "value": "ai.perplexity.macv3",
-      "agent_version": "26.46.0",
+      "agent_version": "26.48.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "perplexity-desktop",
@@ -35,11 +35,11 @@
       "agent": "perplexity-desktop",
       "route": "bundle_ids",
       "value": "ai.perplexity.macv3",
-      "agent_version": "26.46.0",
+      "agent_version": "26.48.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "perplexity-desktop",
@@ -59,7 +59,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "perplexity-desktop",
@@ -89,7 +89,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "perplexity-desktop",
