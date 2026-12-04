@@ -37,11 +37,10 @@ gpg --show-keys --with-colons /etc/apt/keyrings/claude-code.asc 2>/dev/null | gr
   || { echo "FAIL: the signing key's fingerprint is not $fpr"; exit 1; }
 echo "deb [signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/stable stable main" \
   | sudo_maybe tee /etc/apt/sources.list.d/claude-code.list >/dev/null
-export DEBIAN_FRONTEND=noninteractive
-retry "apt-get update with the Claude Code repository" sudo_maybe apt-get -qq update \
+retry "apt-get update with the Claude Code repository" as_root_within 180 apt-get -qq update \
   || { echo "FAIL: apt could not read the Claude Code repository"; exit 1; }
 # About 250MB. Not a SKIP: a package that stops installing is what this scenario must report.
-try "installing claude-code from apt" sudo_maybe apt-get -qq install -y claude-code \
+try "installing claude-code from apt" as_root_within 600 apt-get -qq install -y claude-code \
   || echo "WARN: claude-code did not install"
 echo "--- what dpkg recorded:"
 dpkg -l 2>/dev/null | grep -iE "^i.*claude" || echo "      no claude package"

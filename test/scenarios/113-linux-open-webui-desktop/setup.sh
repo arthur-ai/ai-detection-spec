@@ -13,12 +13,12 @@ case "$arch" in
 esac
 # Fresh lists first, for 112's reason: libegl-mesa0 answered 404 here too (ubuntu-24.04-arm,
 # probe run 44703507946).
-retry "apt-get update" try "apt-get update" sudo_maybe apt-get -qq update || true
+retry "apt-get update" try "apt-get update" as_root_within 180 apt-get -qq update || true
 pkg=$(mktemp /tmp/open-webui.XXXXXX.deb)
 retry "the Open WebUI Desktop .deb" curl --retry 3 -fsSLo "$pkg" \
   "https://github.com/open-webui/desktop/releases/latest/download/open-webui_${arch}.deb" \
   || { rm -f "$pkg"; echo "FAIL: the Open WebUI Desktop .deb did not download"; exit 1; }
-try "installing the Open WebUI Desktop .deb" sudo_maybe apt-get -qq install -y "$pkg" \
+try "installing the Open WebUI Desktop .deb" as_root_within 600 apt-get -qq install -y "$pkg" \
   || echo "WARN: Open WebUI Desktop did not install"
 rm -f "$pkg"
 echo "--- what dpkg recorded:"

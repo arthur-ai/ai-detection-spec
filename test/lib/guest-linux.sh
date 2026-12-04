@@ -19,11 +19,12 @@ pm() {
   else echo unknown; fi
 }
 
+# need_pkgs <package...>: quiet, and an ordinary failure is the caller's to report, because
+# callers chain fallbacks (libasound2t64 || libasound2). dnf is unbounded: no dnf step has hung.
 need_pkgs() {
   case "$(pm)" in
-    apt) export DEBIAN_FRONTEND=noninteractive
-         sudo_maybe apt-get -qq update >/dev/null 2>&1
-         sudo_maybe apt-get -qq install -y "$@" >/dev/null 2>&1 ;;
+    apt) quiet_unless_stopped as_root_within 180 apt-get -qq update
+         quiet_unless_stopped as_root_within 600 apt-get -qq install -y "$@" ;;
     dnf) sudo_maybe dnf -q -y install "$@" >/dev/null 2>&1 ;;
     *)   echo "WARN: no known package manager for $*" >&2; return 1 ;;
   esac
@@ -33,6 +34,31 @@ need_pkgs() {
 # passwordless sudo. Both are normal, so neither is assumed.
 sudo_maybe() {
   if [ "$(id -u)" = 0 ]; then "$@"; else sudo -n "$@"; fi
+}
+
+# as_root_within <seconds> <command...>: a package step as root, stopped after <seconds>.
+# EVERY apt-get AND dpkg HERE GOES THROUGH IT. apt under sudo hung with no output until the
+# job's 30 minutes cancelled it: 125 in main runs 47144584632 and 47164753296, then 89, 73,
+# 98, 129, 112 and 69 in PR runs on 2026-12-03 and 04. Only setup.sh was named an orphan, so
+# the hung process ran as root; the cause is unidentified. timeout runs inside sudo, so its
+# process-group kill reaches dpkg and the maintainer scripts, and the step then fails with
+# its output. The frontend goes through env because sudo drops an exported one, and a
+# debconf question would wait on no terminal. test/lint.sh refuses `sudo_maybe apt-get`.
+as_root_within() {
+  local secs="$1"; shift
+  sudo_maybe timeout -k 30 "$secs" env DEBIAN_FRONTEND=noninteractive "$@"
+}
+
+# quiet_unless_stopped <command...>: no output, unless a time limit stopped the command
+# (timeout's 124, or 137 after -k): a missing package name is a quiet failure, a hang is not.
+quiet_unless_stopped() {
+  local out rc
+  out=$("$@" 2>&1); rc=$?
+  case "$rc" in
+    124|137) echo "WARN: stopped at its time limit (exit $rc): $*" >&2
+             printf '%s\n' "$out" | sed 's/^/      /' >&2 ;;
+  esac
+  return "$rc"
 }
 
 need_curl() { command -v curl >/dev/null 2>&1 || need_pkgs curl ca-certificates; }
@@ -250,7 +276,7 @@ need_chrome() {
          retry "the Chrome download" curl --retry 3 -fsSLo "$pkg" \
            https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
            || { rm -f "$pkg"; echo "FAIL: Chrome did not download"; exit 1; }
-         try "installing the Chrome deb" sudo_maybe apt-get -qq install -y "$pkg" \
+         try "installing the Chrome deb" as_root_within 600 apt-get -qq install -y "$pkg" \
            || echo "WARN: Chrome did not install"
          rm -f "$pkg" ;;
     dnf) pkg=$(mktemp /tmp/chrome.XXXXXX.rpm)
@@ -289,8 +315,8 @@ need_vscode() {
     curl --retry 3 -fsSLo "$pkg" "https://update.code.visualstudio.com/latest/$build/stable" \
     || { echo "FAIL: VS Code did not download, so no extension can be installed"; exit 1; }
   if [ "$(pm)" = apt ]; then
-    try "installing the VS Code deb" sudo_maybe apt-get -qq install -y "$pkg" \
-      || try "dpkg -i for VS Code" sudo_maybe dpkg -i "$pkg" \
+    try "installing the VS Code deb" as_root_within 600 apt-get -qq install -y "$pkg" \
+      || try "dpkg -i for VS Code" as_root_within 600 dpkg -i "$pkg" \
       || echo "WARN: VS Code did not install"
   else
     try "installing the VS Code rpm" sudo_maybe dnf -q -y install "$pkg" \
