@@ -491,7 +491,7 @@ def main():
     # take `none`'s place. It did while both classes shared one list. bin/discover is bash,
     # and discover.ps1 has no --names, so on Windows there is nothing here to run.
     if os.name == "nt":
-        print("  SKIP  --names checks: bin/discover is bash and discover.ps1 has no --names")
+        print("  SKIP  --names checks: bin/discover is bash, and the Windows writer has no --names")
         return report()
     now = str(int(time.time()))
     scan = {"kind": "scan", "id": "apps", "ver": now, "loc": "", "extra": "ok", "perms": ""}
