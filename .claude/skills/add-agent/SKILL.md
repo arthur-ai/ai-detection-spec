@@ -30,6 +30,11 @@ The test is whether it **acts on the user's behalf**: `SPEC.md` §3.
   model chooses a tool and the library executes it, it is a **framework**: it goes under
   `frameworks:` at the foot of `catalog/agents.yaml` (`SPEC.md` §3.1), with the same proof
   rules and no `classification`. A model client, a protocol SDK or a gateway is neither.
+- **An MCP server is never an agent either.** It goes under `servers:` (`SPEC.md` §3.2): a
+  package on `npx` or `uv`, proved by fetching it in `61-mcp-servers` and
+  `128-linux-mcp-servers`, or a host on `mcp_endpoints`, proved by a client configured with
+  it after `test/lib/mcp-initialize.sh` has it answer as an MCP server. A package that serves
+  MCP as one of its commands (`snyk mcp`) is not listed by its package.
 - **Declined?** Add it to the considered block with the reason. `removed:` is only for entries
   the catalog once carried.
 - `classification` is deployment shape, from the `classifications:` list. Not risk.

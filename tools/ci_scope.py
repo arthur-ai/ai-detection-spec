@@ -58,7 +58,7 @@ selected by every rule that would have consulted them. The rules, and what each 
                          forbid_evidence, which names no entry; and the `control` of each
                          platform a changed entry claims. Two entries whose order flipped
                          are both changed: bin/classify gives a row both match to the
-                         first. A change outside `agents:` and `frameworks:` runs every
+                         first. A change outside `agents:`, `frameworks:` and `servers:` runs every
                          scenario.
   rendered match SQL     nothing more when the catalog is in the same diff, since lint's
                          render_match.py --check holds them to it; otherwise the platform
@@ -617,11 +617,12 @@ class Scope:
         if base is None or head is None:
             return EVERY, "the catalog has no base to compare against"
         b, h = self.yaml.safe_load(base), self.yaml.safe_load(head)
-        # `frameworks:` is scoped as `agents:` is: an entry, named by scenarios the same way.
-        lists = ("agents", "frameworks")
+        # `frameworks:` and `servers:` are scoped as `agents:` is: entries, named by scenarios
+        # the same way.
+        lists = ("agents", "frameworks", "servers")
         if {k: v for k, v in b.items() if k not in lists} != \
            {k: v for k, v in h.items() if k not in lists}:
-            return EVERY, "the catalog changed outside `agents:` and `frameworks:`"
+            return EVERY, "the catalog changed outside `agents:`, `frameworks:` and `servers:`"
         entries = lambda d: [a for key in lists for a in d.get(key) or []]
         b_ids = [a["id"] for a in entries(b)]
         h_ids = [a["id"] for a in entries(h)]

@@ -1,10 +1,23 @@
 # MCP servers (beta)
 
-`osquery/bin/discover --mcp` adds one row for each Model Context Protocol server that a
-client on the machine is configured to use: Claude Code, Claude Desktop, Cursor, VS Code and
-the other clients the extension below reads. The rows are server rows
-([SPEC.md §5.3](../../SPEC.md#53-server-rows)): `bin/classify` reports them apart from the
-agents, and never as one. **The MCP branch is beta**: its rows and its marker may still change.
+MCP servers are found two ways, and `bin/classify` reports both apart from the agents, never
+as one ([SPEC.md §3.2](../../SPEC.md#32-servers)):
+
+- **By default, with core osquery**: a known server's package that npx or uvx fetched, and
+  one npx launched that is running now, with the client that launched it.
+  `osquery/queries/servers.sql` reads npx's cache, uv's cached environments and the process
+  table, so every scan does this, with no extension.
+- **Opt-in, with the Mac Admins extension**: `osquery/bin/discover --mcp` adds one row for
+  each server a client on the machine is configured to use: Claude Code, Claude Desktop,
+  Cursor, VS Code and the other clients the extension below reads. The rows are server rows
+  ([SPEC.md §5.3](../../SPEC.md#53-server-rows)). Only a configuration names a remote server,
+  so only these rows find one.
+
+A known server is one the catalog lists under `servers:`, and each is graded by how it was
+found: **configured**, **running**, or **fetched**. A fetched package outlives the
+configuration that caused it, so a server found only that way may no longer be in use.
+Without the extension, `bin/classify` says that no configuration was read. **The MCP branch is
+beta**: its rows and its marker may still change.
 
 ## Quickstart
 
@@ -23,10 +36,11 @@ root. Nothing there changes unless the download matches. The MCP scenarios insta
 same script. If it fails, do not scan: `discover` would load any extension already at that
 path, without checking its version.
 
-`bin/classify` lists the servers after the agents, under `MCP servers configured`, each with
-the file that declares it. A `COULD NOT LOOK: mcp` line above the agents means some
-configuration was not read, and [the marker](#the-marker) says why. With neither, the scan
-read every account and found no server.
+`bin/classify` lists the known servers after the agents, under `MCP servers`, then every
+server row under `MCP servers configured`, each with the file that declares it, known or not.
+A `COULD NOT LOOK: mcp` line above the agents means some configuration was not read, and
+[the marker](#the-marker) says why. With neither, the scan read every account and found no
+server.
 
 Run the scan as root. Measured on macOS 26.6.2: without `sudo`, the extension cannot open
 root's home, and the marker reads `unhealthy:incomplete`. From a terminal, macOS charges each
@@ -151,7 +165,11 @@ to look.
 
 - **Windows.** `osquery/bin/discover.ps1` has no `--mcp`, `mcp.sql` is `platform: posix`, and
   the extension's Windows build has no Authenticode signature.
-- **An Extension Attribute for the servers.** `--names` prints agents and the status line,
-  which carries `mcp=`; the server rows are in the payload only.
+- **Server rows in an Extension Attribute.** `--names` prints a known server after the agents
+  as `server:<name>`, and the status line carries `mcp=`. An unknown server's row is in the
+  payload only.
+- **What the default scan does not read**, in `docs/blind-spots.yaml`: a uvx server running
+  now, bunx's and pnpm's caches, a cache moved by `npm_config_cache` or `UV_CACHE_DIR`,
+  Windows, and osquery below 5.17.0.
 - **Clients the extension does not read**, servers registered by VS Code extensions,
   connectors configured in a cloud account, and configuration passed on a command line.

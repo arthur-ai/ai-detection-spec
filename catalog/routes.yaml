@@ -32,6 +32,9 @@
 #                 purl's `brew` cannot tell a cask from a formula, `deb` and `rpm` need the
 #                 distribution as a namespace, and JetBrains plugins have no type. A wrong
 #                 coordinate lands in someone else's SBOM pipeline, where nobody here sees it.
+#   reads         on a route of kind `mcp`, and only there: what of a server row it compares,
+#                 `package` or `endpoint-host` (SPEC.md 6.4.10)
+#   managers      with `reads: package`: the launchers whose package it compares
 
 # A platform outside this list is a typo: `macos` once built clean and gave a pack query
 # osqueryd never scheduled.
@@ -95,6 +98,38 @@ routes:
     match: exact
     osquery: {table: processes, min_osquery: 5.10.0}
     values_from: npm
+  npx:
+    # A PACKAGE npx FETCHED: the owner of a `.bin` link in npx's cache
+    # (osquery/queries/servers.sql). Not `npm`, whose rows are global installs: npx puts a
+    # package's dependencies beside it, and one that ships a command owns a link too, so a
+    # row here may be a dependency. Its own values for that reason, carried today by MCP
+    # servers alone (SPEC.md 3.2), which a client launches through npx and nothing installs.
+    platform: posix
+    kind: npx
+    match: exact
+    purl: npm
+    osquery: {table: file, min_osquery: 5.17.0}
+  running_npx:
+    # A package npx launched, RUNNING, named through the `.bin` link its process runs from
+    # (osquery/queries/servers.sql). A `proc` row, so running_npm reads it as well, which is
+    # right: the package is running, whichever list names it.
+    platform: posix
+    kind: proc
+    live: true
+    match: exact
+    osquery: {table: processes, min_osquery: 5.17.0}
+    values_from: npx
+  uv:
+    # A DISTRIBUTION IN ONE OF uv's CACHED ENVIRONMENTS, the ones `uvx <pkg>` and `uv run
+    # --with` build (osquery/queries/servers.sql): every distribution in them, dependencies
+    # included, because uv marks none as asked for. The row carries the dist-info's name,
+    # which a wheel escapes with `_`, so the comparison is PEP 503's (SPEC.md 6.4.9).
+    platform: posix
+    kind: uv
+    match: pypi-normalised
+    purl: pypi
+    osquery: {table: file, min_osquery: 5.17.0}
+    value_pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
   pypi:
     platform: all
     kind: file
@@ -414,3 +449,53 @@ routes:
     kind: uninstall
     match: exact
     osquery: {table: registry, min_osquery: 5.10.0}
+
+  # --- server rows (SPEC.md 5.3) ------------------------------------------------------
+  #
+  # A route of kind `mcp` reads a SERVER ROW: what one client's configuration launches or
+  # connects to, which osquery/queries/mcp.sql reads through the Mac Admins extension, an
+  # opt-in (osquery/docs/mcp.md). It compares the member of the row's `extra` that `reads`
+  # names, and only with servers' identifiers (SPEC.md 6.1): a client configured with
+  # `npx @openai/codex mcp-server` has not installed Codex.
+  #
+  # `managers` are the extension's own words for the launcher, read off its source at
+  # v1.5.5 (tables/mcp_servers/identity.go), which reports podman as docker.
+  #
+  # THE PACKAGE VALUES ARE BORROWED FROM ROUTES A REAL RUN FEEDS. A configuration row proves
+  # only what a scenario typed into it, so a package is proved by npx or uvx fetching it.
+  # Only endpoint hosts are owned here, and a scenario has each one answer an MCP request
+  # before it configures it.
+  configured_npm:
+    platform: posix
+    kind: mcp
+    reads: package
+    managers: [npx, bunx]
+    match: exact
+    values_from: npx
+    osquery: {table: mcp_servers, min_osquery: 5.10.0}
+  configured_pypi:
+    platform: posix
+    kind: mcp
+    reads: package
+    managers: [uvx, uv, pipx]
+    match: pypi-normalised
+    values_from: uv
+    osquery: {table: mcp_servers, min_osquery: 5.10.0}
+  configured_images:
+    platform: posix
+    kind: mcp
+    reads: package
+    managers: [docker]
+    match: exact-normalised
+    values_from: images
+    osquery: {table: mcp_servers, min_osquery: 5.10.0}
+  mcp_endpoints:
+    # The host a client connects to, lowercased. The binding keeps a remote server's scheme,
+    # host and port and nothing more (SPEC.md 5.3), so a host shared by several servers
+    # names only the gateway, and none is catalogued.
+    platform: posix
+    kind: mcp
+    reads: endpoint-host
+    match: exact
+    osquery: {table: mcp_servers, min_osquery: 5.10.0}
+    value_pattern: '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'

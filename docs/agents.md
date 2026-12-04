@@ -11,8 +11,9 @@ and the CI test behind each one.
 
 ![agents](https://img.shields.io/badge/agents-72-1D4E89)
 ![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-260-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-246%2F259-A26A16)
+![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
+![identifiers](https://img.shields.io/badge/identifiers-269-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-246%2F268-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-246-2E7D57)
 
 </div>
@@ -20,7 +21,7 @@ and the CI test behind each one.
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**246 of 259 identifiers are proved by a real install in CI.** The other 13 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**246 of 268 identifiers are proved by a real install in CI.** The other 22 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -160,6 +161,21 @@ Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](
 | **smolagents** | macOS, Linux | smolagents ⚠ | 129-linux-frameworks, 25-python-agents |
 | **Vercel AI SDK** | macOS, Linux | ai ⚠ | 129-linux-frameworks, 20-cli-agents |
 
+# MCP servers (8)
+
+Model Context Protocol servers an agent can reach, listed apart from the agents ([SPEC.md §3.2](../SPEC.md#32-servers)). A finding says the server is configured, running or fetched on a machine, and which; it never says an agent is there. Each identifier is proved the same way an agent's is.
+
+| name | platforms | identifiers | scenarios |
+|---|---|---|---|
+| **Context7** | macOS, Linux | @upstash/context7-mcp ⚠, mcp.context7.com ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
+| **GitHub MCP Server** | Linux | ghcr.io/github/github-mcp-server ⚠ | 128-linux-mcp-servers, 61-mcp-servers, 79-linux-image |
+| **Linear MCP server** | macOS, Linux | mcp.linear.app ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
+| **Fetch MCP Server** | macOS, Linux | mcp-server-fetch ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
+| **Notion MCP** | macOS, Linux | mcp.notion.com ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
+| **Playwright MCP** | macOS, Linux | @playwright/mcp ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
+| **Sentry MCP Server** | macOS, Linux | mcp.sentry.dev ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
+| **Vanta MCP server** | macOS, Linux | mcp.vanta.com ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
+
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
 
 ## ⚠️ Identifiers that did not pass
@@ -169,17 +185,26 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 | agent | route | identifier | state | reached by |
 |---|---|---|---|---|
 | AutoGen | PyPI | `autogen-agentchat` | did not appear | 25-python-agents |
+| Context7 | npx | `@upstash/context7-mcp` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
+| Context7 | mcp_endpoints | `mcp.context7.com` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | CrewAI | PyPI | `crewai` | did not appear | 25-python-agents, 72-linux-python-agents |
+| GitHub MCP Server | image | `ghcr.io/github/github-mcp-server` | did not appear | 128-linux-mcp-servers, 61-mcp-servers, 79-linux-image |
 | LangChain | npm | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
 | LangChain | PyPI | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
 | LangGraph | npm | `@langchain/langgraph` | did not appear | 20-cli-agents, 25-python-agents |
 | LangGraph | PyPI | `langgraph` | did not appear | 20-cli-agents, 25-python-agents |
+| Linear MCP server | mcp_endpoints | `mcp.linear.app` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | Mastra | npm | `@mastra/core` | did not appear | 20-cli-agents |
+| Fetch MCP Server | uv | `mcp-server-fetch` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
+| Notion MCP | mcp_endpoints | `mcp.notion.com` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | OpenAI Agents SDK | npm | `@openai/agents` | did not appear | 20-cli-agents, 25-python-agents |
 | OpenAI Agents SDK | PyPI | `openai-agents` | did not appear | 20-cli-agents, 25-python-agents |
+| Playwright MCP | npx | `@playwright/mcp` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | Pydantic AI | PyPI | `pydantic-ai` | did not appear | 25-python-agents |
 | Pydantic AI | PyPI | `pydantic-ai-slim` | did not appear | 25-python-agents |
+| Sentry MCP Server | mcp_endpoints | `mcp.sentry.dev` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | smolagents | PyPI | `smolagents` | did not appear | 25-python-agents |
+| Vanta MCP server | mcp_endpoints | `mcp.vanta.com` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | Vercel AI SDK | npm | `ai` | did not appear | 20-cli-agents |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.

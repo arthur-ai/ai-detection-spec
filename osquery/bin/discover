@@ -25,7 +25,8 @@
 #     none; degraded 2026-10-05T13:20:11Z rows=612 ... containers=timeout:6
 #
 # A framework -- a library an agent is built with, never an agent (SPEC.md 3.1) -- follows
-# the agents in the names half with a `framework:` prefix: `Cursor 1.7.44, framework:CrewAI`.
+# the agents in the names half with a `framework:` prefix: `Cursor 1.7.44, framework:CrewAI`,
+# and an MCP server (SPEC.md 3.2) follows those with `server:`.
 #
 # TWO ARTIFACTS, TWO PROCESSES. dist/discovery-<platform>.sql composes every fast and slow
 # query and cannot block. dist/discovery-deep.sql can block forever, so bin/container-scan
@@ -229,13 +230,17 @@ status_sql() {
 # THE AGENTS COME FIRST, OR `none`, EVEN BESIDE A FRAMEWORK: a machine with LangChain in a
 # venv and no agent prints `none, framework:LangChain`, so a Smart Group reading "begins with
 # none" as "no agent" still does. One list of both read `framework:LangChain` there.
+# An MCP server (SPEC.md 3.2) follows the frameworks, prefixed `server:` for the same reasons.
 names_sql() {
   printf "(SELECT coalesce((SELECT group_concat(n, ', ') FROM (SELECT name"
   printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
   printf " WHERE class = 'agent' GROUP BY agent ORDER BY name)), 'none')"
   printf " || coalesce(', ' || (SELECT group_concat(n, ', ') FROM (SELECT 'framework:' || name"
   printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
-  printf " WHERE class = 'framework' GROUP BY agent ORDER BY name)), ''))"
+  printf " WHERE class = 'framework' GROUP BY agent ORDER BY name)), '')"
+  printf " || coalesce(', ' || (SELECT group_concat(n, ', ') FROM (SELECT 'server:' || name"
+  printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
+  printf " WHERE class = 'server' GROUP BY agent ORDER BY name)), ''))"
 }
 
 # One osqueryi call, both answers, into SUMMARY_STATUS and SUMMARY_NAMES -- bash 3.2 has no

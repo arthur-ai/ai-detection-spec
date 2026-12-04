@@ -53,6 +53,9 @@ each is obvious. Overstating what was found is the error this repo exists to avo
 **Frameworks are a second list, never a finding of an agent**: `frameworks:` holds libraries
 an agent is built with, under [SPEC.md §3.1](SPEC.md#31-frameworks)'s own test (it runs the
 loop in which a model chooses a tool), proved like an agent and reported apart by every tool.
+**MCP servers are a third** (`servers:`, [SPEC.md §3.2](SPEC.md#32-servers)), graded
+configured, running or fetched. A server row is compared with servers alone, and a package
+value is proved by npx or uvx fetching it, never by a configuration that names it.
 
 - **A removed entry keeps its fixture rows**, with the assertion inverted to *must not match*,
   so *correctly not an agent* stays distinguishable from *route quietly broken*.

@@ -12,7 +12,9 @@
     "port": ">=0",
     "vscodeext": ">=6",
     "jbplugin": ">=1",
-    "proc": ">=0"
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
   },
   "classified": {
     "must_find": [

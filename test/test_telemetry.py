@@ -255,7 +255,8 @@ AGREED = {
     "classify_sha",
     # `findings_frameworks` counts framework findings (SPEC.md 6.6), apart from the agents':
     # a count, like every field here, and one number for both would hide which is common.
-    "rows_total", "findings_agents", "findings_frameworks", "findings_rows", "unmatched_rows",
+    "rows_total", "findings_agents", "findings_frameworks", "findings_servers", "findings_rows",
+    "unmatched_rows",
     "dropped_rows",
     "payload_bytes", "payload_packed_bytes",
     "gap_rows", "absence_rows", "scan_rows",

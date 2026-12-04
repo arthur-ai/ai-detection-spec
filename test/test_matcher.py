@@ -820,6 +820,29 @@ check("recording credits the owning route for a row a values_from route matched"
       {(x["route"], x["value"]) for x in _rec_vf} == {("npm", "@openai/codex")},
       str(_rec_vf))
 
+# A SERVER ROW PROVES ONLY THE ENDPOINT HOST ITS OWN ROUTE OWNS (SPEC.md 3.2). A package a
+# configuration names is what a scenario typed, so a server row naming one proves nothing:
+# npx or uvx fetching it is what does, and a `uv` row's dist-info spelling credits the value
+# as the catalog writes it.
+_rows_sv = [
+    {"kind": "mcp", "id": "vanta", "ver": "", "loc": "/home/dana/.claude.json",
+     "extra": json.dumps({"manager": "mcp-remote", "endpoint": "https://mcp.vanta.com"}),
+     "perms": ""},
+    {"kind": "mcp", "id": "pw", "ver": "", "loc": "/home/dana/.claude.json",
+     "extra": json.dumps({"manager": "npx", "package": "@playwright/mcp"}), "perms": ""},
+    {"kind": "uv", "id": "mcp_server_fetch", "ver": "", "loc": "/home/dana/.cache/uv",
+     "extra": "", "perms": ""},
+]
+with _tf2.NamedTemporaryFile("w", suffix=".json", delete=False) as _fh_sv:
+    json.dump(_rows_sv, _fh_sv)
+with _tf2.TemporaryDirectory() as _d:
+    _st.record(_fh_sv.name, _d, out=pathlib.Path(_d) / "observed.json")
+    _rec_sv = json.loads((pathlib.Path(_d) / "observed.json").read_text())["identifiers"]
+check("a server row credits its endpoint host, a configured package nothing, and a uv row "
+      "the catalog's spelling",
+      {(x["route"], x["value"]) for x in _rec_sv}
+      == {("mcp_endpoints", "mcp.vanta.com"), ("uv", "mcp-server-fetch")}, str(_rec_sv))
+
 # A SCENARIO IS EXPECTED TO PRODUCE ONLY WHAT ITS PLATFORM CAN. macOS and Linux scenarios find
 # Cursor too, and counting them toward its Windows Uninstall key read the key as tested-absent
 # wherever they had recorded -- and as missing, in the coverage job, wherever they reported.
@@ -1554,8 +1577,9 @@ check("the control: that value on the npm route is Claude Code",
 r = classify_json([_server])
 check("a server row named like an agent's identifier finds no agent",
       not r["findings"], f"got {[f['id'] for f in r['findings']]}")
-check("a server row is reported as a server, unchanged",
-      r.get("servers") == [_server], f"got {r.get('servers')}")
+check("a server row is reported as a server row, unchanged",
+      r.get("server_rows") == [_server] and r.get("servers") == [],
+      f"got {r.get('server_rows')}, {r.get('servers')}")
 check("a server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
