@@ -38,7 +38,7 @@ n = ents(yaml.safe_load(open("catalog/agents.yaml")))
 f = lambda a, g: sorted(set().union(*(g(e) for e in a)))
 print("entries   ", len(o), "->", len(n))
 for label, g in (("ids", lambda e: {e["id"]}), ("keys", set),
-                 ("classes", lambda e: {e.get("classification")}),
+                 ("classes", lambda e: {e.get("classification")} - {None}),  # frameworks have none
                  ("platforms", lambda e: {(e["id"], p) for p in e.get("platforms", ())})):
     print(f"{label:10}", sorted(set(f(o,g)) - set(f(n,g))), "gone")
 EOF

@@ -83,7 +83,7 @@ FRAGMENT_NOTE = """--
 --
 --   WITH ev AS (SELECT ... AS kind, ... AS id, ... AS ver, ... AS loc, ... AS extra FROM ...)
 --   <this file>
---   SELECT agent, name, max(ver) FROM hit GROUP BY agent;
+--   SELECT agent, name, max(ver) FROM hit WHERE class = 'agent' GROUP BY agent;
 --
 -- `ev` must have the columns kind, id, ver, loc and extra, the same as the inventory rows.
 -- bin/discover --names does this with an inventory file; dist/agents-<platform>.sql does it
