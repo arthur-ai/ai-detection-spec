@@ -126,7 +126,7 @@ Every `--mcp` run emits a `kind=scan` row with `id=mcp`:
 |---|---|
 | `ok` | the table was read, and it says every account's configuration was listed in full |
 | `unhealthy:incomplete` | the table was read, and some account's configuration was not listed in full |
-| `requires:mcp_servers` | `--mcp` was asked for, and osqueryi has no `mcp_servers` table |
+| `requires:mcp_servers` | `--mcp` was asked for, and osqueryi has no `mcp_servers` table. With `--extension`, `loc` is the path given, whose extension did not load |
 | `timeout:30` | the read did not finish within 30s |
 | `error` | the read failed, with the table present |
 
