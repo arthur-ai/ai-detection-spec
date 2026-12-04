@@ -64,8 +64,11 @@ selected by every rule that would have consulted them. The rules, and what each 
                          that reads them.
   composed artifacts,    the platform that runs them. A query's platform is its own
   osquery/queries/*.sql  `-- platform:` line; `posix` and an unreadable one run both.
-  deep artifact, pack,   the `deep: true` scenarios, the only ones that run osquery/bin/discover.
-  osquery/bin/*
+  deep artifact, pack    the `deep: true` scenarios, the only ones that read them.
+  osquery/bin/discover,  every scenario that runs discover: the `deep: true` ones, and the
+  container-scan         ones naming an `osquery_extension`, which scan with --extension.
+  MCP artifact,          the scenarios naming an `osquery_extension`: only they run the MCP
+  install-extension      branch, and they install the extension with that script.
   scenarios.yml          compared parsed, job by job: a scenario job that changed runs its
                          list; a job that needs every scenario job, which only consumes
                          their uploads, one scenario per job; a job the scenario jobs need,
@@ -217,12 +220,18 @@ RENDERED = {"osquery/dist/signatures.sql": None,
 # Which platform's jobs run a composed artifact.
 COMPOSED = {"osquery/dist/discovery-darwin.sql": "darwin", "osquery/dist/discovery-linux.sql": "linux",
             "osquery/dist/discovery-windows.sql": "windows"}
-# Run or read only by a `deep: true` scenario: osquery/bin/discover, the scanner it calls, and
-# what it reads. ci.yml runs discover on every push, which is that workflow's own business;
-# in scenarios.yml and test/run-linux.sh only the deep branch does. discover reads the pack
-# only under --write today; the deep scenarios are the bound, not that flag.
-DEEP_ONLY = {"osquery/bin/discover", "osquery/bin/container-scan",
-             "osquery/dist/discovery-deep.sql", "osquery/dist/ai-detection-spec.conf"}
+# Run by every scenario that runs osquery/bin/discover, which sources container-scan on
+# every run. ci.yml runs discover on every push, which is that workflow's own business; in
+# scenarios.yml and test/run-linux.sh, two kinds of scenario do: a `deep: true` one, and one
+# naming an `osquery_extension`, which scans with --extension. This was the deep ones alone
+# until the MCP scenarios came, so a change to discover's MCP branch ran neither of them.
+DISCOVER = {"osquery/bin/discover", "osquery/bin/container-scan"}
+# Read only by a `deep: true` scenario. discover reads the pack only under --write today;
+# the deep scenarios are the bound, not that flag.
+DEEP_ONLY = {"osquery/dist/discovery-deep.sql", "osquery/dist/ai-detection-spec.conf"}
+# Run or read only by a scenario naming an `osquery_extension`: the MCP branch's query, which
+# only --extension runs, and the installer its setup.sh runs.
+EXTENSION_ONLY = {"osquery/dist/discovery-mcp.sql", "osquery/bin/install-extension"}
 
 EVERY = None  # a selection of every scenario, which an empty set must never be mistaken for
 
@@ -406,6 +415,7 @@ class Scope:
         cls = exp["classified"]
         seen = {r.get("agent") for r in obs.get("identifiers", []) + obs.get("archived", [])}
         return {"platform": exp["platform"], "deep": bool(exp.get("deep")),
+                "extension": bool(exp.get("osquery_extension")),
                 "control": bool(exp.get("control")),
                 "agents": found | set(cls.get("forbid") or []) | seen,
                 "must_find": found,
@@ -498,8 +508,14 @@ class Scope:
             return self.on(RENDERED[path]), "rendered match SQL, without a catalog change"
         if path in COMPOSED:
             return self.on(COMPOSED[path]), f"run only by {COMPOSED[path]} scenarios"
+        if path in DISCOVER:
+            return (self.where(lambda i: i["deep"] or i["extension"]),
+                    "run by every scenario that runs discover: `deep: true` or an osquery_extension")
         if path in DEEP_ONLY:
             return self.where(lambda i: i["deep"]), "run or read only by a `deep: true` scenario"
+        if path in EXTENSION_ONLY:
+            return (self.where(lambda i: i["extension"]),
+                    "run or read only by a scenario naming an osquery_extension")
         if re.fullmatch(r"osquery/queries/[^/]+\.sql", path):
             text = self.read("head", path) or self.read("base", path) or ""
             plat = re.search(r"^-- platform:\s*(\w+)", text, re.M)

@@ -64,23 +64,26 @@ run_scenario() {
 
   # Ship the whole scenario tree, not just this one setup.sh: 90-demo-fleet composes its
   # siblings by path, and would silently run nothing if they were absent from the guest.
-  # /tmp/lib/, not /tmp/. Every setup.sh sources "$(dirname $0)/../../lib/guest.sh", which
-  # from /tmp/scenarios/<name>/ resolves to /tmp/lib/guest.sh. Landing it at /tmp/guest.sh
-  # broke every scenario on this path with "no such file or directory: /guest.sh", and CI
-  # never saw it: scenarios.yml runs setup.sh from the repo on a runner, where the same
-  # relative path resolves in-tree. The VM path is the one nothing else exercises.
-  vm_ssh "$vm" "mkdir -p /tmp/lib"
-  vm_put "$vm" "$HERE/lib/guest.sh" /tmp/lib/guest.sh
+  # THE GUEST MIRRORS THE REPO, under /tmp/r, because scenarios.yml runs setup.sh from the
+  # repo on a runner and a setup.sh finds files by relative path: ../../lib/guest.sh, and
+  # ../../../osquery/bin/install-extension in the MCP scenarios. Landing guest.sh at
+  # /tmp/guest.sh once broke every scenario on this path with "no such file or directory:
+  # /guest.sh", and CI never saw it. The VM path is the one nothing else exercises.
+  vm_ssh "$vm" "mkdir -p /tmp/r/test/lib /tmp/r/osquery/bin"
+  vm_put "$vm" "$HERE/lib/guest.sh" /tmp/r/test/lib/guest.sh
+  vm_put "$vm" "$HERE/../osquery/bin/install-extension" /tmp/r/osquery/bin/install-extension
   tar -C "$HERE" -czf "$ART/scenarios.tgz" scenarios
   vm_put "$vm" "$ART/scenarios.tgz" /tmp/scenarios.tgz
-  vm_ssh "$vm" "tar -C /tmp -xzf /tmp/scenarios.tgz && chmod +x /tmp/scenarios/*/setup.sh"
+  vm_ssh "$vm" "tar -C /tmp/r/test -xzf /tmp/scenarios.tgz && test -r /tmp/r/test/lib/guest.sh \
+                && chmod +x /tmp/r/test/scenarios/*/setup.sh /tmp/r/osquery/bin/install-extension" \
+    || { echo "FAIL: the guest tree under /tmp/r is not complete" >&2; return 1; }
   # Exit 3 from a setup script means "this environment cannot host this scenario" -- as
   # distinct from "setup broke". Some capabilities cannot be gated up front the way a macOS
   # version can: whether Docker can run inside a guest depends on nested virtualisation,
   # which you only discover by trying. A scenario that reports FAIL for that would train
   # people to ignore a red suite.
   local setup_rc=0
-  vm_ssh "$vm" "/tmp/scenarios/$s/setup.sh" || setup_rc=$?
+  vm_ssh "$vm" "/tmp/r/test/scenarios/$s/setup.sh" || setup_rc=$?
   if [ "$setup_rc" = "3" ]; then
     echo "SKIP: setup reported this environment cannot host the scenario"
     local why; why=$(python3 "$SCENARIOS_PY" field "$s" requires.why)
