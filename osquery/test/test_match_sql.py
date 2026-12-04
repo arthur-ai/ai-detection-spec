@@ -110,7 +110,9 @@ EV_FROM_DOC = (
     " coalesce(json_extract(e.value,'$.loc'),'') AS loc,"
     " json_extract(e.value,'$.extra') AS extra"
     " FROM d, json_each(d.doc) e)")
-HIT_SELECT = "SELECT agent, kind, id, loc FROM hit ORDER BY agent, kind, id, loc;"
+# `class` last, so a framework rendered as an agent, or the reverse, fails every parity
+# check: fixtures, controls, vectors and each scenario's rows (SPEC.md 3.1).
+HIT_SELECT = "SELECT agent, kind, id, loc, class FROM hit ORDER BY agent, kind, id, loc;"
 
 
 def wrapper(doc, fragment_text, select=HIT_SELECT):
@@ -120,14 +122,15 @@ def wrapper(doc, fragment_text, select=HIT_SELECT):
 
 def sql_hits(osqi, rows, fragment_text):
     out = run_sql(osqi, wrapper(json.dumps(rows), fragment_text))
-    return collections.Counter((r["agent"], r["kind"], r["id"], r["loc"]) for r in out)
+    return collections.Counter((r["agent"], r["kind"], r["id"], r["loc"], r["class"])
+                               for r in out)
 
 
 def classify_hits(classify, rows, catalog, routes):
     findings, *_ = classify.classify(rows, catalog, routes)
     return collections.Counter(
-        (aid, str(r.get("kind")), str(r.get("id", "")), str(r.get("loc", "")))
-        for aid, hits in findings.items() for _, r in hits)
+        (aid, str(r.get("kind")), str(r.get("id", "")), str(r.get("loc", "")), meta["class"])
+        for aid, hits in findings.items() for meta, r in hits)
 
 
 def diff(a, b):
@@ -170,7 +173,8 @@ def assert_mode(argv):
     want = classify_hits(classify, rows, catalog, routes)
     parity = (json.load(open(a.parity)) if a.parity
               else run_sql(osqi, wrapper(json.dumps(rows), frag)))
-    got = collections.Counter((r["agent"], r["kind"], r["id"], r["loc"]) for r in parity)
+    got = collections.Counter((r["agent"], r["kind"], r["id"], r["loc"], r["class"])
+                              for r in parity)
     check(f"match SQL agrees with the classifier on {sum(want.values())} evidence rows",
           want == got, diff(want, got))
 
@@ -195,7 +199,7 @@ def assert_mode(argv):
     walked = {(r.get("kind"), r.get("id"), r.get("loc")) for r in rows
               if r.get("extra") == "project"}
     found_by = collections.defaultdict(set)
-    for agent, kind, rid, loc in want:
+    for agent, kind, rid, loc, _ in want:
         found_by[agent].add("the projects walk" if (kind, rid, loc) in walked else kind)
     for agent in sorted(must_find):
         # NOT FOUND AT ALL IS NOT A BLIND SPOT, and the two may not share a line: when npm
@@ -329,7 +333,7 @@ def main():
     want = classify_hits(classify, rows, catalog, routes)
     check("parity on the control rows", want == got, diff(want, got))
     by_id = collections.defaultdict(set)
-    for agent, kind, ident, _ in got:
+    for agent, kind, ident, *_ in got:
         by_id[(kind, ident)].add(agent)
     for kind, ident, agent in controls:
         found = by_id.get((kind, ident), set())
@@ -363,7 +367,7 @@ def main():
         got = []
         for r in v["rows"]:
             key = (str(r.get("kind")), str(r.get("id", "")), str(r.get("loc", "")))
-            agents = sorted({a for a, *rest in vhits if tuple(rest) == key})
+            agents = sorted({a for a, *rest in vhits if tuple(rest[:3]) == key})
             got.append(agents[0] if len(agents) == 1 else (agents or None))
         check(f"vector {v['id']} ({v['section']}): the SQL gives each row its expected agent",
               got == v["expect"]["matches"], f"got {got}")
