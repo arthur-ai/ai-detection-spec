@@ -253,8 +253,8 @@ check("every property is one docs/telemetry.md declares",
 AGREED = {
     "catalog_sha", "catalog_schema_version", "catalog_agents",
     "classify_sha",
-    # `findings_frameworks` counts a second class apart from the agents (SPEC.md 3.1): a
-    # count, like every field here, and one number for both would hide which is common.
+    # `findings_frameworks` counts framework findings (SPEC.md 6.6), apart from the agents':
+    # a count, like every field here, and one number for both would hide which is common.
     "rows_total", "findings_agents", "findings_frameworks", "findings_rows", "unmatched_rows",
     "dropped_rows",
     "payload_bytes", "payload_packed_bytes",
