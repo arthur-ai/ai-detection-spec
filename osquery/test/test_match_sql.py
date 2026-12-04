@@ -543,7 +543,11 @@ def main():
 
     # --- the names half: the agents or `none`, then the frameworks ----------------------
     # A Smart Group reads "begins with none" as "no agent", so a framework alone must not
-    # take `none`'s place. It did while both classes shared one list.
+    # take `none`'s place. It did while both classes shared one list. bin/discover is bash,
+    # and discover.ps1 has no --names, so on Windows there is nothing here to run.
+    if os.name == "nt":
+        print("  SKIP  --names checks: bin/discover is bash and discover.ps1 has no --names")
+        return report()
     now = str(int(time.time()))
     scan = {"kind": "scan", "id": "apps", "ver": now, "loc": "", "extra": "ok", "perms": ""}
     tool = "/Users/x/.local/share/uv/tools/crewai/"
@@ -563,7 +567,10 @@ def main():
             got = proc.stdout.split(";")[0].strip()
             check(f"--names over {label} reads {want!r}", got == want,
                   f"got {got!r}, exit {proc.returncode}: {proc.stderr.strip()[-200:]}")
+    return report()
 
+
+def report():
     print()
     if failures:
         print(f"{len(failures)} FAILED")
