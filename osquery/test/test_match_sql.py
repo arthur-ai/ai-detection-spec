@@ -33,6 +33,8 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent  # osquery/, the binding
 FIXTURES = ROOT.parent / "test" / "fixtures"  # the matcher's, at the repository root
@@ -106,7 +108,9 @@ EV_FROM_DOC = (
     " coalesce(json_extract(e.value,'$.loc'),'') AS loc,"
     " json_extract(e.value,'$.extra') AS extra"
     " FROM d, json_each(d.doc) e)")
-HIT_SELECT = "SELECT agent, kind, id, loc FROM hit ORDER BY agent, kind, id, loc;"
+# `class` last, so a framework rendered as an agent, or the reverse, fails every parity
+# check: fixtures, controls, vectors and each scenario's rows (SPEC.md 3.1).
+HIT_SELECT = "SELECT agent, kind, id, loc, class FROM hit ORDER BY agent, kind, id, loc;"
 
 
 def wrapper(doc, fragment_text, select=HIT_SELECT):
@@ -116,14 +120,15 @@ def wrapper(doc, fragment_text, select=HIT_SELECT):
 
 def sql_hits(osqi, rows, fragment_text):
     out = run_sql(osqi, wrapper(json.dumps(rows), fragment_text))
-    return collections.Counter((r["agent"], r["kind"], r["id"], r["loc"]) for r in out)
+    return collections.Counter((r["agent"], r["kind"], r["id"], r["loc"], r["class"])
+                               for r in out)
 
 
 def classify_hits(classify, rows, catalog, routes):
     findings, *_ = classify.classify(rows, catalog, routes)
     return collections.Counter(
-        (aid, str(r.get("kind")), str(r.get("id", "")), str(r.get("loc", "")))
-        for aid, hits in findings.items() for _, r in hits)
+        (aid, str(r.get("kind")), str(r.get("id", "")), str(r.get("loc", "")), meta["class"])
+        for aid, hits in findings.items() for meta, r in hits)
 
 
 def diff(a, b):
@@ -166,7 +171,8 @@ def assert_mode(argv):
     want = classify_hits(classify, rows, catalog, routes)
     parity = (json.load(open(a.parity)) if a.parity
               else run_sql(osqi, wrapper(json.dumps(rows), frag)))
-    got = collections.Counter((r["agent"], r["kind"], r["id"], r["loc"]) for r in parity)
+    got = collections.Counter((r["agent"], r["kind"], r["id"], r["loc"], r["class"])
+                              for r in parity)
     check(f"match SQL agrees with the classifier on {sum(want.values())} evidence rows",
           want == got, diff(want, got))
 
@@ -187,7 +193,7 @@ def assert_mode(argv):
     inline_kinds = {k for q in R.build.queries() if q["inline"]
                     and plat in q["platforms"] for k in q["kinds"]}
     found_by = collections.defaultdict(set)
-    for agent, kind, _, _ in want:
+    for agent, kind, *_ in want:
         found_by[agent].add(kind)
     for agent in sorted(must_find):
         # NOT FOUND AT ALL IS NOT A BLIND SPOT, and the two may not share a line: when npm
@@ -288,6 +294,7 @@ def main():
         ("file", "/home/u/.local/bin/claude-monitor", None),
         ("file", "/home/u/.local/share/uv/tools/openclaw/", None),   # pypi only, no npm half
         ("file", "/root/.local/pipx/venvs/aider-chat/", "aider"),          # tool-dir
+        ("file", "/home/u/.local/share/uv/tools/crewai/", "crewai"),   # a framework, apart (SPEC.md 3.1)
         ("image", "docker.io/paulgauthier/aider:v1,paulgauthier/aider:latest", "aider"),
         ("image", "paulgauthier/aider-fork:latest", None),
         ("image", "notpaulgauthier/aider:latest", None),
@@ -313,7 +320,7 @@ def main():
     want = classify_hits(classify, rows, catalog, routes)
     check("parity on the control rows", want == got, diff(want, got))
     by_id = collections.defaultdict(set)
-    for agent, kind, ident, _ in got:
+    for agent, kind, ident, *_ in got:
         by_id[(kind, ident)].add(agent)
     for kind, ident, agent in controls:
         found = by_id.get((kind, ident), set())
@@ -347,7 +354,7 @@ def main():
         got = []
         for r in v["rows"]:
             key = (str(r.get("kind")), str(r.get("id", "")), str(r.get("loc", "")))
-            agents = sorted({a for a, *rest in vhits if tuple(rest) == key})
+            agents = sorted({a for a, *rest in vhits if tuple(rest[:3]) == key})
             got.append(agents[0] if len(agents) == 1 else (agents or None))
         check(f"vector {v['id']} ({v['section']}): the SQL gives each row its expected agent",
               got == v["expect"]["matches"], f"got {got}")
@@ -413,7 +420,7 @@ def main():
     # rather than from render_match's signatures(); targets() there says why. Both ways:
     # the verdicts below take their kinds from the policy, so they cannot see a missing one.
     collects = collections.defaultdict(set)
-    for a in catalog["agents"]:
+    for a in catalog["agents"] + (catalog.get("frameworks") or []):
         for route, spec in registry.routes.items():
             if route not in registry.retired and a.get(registry.values_from.get(route, route)):
                 for p in registry.platforms_of(route):
@@ -468,7 +475,7 @@ def main():
     inline_kinds = {k for q in qs for k in q["kinds"]}
     image_only = R.image_only_agents(sigs, inline_kinds)
     by_kinds = sorted({a for a, *_ in sigs}
-                      - {a for a, _, _, k, _, _, _ in sigs if k not in {"image", "container", "ilabel"}})
+                      - {a for a, _, _, k, *_ in sigs if k not in {"image", "container", "ilabel"}})
     check(f"image-only agents are exactly those with no inline kind: {image_only}",
           image_only == by_kinds, str(by_kinds))
     for p in [o for o in R.OUTPUTS if o != "signatures.sql"]:
@@ -483,6 +490,36 @@ def main():
     check("dropping openclaw from the fragment is detected",
           classify_hits(classify, known, catalog, routes) != sql_hits(osqi, known, broken))
 
+    # --- the names half: the agents or `none`, then the frameworks ----------------------
+    # A Smart Group reads "begins with none" as "no agent", so a framework alone must not
+    # take `none`'s place. It did while both classes shared one list. bin/discover is bash,
+    # and discover.ps1 has no --names, so on Windows there is nothing here to run.
+    if os.name == "nt":
+        print("  SKIP  --names checks: bin/discover is bash, and the Windows writer has no --names")
+        return report()
+    now = str(int(time.time()))
+    scan = {"kind": "scan", "id": "apps", "ver": now, "loc": "", "extra": "ok", "perms": ""}
+    tool = "/Users/x/.local/share/uv/tools/crewai/"
+    fw = {"kind": "file", "id": tool, "ver": "", "loc": tool, "extra": "", "perms": ""}
+    ag = {"kind": "npm", "id": "@anthropic-ai/claude-code", "ver": "2.1.0",
+          "loc": "/usr/local/lib/node_modules/@anthropic-ai/claude-code", "extra": "", "perms": ""}
+    with tempfile.TemporaryDirectory() as tmp:
+        for label, rows, want in (("a framework alone", [scan, fw], "none, framework:CrewAI"),
+                                  ("an agent and a framework", [scan, fw, ag],
+                                   "Claude Code 2.1.0, framework:CrewAI"),
+                                  ("nothing", [scan], "none")):
+            cache = pathlib.Path(tmp) / "cache.json"
+            cache.write_text(json.dumps(rows))
+            proc = subprocess.run([str(ROOT / "bin" / "discover"), "--names", "--cache",
+                                   str(cache)], capture_output=True, text=True,
+                                  env={**os.environ, "OSQI": osqi})
+            got = proc.stdout.split(";")[0].strip()
+            check(f"--names over {label} reads {want!r}", got == want,
+                  f"got {got!r}, exit {proc.returncode}: {proc.stderr.strip()[-200:]}")
+    return report()
+
+
+def report():
     print()
     if failures:
         print(f"{len(failures)} FAILED")

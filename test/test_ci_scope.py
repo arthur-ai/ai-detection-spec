@@ -292,6 +292,15 @@ def _edit(agent):
     return scenarios([ci_scope.CATALOG], head=_with_agent(agent, name="edited"))
 
 
+def _edit_framework(fw):
+    """The catalog with one framework's entry changed, and nothing else."""
+    doc = copy.deepcopy(_catdoc)
+    for f in doc.get("frameworks") or []:
+        if f["id"] == fw:
+            f["name"] = "edited"
+    return scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: yaml.safe_dump(doc)})
+
+
 print()
 print("which scenarios -- a diff that cannot be read runs every one")
 check("no computable diff runs every scenario", scenarios(None) == _LISTED)
@@ -325,7 +334,7 @@ check("a catalog with no base runs every scenario",
       scenarios([ci_scope.CATALOG], base={ci_scope.CATALOG: None}) == _LISTED)
 check("a catalog edit outside `agents:` runs every scenario",
       scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: _replaced(
-          _cat, "\nversion: 4\n", "\nversion: 5\n")}) == _LISTED)
+          _cat, "\nversion: 5\n", "\nversion: 6\n")}) == _LISTED)
 _out, _ = ci_scope.scenarios_outputs(None, _reader())
 check("and every scenario means every exclusion is empty, the direction that runs more",
       all(line.endswith("=[]") for line in _out if line.startswith("exclude_")), str(_out))
@@ -394,6 +403,11 @@ check("the scenarios that must find an agent run when it changes",
 # A forbid names a lookalike the scenario holds, which a changed signature may now claim.
 check("a scenario that only FORBIDS an agent runs when it changes",
       {"70-linux-baseline", "71-linux-cli-agents"} <= _edit("cursor"))
+# A framework is an entry like any other to the scope: the scenarios naming it run, and not
+# every one, which is what a change outside the two lists would cost.
+check("a framework edit runs the scenarios that name it, not every scenario",
+      "72-linux-python-agents" in _edit_framework("crewai")
+      and _edit_framework("crewai") != _LISTED)
 _controls = {n for n in _LISTED if _expected(n).get("control")}
 _fe = {n for n in _LISTED if (_expected(n).get("classified") or {}).get("forbid_evidence")}
 check("forbid_evidence names no agent, so its scenarios run on any agent edit",

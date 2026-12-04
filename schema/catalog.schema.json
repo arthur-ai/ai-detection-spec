@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-detection-spec:schema:catalog:0.3",
+  "$id": "urn:ai-detection-spec:schema:catalog:0.4",
   "title": "ai-detection-spec: catalog",
   "description": "A catalog of AI agents and how to recognise them on an endpoint. SPEC.md section 4.",
   "type": "object",
   "required": ["format", "platforms", "platform_groups", "classifications", "routes", "agents"],
   "additionalProperties": false,
   "properties": {
-    "format": {"type": "string", "pattern": "^ai-detection-spec/0\\.3$"},
+    "format": {"type": "string", "pattern": "^ai-detection-spec/0\\.4$"},
     "platforms": {
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": {"$ref": "#/$defs/name"}
@@ -38,6 +38,8 @@
       "additionalProperties": {"$ref": "#/$defs/route"}
     },
     "agents": {"type": "array", "items": {"$ref": "#/$defs/agent"}},
+    "frameworks": {"type": "array", "items": {"$ref": "#/$defs/framework"},
+                   "description": "Libraries an agent is built with, listed apart from the agents. SPEC.md section 3.1 and 4.5."},
     "removed": {
       "type": "array",
       "items": {
@@ -104,6 +106,21 @@
         "id": {"$ref": "#/$defs/agent_id"},
         "name": {"type": "string", "minLength": 1},
         "classification": {"type": "string", "minLength": 1},
+        "platforms": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/name"}
+        },
+        "identifiers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/identifier"}}
+      }
+    },
+    "framework": {
+      "description": "SPEC.md 4.5. An agent's members except classification, which the agents' vocabulary is for.",
+      "type": "object",
+      "required": ["id", "name", "platforms", "identifiers"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/agent_id"},
+        "name": {"type": "string", "minLength": 1},
         "platforms": {
           "type": "array", "minItems": 1, "uniqueItems": true,
           "items": {"$ref": "#/$defs/name"}

@@ -39,6 +39,9 @@ def load_classify():
 
 
 REQUIRED = {"id", "name", "classification", "platforms"}
+# A framework (SPEC.md 4.5) is an agent's entry without `classification`: that vocabulary is
+# the agents', and a label on a framework would read as one.
+REQUIRED_FRAMEWORK = {"id", "name", "platforms"}
 OPTIONAL = {"superseded"}
 SUPERSEDED_REQUIRED = {"route", "value", "last_version", "last_proved", "by", "run"}
 
@@ -170,7 +173,7 @@ def validate_registry(reg, modes=None):
 # `unverified:`, the register it replaced, was not: a block of guesses written under it
 # passed, and nothing reads it. These are the keys some tool reads; anything else is a
 # record no code can disagree with.
-TOP_LEVEL = {"version", "agents", "removed", "classifications"}
+TOP_LEVEL = {"version", "agents", "frameworks", "removed", "classifications"}
 
 
 def top_level_errors(doc):
@@ -391,20 +394,29 @@ def main():
 
     errors = list(errors_registry)
     seen_ids, seen_route_values = set(), {}
+    # FRAMEWORKS PASS EVERY CHECK AN AGENT DOES, in the same loop, so a rule added for one
+    # holds for the other and ids and values are unique across both lists (SPEC.md 4.5).
+    # The one difference is `classification`, which a framework may not carry.
+    frameworks = doc.get("frameworks") or []
+    entries = [(a, "agent") for a in doc["agents"]] + [(f, "framework") for f in frameworks]
 
-    for agent in doc["agents"]:
+    for agent, cls in entries:
         aid = agent.get("id", "<missing id>")
+        required = REQUIRED if cls == "agent" else REQUIRED_FRAMEWORK
 
-        missing = REQUIRED - set(agent)
+        missing = required - set(agent)
         if missing:
             errors.append(f"{aid}: missing {sorted(missing)}")
-        if agent.get("classification") not in known:
+        if cls == "agent" and agent.get("classification") not in known:
             errors.append(f"{aid}: unknown classification {agent.get('classification')!r}")
+        if cls == "framework" and "classification" in agent:
+            errors.append(f"{aid}: a framework carries no classification (SPEC.md 4.5); "
+                          f"the classifications are the agents' vocabulary")
         if aid in seen_ids:
             errors.append(f"{aid}: duplicate id, which would produce duplicate findings")
         seen_ids.add(aid)
 
-        unknown = set(agent) - REQUIRED - ROUTES - OPTIONAL
+        unknown = set(agent) - required - ROUTES - OPTIONAL - {"classification"}
         if unknown:
             errors.append(f"{aid}: unknown field(s) {sorted(unknown)}")
         errors.extend(borrowed_route_errors(aid, agent, reg))
@@ -549,7 +561,7 @@ def main():
         except (ValueError, KeyError, TypeError, AttributeError, OSError):
             pass  # a refused scenario, or one composing a missing one: the check below names it
 
-    for agent in doc["agents"]:
+    for agent, _ in entries:
         aid = agent.get("id", "<missing id>")
         if aid not in covered:
             errors.append(
@@ -559,15 +571,15 @@ def main():
                 f"docs/blind-spots.yaml rather than shipping it.")
 
     # EVERY SCENARIO, THROUGH tools/scenarios.py: its vocabulary, the shape of each value,
-    # the agent ids it names and the lists it derives from this catalog. Scenarios run per
-    # diff and weekly, so a misnamed key or id would sit until one ran, then fail as "agent
-    # not found", which reads like a broken query rather than a broken test. 'comet' for
-    # 'perplexity-comet' is not hypothetical.
-    errors.extend(scenarios.check(doc["agents"], sorted(PLATFORMS)))
+    # the agent and framework ids it names and the lists it derives from this catalog.
+    # Scenarios run per diff and weekly, so a misnamed key or id would sit until one ran,
+    # then fail as "agent not found", which reads like a broken query rather than a broken
+    # test. 'comet' for 'perplexity-comet' is not hypothetical.
+    errors.extend(scenarios.check([a for a, _ in entries], sorted(PLATFORMS)))
 
     # A removed entry must not also be a live one, and must say what it is -- the table in
     # the report is rendered straight from this.
-    live = {a.get("id") for a in doc["agents"]}
+    live = {a.get("id") for a, _ in entries}
     for r in doc.get("removed", []) or []:
         if not {"id", "what_it_is"} <= set(r):
             errors.append(f"removed entry {r!r} needs both `id` and `what_it_is`")
@@ -578,7 +590,9 @@ def main():
     errors.extend(top_level_errors(doc))
     errors.extend(version_errors(doc, classify.CATALOG_VERSION))
     errors.extend(classification_errors(doc))
-    errors.extend(overlap_errors(doc["agents"], reg))
+    # Across both lists: an agent's value that claims a framework's row, or the reverse, is
+    # settled by file order like any other overlap (SPEC.md 4.5).
+    errors.extend(overlap_errors([a for a, _ in entries], reg))
     errors.extend(unprovable_observation_errors(ROOT))
 
     if errors:
@@ -586,7 +600,7 @@ def main():
         for e in errors:
             print(f"  {e}")
         sys.exit(1)
-    print(f"catalog: ok, {len(doc['agents'])} agents, "
+    print(f"catalog: ok, {len(doc['agents'])} agents, {len(frameworks)} frameworks, "
           f"{len(seen_route_values)} identifiers, scenario references resolve")
     # No exception count, because there is no longer a way to be an exception. Every agent
     # above passed the unconditional gate, so the number could only ever have been the

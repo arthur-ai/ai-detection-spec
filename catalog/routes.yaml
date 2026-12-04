@@ -25,8 +25,8 @@
 #                 and stays registered (SPEC.md 6.1) -- see `ports`
 #   live          optional. A row of this route says the agent is running (SPEC.md 6.6)
 #   values_from   optional. Match another route's values instead of its own (SPEC.md 6.3).
-#                 tools/agent_status.py ignores it, so an identifier reachable two ways is
-#                 counted once
+#                 tools/agent_status.py credits the route that owns the value, so an
+#                 identifier reachable two ways is counted once
 #   purl          optional. The package-url type of the route's values, where a value alone
 #                 is the coordinate; tools/export.py reads it. Absent on purpose elsewhere:
 #                 purl's `brew` cannot tell a cask from a formula, `deb` and `rpm` need the

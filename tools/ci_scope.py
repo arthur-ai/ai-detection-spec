@@ -52,13 +52,14 @@ selected by every rule that would have consulted them. The rules, and what each 
                          run records, never what it finds.
   SCOPER                 nothing. This file decides what runs and runs in no scenario;
                          test/test_ci_scope.py proves it under lint, and a matrix cannot.
-  catalog/agents.yaml    the scenarios that must find a changed agent (must_find, as
-                         tools/scenarios.py derives it), hold its lookalikes (forbid), or
-                         observed it (observed.json); those carrying forbid_evidence, which
-                         names no agent; and the `control` of each platform a changed agent
-                         claims. Two agents whose order flipped are both changed:
-                         bin/classify gives a row both match to the first. A change outside
-                         `agents:` runs every scenario.
+  catalog/agents.yaml    the scenarios that must find a changed agent or framework
+                         (must_find, as tools/scenarios.py derives it), hold its lookalikes
+                         (forbid), or observed it (observed.json); those carrying
+                         forbid_evidence, which names no entry; and the `control` of each
+                         platform a changed entry claims. Two entries whose order flipped
+                         are both changed: bin/classify gives a row both match to the
+                         first. A change outside `agents:` and `frameworks:` runs every
+                         scenario.
   rendered match SQL     nothing more when the catalog is in the same diff, since lint's
                          render_match.py --check holds them to it; otherwise the platform
                          that reads them.
@@ -599,11 +600,14 @@ class Scope:
         if base is None or head is None:
             return EVERY, "the catalog has no base to compare against"
         b, h = self.yaml.safe_load(base), self.yaml.safe_load(head)
-        if {k: v for k, v in b.items() if k != "agents"} != \
-           {k: v for k, v in h.items() if k != "agents"}:
-            return EVERY, "the catalog changed outside `agents:`"
-        b_ids = [a["id"] for a in b.get("agents") or []]
-        h_ids = [a["id"] for a in h.get("agents") or []]
+        # `frameworks:` is scoped as `agents:` is: an entry, named by scenarios the same way.
+        lists = ("agents", "frameworks")
+        if {k: v for k, v in b.items() if k not in lists} != \
+           {k: v for k, v in h.items() if k not in lists}:
+            return EVERY, "the catalog changed outside `agents:` and `frameworks:`"
+        entries = lambda d: [a for key in lists for a in d.get(key) or []]
+        b_ids = [a["id"] for a in entries(b)]
+        h_ids = [a["id"] for a in entries(h)]
         # ORDER DECIDES ONE THING: which of two agents claims a row both of their prefix or
         # glob values match, since bin/classify takes the first. So a pair whose order
         # flipped is a pair whose shared rows may change hands, and both count as changed:
@@ -612,8 +616,8 @@ class Scope:
         kept = [i for i in b_ids if i in now]
         flipped = {i for k, x in enumerate(kept) for y in kept[k + 1:]
                    if now[x] > now[y] for i in (x, y)}
-        b_by_id = dict(zip(b_ids, b.get("agents") or []))
-        h_by_id = dict(zip(h_ids, h.get("agents") or []))
+        b_by_id = dict(zip(b_ids, entries(b)))
+        h_by_id = dict(zip(h_ids, entries(h)))
         moved = {i for i in b_by_id.keys() | h_by_id.keys()
                  if b_by_id.get(i) != h_by_id.get(i)} | flipped
         if not moved:

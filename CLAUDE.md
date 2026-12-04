@@ -50,6 +50,9 @@ while nothing emitted it, and was removed. A reader computes staleness from a ma
 **The scope is agents**: [SPEC.md §3](SPEC.md#3-scope-what-counts-as-an-agent) is the test,
 and `removed:` in `catalog/agents.yaml` records what failed it, because the temptation to re-add
 each is obvious. Overstating what was found is the error this repo exists to avoid.
+**Frameworks are a second list, never a finding of an agent**: `frameworks:` holds libraries
+an agent is built with, under [SPEC.md §3.1](SPEC.md#31-frameworks)'s own test (it runs the
+loop in which a model chooses a tool), proved like an agent and reported apart by every tool.
 
 - **A removed entry keeps its fixture rows**, with the assertion inverted to *must not match*,
   so *correctly not an agent* stays distinguishable from *route quietly broken*.

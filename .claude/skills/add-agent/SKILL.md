@@ -26,6 +26,10 @@ The test is whether it **acts on the user's behalf**: `SPEC.md` §3.
   nearly left out; their bundles type into pages.
 - **Something bundled with an editor** reports the editor, not a fleet's choice of agent.
   Copilot in VS Code is in `docs/blind-spots.yaml` for that reason.
+- **A library an agent is built with is never an agent.** If it runs the agent loop, where a
+  model chooses a tool and the library executes it, it is a **framework**: it goes under
+  `frameworks:` at the foot of `catalog/agents.yaml` (`SPEC.md` §3.1), with the same proof
+  rules and no `classification`. A model client, a protocol SDK or a gateway is neither.
 - **Declined?** Add it to the considered block with the reason. `removed:` is only for entries
   the catalog once carried.
 - `classification` is deployment shape, from the `classifications:` list. Not risk.

@@ -88,7 +88,7 @@ def replay(paths, catalog):
     # agents has to answer. OpenClaw is why: moltbot -> clawdbot -> openclaw, three names
     # across three versions, all still catalogued.
     seen_ver = {}
-    by_id = {a["id"]: a for a in catalog["agents"]}
+    by_id = {a["id"]: a for a in entries(catalog)}
     def agent_of(aid):
         return by_id.get(aid, {})
     for path in paths:
@@ -121,18 +121,27 @@ def replay(paths, catalog):
                 # strongest possible evidence for a path no machine had produced.
                 for route in REGISTRY.kind_routes.get(kind, []):
                     mode = REGISTRY.match[route]
-                    listed = [str(v) for v in agent.get(route, [])]
+                    # THE ROUTE THAT OWNS THE VALUE IS CREDITED, as bin/classify indexes
+                    # it. A `values_from` route carries no key of its own, so reading its
+                    # name here found nothing: a row reached only through one -- a `proc`
+                    # row for running_npm, a `container` row for container_images -- proved
+                    # no identifier, and an entry those rows alone found read as
+                    # tested-absent. Never noticed while every scenario also produced the
+                    # owning route's row. The credit lands on the owner, so an identifier
+                    # reachable two ways is still counted once.
+                    src = REGISTRY.values_from.get(route, route)
+                    listed = [str(v) for v in agent.get(src, [])]
                     if mode == "exact":
                         if str(ident) in listed:
-                            credit(route, ident)
+                            credit(src, ident)
                     elif mode == "exact-normalised":
                         for repo in classify_mod.image_repos(ident):
                             if repo in listed:
-                                credit(route, repo)
+                                credit(src, repo)
                     elif mode == "prefix":
                         for value in listed:
                             if str(ident).startswith(value):
-                                credit(route, value, exact_value=False)
+                                credit(src, value, exact_value=False)
                     elif mode.startswith("home-"):
                         # THE SAME FUNCTION bin/classify MATCHES WITH, not a copy of it.
                         # This was a hand-built `^/Users/[^/]+/` regex under a comment
@@ -144,7 +153,7 @@ def replay(paths, catalog):
                         for value in listed:
                             pat = classify_mod.home_pattern(value, mode)
                             if pat.match(ident) or pat.match(loc):
-                                credit(route, value, exact_value=False)
+                                credit(src, value, exact_value=False)
 
                 # A pipx/uv tool directory names its PACKAGE, which is why classify
                 # checks the package routes for it and not the path globs. Every name
@@ -172,6 +181,16 @@ def _successors():
     mod = importlib.util.module_from_spec(spec)
     loader.exec_module(mod)
     return mod
+
+
+def entries(doc):
+    """The agents and the frameworks, in that order, of a catalog or of collect()'s data.
+
+    ONE LIST FOR EVERY RULE ABOUT IDENTIFIERS. A framework (SPEC.md 3.1) is proved, counted,
+    gated and recorded exactly as an agent is; only the report keeps the two apart. Every
+    loop over identifiers reads this, so a rule added for one holds for the other.
+    """
+    return list(doc["agents"]) + list(doc.get("frameworks") or [])
 
 
 def _obs_sort(rec):
@@ -234,7 +253,7 @@ def record(artifact, scenario_dir, os_version="", arch="", platform="", run_id="
     catalog = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
     values, routes, seen_ver = replay([pathlib.Path(artifact)], catalog)
     idents = []
-    for agent in catalog["agents"]:
+    for agent in entries(catalog):
         aid = agent["id"]
         for route in ALL_ROUTES:
             for value in agent.get(route, []):
@@ -560,8 +579,10 @@ def collect():
     # superseding the other. Same lesson as the coverage credits.
     superseded_of = {a["id"]: {(str(s["route"]), str(s["value"]))
                                for s in a.get("superseded", [])}
-                     for a in catalog["agents"]}
-    for agent in catalog["agents"]:
+                     for a in entries(catalog)}
+    frameworks = []
+    agent_ids = {a["id"] for a in catalog["agents"]}
+    for agent in entries(catalog):
         aid = agent["id"]
         idents = []
         proven_here = set()     # platforms a CI run produced any of this agent's identifiers on
@@ -628,8 +649,13 @@ def collect():
                      "asserted_by_ci": sorted(s for s in asserted_by[aid]
                                               if platform_of.get(s) == p)}
                     for p in sorted(agent.get("platforms", [])) if p not in proven_here]
-        agents.append({
-            "id": aid, "name": agent["name"], "classification": agent["classification"],
+        # APART, as the report and the matcher keep them (SPEC.md 3.1). A framework carries
+        # no classification; every consumer of identifiers reads entries(), so it is still
+        # counted, gated and recorded.
+        is_framework = aid not in agent_ids
+        (frameworks if is_framework else agents).append({
+            "id": aid, "name": agent["name"],
+            **({} if is_framework else {"classification": agent["classification"]}),
             "platforms": sorted(agent.get("platforms", [])),
             "scenarios": sorted(scenarios.get(aid, ())),
             "identifiers": idents,
@@ -665,7 +691,7 @@ def collect():
             "removed": catalog.get("removed", []),
             "classifications": [c["name"] for c in catalog["classifications"]],
             "definitions": {c["name"]: c["definition"] for c in catalog["classifications"]},
-            "agents": agents, "limits": limits}
+            "agents": agents, "frameworks": frameworks, "limits": limits}
 
 
 STATE_LABEL = {
@@ -720,7 +746,7 @@ def badge_for(data):
     `no-ci-platform` WAS OUT TOO, though --gate fails it, so a tree red on one rendered
     "Every identifier is proved". An exclusion here is a state the gate accepts, no other.
     """
-    ids = [i for a in data["agents"] for i in a["identifiers"]]
+    ids = [i for a in entries(data) for i in a["identifiers"]]
     n = sum(1 for i in ids if i["state"] != "superseded")
     covered = sum(1 for i in ids if i["state"] == "ci-install")
     # Green only at complete. Anything less is amber -- a badge that reads green at 90%
@@ -734,6 +760,21 @@ def rewrite_badge(data, text):
     return BADGE.sub(lambda m: f"{m.group(1)}{covered}{m.group(3)}{n}{m.group(5)}{colour}", text)
 
 
+# `no-ci-platform` WAS MISSING FROM THIS DICT, and would have raised a KeyError the first
+# time an identifier reached that state -- the page that describes the catalog, crashed by a
+# catalog entry. It never fired only because every route has a runner today.
+MARK = {"ci-install": "**`%s`**",
+        "superseded": "~~`%s`~~", "local-only": "_`%s`_",
+        "no-ci-platform": "%s ∅", "tested-absent": "%s ⚠", "none": "%s"}
+
+
+def table_row(a):
+    """One entry's row of the identifier table: the agents' and the frameworks' alike."""
+    ids = ", ".join(MARK[i["state"]] % i["value"] for i in a["identifiers"]) or "--"
+    return (f"| **{a['name']}** | {_platforms(a['platforms'])} | {ids} | "
+            f"{', '.join(a['scenarios']) or '--'} |")
+
+
 def markdown(data):  # noqa: C901
     """Render docs/agents.md.
 
@@ -743,9 +784,12 @@ def markdown(data):  # noqa: C901
     file's diff is non-empty, the catalog or its coverage genuinely moved.
     """
     agents = data["agents"]
-    n_ident = sum(len(a["identifiers"]) for a in agents)
+    frameworks = data.get("frameworks") or []
+    # The counts are over both lists: an identifier is proved the same way whichever list
+    # holds it (SPEC.md 4.5). The sections below keep the two apart.
+    n_ident = sum(len(a["identifiers"]) for a in entries(data))
     n_scen = sum(1 for a in agents if a["scenarios"])
-    n_st = lambda s: sum(1 for a in agents for i in a["identifiers"] if i["state"] == s)
+    n_st = lambda s: sum(1 for a in entries(data) for i in a["identifiers"] if i["state"] == s)
     covered, coverable, _ = badge_for(data)
 
     out = [
@@ -761,6 +805,8 @@ def markdown(data):  # noqa: C901
         "and the CI test behind each one.",
         "",
         f"![agents](https://img.shields.io/badge/agents-{len(agents)}-1D4E89)",
+        *([f"![frameworks](https://img.shields.io/badge/frameworks-{len(frameworks)}-1D4E89)"]
+          if frameworks else []),
         f"![identifiers](https://img.shields.io/badge/identifiers-{n_ident}-1D4E89)",
         f"![covered](https://img.shields.io/badge/covered_by_a_CI_test-"
         f"{badge_for(data)[0]}%2F{badge_for(data)[1]}-{badge_for(data)[2]})",
@@ -871,18 +917,21 @@ def markdown(data):  # noqa: C901
                     # one possible value reads as a distinction being drawn when none is.
                     "| name | platforms | identifiers | scenarios |", "|---|---|---|---|"]
             for a in sorted(by_class[cls], key=lambda x: x["id"]):
-                # `no-ci-platform` WAS MISSING FROM THIS DICT, and would have raised a
-                # KeyError the first time an identifier reached that state -- the page that
-                # describes the catalog, crashed by a catalog entry. It never fired only
-                # because every route has a runner today.
-                MARK = {"ci-install": "**`%s`**",
-                        "superseded": "~~`%s`~~", "local-only": "_`%s`_",
-                        "no-ci-platform": "%s ∅", "tested-absent": "%s ⚠", "none": "%s"}
-                ids = ", ".join(MARK[i["state"]] % i["value"]
-                                for i in a["identifiers"]) or "--"
-                out.append(f"| **{a['name']}** | {_platforms(a['platforms'])} | {ids} | "
-                           f"{', '.join(a['scenarios']) or '--'} |")
+                out.append(table_row(a))
             out.append("")
+
+    # A SECOND TABLE, NEVER MORE ROWS IN THE FIRST. What a framework proves is the weaker
+    # claim, and a reader who scans the agents must not meet one among them (SPEC.md 3.1).
+    if frameworks:
+        out += [f"# Frameworks ({len(frameworks)})", "",
+                "Libraries an agent is built with, listed apart from the agents "
+                "([SPEC.md §3.1](../SPEC.md#31-frameworks)). One present on a machine says an "
+                "agent may be built or run there, never that one is. Each identifier is proved "
+                "the same way an agent's is.", "",
+                "| name | platforms | identifiers | scenarios |", "|---|---|---|---|"]
+        for a in sorted(frameworks, key=lambda x: x["id"]):
+            out.append(table_row(a))
+        out.append("")
 
     out += ["> **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = "
 "superseded: a run proved it and the current release no longer emits it. "
@@ -890,7 +939,7 @@ def markdown(data):  # noqa: C901
             "the identifier did not appear. plain = nothing tests it.", ""]
 
 
-    unex = [(a, i) for a in sorted(agents, key=lambda x: x["id"])
+    unex = [(a, i) for a in sorted(entries(data), key=lambda x: x["id"])
             for i in a["identifiers"]
             if i["state"] in ("none", "local-only", "tested-absent")]
     if unex:
@@ -1036,12 +1085,12 @@ def _reported(argv):
 
 
 def _unproven(data, argv):
-    """(failures, pending): each platform an agent lists where no CI run produced any of its
-    identifiers. Pending under --pending-ok by _pending()'s rule: a CI scenario on that
+    """(failures, pending): each platform an agent or framework lists where no CI run produced
+    any of its identifiers. Pending under --pending-ok by _pending()'s rule: a CI scenario on that
     platform asserts the agent and has not reported in this evaluation."""
     pending_ok, reported = "--pending-ok" in argv, _reported(argv)
     bad, waits = [], []
-    for a in data["agents"]:
+    for a in entries(data):
         for u in a["unproven"]:
             asserts = set(u["asserted_by_ci"])
             if pending_ok and asserts and not asserts & reported:
@@ -1091,7 +1140,7 @@ def _pending(data, argv):
         return set(), []
     reported = _reported(argv)
     keys, msgs = set(), []
-    for agent in data["agents"]:
+    for agent in entries(data):
         for i in agent["identifiers"]:
             if i["state"] in COVERED_STATES:
                 continue
@@ -1170,7 +1219,7 @@ def main():
         # way past this gate that did not require a machine to have produced the value.
         # An identifier is covered, or it is not here.
         bad = []
-        for agent in data["agents"]:
+        for agent in entries(data):
             for i in agent["identifiers"]:
                 # PENDING IS NOT COVERED, AND IT IS NOT A FAILURE EITHER. A scenario
                 # commits to this identifier's agent but no run has reported yet -- the
@@ -1193,7 +1242,7 @@ def main():
         # The same numbers as every badge, from badge_for, so the gate cannot say "all 40"
         # while the page beside it says 38/38.
         covered, n, _ = badge_for(data)
-        superseded = sum(1 for a in data["agents"] for i in a["identifiers"]
+        superseded = sum(1 for a in entries(data) for i in a["identifiers"]
                          if i["state"] == "superseded")
         print(f"catalog-gate: ok, {covered}/{n} identifiers are covered by a CI test, and "
               f"every agent on each platform it lists"
@@ -1222,7 +1271,7 @@ def main():
         # scenario is about to prove is indistinguishable here from one it already failed
         # to. _pending() explains which side of the line each question lives on.
         short = [(a["id"], i["route"], i["value"], i["state"])
-                 for a in data["agents"] for i in a["identifiers"]
+                 for a in entries(data) for i in a["identifiers"]
                  if i["state"] not in COVERED_STATES
                  and (a["id"], i["route"], str(i["value"])) not in PENDING_KEYS]
         if short:
@@ -1256,11 +1305,18 @@ def main():
         return
 
     agents = data["agents"]
-    n_ident = sum(len(a["identifiers"]) for a in agents)
+    frameworks = data.get("frameworks") or []
+    n_ident = sum(len(a["identifiers"]) for a in entries(data))
     n_scen = sum(1 for a in agents if a["scenarios"])
     by_class = collections.defaultdict(list)
     for a in agents:
         by_class[a["classification"]].append(a)
+
+    def entry_lines(a):
+        print(f"    {a['name']:<22} {len(a['identifiers'])} identifiers"
+              + (f"  [{', '.join(a['scenarios'])}]" if a["scenarios"] else ""))
+        for i in a["identifiers"]:
+            print(f"        {STATE_LABEL[i['state']]:<17} {i['route']}: {i['value']}")
 
     classes = [c for c in data["classifications"] if c in by_class]
     if classes:
@@ -1268,14 +1324,16 @@ def main():
         for cls in classes:
             print(f"\n  {cls}")
             for a in sorted(by_class[cls], key=lambda x: x["id"]):
-                print(f"    {a['name']:<22} {len(a['identifiers'])} identifiers"
-                      + (f"  [{', '.join(a['scenarios'])}]" if a["scenarios"] else ""))
-                for i in a["identifiers"]:
-                    print(f"        {STATE_LABEL[i['state']]:<17} {i['route']}: {i['value']}")
+                entry_lines(a)
+    if frameworks:
+        print(f"\n{'=' * 62}\nFRAMEWORKS -- an agent may be built with one; none is claimed"
+              f"\n{'=' * 62}\n")
+        for a in sorted(frameworks, key=lambda x: x["id"]):
+            entry_lines(a)
 
-    print(f"\n{len(agents)} agents, {n_ident} identifiers.")
+    print(f"\n{len(agents)} agents, {len(frameworks)} frameworks, {n_ident} identifiers.")
     print("  every one backed by a real install, or validate_catalog would have failed")
-    n = lambda s: sum(1 for a in agents for i in a["identifiers"] if i["state"] == s)
+    n = lambda s: sum(1 for a in entries(data) for i in a["identifiers"] if i["state"] == s)
     # The same numbers as every badge and the page, from badge_for.
     covered, coverable, _ = badge_for(data)
     print(f"\nIDENTIFIERS COVERED BY A CI TEST   {covered}/{coverable}"

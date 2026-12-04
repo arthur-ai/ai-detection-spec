@@ -31,10 +31,11 @@ CATALOG_SCHEMA = ROOT / "schema" / "catalog.schema.json"
 # WHAT THIS MATCHER READS. A catalog document names its version in `format`, the authoring
 # form in `version`, and either one this matcher does not read is refused (SPEC.md 10): an
 # error the operator sees, never a catalog matched in part.
-FORMATS = frozenset({"ai-detection-spec/0.3"})
+FORMATS = frozenset({"ai-detection-spec/0.4"})
 # Bumped with the format when matching changes: a matcher that predates Windows home roots
-# would read this catalog and report every Windows path unmatched.
-CATALOG_VERSION = 4
+# would read this catalog and report every Windows path unmatched, and one that predates
+# `frameworks:` would read the catalog in part and never say so.
+CATALOG_VERSION = 5
 
 
 def _yaml(path):
@@ -95,23 +96,32 @@ def from_document(doc, where="the catalog", schema=CATALOG_SCHEMA):
                   "platform_groups": dict(doc["platform_groups"]),
                   "routes": {name: {k: v for k, v in r.items() if k != "bindings"}
                              for name, r in doc["routes"].items()}}
-        agents = []
-        for a in doc["agents"]:
-            entry = {k: a[k] for k in ("id", "name", "classification", "platforms")}
-            superseded = []
-            for ident in a["identifiers"]:
-                entry.setdefault(ident["route"], []).append(ident["value"])
-                if ident["status"] == "superseded":
-                    superseded.append({"route": ident["route"], "value": ident["value"],
-                                       **ident["superseded"]})
-            if superseded:
-                entry["superseded"] = superseded
-            agents.append(entry)
+        def entries(items, fields):
+            out = []
+            for a in items:
+                entry = {k: a[k] for k in fields}
+                superseded = []
+                for ident in a["identifiers"]:
+                    entry.setdefault(ident["route"], []).append(ident["value"])
+                    if ident["status"] == "superseded":
+                        superseded.append({"route": ident["route"], "value": ident["value"],
+                                           **ident["superseded"]})
+                if superseded:
+                    entry["superseded"] = superseded
+                out.append(entry)
+            return out
+
+        agents = entries(doc["agents"], ("id", "name", "classification", "platforms"))
+        # A framework carries no classification (SPEC.md 4.5): that vocabulary is the agents'.
+        frameworks = entries(doc.get("frameworks") or [], ("id", "name", "platforms"))
         # No `version`: that is the authoring form's, and `format` was checked above.
         catalog = {"classifications": doc["classifications"], "agents": agents}
+        if frameworks:
+            catalog["frameworks"] = frameworks
         own = {n for n, r in routes["routes"].items()
                if not r.get("values_from") and not r.get("retired")}
-        stray = sorted({f"{a['id']} on {i['route']!r}" for a in doc["agents"]
+        stray = sorted({f"{a['id']} on {i['route']!r}"
+                        for a in doc["agents"] + (doc.get("frameworks") or [])
                         for i in a["identifiers"] if i["route"] not in own})
     except (KeyError, TypeError, AttributeError) as exc:
         sys.exit(f"classify: {where} says {fmt!r} and is not a catalog document: "
@@ -197,10 +207,9 @@ class Registry:
         # point -- catalog/agents.yaml's header says an agent carries EVERY route it ships
         # through, and an image reached two ways is still one image.
         #
-        # Deliberately NOT read by tools/agent_status.py: an aliased route contributes no
-        # catalog key, so `agent.get(route, [])` finds nothing there and the identifier is
-        # counted once, under the route that owns it. Coverage counts identifiers, not the
-        # number of ways one can be reached.
+        # tools/agent_status.py credits a row reached through an alias to the route that
+        # owns the value, so the identifier is counted once. Coverage counts identifiers,
+        # not the number of ways one can be reached.
         self.values_from = {n: r["values_from"] for n, r in self.routes.items()
                             if r.get("values_from")}
         # kind -> the routes reachable through the GENERIC loop. `tool-dir` routes are
@@ -328,8 +337,15 @@ def build_index(catalog, registry):
     and again here, instead of rows that quietly match nothing.
     """
     exact, prefix, glob = {}, [], []
-    for agent in catalog["agents"]:
-        base = {k: agent[k] for k in ("id", "name", "classification")}
+    # FRAMEWORKS ARE INDEXED BESIDE THE AGENTS AND LABELLED, never merged into them. The
+    # label is what split() reports them apart on (SPEC.md 3.1); indexing them in one pass
+    # is what lets rule 6 hold across both lists, since a row still meets one signature.
+    # `classification` is read with a default because a framework carries none (SPEC.md 4.5).
+    entries = ([(a, "agent") for a in catalog["agents"]]
+               + [(f, "framework") for f in catalog.get("frameworks") or []])
+    for agent, cls in entries:
+        base = {k: agent.get(k, "") for k in ("id", "name", "classification")}
+        base["class"] = cls
         # WHICH GENERATION A VALUE BELONGS TO, CARRIED ON THE VALUE ITSELF. `meta` was one
         # dict shared by every route value of an agent, so a finding could say WHICH agent
         # was found and never which identifier era found it -- a match on the current
@@ -767,6 +783,19 @@ def classify(rows, catalog, routes=None):
     return findings, unmatched, gaps, scans, absences, dropped, servers
 
 
+def split(findings):
+    """`findings` as (agents, frameworks), each `{id: [(meta, row), ...]}`.
+
+    A framework is reported apart and never counted among the agents (SPEC.md 3.1): a
+    library an agent is built with says an agent MAY be built here, and a headline that
+    counted it would overstate the machine. The label was carried on the signature by
+    build_index, so one lookup per finding tells the two apart.
+    """
+    agents = {a: h for a, h in findings.items() if h[0][0].get("class") != "framework"}
+    frameworks = {a: h for a, h in findings.items() if h[0][0].get("class") == "framework"}
+    return agents, frameworks
+
+
 # --- TELEMETRY -----------------------------------------------------------------------
 #
 # ONE anonymous event per run, so that "is anyone on a stale catalog", "does anyone turn
@@ -815,7 +844,8 @@ TELEMETRY_TIMEOUT = 2.0
 EVENT_FIELDS = (
     "catalog_sha", "catalog_schema_version", "catalog_agents",
     "classify_sha",
-    "rows_total", "findings_agents", "findings_rows", "unmatched_rows", "dropped_rows",
+    "rows_total", "findings_agents", "findings_frameworks", "findings_rows", "unmatched_rows",
+    "dropped_rows",
     "payload_bytes", "payload_packed_bytes",
     "gap_rows", "absence_rows", "scan_rows",
     "kinds_seen", "deep_scan",
@@ -1128,6 +1158,9 @@ def _run(state, started):
     # browser-extension row once vanished without a trace (SPEC.md 6.1).
     findings, unmatched, gaps, scans, absences, dropped, servers = classify(
         rows, catalog, routes)
+    # Apart from here on: every count, headline and section below reads `findings` as the
+    # agents and `frameworks` as what an agent may be built with (SPEC.md 3.1).
+    findings, frameworks = split(findings)
     # ONE clock reading for the whole report. time.time() used to be called three times
     # per scan row inside a comprehension, so two rows in one payload could straddle a
     # second boundary and date themselves differently from the same scan.
@@ -1135,43 +1168,56 @@ def _run(state, started):
     aged = [(max(0, now - int(r.get("ver") or 0)), r) for r in scans]
     stale = [(a, r) for a, r in aged if a > STALE_AFTER]
 
-    state["props"].update(_measure(raw, rows, findings, unmatched, gaps, scans, absences,
-                                   dropped, aged, stale, catalog, routes, args))
+    state["props"].update(_measure(raw, rows, findings, frameworks, unmatched, gaps, scans,
+                                   absences, dropped, aged, stale, catalog, routes, args))
     if state["check"]:
         # Before rendering, and instead of it. This mode answers "what leaves my machine",
         # and mixing the report into that answer would make it harder to read and to pipe.
         return
 
     state["phase"] = "render"
+
+    def finding(aid, hits, framework=False):
+        """One finding (SPEC.md 6.6).
+
+        `superseded` NAMES THE ROWS, and does not touch them. The evidence list is raw rows
+        passed through verbatim -- a consumer diffs them against its own collection -- so
+        the label rides beside it rather than being written into rows that no osquery
+        payload would ever carry it in.
+
+        `only_superseded` is the fleet-actionable one: every identifier that matched
+        belongs to a release the vendor has moved past, which says this machine has not
+        updated. A finding with a mix is an ordinary current install that also still
+        carries an old artefact.
+
+        `primary` is an index into `evidence`, and `version` and `path` are that row's --
+        see primary(). An index rather than a copy, for the same reason.
+
+        A framework's finding has no `classification`: that vocabulary is the agents'
+        (SPEC.md 4.5).
+        """
+        return {"id": aid, "name": hits[0][0]["name"],
+                **({} if framework else {"classification": hits[0][0]["classification"]}),
+                "evidence": [r for _, r in hits],
+                **describe([r for _, r in hits], rank,
+                           [bool(m.get("superseded")) for m, _ in hits], live_kinds),
+                # Which identifier matched each evidence row, in the same order.
+                "matches": [{"route": m["route"], "value": m["value"]} for m, _ in hits],
+                **({"running": True}
+                   if any(r.get("kind") in live_kinds for _, r in hits) else {}),
+                **({"superseded": [r.get("id") for m, r in hits if m.get("superseded")],
+                    "only_superseded": all(m.get("superseded") for m, _ in hits)}
+                   if any(m.get("superseded") for m, _ in hits) else {})}
+
     if args.json:
         json.dump({
-            # `superseded` NAMES THE ROWS, and does not touch them. The evidence list is
-            # raw rows passed through verbatim -- a consumer diffs them against its own
-            # collection -- so the label rides beside it rather than being written into
-            # rows that no osquery payload would ever carry it in.
-            #
-            # `only_superseded` is the fleet-actionable one: every identifier that matched
-            # belongs to a release the vendor has moved past, which says this machine has
-            # not updated. A finding with a mix is an ordinary current install that also
-            # still carries an old artefact.
-            #
-            # `primary` is an index into `evidence`, and `version` and `path` are that row's
-            # -- see primary(). An index rather than a copy, for the same reason.
-            "findings": [
-                {"id": aid, "name": hits[0][0]["name"],
-                 "classification": hits[0][0]["classification"],
-                 "evidence": [r for _, r in hits],
-                 **describe([r for _, r in hits], rank,
-                            [bool(m.get("superseded")) for m, _ in hits], live_kinds),
-                 # Which identifier matched each evidence row, in the same order.
-                 "matches": [{"route": m["route"], "value": m["value"]} for m, _ in hits],
-                 **({"running": True}
-                    if any(r.get("kind") in live_kinds for _, r in hits) else {}),
-                 **({"superseded": [r.get("id") for m, r in hits if m.get("superseded")],
-                     "only_superseded": all(m.get("superseded") for m, _ in hits)}
-                    if any(m.get("superseded") for m, _ in hits) else {})}
-                for aid, hits in sorted(findings.items())
-            ],
+            "findings": [finding(aid, hits) for aid, hits in sorted(findings.items())],
+            # APART, AND ALWAYS PRESENT. A framework finding says an agent may be built
+            # here, never that one is (SPEC.md 3.1); a consumer counting `findings` must not
+            # be able to count these with them, and an empty list says "none matched" as
+            # plainly as `findings: []` does.
+            "frameworks": [finding(aid, hits, framework=True)
+                           for aid, hits in sorted(frameworks.items())],
             # Omitted rather than emitted empty when it was not computed. An empty
             # list says "nothing was unclassified", which is a strong and usually
             # wrong claim -- 686 rows on the reference Mac. A missing key makes a
@@ -1284,14 +1330,7 @@ def _run(state, started):
         # it reports is a finding about the machine rather than a hole in the report.
         print()
 
-    if not findings:
-        print("No AI agents found in the parts that could be read." if gaps else
-              "No AI agents found in the rows this catalog can match." if dropped else
-              "No AI agents found.")
-    for aid, hits in sorted(findings.items()):
-        meta = hits[0][0]
-        live = "  running" if any(r.get("kind") in live_kinds for _, r in hits) else ""
-        print(f"\n{meta['name']}  [{meta['classification']}]{live}")
+    def rows_of(hits):
         for hit, row in hits:
             detail = row.get("loc") or row.get("id")
             ver = f"  {row['ver']}" if row.get("ver") else ""
@@ -1313,6 +1352,27 @@ def _run(state, started):
             print("    Every identifier that matched belongs to an earlier release. "
                   "This machine has not updated.")
 
+    # THE HEADLINE COUNTS AGENTS ONLY. A framework below it does not make this sentence
+    # false: nothing acting on a user's behalf was found, and saying so is the point.
+    if not findings:
+        print("No AI agents found in the parts that could be read." if gaps else
+              "No AI agents found in the rows this catalog can match." if dropped else
+              "No AI agents found.")
+    for aid, hits in sorted(findings.items()):
+        meta = hits[0][0]
+        live = "  running" if any(r.get("kind") in live_kinds for _, r in hits) else ""
+        print(f"\n{meta['name']}  [{meta['classification']}]{live}")
+        rows_of(hits)
+
+    # A SECOND SECTION, NEVER MORE ENTRIES IN THE FIRST (SPEC.md 3.1). What it says is the
+    # weaker claim exactly: the library is here, so an agent may be built or run with it.
+    if frameworks:
+        print(f"\nAgent frameworks ({len(frameworks)}): libraries an agent is built with. "
+              "An agent may be built or run here; none is claimed by these rows.")
+        for aid, hits in sorted(frameworks.items()):
+            print(f"\n{hits[0][0]['name']}  [framework]")
+            rows_of(hits)
+
     # After the agents and apart from them. A server is something an agent uses, and
     # printing one among the findings would count it as an agent found.
     if servers:
@@ -1330,8 +1390,8 @@ def _run(state, started):
     # Exit 0 either way. Finding nothing is a valid answer, not an error.
 
 
-def _measure(raw, rows, findings, unmatched, gaps, scans, absences, dropped, aged, stale,
-             catalog, routes, args):
+def _measure(raw, rows, findings, frameworks, unmatched, gaps, scans, absences, dropped, aged,
+             stale, catalog, routes, args):
     """Counts, and nothing but counts. Every value here is a number, a bool, or a word
     from a vocabulary this file declares.
     """
@@ -1364,6 +1424,9 @@ def _measure(raw, rows, findings, unmatched, gaps, scans, absences, dropped, age
         "classify_sha": _sha(__file__),
         "rows_total": len(rows),
         "findings_agents": len(findings),
+        # Counted apart, as they are reported: a framework is not an agent found (SPEC.md
+        # 3.1), and one number for both would hide how often each is what a fleet carries.
+        "findings_frameworks": len(frameworks),
         "findings_rows": findings_rows,
         # Always populated regardless of --show-unmatched: the flag gates the OUTPUT, not
         # the list, so counting it here changes no behaviour.

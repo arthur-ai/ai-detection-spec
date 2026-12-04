@@ -91,14 +91,22 @@ def main():
     doc = json.loads(first.stdout)
     catalog = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
     routes_yaml = yaml.safe_load((ROOT / "catalog" / "routes.yaml").read_text())["routes"]
-    n_yaml = sum(len(a.get(r, []) or []) for a in catalog["agents"] for r in routes_yaml)
-    n_doc = sum(len(a["identifiers"]) for a in doc["agents"])
+    # Both lists, every time identifiers are counted or walked: a framework's are published
+    # and proved exactly as an agent's (SPEC.md 4.5), one list apart.
+    ents_yaml = catalog["agents"] + (catalog.get("frameworks") or [])
+    ents = doc["agents"] + doc.get("frameworks", [])
+    n_yaml = sum(len(a.get(r, []) or []) for a in ents_yaml for r in routes_yaml)
+    n_doc = sum(len(a["identifiers"]) for a in ents)
     check("it publishes every identifier the catalog carries", n_doc == n_yaml,
           f"{n_doc} published, {n_yaml} in the catalog")
+    check("a framework is published under `frameworks`, without a classification",
+          bool(doc.get("frameworks")) and all("classification" not in f
+                                              for f in doc["frameworks"]),
+          str([f.get("id") for f in doc.get("frameworks", [])]))
     unbound = [n for n, r in doc["routes"].items()
                if set(r["bindings"]) != set(routes_yaml[n]) & set(export.BINDINGS)]
     check("each route publishes every binding it declares", not unbound, str(unbound[:3]))
-    wrong = [f"{a['id']}: {i['route']} {i['value']!r}" for a in doc["agents"]
+    wrong = [f"{a['id']}: {i['route']} {i['value']!r}" for a in ents
              for i in a["identifiers"]
              if i.get("purl") != (export.purl(routes_yaml[i["route"]]["purl"], i["value"])
                                   if "purl" in routes_yaml[i["route"]] else None)]
@@ -121,13 +129,13 @@ def main():
         if web_store_only(script):
             listed = d / scenarios.EXTENSIONS
             setups.append(script + (listed.read_text() if listed.exists() else ""))
-    not_cws = [i["value"] for a in doc["agents"] for i in a["identifiers"]
+    not_cws = [i["value"] for a in ents for i in a["identifiers"]
                if routes_yaml[i["route"]].get("purl") == "chrome-extension"
                and not any(i["value"] in s for s in setups)]
     check("every chrome-extension value is downloaded from the Chrome Web Store by a scenario",
           not not_cws, str(not_cws[:3]))
     pending, _ = export.agent_status._pending(export.agent_status.collect(), ["--pending-ok"])
-    unproved = {(a["id"], i["route"], i["value"]) for a in doc["agents"] for i in a["identifiers"]
+    unproved = {(a["id"], i["route"], i["value"]) for a in ents for i in a["identifiers"]
                 if i["status"] == "current" and not i.get("proof")}
     check("every identifier --strict would refuse awaits a CI run, and none is simply unproved",
           unproved <= pending, str(sorted(unproved - pending)[:3]))
@@ -181,8 +189,8 @@ def main():
 
     print("\nwhat the matcher matches, the document names")
     classify = export.agent_status.classify_mod
-    published = {(a["id"], i["route"], i["value"]) for a in doc["agents"]
-                 for i in a["identifiers"]}
+    published = {(a["id"], i["route"], i["value"])
+                 for a in doc["agents"] + doc.get("frameworks", []) for i in a["identifiers"]}
     real_catalog = classify.load_catalog(ROOT / "catalog" / "agents.yaml")
     real_routes = classify.load_routes()
     for path in sorted((ROOT / "test" / "fixtures").glob("*.json")):

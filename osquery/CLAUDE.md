@@ -51,6 +51,9 @@ side by side. What keeps the rendered files honest:
 - A new signature reaches the rendered files only when they are redeployed. The payload
   re-matches without that. The bundle carries `signatures.sql` for `--names` and nothing
   else that names an agent.
+- A framework ([SPEC.md §3.1](../SPEC.md#31-frameworks)) is a signature row whose `class` is
+  `framework`. `agents-<platform>.sql` returns it after the agents with that column, and
+  `--names` prints it after them with a `framework:` prefix, so neither reads it as an agent.
 
 ## What the endpoint scripts may call
 

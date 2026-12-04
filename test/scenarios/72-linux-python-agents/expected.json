@@ -1,5 +1,5 @@
 {
-  "description": "PyPI-installed agents under uv on Linux, plus LiteLLM as a negative control.",
+  "description": "PyPI-installed agents under uv on Linux, CrewAI as a framework reported apart, and LiteLLM as a negative control.",
   "platform": "linux",
   "counts": {
     "deb": ">=0",
@@ -21,7 +21,8 @@
     "must_find": [
       "aider",
       "hermes",
-      "letta"
+      "letta",
+      "crewai"
     ],
     "forbid": [
       "openclaw",
@@ -33,12 +34,13 @@
       "litellm"
     ]
   },
-  "why": "Two assertions in one. The positive: bin/classify's TOOL_DIR bridge turns /home/dana/.local/share/uv/tools/aider-chat/ back into a package name, which is the only thing that makes `pypi: aider-chat` and `state_dirs: ~/.aider` the same agent -- and it has to work under a Linux home root, not just /Users. The negative: LiteLLM is installed for real and must be claimed by NOBODY -- forbid_evidence rather than forbid, because litellm is a `removed:` entry and not an agent id, so no finding could ever carry its name. What could go wrong is another agent's signature claiming its rows, and that is what is asserted. It was removed from the catalog as a gateway rather than an agent, and its evidence was kept precisely so `correctly not an agent` stays distinguishable from `route quietly broken`.",
+  "why": "Three assertions in one. CrewAI is a framework (SPEC.md 3.1): the same uv tool directory shape as aider, and must_find passes only when bin/classify reports it -- under `frameworks`, since tools/scenarios.py reads both lists; test/test_matcher.py holds that it is never among the agents. The positive: bin/classify's TOOL_DIR bridge turns /home/dana/.local/share/uv/tools/aider-chat/ back into a package name, which is the only thing that makes `pypi: aider-chat` and `state_dirs: ~/.aider` the same agent -- and it has to work under a Linux home root, not just /Users. The negative: LiteLLM is installed for real and must be claimed by NOBODY -- forbid_evidence rather than forbid, because litellm is a `removed:` entry and not an agent id, so no finding could ever carry its name. What could go wrong is another agent's signature claiming its rows, and that is what is asserted. It was removed from the catalog as a gateway rather than an agent, and its evidence was kept precisely so `correctly not an agent` stays distinguishable from `route quietly broken`.",
   "must_contain": [
     "aider-chat",
     "hermes-agent",
     "litellm",
-    "/uv/tools/letta/"
+    "/uv/tools/letta/",
+    "/uv/tools/crewai/"
   ],
   "known_gaps": [
     "Whether ~/.hermes appears depends on the install route: the vendor's curl installer creates it, a uv install does not until the agent runs. The run records what appeared rather than asserting it."

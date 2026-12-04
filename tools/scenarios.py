@@ -290,9 +290,12 @@ def floor(name, where=SCENARIOS, _through=()):
 
 
 def catalog(root=ROOT):
-    """(agents, platforms) from catalog/agents.yaml and catalog/routes.yaml."""
+    """(entries, platforms) from catalog/agents.yaml and catalog/routes.yaml. The entries
+    are the agents and then the frameworks (SPEC.md 3.1): a scenario names either by id in
+    must_find and forbid, and is held to both lists alike."""
     import yaml
-    agents = yaml.safe_load((root / "catalog" / "agents.yaml").read_text())["agents"]
+    doc = yaml.safe_load((root / "catalog" / "agents.yaml").read_text())
+    agents = doc["agents"] + (doc.get("frameworks") or [])
     platforms = yaml.safe_load((root / "catalog" / "routes.yaml").read_text())["platforms"]
     return agents, platforms
 
@@ -533,8 +536,11 @@ def counts_verdict(rows, exp):
 def classified_verdict(result, exp, want, evidence=()):
     """(lines, ok) for what bin/classify concluded: every agent in `want` (must_find, as
     derived) is found, each (agent, id) in `evidence` is found through a row with that id,
-    nothing else is found, and no finding rests on forbid_evidence."""
-    found = {f["id"] for f in result["findings"]}
+    nothing else is found, and no finding rests on forbid_evidence. A framework is reported
+    under `frameworks`, apart from the agents (SPEC.md 3.1), and is asserted the same way, so
+    a framework claiming an agent's row is caught too."""
+    findings = result["findings"] + result.get("frameworks", [])
+    found = {f["id"] for f in findings}
     cls = exp["classified"]
     lines, ok_all = [], True
     for agent in sorted(want):
@@ -544,7 +550,7 @@ def classified_verdict(result, exp, want, evidence=()):
     for agent, value in evidence:
         ok = any(f["id"] == agent and any(isinstance(e, dict) and e.get("id") == value
                                           for e in f.get("evidence", []))
-                 for f in result["findings"])
+                 for f in findings)
         lines.append(f"  classified {agent!r} through {value!r}: {'ok' if ok else 'FAIL'}")
         ok_all &= ok
     extra = sorted(found - want)
@@ -559,7 +565,7 @@ def classified_verdict(result, exp, want, evidence=()):
     # Against each field's VALUE, never the evidence's JSON text, where a backslash is
     # doubled: a Windows path probe would match nothing there and pass.
     for probe in cls.get("forbid_evidence", []):
-        claimed = sorted({f["id"] for f in result["findings"] for e in f.get("evidence", [])
+        claimed = sorted({f["id"] for f in findings for e in f.get("evidence", [])
                           if any(probe in str(v)
                                  for v in (e.values() if isinstance(e, dict) else [e]))})
         lines.append(f"  forbid_evidence {probe!r}: "

@@ -34,10 +34,11 @@
 
 # The authoring form's version, which ships and moves with bin/classify; bin/classify refuses
 # any other, as it refuses an unsupported `format` in a catalog document (SPEC.md 10).
-# 4: `~/` values also match under Windows home roots (SPEC.md 6.4.7). 3: `classifications`
-# became {name, definition}. 2: `platforms:` became required, and the route vocabulary moved
-# to catalog/routes.yaml.
-version: 4
+# 5: a `frameworks:` list beside `agents:`, reported apart (SPEC.md 3.1). 4: `~/` values also
+# match under Windows home roots (SPEC.md 6.4.7). 3: `classifications` became {name,
+# definition}. 2: `platforms:` became required, and the route vocabulary moved to
+# catalog/routes.yaml.
+version: 5
 
 # REMOVED FOR FAILING SPEC.md 3, with the reason, because the temptation to re-add each is
 # obvious: all were easy to detect and belong in some AI inventory. Their rows stay in the
@@ -45,7 +46,7 @@ version: 4
 # and tools/check_doc_numbers.py fails if a README names one of them.
 removed:
   - id: mcp-sdk
-    what_it_is: a library an agent is **built with**
+    what_it_is: a protocol SDK, a library an agent is **built with**. Not a framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one
   - id: litellm
     what_it_is: a gateway an agent **calls through**
   - id: docker
@@ -66,8 +67,10 @@ removed:
 #   gpt4all, msty, anythingllm, lm-studio-cli
 #             model runners and local chat, on the side of the line jan is on
 #   crewai, langgraph, langchain, autogen, openai-agents, semantic-kernel, eve
-#             libraries an agent is built with -- mcp-sdk's reason. eve is Vercel's (eve.dev),
-#             not from ai_tools, and has not been read off an install yet
+#             libraries an agent is built with, so never agents. Those that run the agent
+#             loop are FRAMEWORKS, listed apart under `frameworks:` at the foot of this file
+#             (SPEC.md 3.1). semantic-kernel and eve (Vercel's, eve.dev, not from ai_tools)
+#             have not been read off an install yet
 #   tabnine, supermaven, codeium, intellicode
 #             completion engines; they suggest and the user accepts
 #   aws-toolkit, mintlify, sourcery, phind, genieai
@@ -1840,3 +1843,25 @@ agents:
     # The NSIS setup's key, per machine under HKLM (DisplayName "pinvou3", publisher
     # "pinvou"), installing to C:\Program Files\pinvou3. 124-windows-pinvou-agent.
     uninstall_keys: [pinvou3]
+# FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md 3.1).
+# A framework on a machine says an agent may be built or run there, never that one is;
+# bin/classify reports them under their own heading and never among the agents, and the
+# headline count never includes one. The test for this list: the library runs the loop in
+# which a model chooses a tool and the library executes it. A model client (openai), a
+# protocol SDK (mcp, in `removed:` above), a gateway (litellm) and a vector store are not
+# frameworks. The proof rules are an agent's: every value is read off a real install in a
+# CI scenario, and a framework carries no `classification`, which is the agents' vocabulary.
+#
+# IDENTIFIERS ARE THE TOP-LEVEL PACKAGES ONLY, the one whose presence means the loop is
+# available. `langchain-core` and `@langchain/core` are deliberately not values: they arrive
+# as dependencies of software that is not an agent, and the fixtures hold them unmatched.
+frameworks:
+  # `uv tool install crewai` is the install CrewAI documents, so it lands in a uv tool
+  # directory and the `pypi` route reads the name back. Read off 72-linux-python-agents in CI
+  # run 47276694330 on 2026-12-04, Ubuntu 24.04 x86_64 and aarch64, as a path ending
+  # /uv/tools/crewai/; that run printed no version. Linux is the only platform a CI install
+  # has produced it on, so the only one listed.
+  - id: crewai
+    name: CrewAI
+    platforms: [linux]
+    pypi: [crewai]
