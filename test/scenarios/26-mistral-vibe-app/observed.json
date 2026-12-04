@@ -5,41 +5,41 @@
       "agent": "mistral-vibe",
       "route": "bundle_ids",
       "value": "ai.mistral.lechat.desktop",
-      "agent_version": "1.7.0",
+      "agent_version": "1.8.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "mistral-vibe",
       "route": "bundle_ids",
       "value": "ai.mistral.lechat.desktop",
-      "agent_version": "1.7.0",
+      "agent_version": "1.8.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "mistral-vibe",
       "route": "homebrew",
       "value": "mistral-vibe-app",
-      "agent_version": "1.7.0",
+      "agent_version": "1.8.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47397157209"
     },
     {
       "agent": "mistral-vibe",
       "route": "homebrew",
       "value": "mistral-vibe-app",
-      "agent_version": "1.7.0",
+      "agent_version": "1.8.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47397157209"
     }
   ]
 }
