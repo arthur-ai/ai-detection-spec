@@ -52,8 +52,8 @@ as_root_within() {
 # quiet_unless_stopped <command...>: no output, unless a time limit stopped the command
 # (timeout's 124, or 137 after -k): a missing package name is a quiet failure, a hang is not.
 quiet_unless_stopped() {
-  local out rc
-  out=$("$@" 2>&1); rc=$?
+  local out rc=0
+  out=$("$@" 2>&1) || rc=$?
   case "$rc" in
     124|137) echo "WARN: stopped at its time limit (exit $rc): $*" >&2
              printf '%s\n' "$out" | sed 's/^/      /' >&2 ;;
@@ -172,8 +172,10 @@ as_user_ls() { sudo_maybe ls -1 "$@" 2>&1; }
 # agent rather than the setup aborting and naming nothing.
 try() {
   local label="$1"; shift
-  local out rc
-  out="$("$@" 2>&1)"; rc=$?
+  local out rc=0
+  # `|| rc=$?`, not `; rc=$?`: under the caller's set -e a failing assignment exits before
+  # the next statement, so a bare `try` (79's, every bare need_curl's) died without its output.
+  out="$("$@" 2>&1)" || rc=$?
   if [ "$rc" != 0 ]; then
     echo "WARN: $label failed (exit $rc). Its output follows, because a warning with no"
     echo "      reason is indistinguishable from one nobody can act on:"
