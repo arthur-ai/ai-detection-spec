@@ -102,6 +102,21 @@ else
   echo "guest-linux.sh: one way to become the scenario user"
 fi
 
+# EVERY apt-get AND dpkg AS ROOT HAS A TIME LIMIT, through as_root_within, whose comment in
+# test/lib/guest-linux.sh lists the hangs that set the rule. Unbounded, one hangs silently
+# until the job's timeout cancels it. One line at a time, so a command split over a
+# continuation line escapes this: a reviewer catches that.
+_unbounded=$(grep -nE '(sudo_maybe|sudo)( +-[A-Za-z]+| +[A-Za-z_]+=[^ ]+| +env)* +(apt-get|apt|dpkg) ' \
+               "$HERE"/scenarios/*/setup.sh "$HERE/lib/guest-linux.sh" \
+             | grep -vE '^[^:]+:[0-9]+:\s*#' || true)
+if [ -n "$_unbounded" ]; then
+  echo "FAIL: apt-get or dpkg runs as root with no time limit. Use as_root_within:"
+  printf '%s\n' "$_unbounded" | sed "s|^$HERE/|      test/|"
+  fail=1
+else
+  echo "scenarios: every apt-get and dpkg as root has a time limit"
+fi
+
 # ONE retry, IN TWO FILES. lib/guest.sh is the only library run.sh copies into a macOS
 # guest, so the helper cannot be shared by sourcing, and two copies that drift is the shape
 # of the su bug above. Held byte-identical instead, from `retry() {` to its closing brace.

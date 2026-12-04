@@ -23,6 +23,6 @@ echo "--- installed:"; dpkg -l nano cron 2>/dev/null | tail -2
 # REMOVE, NOT PURGE. --purge would delete the record and the scenario would pass for the
 # wrong reason.
 try "apt-get remove (NOT purge) of nano and cron" \
-  sudo_maybe apt-get -qq remove -y nano cron \
+  as_root_within 600 apt-get -qq remove -y nano cron \
   || echo "WARN: the removal this scenario tests did not happen"
 echo "--- after remove (expect rc, not ii):"; dpkg -l nano cron 2>/dev/null | tail -2
