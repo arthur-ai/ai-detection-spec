@@ -219,8 +219,8 @@ for q in QUERIES:
     # like a route that could never match. Tracked separately, the exception is derived.
     # AN `extension` QUERY HAS A BUCKET OF ITS OWN. dist/discovery-mcp.sql reaches a
     # scenario only through `bin/discover --extension`, so only a scenario declaring
-    # `osquery_extension` may pin its kinds, and it must. No route declares `mcp`, so it
-    # does not feed PRODUCERS either.
+    # `osquery_extension` may pin its kinds, and it must. The routes that read its `mcp` rows
+    # (SPEC.md 6.4.10) count it as their producer below, as a deep route counts containers.sql.
     if fm.get("cost") == "extension":
         for plat in GROUPS.get(fm["platform"], [fm["platform"]]):
             EMITTED_EXT.setdefault(plat, set()).update(kinds)
@@ -240,7 +240,8 @@ for r, k in sorted(ROUTE_KIND.items()):
     for plat in ROUTE_PLAT[r]:
         if plat not in EMITTED:            # no queries for that platform at all yet
             continue
-        if k not in EMITTED[plat] | EMITTED_DEEP.get(plat, set()) | EMITTED_SCHED.get(plat, set()):
+        if k not in (EMITTED[plat] | EMITTED_DEEP.get(plat, set()) | EMITTED_SCHED.get(plat, set())
+                     | EMITTED_EXT.get(plat, set())):
             print(f"FAIL: route {r!r} needs kind {k!r} on {plat}, and no {plat} query "
                   f"emits it -- the route could never match")
             bad_registry = True

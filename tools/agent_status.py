@@ -138,6 +138,10 @@ def replay(paths, catalog):
                         for repo in classify_mod.image_repos(ident):
                             if repo in listed:
                                 credit(src, repo)
+                    elif mode == "pypi-normalised":
+                        for value in listed:
+                            if classify_mod.pypi_name(ident) == classify_mod.pypi_name(value):
+                                credit(src, value)
                     elif mode == "prefix":
                         for value in listed:
                             if str(ident).startswith(value):
@@ -154,6 +158,16 @@ def replay(paths, catalog):
                             pat = classify_mod.home_pattern(value, mode)
                             if pat.match(ident) or pat.match(loc):
                                 credit(src, value, exact_value=False)
+
+                # A SERVER ROW PROVES ONLY A VALUE ITS OWN ROUTE OWNS: an endpoint host,
+                # which the scenario had answer as an MCP server before configuring it. A
+                # package a configuration names is what the scenario typed, so it credits
+                # nothing, and npx or uvx fetching that package is what proves it.
+                for route, value in (classify_mod.server_values(ev, REGISTRY)
+                                     if kind == classify_mod.SERVER_KIND else ()):
+                    if route not in REGISTRY.values_from and value in [
+                            str(v) for v in agent.get(route, [])]:
+                        credit(route, value)
 
                 # A pipx/uv tool directory names its PACKAGE, which is why classify
                 # checks the package routes for it and not the path globs. Every name
@@ -184,13 +198,16 @@ def _successors():
 
 
 def entries(doc):
-    """The agents and the frameworks, in that order, of a catalog or of collect()'s data.
+    """The agents, the frameworks and the servers, in that order, of a catalog or of
+    collect()'s data.
 
-    ONE LIST FOR EVERY RULE ABOUT IDENTIFIERS. A framework (SPEC.md 3.1) is proved, counted,
-    gated and recorded exactly as an agent is; only the report keeps the two apart. Every
-    loop over identifiers reads this, so a rule added for one holds for the other.
+    ONE LIST FOR EVERY RULE ABOUT IDENTIFIERS. A framework (SPEC.md 3.1) and a server (3.2)
+    are proved, counted, gated and recorded exactly as an agent is; only the report keeps
+    them apart. Every loop over identifiers reads this, so a rule added for one holds for
+    the others.
     """
-    return list(doc["agents"]) + list(doc.get("frameworks") or [])
+    return (list(doc["agents"]) + list(doc.get("frameworks") or [])
+            + list(doc.get("servers") or []))
 
 
 def _obs_sort(rec):
@@ -580,8 +597,10 @@ def collect():
     superseded_of = {a["id"]: {(str(s["route"]), str(s["value"]))
                                for s in a.get("superseded", [])}
                      for a in entries(catalog)}
-    frameworks = []
-    agent_ids = {a["id"] for a in catalog["agents"]}
+    frameworks, servers = [], []
+    class_of = {**{a["id"]: "agent" for a in catalog["agents"]},
+                **{f["id"]: "framework" for f in catalog.get("frameworks") or []},
+                **{s["id"]: "server" for s in catalog.get("servers") or []}}
     for agent in entries(catalog):
         aid = agent["id"]
         idents = []
@@ -649,13 +668,13 @@ def collect():
                      "asserted_by_ci": sorted(s for s in asserted_by[aid]
                                               if platform_of.get(s) == p)}
                     for p in sorted(agent.get("platforms", [])) if p not in proven_here]
-        # APART, as the report and the matcher keep them (SPEC.md 3.1). A framework carries
-        # no classification; every consumer of identifiers reads entries(), so it is still
-        # counted, gated and recorded.
-        is_framework = aid not in agent_ids
-        (frameworks if is_framework else agents).append({
+        # APART, as the report and the matcher keep them (SPEC.md 3.1, 3.2). Only an agent
+        # carries a classification; every consumer of identifiers reads entries(), so each
+        # is still counted, gated and recorded.
+        cls = class_of[aid]
+        {"agent": agents, "framework": frameworks, "server": servers}[cls].append({
             "id": aid, "name": agent["name"],
-            **({} if is_framework else {"classification": agent["classification"]}),
+            **({"classification": agent["classification"]} if cls == "agent" else {}),
             "platforms": sorted(agent.get("platforms", [])),
             "scenarios": sorted(scenarios.get(aid, ())),
             "identifiers": idents,
@@ -691,7 +710,8 @@ def collect():
             "removed": catalog.get("removed", []),
             "classifications": [c["name"] for c in catalog["classifications"]],
             "definitions": {c["name"]: c["definition"] for c in catalog["classifications"]},
-            "agents": agents, "frameworks": frameworks, "limits": limits}
+            "agents": agents, "frameworks": frameworks, "servers": servers,
+            "limits": limits}
 
 
 STATE_LABEL = {
@@ -785,7 +805,8 @@ def markdown(data):  # noqa: C901
     """
     agents = data["agents"]
     frameworks = data.get("frameworks") or []
-    # The counts are over both lists: an identifier is proved the same way whichever list
+    servers = data.get("servers") or []
+    # The counts are over every list: an identifier is proved the same way whichever list
     # holds it (SPEC.md 4.5). The sections below keep the two apart.
     n_ident = sum(len(a["identifiers"]) for a in entries(data))
     n_scen = sum(1 for a in agents if a["scenarios"])
@@ -807,6 +828,8 @@ def markdown(data):  # noqa: C901
         f"![agents](https://img.shields.io/badge/agents-{len(agents)}-1D4E89)",
         *([f"![frameworks](https://img.shields.io/badge/frameworks-{len(frameworks)}-1D4E89)"]
           if frameworks else []),
+        *([f"![MCP servers](https://img.shields.io/badge/MCP_servers-{len(servers)}-1D4E89)"]
+          if servers else []),
         f"![identifiers](https://img.shields.io/badge/identifiers-{n_ident}-1D4E89)",
         f"![covered](https://img.shields.io/badge/covered_by_a_CI_test-"
         f"{badge_for(data)[0]}%2F{badge_for(data)[1]}-{badge_for(data)[2]})",
@@ -930,6 +953,17 @@ def markdown(data):  # noqa: C901
                 "the same way an agent's is.", "",
                 "| name | platforms | identifiers | scenarios |", "|---|---|---|---|"]
         for a in sorted(frameworks, key=lambda x: x["id"]):
+            out.append(table_row(a))
+        out.append("")
+    # A THIRD, for the same reason (SPEC.md 3.2).
+    if servers:
+        out += [f"# MCP servers ({len(servers)})", "",
+                "Model Context Protocol servers an agent can reach, listed apart from the "
+                "agents ([SPEC.md §3.2](../SPEC.md#32-servers)). A finding says the server is "
+                "configured, running or fetched on a machine, and which; it never says an agent "
+                "is there. Each identifier is proved the same way an agent's is.", "",
+                "| name | platforms | identifiers | scenarios |", "|---|---|---|---|"]
+        for a in sorted(servers, key=lambda x: x["id"]):
             out.append(table_row(a))
         out.append("")
 
@@ -1306,6 +1340,7 @@ def main():
 
     agents = data["agents"]
     frameworks = data.get("frameworks") or []
+    servers = data.get("servers") or []
     n_ident = sum(len(a["identifiers"]) for a in entries(data))
     n_scen = sum(1 for a in agents if a["scenarios"])
     by_class = collections.defaultdict(list)
@@ -1330,8 +1365,14 @@ def main():
               f"\n{'=' * 62}\n")
         for a in sorted(frameworks, key=lambda x: x["id"]):
             entry_lines(a)
+    if servers:
+        print(f"\n{'=' * 62}\nMCP SERVERS -- what an agent can reach; none is an agent"
+              f"\n{'=' * 62}\n")
+        for a in sorted(servers, key=lambda x: x["id"]):
+            entry_lines(a)
 
-    print(f"\n{len(agents)} agents, {len(frameworks)} frameworks, {n_ident} identifiers.")
+    print(f"\n{len(agents)} agents, {len(frameworks)} frameworks, {len(servers)} servers, "
+          f"{n_ident} identifiers.")
     print("  every one backed by a real install, or validate_catalog would have failed")
     n = lambda s: sum(1 for a in entries(data) for i in a["identifiers"] if i["state"] == s)
     # The same numbers as every badge and the page, from badge_for.

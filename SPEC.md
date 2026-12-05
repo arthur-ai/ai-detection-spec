@@ -1,6 +1,6 @@
 # ai-detection-spec
 
-Version 0.4.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
+Version 0.5.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
 Apache License 2.0.
 
 ai-detection-spec is an open specification for telling whether an AI agent is installed or
@@ -47,6 +47,7 @@ interpreted as described in RFC 2119 and RFC 8174 when, and only when, they appe
 |---|---|
 | agent | software that acts on a user's behalf (§3) |
 | framework | a library an agent is built with, listed apart from agents (§3.1) |
+| server | a Model Context Protocol server an agent can reach, listed apart from agents (§3.2) |
 | catalog | a document listing agents and how to recognise them (§4) |
 | route | one way an agent's identity reaches a binding, such as a package name in npm's global packages |
 | identifier | a value on a route, such as `@anthropic-ai/claude-code` on an `npm` route |
@@ -74,8 +75,9 @@ These classes fail the test:
 
 A server that an agent calls for its tools, such as a Model Context Protocol server, fails
 the test as well: it is what an agent can reach, not something that acts. A binding MAY report
-the servers a client is configured to use, as server rows (§5.3). A matcher reports them apart
-from the agents and MUST NOT count one as an agent found.
+the servers a client is configured to use, as server rows (§5.3), and a catalog MAY list
+known servers (§3.2). A matcher reports both apart from the agents and MUST NOT count a
+server as an agent found.
 
 A catalog declares its own classification vocabulary, with a definition for each term (§4.2).
 This version does not fix that vocabulary.
@@ -92,6 +94,19 @@ finding says that an agent MAY be built or run on the machine, never that one is
 MUST report frameworks apart from agents (§6.6) and MUST NOT count them among the agents
 found.
 
+### 3.2 Servers
+
+A server is a Model Context Protocol server: software that offers an agent tools to call. A
+catalog MAY list servers, under `servers` (§4.6) and never under `agents` or `frameworks`. A
+server finding says that the server is configured, running or present on the machine, and
+which (§6.6). A matcher MUST report servers apart from agents and frameworks and MUST NOT
+count them among the agents found.
+
+A server's package is an identifier only when running the package runs the server. A package
+that serves the protocol as one of its commands, such as a command-line tool with an `mcp`
+subcommand, MUST NOT be listed by its package: its presence says the tool is installed, not
+that the server is.
+
 ## 4. Catalog
 
 A catalog is a JSON document that validates against `schema/catalog.schema.json`. A consumer
@@ -101,13 +116,14 @@ MUST reject a catalog that does not.
 
 | member | |
 |---|---|
-| `format` | REQUIRED. `ai-detection-spec/<major>.<minor>`; this version is `ai-detection-spec/0.4` |
+| `format` | REQUIRED. `ai-detection-spec/<major>.<minor>`; this version is `ai-detection-spec/0.5` |
 | `platforms` | REQUIRED. The platform names a route may use: `darwin`, `linux`, `windows` |
 | `platform_groups` | REQUIRED. Names for sets of platforms, usable wherever a route names a platform. `posix`, for example, is `darwin` and `linux` |
 | `classifications` | REQUIRED. §4.2 |
 | `routes` | REQUIRED. §4.3 |
 | `agents` | REQUIRED. §4.4 |
 | `frameworks` | OPTIONAL. §4.5 |
+| `servers` | OPTIONAL. §4.6 |
 | `removed` | OPTIONAL. Software the catalog once listed and removed for failing §3, as `{id, what_it_is}`, so that the reason survives the entry |
 | `source` | OPTIONAL. Where the document was produced from, for a reader who needs to trace it |
 
@@ -122,7 +138,7 @@ of the names.
 
 | member | |
 |---|---|
-| `kind` | REQUIRED. The evidence row kind that carries the route (§5.1). Not `scan` or `mcp`, which are reserved for scan markers (§5.2) and server rows (§5.3) |
+| `kind` | REQUIRED. The evidence row kind that carries the route (§5.1). Not `scan`, which is reserved for scan markers (§5.2). A route of kind `mcp` reads server rows (§5.3) and declares `reads` |
 | `match` | REQUIRED. How an identifier is compared with a row (§6.4) |
 | `platform` | REQUIRED. A platform or platform group. Where the route's evidence is collected; it does not filter matching (§6.2) |
 | `bindings` | REQUIRED. At least one binding's fields for this route (§8). A route no binding feeds can match nothing |
@@ -131,6 +147,8 @@ of the names.
 | `retired` | OPTIONAL. `true` when the route identifies nothing. Its kind stays registered, because evidence of that kind is still collected (§6.1) |
 | `value_pattern` | OPTIONAL. A regular expression every identifier on the route MUST match in full |
 | `purl` | OPTIONAL. The [package-url](https://github.com/package-url/purl-spec) type of the route's identifiers, present only when an identifier alone determines a package URL. A route whose coordinate needs more than the identifier, such as a distribution namespace, does not declare one |
+| `reads` | REQUIRED on a route of kind `mcp`, and not allowed on any other. What of a server row the route compares: `package` or `endpoint-host` (§6.4.10) |
+| `managers` | REQUIRED with `reads: package`, and not allowed otherwise. The non-empty list of `manager` values whose `package` the route compares (§6.4.10) |
 
 ### 4.4 Agents and identifiers
 
@@ -148,7 +166,8 @@ A conforming catalog MUST meet all of these:
    platforms has at least one of its routes.
 4. A value on a `home-dir` or `home-prefix` route starts with `~/` and contains no `\`. `/`
    separates its components on every platform (§6.4.7).
-5. A value on an `exact-normalised` route is already in normalised form (§6.4.3).
+5. A value on an `exact-normalised` or `pypi-normalised` route is already in normalised form
+   (§6.4.3, §6.4.9).
 6. **No two agents claim the same row.** No value of one agent may match a row that a value of
    another agent matches on a route of the same kind. This covers equal values, and also
    containment: a `prefix` value that another agent's value starts with, or a `home-prefix`
@@ -166,6 +185,17 @@ they apply to an agent, and across the two lists together: an `id` is unique amo
 frameworks alike, and rule 6 holds between an agent and a framework as it holds between two
 agents.
 
+### 4.6 Servers
+
+A server (§3.2) is `{id, name, platforms, identifiers}`, as a framework is (§4.5). The rules of
+§4.4 apply across all three lists: an `id` is unique among agents, frameworks and servers, and
+rule 6 holds between any two entries of any list.
+
+Only a server's identifiers are compared with a server row (§6.1), so a route of kind `mcp`, or
+one whose values it reads, carries a meaning for servers only. A value of an agent or framework
+on a route that a route of kind `mcp` reads through `values_from` is still compared with the
+rows of that route's own kind.
+
 ## 5. Evidence
 
 ### 5.1 Evidence rows
@@ -175,7 +205,7 @@ A binding reports a JSON array of objects that validates against
 
 | member | |
 |---|---|
-| `kind` | REQUIRED. What sort of thing was observed, matching some route's `kind`, or one of the reserved kinds `scan` (§5.2) and `mcp` (§5.3) |
+| `kind` | REQUIRED. What sort of thing was observed, matching some route's `kind`, or one of `scan` (§5.2) and `mcp` (§5.3), which keep their meaning whether or not a route declares them |
 | `id` | REQUIRED. The identifier, in the form that route compares |
 | `loc` | Where it lives, usually a path |
 | `ver` | Its version, where the source records one, and empty otherwise. A scan marker's is a time (§5.2) |
@@ -255,23 +285,26 @@ A reader MUST ignore a member of `extra` it does not know.
 ## 6. Matching
 
 A matcher takes a catalog and a list of evidence rows. It reports findings, framework findings
-(§6.6), unmatched rows, dropped rows, server rows, and the scan markers sorted into three
-groups (§6.7).
+and server findings (§6.6), unmatched rows, dropped rows, server rows, and the scan markers
+sorted into three groups (§6.7).
 
 A matcher MUST reject a catalog with an identifier on a route it cannot index: one the
 catalog does not declare, one with `values_from`, or a retired one (§4.4, rules 1 and 2).
 Such an identifier would match nothing, and say nothing. A matcher MUST also reject a catalog
-that declares a route of a reserved kind (§4.3): rows of that kind are never compared with a
-route, so the route could match nothing either.
+that declares a route of kind `scan` (§4.3): a scan marker is never compared with a route, so
+the route could match nothing either. It MUST reject a route of kind `mcp` without `reads`,
+and a route of another kind with one (§4.3), for the same reason.
 
 ### 6.1 Rows and kinds
 
 A row is compared only with routes of its own kind.
 
 - A row of kind `scan` is a scan marker (§5.2). It is never evidence for an agent.
-- A row of kind `mcp` is a server row (§5.3). It is never evidence for an agent, whatever its
-  `id` equals, and it is neither unmatched nor dropped. A matcher MUST report server rows apart
-  from the findings, unchanged and in input order.
+- A row of kind `mcp` is a server row (§5.3). It is compared with routes of kind `mcp` through
+  what each `reads` (§6.4.10), never through its `id`, and only with servers' identifiers. It
+  is never evidence for an agent or a framework, whatever it holds, and it is neither unmatched
+  nor dropped. A matcher MUST report every server row apart from the findings, unchanged and in
+  input order, whether or not a server finding also carries it.
 - A row whose kind no route in the catalog declares is **dropped**. A matcher MUST count dropped
   rows and SHOULD report the count. A kind missing from a catalog otherwise makes evidence
   vanish without a trace.
@@ -367,20 +400,48 @@ A matcher MUST try every home root for every row, whatever platform the row came
 A matcher MUST stop with an error when a catalog declares a match mode it does not implement.
 Skipping the route would match nothing, silently.
 
+#### 6.4.9 `pypi-normalised`
+
+For Python distribution names, which several spellings name: a wheel's `dist-info` directory
+escapes `-` and `.` as `_`, and a person types any of the three. The row's value is normalised
+as Python's package index compares names (PEP 503): lowercase ASCII letters, and each run of
+one or more `-`, `_` and `.` becomes a single `-`. The identifier matches if it equals the
+result. A catalog writes these identifiers already normalised (§4.4).
+
+#### 6.4.10 What a server row compares
+
+A route of kind `mcp` compares one value of a server row (§5.3), taken from its `extra`, which
+the route's `reads` names. When `extra` is not a JSON object, or the member a route reads is
+missing, empty or not a string, the row yields no value for that route.
+
+- `package`: the row's `package`, when its `manager` equals one of the route's `managers`.
+- `endpoint-host`: the host of the row's `endpoint`. It is what follows the first `://` after a
+  scheme of an ASCII letter and then ASCII letters, digits, `+`, `-` and `.`, with any userinfo
+  up to an `@` removed, up to the first `/`, `?`, `#` or `:`. A host that starts with `[` is an
+  IPv6 literal and runs to the next `]`, inclusive. ASCII letters are lowercased. An `endpoint`
+  that does not start with a scheme yields no value.
+
+The value is compared by the route's `match` mode as a row's `id` would be. A row's `id` is
+never compared: it is a name the user chose, and a server named for an agent is not that agent.
+
 ### 6.5 Evaluation order
 
-For each row that is not a scan marker:
+For each row that is not a scan marker or a server row:
 
 1. If the row's kind is the kind of a `tool-dir` route, the names its `id` and `loc` yield
    (§6.4.6) are looked up on the `tool-dir` routes, `id`'s first. A match ends the search.
-2. Otherwise, the row is tried on each `exact-normalised` route of its kind.
+2. Otherwise, the row is tried on each `exact-normalised` and `pypi-normalised` route of its
+   kind, in the catalog's route order.
 3. Otherwise, it is tried on each remaining route of its kind, in the catalog's route order. For
    each route, the `exact` identifiers are tried first, then `prefix`, then `home-dir` and
    `home-prefix`, each in the order the agents appear.
 
-The first identifier that matches assigns the row to that identifier's agent or framework. A
-row belongs to at most one of them. In a conforming catalog, the order decides only which
-identifier is credited, never which agent or framework (§4.4, rule 6; §4.5).
+A server row is tried on each route of kind `mcp`, in the catalog's route order, with the value
+§6.4.10 takes from it for that route, against servers' identifiers only.
+
+The first identifier that matches assigns the row to that identifier's agent, framework or
+server. A row belongs to at most one of them. In a conforming catalog, the order decides only
+which identifier is credited, never which entry (§4.4, rule 6; §4.5; §4.6).
 
 ### 6.6 Findings
 
@@ -400,6 +461,13 @@ For each framework (§3.1) with at least one matched row, a matcher reports a fr
 with the same members except `classification`, in order of framework `id`, apart from the
 agents' findings. A framework finding MUST NOT be reported among the agents' findings or
 counted with them.
+
+For each server (§3.2) with at least one matched row, a matcher reports a server finding with
+the members of a framework finding, plus `configured: true` when any evidence row is a server
+row, in order of server `id`, apart from the agents' and the frameworks' findings. A server
+finding MUST NOT be reported among either or counted with them. `configured` says a client's
+configuration names the server; `running` that it runs; a finding with neither says only that
+its package or image is on the machine, which can outlive the configuration that put it there.
 
 ### 6.7 Scans, absences and gaps
 
@@ -495,23 +563,24 @@ The binding named `osquery` declares two fields on each route:
 - **A binding conforms** when its output validates against `schema/evidence.schema.json` and it
   meets §8.
 
-Conformance is claimed per role and per version: *an ai-detection-spec 0.4 matcher*. A catalog
+Conformance is claimed per role and per version: *an ai-detection-spec 0.5 matcher*. A catalog
 states its version in `format`.
 
 Each vector names the section it tests. It carries a catalog, a list of rows and the expected
 result:
 
-- which agent or framework each row belongs to, if any;
+- which agent, framework or server each row belongs to, if any;
 - which rows are unmatched or dropped, and which are server rows;
 - how the scan markers are grouped;
-- the `running` and `superseded` members of the findings, and which findings are frameworks';
+- the `running`, `configured` and `superseded` members of the findings, and which findings
+  are frameworks' or servers';
 - or, for a catalog a matcher must refuse (§6.4.8, §10), `error`: what the refusal names.
 
 Every match mode has at least one row that must match and one that must not.
 
 ## 10. Versioning
 
-The `format` member carries the major and minor version. This document is version 0.4.0.
+The `format` member carries the major and minor version. This document is version 0.5.0.
 
 - A change that alters what a conforming matcher reports for an existing catalog and rows, or
   that removes or renames a member, increases the major version.

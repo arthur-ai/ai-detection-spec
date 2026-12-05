@@ -63,7 +63,10 @@ UNION ALL
 SELECT DISTINCT 'file', t, '', t, '', '' FROM (
   SELECT regex_match(path, '^(.*/installs/[^/]+/)[^/]+/$', 1) AS t FROM file
    WHERE path LIKE '/Users/%/.local/share/mise/installs/%/%/')
--- KNOWN GAP: a package run through `npx`/`bunx` and never installed. Its cache,
+-- KNOWN GAP: an AGENT run through `npx`/`bunx` and never installed. npx's cache,
 -- ~/.npm/_npx/<hash>/node_modules/<pkg>, cannot tell the invoked package from its
--- dependencies by path (1938 rows on a reference Mac). Such an agent may still be caught
--- by its state dotdir on first run, but that is unverified, so it stays a gap.
+-- dependencies by path (1938 rows on a reference Mac). queries/servers.sql reads the
+-- `.bin` links instead, which narrows it to packages that ship a command, dependencies
+-- among them, so no agent is catalogued there, and while one runs, the `proc` row it
+-- writes finds the agent on running_npm. Such an agent may still be caught by its state
+-- dotdir on first run, but that is unverified. bunx's cache is not read at all.

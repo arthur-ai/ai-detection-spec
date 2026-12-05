@@ -70,6 +70,7 @@ is omitted rather than sent as zero.
 | `rows_total` | rows in the payload |
 | `findings_agents` | distinct agents matched |
 | `findings_frameworks` | distinct frameworks matched: libraries an agent is built with, reported apart from the agents and never counted with them |
+| `findings_servers` | distinct MCP servers matched: what an agent can reach, reported apart from the agents and never counted with them |
 | `findings_rows` | evidence rows across those agents |
 | `unmatched_rows` | rows of a declared kind that no identifier matched |
 | `dropped_rows` | rows whose `kind` no route declares. **Non-zero means a route is missing** |

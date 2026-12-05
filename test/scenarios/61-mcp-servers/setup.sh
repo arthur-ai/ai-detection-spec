@@ -28,4 +28,35 @@ for n in 1111 2222 3333 4444 5555; do
     exit 1; }
 done
 
-install_macadmins_extension /usr/local/osquery-ext/macadmins_extension.ext || exit 1
+# KNOWN SERVERS (SPEC.md 3.2), as in 128-linux-mcp-servers, which says why each step is there.
+need_node || echo "WARN: no npm"
+need_brew
+brew install uv || echo "WARN: uv did not install"
+retry "npx @playwright/mcp" npx -y @playwright/mcp@0.0.86 --help >/dev/null || true
+retry "uvx mcp-server-fetch" uvx --python 3.12 mcp-server-fetch@2026.11.27 --help >/dev/null || true
+npx -y mcp-remote@0.17.4 --help >/dev/null 2>&1 || true
+# Running through the scan: zsh's `&!` disowns it, as 50-autonomous does OpenClaw.
+sh -c "sleep 1800 | npx -y --package=@upstash/context7-mcp@4.9.4 context7-mcp" \
+  </dev/null >/tmp/context7.log 2>&1 &!
+for _ in {1..60}; do
+  pgrep -f '/_npx/[0-9a-f]*/node_modules/.bin/context7-mcp' >/dev/null && break
+  sleep 2
+done
+echo "--- the running server's process, as osquery reads it:"
+osqueryi --json "SELECT pid, parent, substr(cmdline, 1, 120) AS cmd FROM processes WHERE cmdline LIKE '%/_npx/%'" \
+  | sed 's/^/      /'
+mcp_probe="$(cd "$(dirname "$0")/../../lib" && pwd)/mcp-initialize.sh"
+for pair in vanta=https://mcp.vanta.com/mcp linear=https://mcp.linear.app/mcp \
+            notion=https://mcp.notion.com/mcp sentry=https://mcp.sentry.dev/mcp \
+            context7=https://mcp.context7.com/mcp; do
+  retry "an MCP answer from ${pair#*=}" "$mcp_probe" "${pair#*=}" || {
+    echo "FAIL: ${pair#*=} did not answer as an MCP server; its value is not a fact"; exit 1; }
+  "$C" mcp add --scope user --transport http "${pair%%=*}" "${pair#*=}" </dev/null
+done
+"$C" mcp add --scope user playwright -- npx -y @playwright/mcp@0.0.86 </dev/null
+
+# The installer osquery/docs/mcp.md's quickstart runs, from this tree, so what CI installs is
+# what a reader installs. retry() for the download, as every other install here has.
+retry "the Mac Admins osquery extension" sudo -n \
+  "$(cd "$(dirname "$0")/../../.." && pwd)/osquery/bin/install-extension" \
+  /usr/local/osquery-ext/macadmins_extension.ext || exit 1

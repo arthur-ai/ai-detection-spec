@@ -25,7 +25,8 @@
 #     none; degraded 2026-10-05T13:20:11Z rows=612 ... containers=timeout:6
 #
 # A framework -- a library an agent is built with, never an agent (SPEC.md 3.1) -- follows
-# the agents in the names half with a `framework:` prefix: `Cursor 1.7.44, framework:CrewAI`.
+# the agents in the names half with a `framework:` prefix: `Cursor 1.7.44, framework:CrewAI`,
+# and an MCP server (SPEC.md 3.2) follows those with `server:`.
 #
 # TWO ARTIFACTS, TWO PROCESSES. dist/discovery-<platform>.sql composes every fast and slow
 # query and cannot block. dist/discovery-deep.sql can block forever, so bin/container-scan
@@ -229,13 +230,17 @@ status_sql() {
 # THE AGENTS COME FIRST, OR `none`, EVEN BESIDE A FRAMEWORK: a machine with LangChain in a
 # venv and no agent prints `none, framework:LangChain`, so a Smart Group reading "begins with
 # none" as "no agent" still does. One list of both read `framework:LangChain` there.
+# An MCP server (SPEC.md 3.2) follows the frameworks, prefixed `server:` for the same reasons.
 names_sql() {
   printf "(SELECT coalesce((SELECT group_concat(n, ', ') FROM (SELECT name"
   printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
   printf " WHERE class = 'agent' GROUP BY agent ORDER BY name)), 'none')"
   printf " || coalesce(', ' || (SELECT group_concat(n, ', ') FROM (SELECT 'framework:' || name"
   printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
-  printf " WHERE class = 'framework' GROUP BY agent ORDER BY name)), ''))"
+  printf " WHERE class = 'framework' GROUP BY agent ORDER BY name)), '')"
+  printf " || coalesce(', ' || (SELECT group_concat(n, ', ') FROM (SELECT 'server:' || name"
+  printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
+  printf " WHERE class = 'server' GROUP BY agent ORDER BY name)), ''))"
 }
 
 # One osqueryi call, both answers, into SUMMARY_STATUS and SUMMARY_NAMES -- bash 3.2 has no
@@ -325,16 +330,30 @@ mcp_scan() {
   err="$BOUNDED_ERR"
   guard="$(mktemp "${TMPDIR:-/tmp}/discover.mcp.XXXXXX")" || { mcp_marker error; return 1; }
   printf "SELECT count(*) AS n FROM osquery_registry WHERE registry='table' AND name='mcp_servers';\n" > "$guard"
+  # THE GUARD'S ANSWER IS ITS COUNT, NOT ITS EXIT. Measured on 5.24.0 on macOS, with
+  # --extension at a missing or non-executable file, osqueryi's watcher cannot launch it,
+  # and the statement still runs after the wait, prints 0 and exits 78; at a binary that
+  # runs and never registers, it prints 0 and exits 0. Gating on the exit dropped that 0,
+  # and a misinstalled extension read `error`, the table present, with no path. A count is a
+  # row the statement returned, not the stand-in `[\n\n]` a parse failure prints, so only
+  # the kill discards it.
   have=""
-  if run_bounded 30 "$guard" "$osqi" "${ext[@]}" --csv --header=false; then
-    have="$BOUNDED_OUT"
-  fi
+  run_bounded 30 "$guard" "$osqi" "${ext[@]}" --csv --header=false
+  [ -n "$BOUNDED_SIGNAL" ] || have="$BOUNDED_OUT"
   rm -f "$guard"
+  # With --extension, osqueryi's own lines say why the file did not load: missing, not
+  # executable, an unsafe owner. Without it they say only "no such table", so they are cut.
+  if [ "$have" = 0 ] && [ -n "$MCP_EXT" ]; then
+    echo "discover: the extension at $MCP_EXT did not load, so there is no mcp_servers" \
+         "table (osquery/docs/mcp.md)." >&2
+    [ -z "$err" ] || printf '%s\n' "$err" | sed 's/^/  osqueryi: /' >&2
+    mcp_marker requires:mcp_servers "$MCP_EXT"; return 3
+  fi
   if [ "$have" = 0 ]; then
     echo "discover: --mcp needs the mcp_servers table, which the Mac Admins osquery" \
          "extension provides and this osqueryi has not loaded (--extension PATH, or" \
          "osquery's extensions autoload; osquery/docs/mcp.md)." >&2
-    mcp_marker requires:mcp_servers "$MCP_EXT"; return 3
+    mcp_marker requires:mcp_servers; return 3
   fi
   echo "discover: the MCP branch did not complete" >&2
   [ -z "$err" ] || printf '%s\n' "$err" | sed 's/^/  osqueryi: /' >&2

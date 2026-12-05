@@ -104,6 +104,11 @@ retry "pull nousresearch/hermes-agent:latest" try "pull nousresearch/hermes-agen
 retry "pull ghcr.io/open-webui/open-webui:main-slim" \
   try "pull ghcr.io/open-webui/open-webui:main-slim" \
   docker pull ghcr.io/open-webui/open-webui:main-slim || true
+# GITHUB'S MCP SERVER (SPEC.md 3.2), not an agent: the image is the server, run with stdin
+# held open by a client's `docker run -i`. Its README leads with this image.
+retry "pull ghcr.io/github/github-mcp-server:latest" \
+  try "pull ghcr.io/github/github-mcp-server:latest" \
+  docker pull ghcr.io/github/github-mcp-server:latest || true
 # CODEWHALE'S TWO REPOSITORIES AND OCTOMIND'S, read by probe run 45468880057. Codewhale
 # publishes under codewhale-hq, and ghcr.io/hmbown/codewhale still serves 0.10.0; each
 # carries its own OCI `source` label. Octomind's image sets no label, so its tag is its
