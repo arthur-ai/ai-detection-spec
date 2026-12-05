@@ -18,11 +18,11 @@ case "$(pm)" in
   # FRESH LISTS FIRST: the package's dependencies come from the distribution, and a hosted
   # runner's lists can name a build the mirror has dropped. libegl-mesa0 answered 404 on
   # both Ubuntu runners in probe run 44703507946.
-  apt) retry "apt-get update" try "apt-get update" sudo_maybe apt-get -qq update || true
+  apt) retry "apt-get update" try "apt-get update" as_root_within 180 apt-get -qq update || true
        pkg=$(mktemp /tmp/warp.XXXXXX.deb)
        retry "the Warp .deb" curl --retry 3 -fsSLo "$pkg" "https://app.warp.dev/download?package=deb$sfx" \
          || { rm -f "$pkg"; echo "FAIL: the Warp .deb did not download"; exit 1; }
-       try "installing the Warp .deb" sudo_maybe apt-get -qq install -y "$pkg" \
+       try "installing the Warp .deb" as_root_within 600 apt-get -qq install -y "$pkg" \
          || echo "WARN: Warp did not install" ;;
   dnf) pkg=$(mktemp /tmp/warp.XXXXXX.rpm)
        retry "the Warp .rpm" curl --retry 3 -fsSLo "$pkg" "https://app.warp.dev/download?package=rpm$sfx" \

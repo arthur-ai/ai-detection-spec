@@ -7,7 +7,7 @@ catalog comes from installing the real software, and it runs on osquery today.**
 
 [![CI](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml)
 [![Scenarios](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml)
-[![Coverage](https://img.shields.io/badge/identifiers_covered_by_a_CI_test-246%2F259-A26A16)](docs/agents.md)
+[![Coverage](https://img.shields.io/badge/identifiers_covered_by_a_CI_test-247%2F259-A26A16)](docs/agents.md)
 [![osquery](https://img.shields.io/badge/osquery-5.23.1-1D4E89)](https://osquery.io)
 [![macOS](https://img.shields.io/badge/macOS-shipping-2E7D57)](osquery/README.md#requirements)
 [![Linux](https://img.shields.io/badge/Linux-shipping-2E7D57)](osquery/README.md#requirements)
@@ -57,6 +57,24 @@ Grok Build  [Coding agent]
 
 [The osquery README](osquery/README.md) has Linux and Windows, matching on the machine for a
 Jamf Extension Attribute or a Fleet policy, and running it across a fleet.
+
+### MCP servers (beta)
+
+`osquery/bin/discover` can also list the Model Context Protocol servers that Claude Code,
+Claude Desktop, Cursor, VS Code and other clients on the machine are configured to use, on
+macOS and Linux. The MCP branch needs the Mac Admins osquery extension, which the first line
+installs, checked against the version this repo pins
+([the MCP quickstart](osquery/docs/mcp.md#quickstart)):
+
+```console
+$ sudo osquery/bin/install-extension
+$ sudo osquery/bin/discover --extension /usr/local/osquery-ext/macadmins_extension.ext | bin/classify
+```
+
+`bin/classify` lists the servers after the agents, and never as agents. The scan never
+reports a server's environment variables, headers or arguments as written, where
+configurations keep their secrets
+([what leaves the machine](osquery/docs/mcp.md#what-leaves-the-machine)).
 
 ## Why this exists
 

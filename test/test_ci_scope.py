@@ -500,17 +500,23 @@ check("osquery/dist/discovery-windows.sql runs exactly the Windows scenarios",
       scenarios(["osquery/dist/discovery-windows.sql"]) == WINDOWS)
 DEEP = {n for n in _LISTED if _expected(n).get("deep")}
 SCHEDULED = {n for n in _LISTED if _expected(n).get("scheduled")}
-EXTENSION = {n for n in _LISTED if _expected(n).get("osquery_extension")}
+EXT = {n for n in _LISTED if _expected(n).get("osquery_extension")}
 check("the deep artifact runs the deep and scheduled scenarios, whose discover modes read it",
       bool(DEEP) and bool(SCHEDULED)
       and scenarios(["osquery/dist/discovery-deep.sql"]) == DEEP | SCHEDULED,
       str(sorted(DEEP | SCHEDULED)))
 check("so does the pack", scenarios(["osquery/dist/ai-detection-spec.conf"]) == DEEP | SCHEDULED)
-# An extension scenario runs osquery/bin/discover --extension, so an edit to the scanner runs
-# it too. It did not while this set was the deep scenarios alone.
-check("the scanner and what it calls run every scenario that runs osquery/bin/discover",
-      bool(EXTENSION) and scenarios(["osquery/bin/discover", "osquery/bin/container-scan"])
-      == DEEP | SCHEDULED | EXTENSION, str(sorted(EXTENSION)))
+# The extension scenarios run discover too, with --extension. The rule once named the deep
+# ones alone, and a change to discover's MCP branch ran neither MCP scenario.
+check("there is an extension scenario on macOS and on Linux",
+      {_expected(n)["platform"] for n in EXT} >= {"darwin", "linux"}, str(sorted(EXT)))
+check("discover and the scanner it sources run every scenario that runs discover",
+      scenarios(["osquery/bin/discover", "osquery/bin/container-scan"])
+      == DEEP | SCHEDULED | EXT,
+      str(sorted(scenarios(["osquery/bin/discover"]) ^ (DEEP | SCHEDULED | EXT))))
+check("the MCP artifact and the extension installer run the extension scenarios alone",
+      scenarios(["osquery/dist/discovery-mcp.sql"]) == EXT
+      and scenarios(["osquery/bin/install-extension"]) == EXT, str(sorted(EXT)))
 check("the projects composite runs the scheduled scenarios, the only ones that run --write",
       scenarios(["osquery/dist/projects.sql"]) == SCHEDULED, str(sorted(SCHEDULED)))
 check("so does a scheduled query", scenarios(["osquery/queries/projects.sql"]) == SCHEDULED)
