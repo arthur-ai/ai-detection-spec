@@ -1,0 +1,64 @@
+{
+  "description": "Agent frameworks in a project venv and a project node_modules, found by the projects walk and reported apart from the agents; a model client, a protocol SDK and the frameworks' own core libraries as negative controls.",
+  "platform": "linux",
+  "scheduled": true,
+  "counts": {
+    "container": ">=0",
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=0",
+    "ilabel": ">=0",
+    "image": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "nodeproj": ">=2",
+    "npm": ">=1",
+    "pip": ">=1",
+    "port": ">=0",
+    "proc": ">=0",
+    "pysite": ">=1",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "langchain",
+      "langgraph",
+      "crewai",
+      "autogen",
+      "pydantic-ai",
+      "smolagents",
+      "openai-agents",
+      "mastra",
+      "vercel-ai"
+    ],
+    "forbid": [
+      "aider",
+      "claude-code",
+      "codex-cli",
+      "cursor"
+    ],
+    "forbid_evidence_rows": [
+      {"kind": "pip", "id": "langchain-core"},
+      {"kind": "pip", "id": "openai"},
+      {"kind": "pip", "id": "mcp"},
+      {"kind": "pip", "id": "litellm"},
+      {"kind": "npm", "id": "@langchain/core"}
+    ]
+  },
+  "why": "Everything here is reached only by osquery/dist/projects.sql, which ships the package rows a signature matched and one row per environment: pysite >= 1 is the venv, nodeproj >= 2 the two projects, and pip and npm >= 1 say the walk parsed them. The walk is the darwin and the Linux walk alike, written once in osquery/queries/projects.sql; 25-python-agents and 20-cli-agents prove the darwin half with one framework each. must_find passes only when bin/classify reports each framework under `frameworks` (test/lib/assert.sh reads both lists), and test/test_matcher.py holds that none is among the agents. The negative controls are exact rows rather than substrings: `openai` is a prefix of `openai-agents`, and litellm is a `removed:` entry no finding can carry by name, so what is asserted is that no signature claims its row. Nothing pins a version: each is whatever the resolver gave the run, and the record carries it.",
+  "must_contain": [
+    "proj/agents/.venv",
+    "proj/web/node_modules",
+    "proj/web2",
+    "smolagents",
+    "@mastra/core"
+  ],
+  "known_gaps": [
+    "A hoisted dependency is indistinguishable by path from a direct one: @mastra/core depends on ai, which npm hoists by default, so Vercel AI SDK is found wherever Mastra is, and crewai brings litellm and openai. The row is real; what the project meant to use is not in the row."
+  ]
+}

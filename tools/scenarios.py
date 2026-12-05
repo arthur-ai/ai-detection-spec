@@ -135,6 +135,10 @@ def _top(columns):
         "counts": (True, _counts),
         "classified": (True, None),
         "deep": (False, _true),
+        # scheduled: the query step runs osquery/bin/discover --write, every branch with the
+        # projects walk included, which no composed artifact carries, and asserts on the
+        # cache it writes.
+        "scheduled": (False, _true),
         "control": (False, _true),
         "must_contain": (False, _probes),
         # must_not_contain: a string no row's JSON contains, such as a secret the setup
@@ -167,6 +171,11 @@ CLASSIFIED = {
     # A string that must appear in no finding's evidence: rows a stock machine carries,
     # like libxcursor1, that must not become evidence for Cursor.
     "forbid_evidence": (False, _texts),
+    # A row, by its fields EXACTLY, that no finding may carry. The substring form above
+    # cannot say `openai` without also saying `openai-agents`, and a scenario that installs
+    # both needs the first declined and the second found.
+    "forbid_evidence_rows": (False, lambda v: _rows(
+        v, _columns(), lambda x, _: _text(x) is None, "an exact non-empty string")),
     "every_extension": (False, _true),
 }
 # requires.json: a macOS floor, for a scenario whose software needs a newer guest than a
@@ -175,7 +184,7 @@ REQUIRES = {"min_macos": (True, lambda v: None if isinstance(v, int) and not isi
                           and v >= 11 else "a macOS major version, 11 or later"),
             "why": (True, _text)}
 # What a shell harness may ask for, and the answer when a scenario does not say.
-FIELDS = {"platform": None, "deep": False, "osquery_extension": "",
+FIELDS = {"platform": None, "deep": False, "scheduled": False, "osquery_extension": "",
           "requires.min_macos": 0, "requires.why": ""}
 
 
@@ -210,12 +219,14 @@ def shape_errors(name, exp, req=None, columns=None):
         if exp.get("platform") != "darwin":
             errors.append(f"{name}: requires.json carries a macOS floor on a "
                           f"{exp.get('platform')} scenario")
-    # ONE QUERY STEP. `deep` runs discover --deep and `osquery_extension` runs discover
-    # --extension, and the Linux jobs test `deep` first, so a scenario with both would lose
-    # the extension's rows and fail on their count, on a runner.
-    if exp.get("deep") and exp.get("osquery_extension"):
-        errors.append(f"{name}: declares both deep and osquery_extension; the query steps run "
-                      f"one or the other")
+    # ONE QUERY STEP. Each key picks one discover mode: `deep` --deep, `osquery_extension`
+    # --extension, `scheduled` --write. The query steps run the first they find, so a
+    # scenario with two loses the other's rows and checks, on a runner: a scheduled one
+    # would never run --write, and test/run.sh would read a status file nothing wrote.
+    modes = [k for k in ("deep", "osquery_extension", "scheduled") if exp.get(k)]
+    if len(modes) > 1:
+        errors.append(f"{name}: declares {' and '.join(modes)}; the query steps run one "
+                      f"discover mode")
     # A ROW KIND IS ONE THE SCENARIO COUNTS. A payload row of any other kind fails the run as
     # UNEXPECTED KIND, so a spec naming one can match nothing in a passing run: a misspelt
     # kind under forbid_rows passes whatever the payload holds.
@@ -569,6 +580,13 @@ def classified_verdict(result, exp, want, evidence=()):
                           if any(probe in str(v)
                                  for v in (e.values() if isinstance(e, dict) else [e]))})
         lines.append(f"  forbid_evidence {probe!r}: "
+                     + ("ok" if not claimed else "FAIL - claimed by " + ", ".join(claimed)))
+        ok_all &= not claimed
+    for probe in cls.get("forbid_evidence_rows", []):
+        claimed = sorted({f["id"] for f in findings for e in f.get("evidence", [])
+                          if isinstance(e, dict)
+                          and all(str(e.get(k, "")) == v for k, v in probe.items())})
+        lines.append(f"  forbid_evidence_rows {json.dumps(probe, sort_keys=True)}: "
                      + ("ok" if not claimed else "FAIL - claimed by " + ", ".join(claimed)))
         ok_all &= not claimed
     return lines, ok_all

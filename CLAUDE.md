@@ -82,7 +82,12 @@ limits. Jamf documents neither.
 
 The endpoint **enumerates**: the enumeration queries hold no catalog and do no filtering, so a
 new identifier re-matches evidence already collected. `osquery/tools/check_no_catalog.py` fails
-the build if an agent identifier leaks into them. Matching happens off the machine in
+the build if an agent identifier leaks into them. **One branch is the exception**, `projects`:
+its enumeration (`osquery/queries/projects.sql`) is still catalog-free, but the rows are every
+package in every venv and `node_modules` under a home, which cannot fit the payload, so
+`osquery/tools/render_match.py` composes it with the signature table into
+`osquery/dist/projects.sql` and only the matched rows ship. A new framework reaches it on
+redeploy, as `--names` already does. Matching happens off the machine in
 `bin/classify`, or **on the machine as a peer, not a fallback**: the binding renders the catalog
 into SQL, kept in step with `bin/classify` by the rules in `osquery/CLAUDE.md`.
 

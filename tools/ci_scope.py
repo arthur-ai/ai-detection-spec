@@ -55,19 +55,24 @@ selected by every rule that would have consulted them. The rules, and what each 
   catalog/agents.yaml    the scenarios that must find a changed agent or framework
                          (must_find, as tools/scenarios.py derives it), hold its lookalikes
                          (forbid), or observed it (observed.json); those carrying
-                         forbid_evidence, which names no entry; and the `control` of each
-                         platform a changed entry claims. Two entries whose order flipped
-                         are both changed: bin/classify gives a row both match to the
-                         first. A change outside `agents:` and `frameworks:` runs every
-                         scenario.
+                         forbid_evidence, or forbid_evidence_rows off macOS, which name
+                         no entry, so any changed entry may come to claim what they
+                         forbid; and the `control` of each platform a changed entry claims. Two entries
+                         whose order flipped are both changed: bin/classify gives a row
+                         both match to the first. A change outside `agents:` and
+                         `frameworks:` runs every scenario.
   rendered match SQL     nothing more when the catalog is in the same diff, since lint's
                          render_match.py --check holds them to it; otherwise the platform
                          that reads them.
   composed artifacts,    the platform that runs them. A query's platform is its own
   osquery/queries/*.sql  `-- platform:` line; `posix` and an unreadable one run both.
-  deep artifact, pack    the `deep: true` scenarios, the only ones that read them.
-  osquery/bin/discover,  every scenario that runs discover: the `deep: true` ones, and the
-  container-scan         ones naming an `osquery_extension`, which scan with --extension.
+  osquery/bin/discover,  the scenarios that run osquery/bin/discover: `deep: true`
+  container-scan         (--deep), `scheduled: true` (--write), and those naming an
+                         `osquery_extension` (--extension).
+  deep artifact, pack    the `deep: true` and `scheduled: true` scenarios, whose discover
+                         modes read them.
+  projects composite,    the `scheduled: true` scenarios, the only ones that run
+  scheduled queries      osquery/bin/discover --write.
   MCP artifact,          the scenarios naming an `osquery_extension`: only they run the MCP
   install-extension      branch, and they install the extension with that script.
   scenarios.yml          compared parsed, job by job: a scenario job that changed runs its
@@ -135,7 +140,7 @@ CATALOG = "catalog/agents.yaml"
 # runs every scenario, which costs minutes and nothing else.
 INERT = frozenset({
     "osquery/test/check_names_line.py", "osquery/test/docker_states.sh",
-    "osquery/test/test_mcp_sql.py",
+    "osquery/test/test_mcp_sql.py", "osquery/test/test_projects_sql.py",
     # The Windows writer and its test: ci.yml's Windows runtime job runs both, and the
     # Windows scenarios run osqueryi on the composed artifact, never the writer.
     "osquery/bin/discover.ps1", "osquery/test/discover_windows.ps1",
@@ -222,14 +227,17 @@ RENDERED = {"osquery/dist/signatures.sql": None,
 COMPOSED = {"osquery/dist/discovery-darwin.sql": "darwin", "osquery/dist/discovery-linux.sql": "linux",
             "osquery/dist/discovery-windows.sql": "windows"}
 # Run by every scenario that runs osquery/bin/discover, which sources container-scan on
-# every run. ci.yml runs discover on every push, which is that workflow's own business; in
-# scenarios.yml and test/run-linux.sh, two kinds of scenario do: a `deep: true` one, and one
-# naming an `osquery_extension`, which scans with --extension. This was the deep ones alone
-# until the MCP scenarios came, so a change to discover's MCP branch ran neither of them.
+# every run: `deep: true` (--deep), `scheduled: true` (--write) or one naming an
+# `osquery_extension` (--extension). ci.yml runs discover on every push, which is that
+# workflow's own business; in scenarios.yml and test/run-linux.sh only those three do. This
+# was the deep ones alone until the MCP scenarios came, so a change to discover's MCP branch
+# ran neither of them.
 DISCOVER = {"osquery/bin/discover", "osquery/bin/container-scan"}
-# Read only by a `deep: true` scenario. discover reads the pack only under --write today;
-# the deep scenarios are the bound, not that flag.
+# Read only by discover --deep (the deep artifact) and --write (the pack as well).
 DEEP_ONLY = {"osquery/dist/discovery-deep.sql", "osquery/dist/ai-detection-spec.conf"}
+# Rendered from the catalog like RENDERED, and read only by osquery/bin/discover --write,
+# which only a `scheduled: true` scenario runs.
+SCHEDULED_ONLY = {"osquery/dist/projects.sql"}
 # Run or read only by a scenario naming an `osquery_extension`: the MCP branch's query, which
 # only --extension runs, and the installer its setup.sh runs.
 EXTENSION_ONLY = {"osquery/dist/discovery-mcp.sql", "osquery/bin/install-extension"}
@@ -416,11 +424,18 @@ class Scope:
         cls = exp["classified"]
         seen = {r.get("agent") for r in obs.get("identifiers", []) + obs.get("archived", [])}
         return {"platform": exp["platform"], "deep": bool(exp.get("deep")),
+                "scheduled": bool(exp.get("scheduled")),
                 "extension": bool(exp.get("osquery_extension")),
                 "control": bool(exp.get("control")),
                 "agents": found | set(cls.get("forbid") or []) | seen,
                 "must_find": found,
-                "any_agent": bool(cls.get("forbid_evidence"))}
+                # OFF macOS ONLY, for the exact rows: macOS minutes are the scarce ones, and
+                # each row a darwin scenario forbids is forbidden by a Linux one as well,
+                # which test/test_ci_scope.py asserts, so the Linux one carries it on every
+                # edit and the darwin one runs when its own entries change.
+                "any_agent": bool(cls.get("forbid_evidence")
+                                  or (cls.get("forbid_evidence_rows")
+                                      and exp["platform"] != "darwin"))}
 
     def where(self, test):
         """The scenarios whose facts pass `test`, and every one whose facts are unknown:
@@ -510,15 +525,24 @@ class Scope:
         if path in COMPOSED:
             return self.on(COMPOSED[path]), f"run only by {COMPOSED[path]} scenarios"
         if path in DISCOVER:
-            return (self.where(lambda i: i["deep"] or i["extension"]),
-                    "run by every scenario that runs discover: `deep: true` or an osquery_extension")
+            return (self.where(lambda i: i["deep"] or i["scheduled"] or i["extension"]),
+                    "run only by the scenarios that run osquery/bin/discover")
         if path in DEEP_ONLY:
-            return self.where(lambda i: i["deep"]), "run or read only by a `deep: true` scenario"
+            return (self.where(lambda i: i["deep"] or i["scheduled"]),
+                    "read only by osquery/bin/discover --deep and --write")
+        if path in SCHEDULED_ONLY:
+            if CATALOG in self.paths:
+                return frozenset(), "rendered from the catalog, which is scoped on its own"
+            return (self.where(lambda i: i["scheduled"]),
+                    "the projects composite, read only by osquery/bin/discover --write")
         if path in EXTENSION_ONLY:
             return (self.where(lambda i: i["extension"]),
                     "run or read only by a scenario naming an osquery_extension")
         if re.fullmatch(r"osquery/queries/[^/]+\.sql", path):
             text = self.read("head", path) or self.read("base", path) or ""
+            # A scheduled query reaches a scenario only through the projects composite.
+            if re.search(r"^-- cost:\s*scheduled\b", text, re.M):
+                return self.where(lambda i: i["scheduled"]), "a scheduled query"
             plat = re.search(r"^-- platform:\s*(\w+)", text, re.M)
             plat = plat.group(1) if plat else None
             plats = self.platforms(plat) if plat else None

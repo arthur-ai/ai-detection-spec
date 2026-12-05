@@ -170,6 +170,7 @@ rc=\$?
 deep=\$(python3 tools/scenarios.py field $s deep) || {
   echo 'FAIL: tools/scenarios.py refused the scenario'; exit 1; }
 ext=\$(python3 tools/scenarios.py field $s osquery_extension) || exit 1
+sched=\$(python3 tools/scenarios.py field $s scheduled) || exit 1
 if [ \"\$deep\" = true ]; then
   osquery/bin/discover --deep > /tmp/out.json 2>/tmp/err.txt || {
     echo 'FAIL: the deep path did not run'; cat /tmp/err.txt; exit 1; }
@@ -177,6 +178,13 @@ elif [ -n \"\$ext\" ]; then
   # An extension's rows come only through discover --extension; scenarios.yml says why.
   osquery/bin/discover --extension \"\$ext\" > /tmp/out.json 2>/tmp/err.txt || {
     echo 'FAIL: discover --extension did not run'; cat /tmp/err.txt; exit 1; }
+elif [ \"\$sched\" = true ]; then
+  # A \`scheduled: true\` scenario asserts on what --write writes: every branch, the projects
+  # walk included, which no composed artifact carries. The status line is printed so a
+  # \`projects=timeout:60\` is read beside the assertion that follows it.
+  osquery/bin/discover --write /tmp/out.json --status /tmp/status.txt >/dev/null 2>/tmp/err.txt || {
+    echo 'FAIL: the write path did not run'; cat /tmp/err.txt; exit 1; }
+  cat /tmp/status.txt
 else
   osqueryi --json < osquery/dist/discovery-linux.sql > /tmp/out.json 2>/tmp/err.txt || {
     echo 'FAIL: the composed Linux artifact did not run'; cat /tmp/err.txt; exit 1; }

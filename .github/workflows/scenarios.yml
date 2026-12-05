@@ -367,8 +367,19 @@ jobs:
         if: steps.runnable.outputs.runnable == 'true'
         run: |
           ext=$(python3 tools/scenarios.py field "${{ matrix.scenario }}" osquery_extension)
+          sched=$(python3 tools/scenarios.py field "${{ matrix.scenario }}" scheduled)
           if [ -n "$ext" ]; then
             sudo -n osquery/bin/discover --extension "$ext" > /tmp/out.json
+          elif [ "$sched" = true ]; then
+            # A `scheduled: true` scenario asserts on what `--write` writes: every branch, the
+            # projects walk included, which no composed artifact carries. A projects branch
+            # that is not `ok` fails here, by name, as test/run.sh fails it: a walk that timed
+            # out or was refused would otherwise surface as an assertion about a missing row.
+            sudo -n env OSQI=/usr/local/bin/osqueryi osquery/bin/discover \
+              --write /tmp/out.json --status /tmp/status.txt > /dev/null
+            cat /tmp/status.txt
+            grep -q ' projects=ok' /tmp/status.txt \
+              || { echo "::error::the projects branch did not report ok: $(cat /tmp/status.txt)"; exit 1; }
           else
             sudo -n /usr/local/bin/osqueryi --json < osquery/dist/discovery-darwin.sql > /tmp/out.json
           fi
@@ -510,6 +521,7 @@ jobs:
           - 125-linux-pinvou-agent
           - 127-linux-antigravity-mise
           - 128-linux-mcp-servers
+          - 129-linux-frameworks
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
           # they are under the container job only. A scenario listed where it can never
           # run spends a runner on exiting 3; tools/check_workflows.py still fails one
@@ -573,11 +585,18 @@ jobs:
           # reading as not deep.
           deep=$(python3 tools/scenarios.py field "${{ matrix.scenario }}" deep)
           ext=$(python3 tools/scenarios.py field "${{ matrix.scenario }}" osquery_extension)
+          sched=$(python3 tools/scenarios.py field "${{ matrix.scenario }}" scheduled)
           if [ "$deep" = true ]; then
             sudo -n osquery/bin/discover --deep > /tmp/out.json
           elif [ -n "$ext" ]; then
             # The macOS job says why.
             sudo -n osquery/bin/discover --extension "$ext" > /tmp/out.json
+          elif [ "$sched" = true ]; then
+            # Every branch, the projects walk included; see the macOS job's note.
+            sudo -n osquery/bin/discover --write /tmp/out.json --status /tmp/status.txt > /dev/null
+            cat /tmp/status.txt
+            grep -q ' projects=ok' /tmp/status.txt \
+              || { echo "::error::the projects branch did not report ok: $(cat /tmp/status.txt)"; exit 1; }
           else
             sudo -n /usr/bin/osqueryi --json < osquery/dist/discovery-linux.sql > /tmp/out.json
           fi
