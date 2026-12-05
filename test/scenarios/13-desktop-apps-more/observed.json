@@ -5,11 +5,11 @@
       "agent": "dia",
       "route": "bundle_ids",
       "value": "company.thebrowser.dia",
-      "agent_version": "1.59.0",
+      "agent_version": "1.60.1",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "dia",
@@ -35,11 +35,11 @@
       "agent": "dia",
       "route": "bundle_ids",
       "value": "company.thebrowser.dia",
-      "agent_version": "1.59.0",
+      "agent_version": "1.60.1",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "dia",
@@ -55,11 +55,11 @@
       "agent": "dia",
       "route": "homebrew",
       "value": "thebrowsercompany-dia",
-      "agent_version": "1.59.0,91664",
+      "agent_version": "1.60.1,92169",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "dia",
@@ -85,11 +85,11 @@
       "agent": "dia",
       "route": "homebrew",
       "value": "thebrowsercompany-dia",
-      "agent_version": "1.59.0,91664",
+      "agent_version": "1.60.1,92169",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "dia",
@@ -109,7 +109,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "goose",
@@ -139,7 +139,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "goose",
@@ -159,7 +159,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "goose",
@@ -189,7 +189,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "goose",
@@ -209,7 +209,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "trae",
@@ -239,7 +239,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "trae",
@@ -259,7 +259,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "trae",
@@ -289,7 +289,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "trae",
@@ -309,7 +309,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "trae",
@@ -339,7 +339,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "trae",
@@ -359,7 +359,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "trae",
@@ -389,7 +389,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "trae",

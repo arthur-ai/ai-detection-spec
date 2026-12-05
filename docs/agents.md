@@ -12,15 +12,15 @@ and the CI test behind each one.
 ![agents](https://img.shields.io/badge/agents-72-1D4E89)
 ![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
 ![identifiers](https://img.shields.io/badge/identifiers-260-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-246%2F259-A26A16)
-![real install](https://img.shields.io/badge/by_real_install-246-2E7D57)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-247%2F259-A26A16)
+![real install](https://img.shields.io/badge/by_real_install-247-2E7D57)
 
 </div>
 
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**246 of 259 identifiers are proved by a real install in CI.** The other 13 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**247 of 259 identifiers are proved by a real install in CI.** The other 12 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -153,7 +153,7 @@ Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
 | **AutoGen** | macOS, Linux | autogen-agentchat ⚠ | 129-linux-frameworks, 25-python-agents |
-| **CrewAI** | macOS, Linux | crewai ⚠ | 129-linux-frameworks, 25-python-agents, 72-linux-python-agents |
+| **CrewAI** | macOS, Linux | **`crewai`** | 129-linux-frameworks, 25-python-agents, 72-linux-python-agents |
 | **LangChain** | macOS, Linux | langchain ⚠, langchain ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
 | **LangGraph** | macOS, Linux | @langchain/langgraph ⚠, langgraph ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
 | **Mastra** | macOS, Linux | @mastra/core ⚠ | 129-linux-frameworks, 20-cli-agents |
@@ -171,7 +171,6 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 | agent | route | identifier | state | reached by |
 |---|---|---|---|---|
 | AutoGen | PyPI | `autogen-agentchat` | did not appear | 25-python-agents |
-| CrewAI | PyPI | `crewai` | did not appear | 25-python-agents, 72-linux-python-agents |
 | LangChain | npm | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
 | LangChain | PyPI | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
 | LangGraph | npm | `@langchain/langgraph` | did not appear | 20-cli-agents, 25-python-agents |

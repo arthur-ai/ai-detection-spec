@@ -9,7 +9,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "augment",
@@ -39,7 +39,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "augment",
@@ -58,7 +58,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "claude-code",
@@ -85,7 +85,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "claude-code",
@@ -103,7 +103,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "claude-code",
@@ -130,7 +130,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "claude-code",
@@ -149,7 +149,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "cline",
@@ -179,7 +179,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "cline",
@@ -195,11 +195,11 @@
       "agent": "codex-cli",
       "route": "npm",
       "value": "@openai/codex",
-      "agent_version": "0.173.0",
+      "agent_version": "0.174.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "codex-cli",
@@ -225,11 +225,11 @@
       "agent": "codex-cli",
       "route": "npm",
       "value": "@openai/codex",
-      "agent_version": "0.173.0",
+      "agent_version": "0.174.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "codex-cli",
@@ -248,7 +248,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "codex-cli",
@@ -275,7 +275,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "codex-cli",
@@ -294,7 +294,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "continue",
@@ -324,7 +324,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "continue",
@@ -340,11 +340,11 @@
       "agent": "copilot-cli",
       "route": "npm",
       "value": "@github/copilot",
-      "agent_version": "1.0.120",
+      "agent_version": "1.0.121",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "copilot-cli",
@@ -370,11 +370,11 @@
       "agent": "copilot-cli",
       "route": "npm",
       "value": "@github/copilot",
-      "agent_version": "1.0.120",
+      "agent_version": "1.0.121",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "copilot-cli",
@@ -394,7 +394,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "gemini-cli",
@@ -424,7 +424,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "gemini-cli",
@@ -443,7 +443,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "grok",
@@ -470,7 +470,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "grok",
@@ -489,7 +489,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "kilo-code",
@@ -519,7 +519,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "kilo-code",
@@ -539,7 +539,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "opencode",
@@ -569,7 +569,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "opencode",
@@ -588,7 +588,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "pi",
@@ -615,7 +615,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "pi",

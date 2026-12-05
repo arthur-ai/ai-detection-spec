@@ -44,9 +44,8 @@ case "$sfx" in
   # distribution, and a runner's lists can name a build the mirror has dropped.
   # apt, not dpkg -i alone: dpkg leaves a package with unmet dependencies unconfigured, and
   # the query reads only `install ok installed`.
-  .deb) retry "apt-get update" try "apt-get update" sudo_maybe apt-get -qq update || true
-        try "installing the Grok Bot .deb" sudo_maybe env DEBIAN_FRONTEND=noninteractive \
-            apt-get -qq install -y "$pkg" \
+  .deb) retry "apt-get update" try "apt-get update" as_root_within 180 apt-get -qq update || true
+        try "installing the Grok Bot .deb" as_root_within 600 apt-get -qq install -y "$pkg" \
           || echo "WARN: Grok Bot did not install" ;;
   .rpm) try "installing the Grok Bot .rpm" sudo_maybe dnf -q -y install "$pkg" \
           || echo "WARN: Grok Bot did not install" ;;
