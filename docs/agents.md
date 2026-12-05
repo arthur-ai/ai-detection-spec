@@ -33,6 +33,8 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
+> **This number is a floor.** `129-linux-frameworks` is in the CI matrix and has recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once it has run.
+
 # Agents (72)
 
 Software that acts on the user's behalf. This is what the catalog is for.

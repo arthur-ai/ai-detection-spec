@@ -1859,57 +1859,59 @@ frameworks:
   # `uv tool install crewai` is the install CrewAI documents, so it lands in a uv tool
   # directory and the `pypi` route reads the name back. Read off 72-linux-python-agents in CI
   # run 47276694330 on 2026-12-04, Ubuntu 24.04 x86_64 and aarch64, as a path ending
-  # /uv/tools/crewai/; that run printed no version. On darwin, 25-python-agents installs it
-  # into a project's venv, which the projects walk reads, as for the entries below.
+  # /uv/tools/crewai/; that run printed no version. In a project's venv, read as below.
   - id: crewai
     name: CrewAI
     platforms: [darwin, linux]
-    pypi: [crewai]
-  # The rest were read off one real install each on 2026-10-27 (uv 0.11.3 and npm 10.9.2,
-  # osqueryi 5.23.1 reading the venv's site-packages and the project's node_modules), and
-  # 129-linux-frameworks installs them the same way in CI, as 25-python-agents and
-  # 20-cli-agents do on darwin. NOT WINDOWS: the projects walk is posix, so no Windows run
-  # reads a venv or a project (docs/blind-spots.yaml). Values are the METADATA `Name:`
-  # and the package.json `name`, as python_packages and npm_packages report them. What each
-  # install also wrote, and is NOT a value: langchain-core and @langchain/core (the
-  # abstractions every LangChain integration depends on, agent or not), langgraph-prebuilt,
-  # -checkpoint and -sdk, crewai-core and crewai-cli, autogen-core, @openai/agents-core,
-  # @mastra/schema-compat. The top-level package is the one whose presence means the loop.
+    pypi: [crewai]  # 1.15.49
+  # Every value from here, and crewai's in a venv, read off CI run 47349281037 on 2026-12-04,
+  # at the version beside it: 129-linux-frameworks on Ubuntu 24.04 x86_64 (osqueryi 5.23.1),
+  # and at the same versions 25-python-agents and 20-cli-agents on macOS 26. A `pypi` value
+  # is the METADATA `Name:` python_packages read from
+  # ~/proj/agents/.venv/lib/python3.12/site-packages (25: ~/proj/agent/); an `npm` value is
+  # the `name` npm_packages read from ~/proj/web/node_modules/<name>/package.json. First read
+  # off one local install each on 2026-10-27 (uv 0.11.3, npm 10.9.2). NOT WINDOWS: the
+  # projects walk is posix, so no Windows run reads a venv or a project
+  # (docs/blind-spots.yaml). What each install also wrote, and is NOT a value:
+  # langchain-core and @langchain/core (the abstractions every LangChain integration
+  # depends on, agent or not), langgraph-prebuilt, -checkpoint and -sdk, crewai-core and
+  # crewai-cli, autogen-core, @openai/agents-core, @mastra/schema-compat. The top-level
+  # package is the one whose presence means the loop.
   - id: langchain
     name: LangChain
     platforms: [darwin, linux]
-    pypi: [langchain]
-    npm: [langchain]
+    pypi: [langchain]  # 1.5.2
+    npm: [langchain]  # 1.6.10
   - id: langgraph
     name: LangGraph
     platforms: [darwin, linux]
-    pypi: [langgraph]
-    npm: ["@langchain/langgraph"]
+    pypi: [langgraph]  # 1.2.25
+    npm: ["@langchain/langgraph"]  # 1.7.7
   - id: mastra
     name: Mastra
     platforms: [darwin, linux]
-    npm: ["@mastra/core"]
+    npm: ["@mastra/core"]  # 1.87.0
   - id: openai-agents
     name: OpenAI Agents SDK
     platforms: [darwin, linux]
-    pypi: [openai-agents]
-    npm: ["@openai/agents"]
+    pypi: [openai-agents]  # 0.20.0
+    npm: ["@openai/agents"]  # 0.23.1
   # Vercel's AI SDK: a plain name, matched exactly, as every npm value is.
   - id: vercel-ai
     name: Vercel AI SDK
     platforms: [darwin, linux]
-    npm: [ai]
+    npm: [ai]  # 7.1.0
   - id: autogen
     name: AutoGen
     platforms: [darwin, linux]
-    pypi: [autogen-agentchat]
+    pypi: [autogen-agentchat]  # 0.7.5
   # `pip install pydantic-ai` writes both; `pydantic-ai-slim` alone is the documented
   # minimal install and is the framework, so both are values.
   - id: pydantic-ai
     name: Pydantic AI
     platforms: [darwin, linux]
-    pypi: [pydantic-ai, pydantic-ai-slim]
+    pypi: [pydantic-ai, pydantic-ai-slim]  # both 2.31.1
   - id: smolagents
     name: smolagents
     platforms: [darwin, linux]
-    pypi: [smolagents]
+    pypi: [smolagents]  # 1.26.0

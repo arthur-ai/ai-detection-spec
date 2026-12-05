@@ -55,11 +55,12 @@ selected by every rule that would have consulted them. The rules, and what each 
   catalog/agents.yaml    the scenarios that must find a changed agent or framework
                          (must_find, as tools/scenarios.py derives it), hold its lookalikes
                          (forbid), or observed it (observed.json); those carrying
-                         forbid_evidence, which names no entry; and the `control` of each
-                         platform a changed entry claims. Two entries whose order flipped
-                         are both changed: bin/classify gives a row both match to the
-                         first. A change outside `agents:` and `frameworks:` runs every
-                         scenario.
+                         forbid_evidence, or forbid_evidence_rows off macOS, which name
+                         no entry, so any changed entry may come to claim what they
+                         forbid; and the `control` of each platform a changed entry claims. Two entries
+                         whose order flipped are both changed: bin/classify gives a row
+                         both match to the first. A change outside `agents:` and
+                         `frameworks:` runs every scenario.
   rendered match SQL     nothing more when the catalog is in the same diff, since lint's
                          render_match.py --check holds them to it; otherwise the platform
                          that reads them.
@@ -421,7 +422,13 @@ class Scope:
                 "control": bool(exp.get("control")),
                 "agents": found | set(cls.get("forbid") or []) | seen,
                 "must_find": found,
-                "any_agent": bool(cls.get("forbid_evidence"))}
+                # OFF macOS ONLY, for the exact rows: macOS minutes are the scarce ones, and
+                # each row a darwin scenario forbids is forbidden by a Linux one as well,
+                # which test/test_ci_scope.py asserts, so the Linux one carries it on every
+                # edit and the darwin one runs when its own entries change.
+                "any_agent": bool(cls.get("forbid_evidence")
+                                  or (cls.get("forbid_evidence_rows")
+                                      and exp["platform"] != "darwin"))}
 
     def where(self, test):
         """The scenarios whose facts pass `test`, and every one whose facts are unknown:

@@ -683,7 +683,8 @@ def collect():
     # still short of a real install. Every unrecorded scenario was named before, so the note
     # blamed 00-baseline, whose must_find is empty and can never move a count, while the
     # shortfall was a recorded scenario whose observation predated a new value.
-    floor = sorted({s for a in agents for i in a["identifiers"]
+    # Over both lists, as the counts it qualifies are (entries()).
+    floor = sorted({s for a in agents + frameworks for i in a["identifiers"]
                     if i["state"] in ("none", "tested-absent")
                     for s in i["asserted_by_ci"] if s in unrecorded})
 
@@ -893,9 +894,12 @@ def markdown(data):  # noqa: C901
         # The floor note names the unrecorded scenarios that collect() found holding a count
         # down, and only those.
         *((["> **This number is a floor.** `" + "`, `".join(data["floor_scenarios"])
-            + "` are in the CI matrix and have recorded nothing yet. Absence of an "
-              "observation is not absence of a test, and the count corrects itself once "
-              "each has run.", ""])
+            + ("` is in the CI matrix and has recorded nothing yet. Absence of an "
+               "observation is not absence of a test, and the count corrects itself once "
+               "it has run." if len(data["floor_scenarios"]) == 1 else
+               "` are in the CI matrix and have recorded nothing yet. Absence of an "
+               "observation is not absence of a test, and the count corrects itself once "
+               "each has run."), ""])
           if data["floor_scenarios"] else []),
         # The enforcement sentence sits beside the headline count above, not here: this
         # section answers "why", and "there is no block that buys an exception" argued

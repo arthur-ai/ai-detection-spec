@@ -412,6 +412,21 @@ _controls = {n for n in _LISTED if _expected(n).get("control")}
 _fe = {n for n in _LISTED if (_expected(n).get("classified") or {}).get("forbid_evidence")}
 check("forbid_evidence names no agent, so its scenarios run on any agent edit",
       bool(_fe) and _fe <= _edit("pi"), f"{sorted(_fe)}")
+# The exact-row form names no entry either: `@langchain/core` is forbidden to every one. Off
+# macOS its scenarios run on any edit; a macOS one runs on its own entries' edits only, so
+# every row it forbids must be forbidden by one that runs on any edit.
+_fr = {n for n in _LISTED
+       if (_expected(n).get("classified") or {}).get("forbid_evidence_rows")}
+_fr_mac = {n for n in _fr if _expected(n).get("platform") == "darwin"}
+_rows_of = lambda names: {json.dumps(r, sort_keys=True) for n in names
+                          for r in _expected(n)["classified"]["forbid_evidence_rows"]}
+check("forbid_evidence_rows off macOS names no agent, so its scenarios run on any agent edit",
+      "129-linux-frameworks" in _fr - _fr_mac and _fr - _fr_mac <= _edit("pi"),
+      f"{sorted(_fr - _fr_mac)} vs {sorted(_edit('pi'))}")
+check("every row a macOS scenario forbids, a scenario that runs on any edit forbids too",
+      "25-python-agents" in _fr_mac and _rows_of(_fr_mac) <= _rows_of(_fr - _fr_mac),
+      f"held only on macOS: {sorted(_rows_of(_fr_mac) - _rows_of(_fr - _fr_mac))}")
+_fe |= _fr - _fr_mac
 # A scenario with forbid_evidence would run anyway, so it cannot show the observed link.
 _obs = []
 for _n in sorted(_LISTED - _fe):

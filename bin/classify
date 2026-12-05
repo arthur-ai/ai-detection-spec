@@ -590,15 +590,17 @@ def primary(rows, rank, superseded=None, live=None):
                                   an address taken from one moves whenever it stops
       loaded before unreferenced  a browser profile keeps old version directories, and the
                                   first row is often one of them
+      global before a project's   a row the projects walk found in a project
+                                  (extra=project) is a copy a project depends on, so any
+                                  global row of the same entry speaks for it, of whatever
+                                  kind: CrewAI installed with `uv tool install` is a `file`
+                                  row, and a project's venv beside it holds a `pip` row
       an install record next      a row of a kind read from a package database, a bundle
                                   or a manifest (INSTALL_KINDS), whether or not this one's
                                   version could be read. `deb claude-code` speaks before
                                   `~/.claude/`, which appears on first run; and a bundle id
                                   stays ahead of its Homebrew cask when the bundle declares
                                   no version, because the KIND decides, not the string
-      global before a project's   a row the projects walk found in a project
-                                  (extra=project) is a copy a project depends on, so a
-                                  global install of the same entry speaks for it
       current before superseded   `superseded`, when given, is one flag per row: the
                                   identifier that matched it belongs to a release the
                                   vendor has replaced (see build_index)
@@ -626,8 +628,8 @@ def primary(rows, rank, superseded=None, live=None):
         kind = row.get("kind")
         return (kind in live,
                 provenance(row) == "unreferenced",
-                kind not in INSTALL_KINDS,
                 row.get("extra") == "project",
+                kind not in INSTALL_KINDS,
                 bool(flags[i]),
                 rank.get(kind, len(rank)),
                 not releases[i],
