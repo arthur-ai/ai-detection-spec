@@ -59,6 +59,6 @@
     "@mastra/core"
   ],
   "known_gaps": [
-    "A hoisted dependency is indistinguishable by path from a direct one: @mastra/core depends on ai, so Vercel AI SDK is found wherever Mastra is, and crewai brings litellm and openai. The row is real; what the project meant to use is not in the row."
+    "A hoisted dependency is indistinguishable by path from a direct one: @mastra/core depends on ai, which npm hoists by default, so Vercel AI SDK is found wherever Mastra is, and crewai brings litellm and openai. The row is real; what the project meant to use is not in the row."
   ]
 }

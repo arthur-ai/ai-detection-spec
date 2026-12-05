@@ -314,6 +314,13 @@ _no_loc = classify_rows([{"kind": "scan", "id": "apps", "ver": str(int(_time.tim
 check("a marker with no loc names no place",
       "COULD NOT LOOK: apps" in _no_loc and "socket" not in _no_loc,
       f"got: {_no_loc.splitlines()[:1]}")
+# The same for a timeout: the projects walk reads local files, so its kill is no stall of a
+# connection, and what it read is gone with it.
+_walk = classify_rows([{"kind": "scan", "id": "projects", "ver": str(int(_time.time())),
+                        "loc": "", "extra": "timeout:60", "perms": ""}])
+check("a timeout with no loc claims no connection, and says its rows were not kept",
+      "COULD NOT LOOK: projects" in _walk and "connection" not in _walk
+      and "none of its rows were kept" in _walk, f"got: {_walk.splitlines()[:1]}")
 
 # bin/classify reads payloads a fleet collector may have merged from several hosts, so it
 # is not entitled to say which platform anything is. "no Docker socket on this Mac" was

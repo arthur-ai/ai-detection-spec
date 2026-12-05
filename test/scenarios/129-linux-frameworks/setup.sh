@@ -20,8 +20,9 @@ source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
 need_curl
 need_user
 need_pkgs python3 || true
+# pipefail, or a failed download hands `sh` nothing, which exits 0, and retry never retries.
 retry "the uv installer" try_user "the uv installer" \
-  'curl --retry 3 -fsSL https://astral.sh/uv/install.sh | sh' || true
+  'set -o pipefail; curl --retry 3 -fsSL https://astral.sh/uv/install.sh | sh' || true
 # --python 3.12, as 72-linux-python-agents pins: a resolver handed the newest interpreter
 # finds wheels missing for it, and the install fails on a machine where it is installable.
 # Created only when absent: uv refuses to overwrite a venv, so a retry would fail on the

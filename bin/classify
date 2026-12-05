@@ -1300,8 +1300,15 @@ def _run(state, started):
         elif reason.startswith("unhealthy:"):
             detail = f"what answers{at or ' there'} answered {reason.split(':', 1)[1]}"
         elif reason.startswith("timeout:"):
-            detail = (f"whatever answers{at or ' there'} accepted the connection and then "
-                      f"stalled; gave up at {reason.split(':', 1)[1]}s")
+            # A STALL NEEDS A PLACE THAT ANSWERED. A marker naming one is a socket that
+            # took the connection and never served; one naming none is a walk of local
+            # files killed at its bound, the projects walk or the MCP branch, which said
+            # "accepted the connection" of a connection nobody made.
+            secs = reason.split(":", 1)[1]
+            detail = (f"whatever answers{at} accepted the connection and then stalled; gave "
+                      f"up at {secs}s" if where else
+                      f"the {branch} query did not finish in {secs}s and was stopped, and "
+                      f"none of its rows were kept")
         elif reason.startswith("requires:"):
             # Nothing was looked at, for want of something the scan needs: the MCP branch
             # without the osquery extension that provides its table. Named, because the
