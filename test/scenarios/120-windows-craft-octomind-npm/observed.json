@@ -9,7 +9,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "craft-agents",
@@ -18,7 +18,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "craft-agents",
@@ -27,27 +27,27 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "craft-agents",
       "route": "uninstall_keys",
       "value": "61dc82ee-e3b9-557b-98c4-20b9178a0f78",
-      "agent_version": "0.16.2",
+      "agent_version": "0.16.3",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "momentic-qa",
       "route": "npm",
       "value": "qa",
-      "agent_version": "0.40.1",
+      "agent_version": "0.41.0",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "octomind",
@@ -56,7 +56,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     }
   ]
 }
