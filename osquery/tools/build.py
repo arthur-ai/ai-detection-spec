@@ -20,7 +20,12 @@ and kept out of the pack: one missing table fails a whole statement. bin/discove
 runs it, and asks osquery_registry only when it fails, to tell a missing table
 (`requires:mcp_servers`) from a failed read (`error`).
 
-Four more files in dist/ are rendered from the catalog by tools/render_match.py, which needs
+`scheduled` queries are composed into nothing here. tools/render_match.py wraps them with
+the signature table into dist/projects.sql, the one branch matched on the endpoint, because
+their rows cannot ship unfiltered (queries/projects.sql says why). bin/discover --write runs
+that composite alone, under its own bound.
+
+The other files in dist/ are rendered from the catalog by tools/render_match.py, which needs
 PyYAML; this tool must not, so main() runs it when it can and says so when it cannot.
 
 No dependencies. Run: python3 osquery/tools/build.py [--check]
@@ -199,9 +204,9 @@ def frontmatter(text, path):
     for key in ("name", "description", "cost", "platform"):
         if key not in fm:
             sys.exit(f"{path.name}: missing '-- {key}:' in frontmatter")
-    if fm["cost"] not in ("fast", "slow", "expensive", "extension"):
-        sys.exit(f"{path.name}: cost must be fast, slow, expensive or extension, "
-                 f"got {fm['cost']!r}")
+    if fm["cost"] not in ("fast", "slow", "expensive", "extension", "scheduled"):
+        sys.exit(f"{path.name}: cost must be fast, slow, expensive, extension or "
+                 f"scheduled, got {fm['cost']!r}")
     # THE VALUE IS CHECKED NOW. It never was, so `-- platform: macos` built clean and
     # shipped a pack query osqueryd silently never scheduled -- zero rows, no error, and
     # zero rows is what a clean machine returns.
@@ -257,6 +262,7 @@ def queries(files=None):
                     "platforms": platforms_of(fm), "kinds": kinds_of(sql),
                     "expensive": fm["cost"] == "expensive",
                     "extension": fm["cost"] == "extension",
+                    "scheduled": fm["cost"] == "scheduled",
                     # In a composed artifact, so in whatever wraps one in a match.
                     "inline": fm["cost"] in ("fast", "slow")})
     return out
@@ -380,6 +386,19 @@ def main():
             # report a failed branch on every scan.
             print(f"  {path.name}: extension, its own artifact only")
             extension.append(part)
+            continue
+        if q["scheduled"]:
+            # NOT IN THE PACK, NOT INLINE, NOT DEEP. osqueryd scheduling the bare query would
+            # log every package row on the machine hourly; inline it would blow the budget;
+            # and the deep artifact's guard is Docker's. tools/render_match.py composes it
+            # into dist/projects.sql, and only that composite runs it. Shared across
+            # platforms like the deep artifact, with the same loud failure the day one is not.
+            if sorted(platforms_of(fm)) != sorted(PLATFORM_GROUPS.get("posix", [])):
+                sys.exit(f"{path.name}: a `scheduled` query must be `platform: posix` while "
+                         f"dist/projects.sql is a single shared artifact, and this one "
+                         f"declares {fm['platform']!r}. Either widen it or split the "
+                         f"composite per platform.")
+            print(f"  {path.name}: scheduled, rendered into dist/projects.sql only")
             continue
         pack[fm["name"]] = {
             "query": flatten(sql).rstrip(";") + ";",

@@ -559,10 +559,10 @@ def provenance(row):
 #   PATH_KINDS     `loc` is where the agent is installed. Not `proc`, whose `loc` may be the
 #                  interpreter running it, nor `image`, `container` or `ilabel`, whose `loc`
 #                  is an id, nor `uninstall`, whose `loc` is a registry key
-INSTALL_KINDS = frozenset({"app", "brew", "deb", "ext", "jbplugin", "msix", "npm", "rpm",
+INSTALL_KINDS = frozenset({"app", "brew", "deb", "ext", "jbplugin", "msix", "npm", "pip", "rpm",
                            "uninstall", "vscodeext"})
 PATH_KINDS = frozenset({"app", "brew", "daemon", "desktop", "ext", "file", "jbplugin", "msix",
-                        "nmh", "npm", "port", "unit", "vscodeext"})
+                        "nmh", "nodeproj", "npm", "pip", "port", "pysite", "unit", "vscodeext"})
 
 
 def kind_rank(routes):
@@ -590,6 +590,11 @@ def primary(rows, rank, superseded=None, live=None):
                                   an address taken from one moves whenever it stops
       loaded before unreferenced  a browser profile keeps old version directories, and the
                                   first row is often one of them
+      global before a project's   a row the projects walk found in a project
+                                  (extra=project) is a copy a project depends on, so any
+                                  global row of the same entry speaks for it, of whatever
+                                  kind: CrewAI installed with `uv tool install` is a `file`
+                                  row, and a project's venv beside it holds a `pip` row
       an install record next      a row of a kind read from a package database, a bundle
                                   or a manifest (INSTALL_KINDS), whether or not this one's
                                   version could be read. `deb claude-code` speaks before
@@ -623,6 +628,7 @@ def primary(rows, rank, superseded=None, live=None):
         kind = row.get("kind")
         return (kind in live,
                 provenance(row) == "unreferenced",
+                row.get("extra") == "project",
                 kind not in INSTALL_KINDS,
                 bool(flags[i]),
                 rank.get(kind, len(rank)),
@@ -1287,13 +1293,22 @@ def _run(state, started):
             # query, a permission wall -- not that a daemon was unreachable.
             detail = f"the {branch} query ran and failed{at}"
         elif reason == "unhealthy:incomplete":
+            # The projects walk names the directories it could not list, which is the fix:
+            # on a Mac, the Full Disk Access a PPPC profile grants (osquery/docs/mcp.md).
             detail = (f"the {branch} source answered with part of what it covers; what it "
-                      f"did not list is unknown")
+                      f"did not list is unknown" + (f". Not listed: {where}" if where else ""))
         elif reason.startswith("unhealthy:"):
             detail = f"what answers{at or ' there'} answered {reason.split(':', 1)[1]}"
         elif reason.startswith("timeout:"):
-            detail = (f"whatever answers{at or ' there'} accepted the connection and then "
-                      f"stalled; gave up at {reason.split(':', 1)[1]}s")
+            # A STALL NEEDS A PLACE THAT ANSWERED. A marker naming one is a socket that
+            # took the connection and never served; one naming none is a walk of local
+            # files killed at its bound, the projects walk or the MCP branch, which said
+            # "accepted the connection" of a connection nobody made.
+            secs = reason.split(":", 1)[1]
+            detail = (f"whatever answers{at} accepted the connection and then stalled; gave "
+                      f"up at {secs}s" if where else
+                      f"the {branch} query did not finish in {secs}s and was stopped, and "
+                      f"none of its rows were kept")
         elif reason.startswith("requires:"):
             # Nothing was looked at, for want of something the scan needs: the MCP branch
             # without the osquery extension that provides its table. Named, because the

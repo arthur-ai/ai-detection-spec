@@ -34,7 +34,23 @@ if ";" in sql:
     print(f"FAIL: {sys.argv[1].split('/')[-1]}: a query fragment must not contain a semicolon. "
           "The build joins files with UNION ALL; a stray semicolon ends the composed "
           "query early and silently turns the rest into a second statement."); sys.exit(1)
-stmts = [sql]
+
+# A LEADING WITH CLAUSE IS SKIPPED, not split: its CTEs carry their own SELECTs and UNIONs
+# (queries/projects.sql names its roots once for two arms), and read as arms they would fail
+# the width check below with no arm at fault. Balanced parentheses find the top-level
+# SELECT. The alias check further down carries the same walk.
+def after_with(text):
+    s = text.lstrip()
+    if not s.upper().startswith("WITH"):
+        return text
+    depth, i = 0, 4
+    while i < len(s):
+        if s[i] == "(": depth += 1
+        elif s[i] == ")": depth -= 1
+        elif depth == 0 and s[i:i + 6].upper() == "SELECT": return s[i:]
+        i += 1
+    return text
+stmts = [after_with(sql)]
 
 # A UNION ALL arm with the wrong column count is the failure mode this guards. osqueryi
 # does reject it, but only after a VM boot and an osquery install — about twenty minutes
@@ -95,11 +111,23 @@ bad = False
 paths = sorted(glob.glob(os.path.join(sys.argv[1], "*.sql")))
 if not paths:
     print(f"FAIL: no queries under {sys.argv[1]}"); sys.exit(1)
+def after_with(text):
+    """Kept equal with the walk in the width check above."""
+    s = text.lstrip()
+    if not s.upper().startswith("WITH"):
+        return text
+    depth, i = 0, 4
+    while i < len(s):
+        if s[i] == "(": depth += 1
+        elif s[i] == ")": depth -= 1
+        elif depth == 0 and s[i:i + 6].upper() == "SELECT": return s[i:]
+        i += 1
+    return text
 for path in paths:
     name = os.path.basename(path)
     body = "\n".join(l for l in open(path).read().splitlines()
                      if not l.strip().startswith("--"))
-    head = body.split("FROM", 1)[0]
+    head = after_with(body).split("FROM", 1)[0]
     found = re.findall(r"\bAS\s+([a-z_]+)", head)
     if found[:6] != COLS:
         print(f"FAIL: {name}: first arm must alias all six columns in order "
@@ -170,6 +198,7 @@ QUERY_DIR = os.path.join(osq, "queries")
 EMITTED = {}          # platform -> kinds its fast/slow queries emit
 EMITTED_DEEP = {}     # platform -> kinds only the `expensive` queries emit
 EMITTED_EXT = {}      # platform -> kinds the `extension` query emits
+EMITTED_SCHED = {}    # platform -> kinds only the `scheduled` queries emit
 PRODUCERS = {}        # kind -> set of query files emitting it
 QUERIES = sorted(glob.glob(os.path.join(QUERY_DIR, "*.sql")))
 if not QUERIES:
@@ -196,7 +225,9 @@ for q in QUERIES:
         for plat in GROUPS.get(fm["platform"], [fm["platform"]]):
             EMITTED_EXT.setdefault(plat, set()).update(kinds)
         continue
-    target = EMITTED_DEEP if fm.get("cost") == "expensive" else EMITTED
+    # And the SCHEDULED ones in theirs, for the same reason: dist/projects.sql reaches a
+    # scenario only through bin/discover --write, which only a `scheduled: true` one runs.
+    target = {"expensive": EMITTED_DEEP, "scheduled": EMITTED_SCHED}.get(fm.get("cost"), EMITTED)
     for plat in GROUPS.get(fm["platform"], [fm["platform"]]):
         target.setdefault(plat, set()).update(kinds)
     for k in kinds:
@@ -209,13 +240,20 @@ for r, k in sorted(ROUTE_KIND.items()):
     for plat in ROUTE_PLAT[r]:
         if plat not in EMITTED:            # no queries for that platform at all yet
             continue
-        if k not in EMITTED[plat] | EMITTED_DEEP.get(plat, set()):
+        if k not in EMITTED[plat] | EMITTED_DEEP.get(plat, set()) | EMITTED_SCHED.get(plat, set()):
             print(f"FAIL: route {r!r} needs kind {k!r} on {plat}, and no {plat} query "
                   f"emits it -- the route could never match")
             bad_registry = True
 
 def kinds_for(platform):
     return set(EMITTED.get(platform, set()))
+
+# WHAT A SCHEDULED SCENARIO PINS IS MORE STILL. `scheduled: true` means it asserts against
+# `bin/discover --write`: every pack branch, the container branch, the projects composite and
+# one kind=scan marker per branch. So it pins the scheduled kinds, the deep kinds and `scan`,
+# and no other scenario may pin a scheduled kind -- the same asymmetry as `deep`.
+def sched_kinds_for(platform):
+    return set(EMITTED_SCHED.get(platform, set()))
 
 # WHAT A DEEP SCENARIO PINS IS MORE, because it runs more. `deep: true` in expected.json
 # means the scenario asserts against `bin/discover --deep`, which is the composed artifact
@@ -228,7 +266,7 @@ def deep_kinds_for(platform):
 
 covered, bad = set(), False
 bad = bad or bool(globals().get("bad_registry"))
-seen_platforms, deep_platforms, ext_platforms = set(), set(), set()
+seen_platforms, deep_platforms, ext_platforms, sched_platforms = set(), set(), set(), set()
 # Each scenario through tools/scenarios.py, the root's one reader of them, which refuses a
 # malformed one -- a count neither exact nor '>=N' among them -- before this reads it.
 sys.path.insert(0, os.path.join(root, "tools"))
@@ -242,6 +280,7 @@ for name in NAMES:
         platform = scenarios.field(name, "platform", where)
         deep = scenarios.field(name, "deep", where)
         ext = scenarios.field(name, "osquery_extension", where)
+        sched = scenarios.field(name, "scheduled", where)
     except ValueError as exc:
         print(f"FAIL: {exc}"); bad = True
         continue
@@ -260,6 +299,9 @@ for name in NAMES:
     if ext:
         want |= set(EMITTED_EXT.get(platform, set()))
         ext_platforms.add(platform)
+    if sched:
+        want |= sched_kinds_for(platform) | deep_kinds_for(platform) | {"scan"}
+        sched_platforms.add(platform)
     counts = scenarios.read(name, where)[0]["counts"]
     missing = want - set(counts)
     if missing:
@@ -303,6 +345,7 @@ for name in NAMES:
 demanded = set().union(*(kinds_for(p) for p in seen_platforms)) if seen_platforms else set()
 demanded |= set().union(*(deep_kinds_for(p) for p in deep_platforms)) if deep_platforms else set()
 demanded |= set().union(*(EMITTED_EXT.get(p, set()) for p in ext_platforms)) if ext_platforms else set()
+demanded |= set().union(*(sched_kinds_for(p) for p in sched_platforms)) if sched_platforms else set()
 never = demanded - covered
 if never:
     print(f"FAIL: no scenario exercises {sorted(never)}"); bad = True
@@ -715,7 +758,8 @@ def code(path):
 scripts = {n: code(osq / "bin" / n) for n in ("discover", "container-scan")}
 # What each expansion can hold. One with no entry fails below until it has one.
 EXAMPLES = {"$RUNTIME_NAME": re.findall(r"_runtime_seen\s+([a-z0-9-]+)", scripts["container-scan"]),
-            "${DOCKER_CODE:-000}": ["000", "503"], "${SCAN_TIMEOUT}": ["6"]}
+            "${DOCKER_CODE:-000}": ["000", "503"], "${SCAN_TIMEOUT}": ["6"],
+            "${PROJECTS_SCAN_TIMEOUT}": ["60"]}
 ARG = r'("[^"]*"|[^\s"]+)'
 found = []                                   # (where, outcome as written)
 for name, text in scripts.items():

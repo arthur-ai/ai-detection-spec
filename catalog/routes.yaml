@@ -101,6 +101,39 @@ routes:
     match: tool-dir
     purl: pypi
     osquery: {table: file, min_osquery: 5.10.0}
+  python_packages:
+    # INSTALLED PYTHON PACKAGES, wherever osquery's python_packages finds them: its own roots
+    # (conda, pyenv, Homebrew, Poetry's venv cache, the user site) and the venvs the
+    # scheduled walk finds under a home (osquery/queries/projects.sql). It BORROWS pypi's
+    # values, as running_npm borrows npm's: one `pypi:` list per entry reaches a pipx or uv
+    # tool directory through tool-dir and any site-packages through this. A row's `extra`
+    # is 'project' for a walked venv and '' for one of osquery's roots.
+    #
+    # posix, not all, because build.py fails a route on a platform nothing feeds; the
+    # Windows walk is a follow-up.
+    platform: posix
+    kind: pip
+    match: exact
+    values_from: pypi
+    osquery: {table: python_packages, min_osquery: 5.10.0}
+  python_envs:
+    # ENVIRONMENTS, NOT PACKAGES, and retired from the start: a site-packages root
+    # identifies nothing. The kind is registered so bin/classify reports the rows unmatched
+    # rather than dropped (the `ports` precedent). They exist because dist/projects.sql
+    # ships only the package rows a signature matched (osquery/queries/projects.sql): without
+    # one row per environment, no venvs and no matching venvs would read the same.
+    platform: posix
+    kind: pysite
+    match: exact
+    osquery: {table: file, min_osquery: 5.10.0}
+    retired: true
+  node_projects:
+    # A directory holding node_modules, the same way and for the same reason.
+    platform: posix
+    kind: nodeproj
+    match: exact
+    osquery: {table: file, min_osquery: 5.10.0}
+    retired: true
   extension_ids:
     # Chromium extension ids are derived from the developer's public key, so they are
     # identical on every OS and across every browser_type osquery enumerates.

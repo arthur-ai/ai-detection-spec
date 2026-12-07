@@ -48,6 +48,17 @@ COMPOSED="$ROOT/dist/discovery-$PLATFORM.sql"
 QUERY="SELECT tags FROM docker_images"
 fail=0
 
+# THE PROJECTS BRANCH IS STUBBED FOR THE WHOLE SUITE. bin/discover --write runs it, and on a
+# developer Mac it walks every home for tens of seconds (queries/COST.md): four --write
+# calls below would spend the suite's ceiling measuring a walk test/scenarios proves. A
+# query that returns no rows, so
+# the branch reports ok and costs nothing, and the branch set the merge is held to still
+# carries it.
+PROJECTS_STUB="$(mktemp "${TMPDIR:-/tmp}/projects-stub.XXXXXX")"
+printf "SELECT 'pysite' AS kind, '' AS id, '' AS ver, '' AS loc, '' AS extra, '' AS perms WHERE 0;\n" \
+  > "$PROJECTS_STUB"
+export DISCOVER_PROJECTS="$PROJECTS_STUB"
+
 # A CEILING ON THE WHOLE SUITE, because this file's subject is queries that never return and
 # it must not become one. Found by mutation: break run_bounded so the bound never fires and
 # every assertion that depends on it waits forever -- the suite hangs rather than failing,

@@ -40,12 +40,14 @@ the machine, which is what lets a new signature re-match evidence already collec
 nothing here can read a catalog file anyway. Asserted below rather than remembered, because
 inside a base64 blob it would be invisible.
 
-IN THE PAYLOAD, AND A DELIBERATE EXCEPTION: dist/signatures.sql, the catalog RENDERED into
-SQL by tools/render_match.py. It is what `bin/discover --names` matches with, and --names
-exists because an Extension Attribute is one printed value a Smart Group matches on -- a
-machine that can only host this script and read one line back needs the names on the
-machine. The rendered file reaches an endpoint only by redeploying the bundle, which is the
-trade the JSON payload avoids and the one line cannot.
+IN THE PAYLOAD, AND A DELIBERATE EXCEPTION: dist/signatures.sql and dist/projects.sql, the
+catalog RENDERED into SQL by tools/render_match.py. The first is what `bin/discover --names`
+matches with, and --names exists because an Extension Attribute is one printed value a Smart
+Group matches on -- a machine that can only host this script and read one line back needs
+the names on the machine. The second is the projects branch `--write` runs, matched on the
+machine because its rows cannot ship unfiltered (queries/projects.sql). A rendered file
+reaches an endpoint only by redeploying the bundle, which is the trade the JSON payload
+avoids for every other branch.
 
 --driver IS THE HOOK FOR A WRAPPER, and it exists because the alternative is worse. A
 consumer whose reporting channel needs its own framing, its own size budget or its own
@@ -89,7 +91,8 @@ def payload_files(platform):
         return ("bin/discover.ps1", "dist/ai-detection-spec.conf")
     return ("bin/discover", "bin/container-scan",
             f"dist/discovery-{platform}.sql", "dist/discovery-deep.sql",
-            "dist/discovery-mcp.sql", "dist/ai-detection-spec.conf", "dist/signatures.sql")
+            "dist/discovery-mcp.sql", "dist/ai-detection-spec.conf", "dist/signatures.sql",
+            "dist/projects.sql")
 
 FORBIDDEN = ("catalog/", "agents.yaml", "routes.yaml", "catalog.json", "bin/classify")
 

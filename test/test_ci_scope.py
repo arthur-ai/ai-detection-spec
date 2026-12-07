@@ -412,6 +412,21 @@ _controls = {n for n in _LISTED if _expected(n).get("control")}
 _fe = {n for n in _LISTED if (_expected(n).get("classified") or {}).get("forbid_evidence")}
 check("forbid_evidence names no agent, so its scenarios run on any agent edit",
       bool(_fe) and _fe <= _edit("pi"), f"{sorted(_fe)}")
+# The exact-row form names no entry either: `@langchain/core` is forbidden to every one. Off
+# macOS its scenarios run on any edit; a macOS one runs on its own entries' edits only, so
+# every row it forbids must be forbidden by one that runs on any edit.
+_fr = {n for n in _LISTED
+       if (_expected(n).get("classified") or {}).get("forbid_evidence_rows")}
+_fr_mac = {n for n in _fr if _expected(n).get("platform") == "darwin"}
+_rows_of = lambda names: {json.dumps(r, sort_keys=True) for n in names
+                          for r in _expected(n)["classified"]["forbid_evidence_rows"]}
+check("forbid_evidence_rows off macOS names no agent, so its scenarios run on any agent edit",
+      "129-linux-frameworks" in _fr - _fr_mac and _fr - _fr_mac <= _edit("pi"),
+      f"{sorted(_fr - _fr_mac)} vs {sorted(_edit('pi'))}")
+check("every row a macOS scenario forbids, a scenario that runs on any edit forbids too",
+      "25-python-agents" in _fr_mac and _rows_of(_fr_mac) <= _rows_of(_fr - _fr_mac),
+      f"held only on macOS: {sorted(_rows_of(_fr_mac) - _rows_of(_fr - _fr_mac))}")
+_fe |= _fr - _fr_mac
 # A scenario with forbid_evidence would run anyway, so it cannot show the observed link.
 _obs = []
 for _n in sorted(_LISTED - _fe):
@@ -499,25 +514,35 @@ check("osquery/dist/discovery-linux.sql runs exactly the Linux scenarios",
 check("osquery/dist/discovery-windows.sql runs exactly the Windows scenarios",
       scenarios(["osquery/dist/discovery-windows.sql"]) == WINDOWS)
 DEEP = {n for n in _LISTED if _expected(n).get("deep")}
+SCHEDULED = {n for n in _LISTED if _expected(n).get("scheduled")}
 EXT = {n for n in _LISTED if _expected(n).get("osquery_extension")}
-check("the deep artifact runs the deep scenarios, the only ones that read it",
-      bool(DEEP) and scenarios(["osquery/dist/discovery-deep.sql"]) == DEEP, str(sorted(DEEP)))
-check("so does the pack", scenarios(["osquery/dist/ai-detection-spec.conf"]) == DEEP)
+check("the deep artifact runs the deep and scheduled scenarios, whose discover modes read it",
+      bool(DEEP) and bool(SCHEDULED)
+      and scenarios(["osquery/dist/discovery-deep.sql"]) == DEEP | SCHEDULED,
+      str(sorted(DEEP | SCHEDULED)))
+check("so does the pack", scenarios(["osquery/dist/ai-detection-spec.conf"]) == DEEP | SCHEDULED)
 # The extension scenarios run discover too, with --extension. The rule once named the deep
 # ones alone, and a change to discover's MCP branch ran neither MCP scenario.
 check("there is an extension scenario on macOS and on Linux",
       {_expected(n)["platform"] for n in EXT} >= {"darwin", "linux"}, str(sorted(EXT)))
 check("discover and the scanner it sources run every scenario that runs discover",
-      scenarios(["osquery/bin/discover", "osquery/bin/container-scan"]) == DEEP | EXT,
-      str(sorted(scenarios(["osquery/bin/discover"]) ^ (DEEP | EXT))))
+      scenarios(["osquery/bin/discover", "osquery/bin/container-scan"])
+      == DEEP | SCHEDULED | EXT,
+      str(sorted(scenarios(["osquery/bin/discover"]) ^ (DEEP | SCHEDULED | EXT))))
 check("the MCP artifact and the extension installer run the extension scenarios alone",
       scenarios(["osquery/dist/discovery-mcp.sql"]) == EXT
       and scenarios(["osquery/bin/install-extension"]) == EXT, str(sorted(EXT)))
+check("the projects composite runs the scheduled scenarios, the only ones that run --write",
+      scenarios(["osquery/dist/projects.sql"]) == SCHEDULED, str(sorted(SCHEDULED)))
+check("so does a scheduled query", scenarios(["osquery/queries/projects.sql"]) == SCHEDULED)
+check("and beside a catalog edit the composite adds nothing",
+      scenarios([ci_scope.CATALOG, "osquery/dist/projects.sql"],
+                head=_with_agent("pi", name="edited")) == _edit("pi"))
 # What a darwin query edit actually touches, so the platform rule is seen to save something.
 _dq = scenarios(["osquery/queries/runtime.sql", "osquery/dist/discovery-darwin.sql", "osquery/dist/agents-darwin.sql",
                  "osquery/dist/ai-detection-spec.conf"])
-check("a darwin query PR, with its generated files, runs no Linux scenario but the deep one",
-      _dq == DARWIN | DEEP, str(sorted(_dq - DARWIN)))
+check("a darwin query PR, with its generated files, runs no Linux scenario but the deep and "
+      "scheduled ones", _dq == DARWIN | DEEP | SCHEDULED, str(sorted(_dq - DARWIN)))
 # A scenario whose own facts cannot be read is run by every rule that consults them.
 check("an unreadable expected.json is run by a rule for the other platform",
       "00-baseline" in scenarios(["osquery/dist/discovery-linux.sql"], head={
