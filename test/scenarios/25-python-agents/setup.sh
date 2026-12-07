@@ -92,3 +92,26 @@ HERMES="$HOME/.local/bin/hermes"
 ls -1 "$HOME/.local/bin/" 2>/dev/null | grep -i '^hermes' | sed 's/^/  bin: /'
 [ -d "$HOME/.hermes" ] && echo "  ~/.hermes created by --version" || \
   echo "  ~/.hermes still absent after --version"
+
+# A FRAMEWORK IN A PROJECT VENV, which only the projects walk reaches
+# (osquery/queries/projects.sql), so this scenario is `scheduled: true` and asserts on what
+# bin/discover --write writes. Every Python framework 129-linux-frameworks installs, so each
+# is proved on darwin as well as Linux; and beside them a venv holding langchain-openai
+# alone, which brings langchain-core and no framework -- that venv must hold langchain-core
+# and produce no finding. The composite ships only matched rows, so the setup fails if
+# langchain-core never installed: declined and absent would otherwise read the same. The pin is 72's: a resolver handed the image's newest Python finds no wheels for
+# it.
+mkdir -p "$HOME/proj/agent" "$HOME/proj/plain"
+# venv_with DIR PKG...: the venv created only when absent, because uv refuses to overwrite
+# one, and a retry would otherwise fail on the venv its own first attempt made.
+venv_with() {
+  local dir="$1"; shift
+  { [ -x "$dir/.venv/bin/python" ] || uv venv --python 3.12 "$dir/.venv"; } \
+    && uv pip install -p "$dir/.venv/bin/python" "$@"
+}
+retry "the frameworks venv" venv_with "$HOME/proj/agent" langchain langgraph crewai \
+  autogen-agentchat pydantic-ai smolagents openai-agents || true
+retry "the langchain-openai venv" venv_with "$HOME/proj/plain" langchain-openai || true
+uv pip show -p "$HOME/proj/plain/.venv/bin/python" langchain-core >/dev/null \
+  || { echo "FAIL: langchain-core, the negative control, did not install" >&2; exit 1; }
+ls -d "$HOME"/proj/*/.venv/lib/python*/site-packages 2>/dev/null | sed 's/^/  venv: /'

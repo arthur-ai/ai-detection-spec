@@ -58,3 +58,14 @@ retry "the Grok Build TUI installer" grok_once || true
 # The run records what actually appeared; if the directory shows up, coverage reports it,
 # and if it does not, the gap stays visible and honest.
 command -v codex >/dev/null 2>&1 && (codex --version >/dev/null 2>&1 || true)
+# A PROJECT THAT DEPENDS ON AN npm FRAMEWORK, which only the projects walk reaches
+# (osquery/queries/projects.sql), so this scenario is `scheduled: true` and asserts on what
+# bin/discover --write writes: every npm framework 129-linux-frameworks installs, in a
+# project's node_modules and in no global, so each is proved on darwin as well as Linux.
+mkdir -p "$HOME/proj/web"
+frameworks_once() {
+  ( cd "$HOME/proj/web" && npm init -y >/dev/null && npm install --no-audit --no-fund \
+      langchain @langchain/langgraph @mastra/core @openai/agents ai )
+}
+retry "the npm frameworks project install" frameworks_once || true
+ls "$HOME/proj/web/node_modules" 2>/dev/null | head -3 | sed 's/^/  node_modules: /'

@@ -5,7 +5,8 @@
 #     bin/discover                     # base inventory, as one JSON array
 #     bin/discover --deep              # base inventory plus a LIVE container scan
 #     bin/discover --mcp               # ...plus the MCP servers each client is configured with
-#     bin/discover --write PATH        # EVERY branch, independently, into a cache file
+#     bin/discover --write PATH        # EVERY branch, independently, into a cache file --
+#                                      # the projects walk included, which no other mode runs
 #     bin/discover --write PATH --status TXT   # ...and a one-line health summary
 #     bin/discover --cache PATH        # emit that file. no queries run, nothing can block
 #     bin/discover --deep | bin/classify
@@ -81,6 +82,15 @@ STATUS=""
 # so a missing table is a real deployment state. Overridable so test/docker_states.sh can
 # hand this a pack with a broken query and assert the other branches still report.
 PACK="${DISCOVER_PACK:-$ROOT/dist/ai-detection-spec.conf}"
+# THE PROJECTS BRANCH: dist/projects.sql, rendered from the catalog by tools/render_match.py
+# and matched ON the endpoint, the one branch that is. Its rows -- every Python and npm
+# package in osquery's roots and in every project under a home -- cannot ship unfiltered
+# (queries/projects.sql says why), so the composite returns the matched ones and one row per
+# environment. Not in the pack, so --write alone runs it, under its own bound: a home walk
+# takes far longer than any pack branch (queries/COST.md has the measurement). Overridable
+# so test/docker_states.sh can hand it a stub.
+PROJECTS="${DISCOVER_PROJECTS:-$ROOT/dist/projects.sql}"
+PROJECTS_SCAN_TIMEOUT="${PROJECTS_SCAN_TIMEOUT:-60}"
 # An array, so a socket path with a space in it survives. Appended to with `+=` and
 # expanded with the ${a[@]+...} guard, because bash 3.2 -- the only bash a managed Mac has
 # -- treats "${a[@]}" on an EMPTY array as an unbound variable under `set -u`. It is fixed
@@ -100,7 +110,7 @@ PACK="${DISCOVER_PACK:-$ROOT/dist/ai-detection-spec.conf}"
 # And what THIS script defines, so the next addition to either file can check both lists:
 #
 #   globals    PLATFORM BASE DEEP_SCAN MCP_SCAN MCP_EXT MCP_SQL CACHE_PATH WRITE STATUS PACK
-#              SCAN_ARGS NAMES SIGS SUMMARY_NAMES SUMMARY_STATUS
+#              SCAN_ARGS NAMES SIGS SUMMARY_NAMES SUMMARY_STATUS PROJECTS PROJECTS_SCAN_TIMEOUT
 #              MACADMINS_EXTENSION_WALK_TIMEOUT
 #   functions  usage need_osqi payload_cte status_sql names_sql summary names_line
 #              mcp_marker mcp_scan
@@ -431,6 +441,7 @@ need_osqi
 # because it is a different mode rather than an addition to the default one.
 if [ -n "$WRITE" ]; then
   [ -s "$PACK" ] || { echo "discover: no $PACK (in a clone, run osquery/tools/build.py)" >&2; exit 1; }
+  [ -s "$PROJECTS" ] || { echo "discover: no $PROJECTS (in a clone, run osquery/tools/build.py)" >&2; exit 1; }
   tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/discover.XXXXXX")" || exit 1
   # The pack is the artifact that carries one named query per file, already flattened to a
   # single argv-safe line. Running it is running what ships.
@@ -505,6 +516,27 @@ EOF
       fi
     fi
   done
+
+  # THE PROJECTS BRANCH, after the pack's: see PROJECTS above. Its own clock, and on a kill
+  # its own marker -- `timeout:<n>` rather than the `error` a failed pack branch gets,
+  # because the two want different fixes, and merge_sql takes a branch's own marker over the
+  # synthetic one by id. THE KILL DECIDES: a killed child's rows are not evidence.
+  names="$names projects"
+  run_bounded "$PROJECTS_SCAN_TIMEOUT" "$PROJECTS" "$osqi" --docker_socket=/nonexistent/docker.sock --json
+  branch_rc=$?
+  if [ "$branch_rc" = 0 ]; then
+    printf '%s' "$BOUNDED_OUT" > "$tmpdir/projects"
+  elif [ "$branch_rc" = 124 ] && [ -n "$BOUNDED_SIGNAL" ]; then
+    printf '[%s]' "$(json_row scan projects "$(date +%s)" '' "timeout:${PROJECTS_SCAN_TIMEOUT}" '')" \
+      > "$tmpdir/projects"
+    echo "discover: branch 'projects' did not complete (no answer in ${PROJECTS_SCAN_TIMEOUT}s)" >> "$tmpdir/stderr"
+  else
+    : > "$tmpdir/projects"
+    : > "$tmpdir/projects.failed"
+    echo "discover: branch 'projects' did not complete (exit $branch_rc)" >> "$tmpdir/stderr"
+    [ -z "$BOUNDED_ERR" ] \
+      || printf '%s\n' "$BOUNDED_ERR" | sed 's/^/  osqueryi: /' >> "$tmpdir/stderr"
+  fi
 
   # Merge by parsing, and give every branch a dated scan row -- present or absent, ok or
   # not. A branch that returned nothing and a branch that never ran are different facts.

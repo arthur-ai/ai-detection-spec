@@ -87,10 +87,10 @@ files when they are rendered. CI holds the two to the same answer on the same ev
 
 ## What a release attaches
 
-**23 assets**: `discovery-darwin.sql`, `discovery-linux.sql`, `discovery-windows.sql`,
+**24 assets**: `discovery-darwin.sql`, `discovery-linux.sql`, `discovery-windows.sql`,
 `discovery-deep.sql`, `discovery-mcp.sql`, `ai-detection-spec.conf`, `signatures.sql`, `agents-darwin.sql`,
-`agents-linux.sql`, `agents-windows.sql`, `fleet-policies.yml`, `discover`, `discover.ps1`,
-`container-scan`, `classify`, `agents.yaml`, `routes.yaml`, `catalog.json`,
+`agents-linux.sql`, `agents-windows.sql`, `projects.sql`, `fleet-policies.yml`, `discover`,
+`discover.ps1`, `container-scan`, `classify`, `agents.yaml`, `routes.yaml`, `catalog.json`,
 `catalog.schema.json`, `evidence.schema.json`, `ai-detection-spec-darwin.sh`,
 `ai-detection-spec-linux.sh`, `ai-detection-spec-windows.ps1`.
 
@@ -123,14 +123,15 @@ ones for the place you deploy to.
 | | |
 |---|---|
 | `agents-darwin.sql`<br>`agents-linux.sql`<br>`agents-windows.sql` | One row per agent found: `sudo osqueryi --json < agents-darwin.sql`. No container images, because those need `container-scan`'s bound |
-| `signatures.sql` | The catalog as SQL, for `discover --names`. Keep it next to `discover` |
+| `signatures.sql` | The catalog as SQL, for `discover --names`. Keep it in `dist/`, beside `discover`'s `bin/` |
+| `projects.sql` | The walk of every venv and `node_modules` under a home, matched on the machine because its rows cannot ship unfiltered. `discover --write` runs it as the `projects` branch; keep it in `dist/`, beside `discover`'s `bin/` |
 | `fleet-policies.yml` | One Fleet policy per agent per platform: `fleetctl apply -f fleet-policies.yml` |
 
 **Or, instead of the endpoint files, one script**
 
 | | |
 |---|---|
-| `ai-detection-spec-darwin.sh`<br>`ai-detection-spec-linux.sh` | The endpoint files and `signatures.sql` for one platform, in one self-extracting script that takes `discover`'s arguments and installs nothing. It needs `base64` and `tar` |
+| `ai-detection-spec-darwin.sh`<br>`ai-detection-spec-linux.sh` | The endpoint files, `signatures.sql` and `projects.sql` for one platform, in one self-extracting script that takes `discover`'s arguments and installs nothing. It needs `base64` and `tar` |
 | `ai-detection-spec-windows.ps1` | `discover.ps1` and the pack, in one PowerShell script that takes `discover.ps1`'s arguments and installs nothing. It needs nothing `discover.ps1` does not |
 
 Loose files go **side by side**, as `bin/`, `dist/`, `catalog/` and `schema/`, because

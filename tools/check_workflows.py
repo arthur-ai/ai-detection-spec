@@ -301,13 +301,15 @@ for _job, _names in sorted(_jobs.items()):
     if _job in _harness and (_repo / HARNESS.get(_harness[_job], "")).is_file():
         _runs += " " + (_repo / HARNESS[_harness[_job]]).read_text()
     _honours = "--deep" in _runs
-    _deep, _ext = set(), set()
+    _deep, _ext, _sched = set(), set(), set()
     for _name in sorted(_names & _on_disk):
         try:
             if scenarios.field(_name, "deep", repo / "test" / "scenarios"):
                 _deep.add(_name)
             if scenarios.field(_name, "osquery_extension", repo / "test" / "scenarios"):
                 _ext.add(_name)
+            if scenarios.field(_name, "scheduled", repo / "test" / "scenarios"):
+                _sched.add(_name)
         except (ValueError, OSError):
             pass  # refused, and reported, by the platform check above
     # THE SAME BOTH WAYS FOR AN EXTENSION. Its rows come only through osquery/bin/discover
@@ -329,6 +331,20 @@ for _job, _names in sorted(_jobs.items()):
     if _honours and not _deep:
         print(f"FAIL: scenarios.yml job {_job!r} runs the deep artifact and no scenario it "
               f"lists declares \"deep\": true -- a branch nothing reaches.")
+        failed = True
+    # THE SAME PAIR FOR `scheduled: true` AND `--write`. osquery/dist/projects.sql reaches a
+    # scenario only through osquery/bin/discover --write, so a scheduled scenario under a
+    # job that runs only the composed artifact fails on a `pip` count on a runner, and a
+    # `--write` step no scenario reaches is the projects walk running for nobody.
+    _writes = "--write" in _runs
+    for _name in sorted(_sched):
+        if not _writes:
+            print(f"FAIL: {_name} declares \"scheduled\": true but job {_job!r} never runs "
+                  f"osquery/bin/discover --write. It would fail on a row count instead of here.")
+            failed = True
+    if _writes and not _sched:
+        print(f"FAIL: scenarios.yml job {_job!r} runs osquery/bin/discover --write and no "
+              f"scenario it lists declares \"scheduled\": true -- a branch nothing reaches.")
         failed = True
 
 # EVERY SCENARIO MATRIX READS ITS OWN EXCLUSION, which tools/ci_scope.py writes per job,

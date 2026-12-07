@@ -30,12 +30,25 @@ On the write path each branch runs in its own bounded process, so one unavailabl
 one branch. Composed into one statement, it would return a valid empty array that a consumer
 cannot tell from a clean machine.
 
+**The write path is also the only one that runs the `projects` branch**: a walk of every
+venv and `node_modules` under each home, for the agent frameworks a developer builds with
+([SPEC.md §3.1](../../SPEC.md#31-frameworks)). A package found in a project is credited to a
+framework only, never to an agent ([`docs/limits.md`](../../docs/limits.md)). It is the one branch matched on the machine, because its rows cannot ship unfiltered, so it returns
+the matched package rows and one row per environment found. It runs under its own bound,
+`PROJECTS_SCAN_TIMEOUT` (60s; [`osquery/queries/COST.md`](../queries/COST.md#the-projects-walk)
+has the measured time), reports `projects=ok` or
+`projects=timeout:60`, and picks up a new framework only when `dist/projects.sql` is
+redeployed. On a Mac it needs the same Full Disk Access as the MCP branch for a project
+under Desktop, Documents or Downloads ([`osquery/docs/mcp.md`](mcp.md)). Without it the
+walk reports `projects=unhealthy:incomplete` and names the refused directory, when it sits
+directly under a home; a refusal deeper down is not seen ([`docs/limits.md`](../../docs/limits.md)).
+
 ## `status.txt`
 
 One line, one token per branch (abbreviated here):
 
 ```
-ok 2026-08-31T20:30:29Z rows=775 apps=ok browser=ok containers=absent filesystem=ok …
+ok 2026-08-31T20:30:29Z rows=775 apps=ok browser=ok containers=absent filesystem=ok … projects=ok
 ```
 
 The values are the spec's scan outcomes ([SPEC.md §5.2](../../SPEC.md#52-scan-markers)):
@@ -79,8 +92,9 @@ $ ./artifacts/ai-detection-spec-darwin.sh --write /var/lib/ai-detection-spec/inv
 - **The Windows bundle is PowerShell**, built with `--platform windows`. It carries
   `bin\discover.ps1` and the pack as plain text, takes that script's arguments, and adds no
   prerequisite. It reads its payload out of its own file, so run it with `powershell -File`.
-- **It carries `dist/signatures.sql` and not the catalog or `bin/classify`**, so `--names`
-  works and everything else is raw evidence, matched off the machine.
+- **It carries `dist/signatures.sql`, and on macOS and Linux `dist/projects.sql`, and not
+  the catalog or `bin/classify`**, so `--names` and the `projects` branch work and
+  everything else is raw evidence, matched off the machine.
 
 ### Wrapping it
 

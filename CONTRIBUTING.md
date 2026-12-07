@@ -151,7 +151,7 @@ the marker is what tells *no agent units* from *could not read the unit list*.
 -- description: Chrome/Brave/Edge extensions across every profile, with permissions
 -- tables: users, chrome_extensions
 -- min-osquery: 5.10.0
--- cost: fast          # fast | slow | expensive: osquery/tools/measure.py's BANDS. Or extension
+-- cost: fast          # fast | slow | expensive | scheduled: osquery/tools/measure.py's BANDS. Or extension
 -- platform: darwin    # darwin | linux | windows | posix | all
 ```
 
@@ -175,6 +175,7 @@ that need osquery measure the platform they run on:
 ```console
 $ python3 osquery/test/test_match_sql.py   # the rendered SQL against bin/classify; SKIPs without osqueryi
 $ python3 osquery/test/test_mcp_sql.py     # the MCP marker against fixture extension rows; SKIPs without osqueryi
+$ python3 osquery/test/test_projects_sql.py  # the projects walk's marker on a directory it cannot list; SKIPs without osqueryi
 $ osquery/tools/measure.py --check         # cost bands
 $ sudo osquery/test/docker_states.sh       # every Docker daemon state, the guard and the bound
 $ sudo python3 osquery/tools/check_pack.py # every pack query returns rows

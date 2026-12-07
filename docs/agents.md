@@ -10,9 +10,9 @@ Every AI agent this repo finds, every identifier it is matched on,
 and the CI test behind each one.
 
 ![agents](https://img.shields.io/badge/agents-74-1D4E89)
-![frameworks](https://img.shields.io/badge/frameworks-1-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-258-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-247%2F257-A26A16)
+![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
+![identifiers](https://img.shields.io/badge/identifiers-270-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-247%2F269-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-247-2E7D57)
 
 </div>
@@ -20,7 +20,7 @@ and the CI test behind each one.
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**247 of 257 identifiers are proved by a real install in CI.** The other 10 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**247 of 269 identifiers are proved by a real install in CI.** The other 22 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -33,7 +33,7 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-> **This number is a floor.** `130-linux-reasonix-npm`, `131-linux-reasonix-studio`, `132-windows-reasonix`, `133-linux-minimax-code-npm`, `134-linux-minimax-code-installer`, `135-windows-minimax-code`, `29-reasonix`, `31-minimax-code` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
+> **This number is a floor.** `129-linux-frameworks`, `130-linux-reasonix-npm`, `131-linux-reasonix-studio`, `132-windows-reasonix`, `133-linux-minimax-code-npm`, `134-linux-minimax-code-installer`, `135-windows-minimax-code`, `29-reasonix`, `31-minimax-code` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
 
 # Agents (74)
 
@@ -148,13 +148,21 @@ A chat client that can run tools on the machine, for example through MCP.
 | **Open WebUI** | macOS, Linux, Windows | **`com.openwebui.desktop`**, **`open-webui`**, **`open-webui`**, **`ghcr.io/open-webui/open-webui`**, **`https://github.com/open-webui/open-webui`**, **`open-webui`**, **`9ff447fd-c978-5e9a-bd5b-350e7a68afc0`** | 111-windows-warp-open-webui, 113-linux-open-webui-desktop, 24-warp-open-webui, 79-linux-image |
 | **Perplexity** | macOS | **`ai.perplexity.macv3`**, **`perplexity`** | 11-perplexity-desktop |
 
-# Frameworks (1)
+# Frameworks (9)
 
 Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](../SPEC.md#31-frameworks)). One present on a machine says an agent may be built or run there, never that one is. Each identifier is proved the same way an agent's is.
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
-| **CrewAI** | Linux | **`crewai`** | 72-linux-python-agents |
+| **AutoGen** | macOS, Linux | autogen-agentchat ⚠ | 129-linux-frameworks, 25-python-agents |
+| **CrewAI** | macOS, Linux | **`crewai`** | 129-linux-frameworks, 25-python-agents, 72-linux-python-agents |
+| **LangChain** | macOS, Linux | langchain ⚠, langchain ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
+| **LangGraph** | macOS, Linux | @langchain/langgraph ⚠, langgraph ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
+| **Mastra** | macOS, Linux | @mastra/core ⚠ | 129-linux-frameworks, 20-cli-agents |
+| **OpenAI Agents SDK** | macOS, Linux | @openai/agents ⚠, openai-agents ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
+| **Pydantic AI** | macOS, Linux | pydantic-ai ⚠, pydantic-ai-slim ⚠ | 129-linux-frameworks, 25-python-agents |
+| **smolagents** | macOS, Linux | smolagents ⚠ | 129-linux-frameworks, 25-python-agents |
+| **Vercel AI SDK** | macOS, Linux | ai ⚠ | 129-linux-frameworks, 20-cli-agents |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
 
@@ -164,8 +172,18 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 
 | agent | route | identifier | state | reached by |
 |---|---|---|---|---|
+| AutoGen | PyPI | `autogen-agentchat` | did not appear | 25-python-agents |
+| LangChain | npm | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
+| LangChain | PyPI | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
+| LangGraph | npm | `@langchain/langgraph` | did not appear | 20-cli-agents, 25-python-agents |
+| LangGraph | PyPI | `langgraph` | did not appear | 20-cli-agents, 25-python-agents |
+| Mastra | npm | `@mastra/core` | did not appear | 20-cli-agents |
 | MiniMax Code | npm | `@minimax-ai/code` | no test | -- |
 | MiniMax Code | state dir | `~/.minimax-code` | no test | -- |
+| OpenAI Agents SDK | npm | `@openai/agents` | did not appear | 20-cli-agents, 25-python-agents |
+| OpenAI Agents SDK | PyPI | `openai-agents` | did not appear | 20-cli-agents, 25-python-agents |
+| Pydantic AI | PyPI | `pydantic-ai` | did not appear | 25-python-agents |
+| Pydantic AI | PyPI | `pydantic-ai-slim` | did not appear | 25-python-agents |
 | Reasonix | bundle id | `io.reasonix.studio` | no test | -- |
 | Reasonix | homebrew | `reasonix` | no test | -- |
 | Reasonix | npm | `reasonix` | no test | -- |
@@ -174,6 +192,8 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 | Reasonix | rpm_packages | `reasonix-studio` | no test | -- |
 | Reasonix | desktop_ids | `reasonix-studio-electron.desktop` | no test | -- |
 | Reasonix | uninstall_keys | `21c8f645-6bff-5f13-9496-7c7b6ee3f3d9` | no test | -- |
+| smolagents | PyPI | `smolagents` | did not appear | 25-python-agents |
+| Vercel AI SDK | npm | `ai` | did not appear | 20-cli-agents |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 
