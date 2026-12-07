@@ -395,8 +395,12 @@ def fragment(sigs, tool_dirs):
     # `<manager> <package>` splits one way (SPEC.md 6.4.10).
     member = "json_extract(e.extra, '$.{}')"
     text = "json_type(e.extra, '$.{}') = 'text'"
+    # A ROW WITH AN ENDPOINT YIELDS NO PACKAGE (SPEC.md 6.4.10), as bin/classify's
+    # server_values() says why. json_type() of a missing member is NULL, so the test is
+    # coalesced: a NULL in this AND would turn every package comparison off.
+    remote = (f"coalesce({text.format('endpoint')} AND {member.format('endpoint')} != '', 0)")
     pkg = (f"json_valid(e.extra) AND {text.format('manager')} AND {text.format('package')}"
-           f" AND instr({member.format('manager')}, ' ') = 0")
+           f" AND instr({member.format('manager')}, ' ') = 0 AND NOT {remote}")
     joined = f"{member.format('manager')} || ' ' || {member.format('package')}"
     joined_pypi = f"{member.format('manager')} || ' ' || {pypi_sql(member.format('package'))}"
     return (

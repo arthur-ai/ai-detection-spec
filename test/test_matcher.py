@@ -1611,6 +1611,18 @@ check("a server row is reported as a server row, unchanged",
 check("a server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
+# WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
+# found as well: a machine whose servers are all configured remote ones read, without it,
+# exactly as one with none.
+_unread = classify_rows([])
+check("no server found and no configuration read: the text says so",
+      "MCP servers: no client's configuration was read" in _unread,
+      f"got: {_unread.strip().splitlines()[-1:]}")
+_read = classify_rows([{"kind": "scan", "id": "mcp", "ver": str(int(_time.time())),
+                        "loc": "", "extra": "ok", "perms": ""}])
+check("...and once the MCP branch ran, it does not",
+      "configuration was read" not in _read, f"got: {_read.strip().splitlines()[-1:]}")
+
 r = classify_json([_ilabel("https://github.com/OpenHands/OpenHands"),
                    _ilabel("https://github.com/block/goose")])
 check("a vendor-set OCI source label identifies its agent",

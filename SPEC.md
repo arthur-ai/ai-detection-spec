@@ -147,8 +147,8 @@ of the names.
 | `retired` | OPTIONAL. `true` when the route identifies nothing. Its kind stays registered, because evidence of that kind is still collected (§6.1) |
 | `value_pattern` | OPTIONAL. A regular expression every identifier on the route MUST match in full |
 | `purl` | OPTIONAL. The [package-url](https://github.com/package-url/purl-spec) type of the route's identifiers, present only when an identifier alone determines a package URL. A route whose coordinate needs more than the identifier, such as a distribution namespace, does not declare one |
-| `reads` | REQUIRED on a route of kind `mcp`, and not allowed on any other. What of a server row the route compares: `package` or `endpoint-host` (§6.4.10) |
-| `managers` | REQUIRED with `reads: package`, and not allowed otherwise. The non-empty list of `manager` values whose `package` the route compares (§6.4.10) |
+| `reads` | REQUIRED on a route of kind `mcp`, and not allowed on any other. What of a server row the route compares: `package` or `endpoint-host` (§6.4.10). Such a route's `match` is `exact`, `exact-normalised` or `pypi-normalised`, each of which compares one whole value |
+| `managers` | REQUIRED with `reads: package`, and not allowed otherwise. The non-empty list of `manager` values whose `package` the route compares (§6.4.10). A `manager` value is on one route at most, so a row's `manager` picks at most one such route |
 
 ### 4.4 Agents and identifiers
 
@@ -192,7 +192,8 @@ A server (§3.2) is `{id, name, platforms, identifiers}`, as a framework is (§4
 rule 6 holds between any two entries of any list.
 
 Only a server's identifiers are compared with a server row (§6.1), so a route of kind `mcp`, or
-one whose values it reads, carries a meaning for servers only. A value of an agent or framework
+one whose values it reads, carries a meaning for servers only. An agent or framework lists no
+identifier on a route of kind `mcp`: it would match nothing. A value of an agent or framework
 on a route that a route of kind `mcp` reads through `values_from` is still compared with the
 rows of that route's own kind.
 
@@ -293,7 +294,9 @@ catalog does not declare, one with `values_from`, or a retired one (§4.4, rules
 Such an identifier would match nothing, and say nothing. A matcher MUST also reject a catalog
 that declares a route of kind `scan` (§4.3): a scan marker is never compared with a route, so
 the route could match nothing either. It MUST reject a route of kind `mcp` without `reads`,
-and a route of another kind with one (§4.3), for the same reason.
+and a route of another kind with one (§4.3), for the same reason. It MUST also reject a route
+of kind `mcp` whose `match` is another mode, a `manager` value on two routes (§4.3), and an
+agent or framework with an identifier on a route of kind `mcp` (§4.6).
 
 ### 6.1 Rows and kinds
 
@@ -414,7 +417,9 @@ A route of kind `mcp` compares one value of a server row (§5.3), taken from its
 the route's `reads` names. When `extra` is not a JSON object, or the member a route reads is
 missing, empty or not a string, the row yields no value for that route.
 
-- `package`: the row's `package`, when its `manager` equals one of the route's `managers`.
+- `package`: the row's `package`, when its `manager` equals one of the route's `managers` and
+  the row has no `endpoint`. A row whose `endpoint` is a non-empty string yields no package:
+  its server is the host, and a package beside it launches or bridges to that host.
 - `endpoint-host`: the host of the row's `endpoint`. It is what follows the first `://` after a
   scheme of an ASCII letter and then ASCII letters, digits, `+`, `-` and `.`, with any userinfo
   up to an `@` removed, up to the first `/`, `?`, `#` or `:`. A host that starts with `[` is an
@@ -441,7 +446,9 @@ A server row is tried on each route of kind `mcp`, in the catalog's route order,
 
 The first identifier that matches assigns the row to that identifier's agent, framework or
 server. A row belongs to at most one of them. In a conforming catalog, the order decides only
-which identifier is credited, never which entry (§4.4, rule 6; §4.5; §4.6).
+which identifier is credited, never which entry (§4.4, rule 6; §4.5; §4.6). A server row
+yields a value for one `reads` at most (§6.4.10), and a package for one route at most (§4.3),
+so the same holds for it.
 
 ### 6.6 Findings
 

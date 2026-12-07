@@ -1928,11 +1928,16 @@ frameworks:
 # its commands -- `sentry mcp`, `snyk mcp` -- is a CLI on a machine, and is catalogued by its
 # endpoint or not at all (SPEC.md 3.2). Sentry's recommended local path is that command.
 #
-# EACH VALUE IS READ OFF A RUN IN CI: a package off npx or uvx fetching it in 61-mcp-servers
-# and 128-linux-mcp-servers, an image off 79-linux-image's pull, and a host off a client
-# configured with it in the same two MCP scenarios, after the host answered an
-# unauthenticated MCP `initialize` as an MCP server does (a 401 naming its OAuth resource
-# metadata, or an event stream). Names are each vendor's own heading, at the URL given.
+# A PACKAGE OR AN IMAGE IS READ OFF A RUN IN CI: a package off npx or uvx fetching it in
+# 61-mcp-servers and 128-linux-mcp-servers, an image off 79-linux-image's pull.
+#
+# A HOST IS NOT, AND CANNOT BE: nothing installs a remote server, so no install has a host
+# to read. Each host is the one its vendor documents, at the URL above it. CI proves what
+# can be proved: the host answers an unauthenticated MCP `initialize` as an MCP server does
+# (test/lib/mcp-initialize.sh: a 401 naming its OAuth resource metadata, or a 200 carrying
+# an `initialize` result), and a client the two MCP scenarios configure with it yields a
+# server row with that host. A host a vendor moves is caught by the probe failing, not by
+# any install. Names are each vendor's own heading, at the URL given.
 #
 # CONSIDERED AND NEVER ADDED:
 #   mcp-remote, @modelcontextprotocol/inspector and its -cli, -client and -server packages

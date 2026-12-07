@@ -390,6 +390,13 @@ def main():
 
     errors_registry = validate_registry(reg)
     classify = load_classify()
+    # THE MATCHER'S OWN REFUSALS, RUN RATHER THAN COPIED (SPEC.md 6): a server route's mode
+    # and managers, and an agent's or framework's value on a server route, stop bin/classify,
+    # and a copy of each rule here is one more to drift.
+    try:
+        classify.build_index(doc, classify.Registry(reg))
+    except ValueError as exc:
+        errors_registry.append(f"bin/classify refuses this catalog: {exc}")
     live = live_observations(ROOT)
 
     errors = list(errors_registry)

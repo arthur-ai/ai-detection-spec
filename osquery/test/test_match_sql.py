@@ -353,9 +353,9 @@ def main():
             check(f"{kind} {ident!r} is {agent}", found == {agent}, f"got {sorted(found)}")
 
     # --- server rows: compared through `extra` (SPEC.md 6.4.10), never by id -------------
-    # Each `id` is distinct so a hit names its row; the last three must claim nothing: an
-    # agent's package a client launches, a server named for a package, and `extra` that is
-    # not JSON, which json_extract() would abort the statement on if the CASE did not guard.
+    # Each `id` is distinct so a hit names its row; s7 to s9 must claim nothing: an agent's
+    # package a client launches, a server named for a package, and `extra` that is not
+    # JSON, which json_extract() would abort the statement on if the CASE did not guard.
     def server_row(ident, extra):
         return {"kind": "mcp", "id": ident, "ver": "", "loc": "/Users/u/.claude.json",
                 "extra": extra if isinstance(extra, str) else json.dumps(extra), "perms": ""}
@@ -374,6 +374,13 @@ def main():
         (server_row("s7", {"manager": "npx", "package": "@openai/codex"}), None),
         (server_row("@playwright/mcp", {}), None),
         (server_row("s9", "npx @playwright/mcp"), None),
+        # A ROW WITH AN ENDPOINT IS ITS HOST'S, its package unread, so one row never names
+        # two servers: Context7's package beside Vanta's host is Vanta, and an empty
+        # endpoint leaves the package to be read.
+        (server_row("s10", {"manager": "npx", "package": "@upstash/context7-mcp",
+                            "endpoint": "https://mcp.vanta.com/mcp"}), "vanta"),
+        (server_row("s11", {"manager": "npx", "package": "@upstash/context7-mcp",
+                            "endpoint": ""}), "context7"),
     ]
     srows = [r for r, _ in server_controls]
     got = sql_hits(osqi, srows, frag)

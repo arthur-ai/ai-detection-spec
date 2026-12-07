@@ -212,6 +212,24 @@ class Registry:
             raise ValueError(f"routes.yaml: a route of kind {SERVER_KIND!r} reads one of "
                              f"{', '.join(SERVER_READS)}, `package` with `managers`, and no "
                              f"other route reads anything (SPEC.md 4.3): {'; '.join(bad)}")
+        # A SERVER ROUTE COMPARES ONE VALUE BY A MODE THAT TAKES ONE (SPEC.md 4.3). A server
+        # row is looked up in the exact index alone, so a prefix or path mode there matched
+        # nothing here while the rendered SQL compared it its own way.
+        modes = [f"{n} declares {r['match']!r}" for n, r in self.routes.items()
+                 if r["kind"] == SERVER_KIND and r["match"] not in SERVER_MODES]
+        if modes:
+            raise ValueError(f"routes.yaml: a route of kind {SERVER_KIND!r} matches by "
+                             f"{', '.join(SERVER_MODES)} (SPEC.md 4.3): {'; '.join(modes)}")
+        # ONE ROUTE PER MANAGER (SPEC.md 4.3), so a row's `manager` picks at most one
+        # `reads: package` route. Two would let one row name two servers, which the two
+        # matchers would settle differently: the first route here, every route in the SQL.
+        owner = {}
+        for n, r in self.routes.items():
+            for m in r.get("managers") or [] if r["kind"] == SERVER_KIND else []:
+                if m in owner:
+                    raise ValueError(f"routes.yaml: manager {m!r} is on both {owner[m]} and "
+                                     f"{n}; each manager belongs to one route (SPEC.md 4.3)")
+                owner[m] = n
         # Declaration order, which is the order a server row tries them in (SPEC.md 6.5).
         self.server_routes = [n for n, r in self.routes.items() if r["kind"] == SERVER_KIND]
         self.retired = {n for n, r in self.routes.items() if r.get("retired")}
@@ -422,6 +440,11 @@ def build_index(catalog, registry):
             # values, and an agent listed there one day would otherwise be found on a machine
             # whose client is merely configured to launch it.
             if registry.routes[route]["kind"] == SERVER_KIND and cls != "server":
+                # Its OWN values, though, an agent or framework may not list (SPEC.md 4.6):
+                # skipped here, they would match nothing and say nothing.
+                if route not in registry.values_from and agent.get(route):
+                    raise ValueError(f"{agent['id']} lists {route} values, and a route of kind "
+                                     f"{SERVER_KIND!r} compares servers only (SPEC.md 4.6)")
                 continue
             # `values_from` lets a route index another's values -- see Registry. Absent,
             # a route reads its own key, which is every route but one.
@@ -578,6 +601,8 @@ SCAN_KIND = "scan"
 # identifiers, through the routes of its own kind and what each `reads` (server_values()).
 SERVER_KIND = "mcp"
 SERVER_READS = ("package", "endpoint-host")
+# The modes a server route may match by (SPEC.md 4.3): each compares one whole value.
+SERVER_MODES = ("exact", "exact-normalised", "pypi-normalised")
 # NO ROUTE MAY DECLARE THIS KIND (SPEC.md 4.3). A marker is taken out before the route loop,
 # so a route of its kind could never be compared with a row: a catalog carrying one would
 # match less than it says, in silence. Refused where routes are read, as an unknown match
@@ -600,19 +625,25 @@ def server_values(row, registry):
     registry's order: the row's `package` on a `reads: package` route whose `managers` name
     its `manager`, and its endpoint's host on a `reads: endpoint-host` route (SPEC.md
     6.4.10). Never the row's `id`, which is whatever name the user gave the server. `extra`
-    that is not a JSON object yields nothing, as a member that is not a string does."""
+    that is not a JSON object yields nothing, as a member that is not a string does.
+
+    A ROW WITH AN ENDPOINT YIELDS NO PACKAGE. Its server is the host; a package beside it
+    launches or bridges to it. Compared on both, one row could name two servers, and the
+    rendered SQL, which joins every route, would report both where this reports the first."""
     try:
         extra = json.loads(row.get("extra") or "")
     except ValueError:
         return
     if not isinstance(extra, dict):
         return
+    endpoint = extra.get("endpoint")
+    remote = isinstance(endpoint, str) and endpoint != ""
     for route in registry.server_routes:
         spec = registry.routes[route]
         if spec["reads"] == "package":
             package, manager = extra.get("package"), extra.get("manager")
-            if (isinstance(package, str) and package and isinstance(manager, str)
-                    and manager in spec["managers"]):
+            if (not remote and isinstance(package, str) and package
+                    and isinstance(manager, str) and manager in spec["managers"]):
                 yield route, package
         else:
             host = endpoint_host(extra.get("endpoint")) if isinstance(
@@ -1530,10 +1561,13 @@ def _run(state, started):
                    if on]
             print(f"\n{hits[0][0]['name']}  [server]  {', '.join(how)}")
             rows_of(hits)
-        if not configs_read:
-            print("\n  No client's configuration was read, so a server configured and not "
-                  "yet run is not here. That needs the opt-in osquery extension: "
-                  "osquery/docs/mcp.md.")
+    # SAID WITH NO SERVER FOUND TOO, which is when it matters most: a machine whose servers
+    # are all configured remote ones, scanned without the extension, otherwise ended with no
+    # MCP line at all, exactly as a machine with no server does.
+    if not configs_read:
+        print(("\n  No" if servers else "\nMCP servers: no") + " client's configuration was "
+              "read, so a server configured and not yet run is not here. That needs the "
+              "opt-in osquery extension: osquery/docs/mcp.md.")
 
     # THE ROWS AS THE CLIENTS' FILES NAME THEM, matched or not: a server the catalog does not
     # know is still one a client will launch.

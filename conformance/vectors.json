@@ -976,6 +976,204 @@
       "expect": {"error": "npm_with_reads"}
     },
     {
+      "id": "server-row-endpoint-wins",
+      "section": "6.4.10",
+      "description": "a server row with an endpoint is compared by its host alone, even where its package names another server on an earlier route; an empty endpoint leaves the package to be read, and an endpoint with no scheme yields neither",
+      "catalog": {
+        "format": "ai-detection-spec/0.5",
+        "platforms": ["darwin", "linux", "windows"],
+        "platform_groups": {"posix": ["darwin", "linux"]},
+        "classifications": [
+          {
+            "name": "Coding agent",
+            "definition": "Operates on a codebase, usually with shell access."
+          }
+        ],
+        "routes": {
+          "npx": {
+            "kind": "npx",
+            "match": "exact",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          },
+          "configured_npm": {
+            "kind": "mcp",
+            "reads": "package",
+            "managers": ["npx"],
+            "match": "exact",
+            "values_from": "npx",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          },
+          "mcp_endpoints": {
+            "kind": "mcp",
+            "reads": "endpoint-host",
+            "match": "exact",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          }
+        },
+        "agents": [],
+        "servers": [
+          {
+            "id": "local",
+            "name": "Local",
+            "platforms": ["darwin", "linux"],
+            "identifiers": [{"route": "npx", "value": "@scope/server", "status": "current"}]
+          },
+          {
+            "id": "remote",
+            "name": "Remote",
+            "platforms": ["darwin", "linux"],
+            "identifiers": [{"route": "mcp_endpoints", "value": "mcp.example.com", "status": "current"}]
+          }
+        ]
+      },
+      "rows": [
+        {"kind": "mcp", "id": "e0", "loc": "", "extra": "{\"manager\":\"npx\",\"package\":\"@scope/server\",\"endpoint\":\"https://mcp.example.com/mcp\"}"},
+        {"kind": "mcp", "id": "e1", "loc": "", "extra": "{\"manager\":\"npx\",\"package\":\"@scope/server\",\"endpoint\":\"\"}"},
+        {"kind": "mcp", "id": "e2", "loc": "", "extra": "{\"manager\":\"npx\",\"package\":\"@scope/server\",\"endpoint\":\"mcp.example.com\"}"}
+      ],
+      "expect": {
+        "matches": ["remote", "local", null],
+        "unmatched": [],
+        "server_rows": [0, 1, 2],
+        "servers": {"remote": {"evidence": [0], "configured": true},
+                    "local": {"evidence": [1], "configured": true}}
+      }
+    },
+    {
+      "id": "mcp-route-mode",
+      "section": "4.3",
+      "description": "a matcher refuses a route of kind mcp whose match is not exact, exact-normalised or pypi-normalised: a server row's value is compared whole",
+      "catalog": {
+        "format": "ai-detection-spec/0.5",
+        "platforms": ["darwin", "linux", "windows"],
+        "platform_groups": {"posix": ["darwin", "linux"]},
+        "classifications": [
+          {
+            "name": "Coding agent",
+            "definition": "Operates on a codebase, usually with shell access."
+          }
+        ],
+        "routes": {
+          "endpoint_prefixes": {
+            "kind": "mcp",
+            "reads": "endpoint-host",
+            "match": "prefix",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          }
+        },
+        "agents": [],
+        "servers": [
+          {
+            "id": "s",
+            "name": "S",
+            "platforms": ["darwin", "linux"],
+            "identifiers": [{"route": "endpoint_prefixes", "value": "mcp.", "status": "current"}]
+          }
+        ]
+      },
+      "rows": [
+        {"kind": "mcp", "id": "m0", "loc": "", "extra": "{\"endpoint\":\"https://mcp.example.com\"}"}
+      ],
+      "expect": {"error": "endpoint_prefixes"}
+    },
+    {
+      "id": "manager-on-two-routes",
+      "section": "6",
+      "description": "a matcher refuses a manager value on two routes of kind mcp: one row's package would then name a server on each",
+      "catalog": {
+        "format": "ai-detection-spec/0.5",
+        "platforms": ["darwin", "linux", "windows"],
+        "platform_groups": {"posix": ["darwin", "linux"]},
+        "classifications": [
+          {
+            "name": "Coding agent",
+            "definition": "Operates on a codebase, usually with shell access."
+          }
+        ],
+        "routes": {
+          "npx": {
+            "kind": "npx",
+            "match": "exact",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          },
+          "configured_npm": {
+            "kind": "mcp",
+            "reads": "package",
+            "managers": ["npx"],
+            "match": "exact",
+            "values_from": "npx",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          },
+          "configured_bun": {
+            "kind": "mcp",
+            "reads": "package",
+            "managers": ["bunx", "npx"],
+            "match": "exact",
+            "values_from": "npx",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          }
+        },
+        "agents": [],
+        "servers": [
+          {
+            "id": "s",
+            "name": "S",
+            "platforms": ["darwin", "linux"],
+            "identifiers": [{"route": "npx", "value": "@scope/server", "status": "current"}]
+          }
+        ]
+      },
+      "rows": [
+        {"kind": "mcp", "id": "m0", "loc": "", "extra": "{\"manager\":\"npx\",\"package\":\"@scope/server\"}"}
+      ],
+      "expect": {"error": "configured_bun"}
+    },
+    {
+      "id": "agent-on-mcp-route",
+      "section": "6",
+      "description": "a matcher refuses an agent with an identifier on a route of kind mcp: a server row is compared with servers only, so the identifier would match nothing",
+      "catalog": {
+        "format": "ai-detection-spec/0.5",
+        "platforms": ["darwin", "linux", "windows"],
+        "platform_groups": {"posix": ["darwin", "linux"]},
+        "classifications": [
+          {
+            "name": "Coding agent",
+            "definition": "Operates on a codebase, usually with shell access."
+          }
+        ],
+        "routes": {
+          "mcp_endpoints": {
+            "kind": "mcp",
+            "reads": "endpoint-host",
+            "match": "exact",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          }
+        },
+        "agents": [
+          {
+            "id": "agent-with-host",
+            "name": "A",
+            "classification": "Coding agent",
+            "platforms": ["darwin", "linux"],
+            "identifiers": [{"route": "mcp_endpoints", "value": "api.example.com", "status": "current"}]
+          }
+        ]
+      },
+      "rows": [
+        {"kind": "mcp", "id": "m0", "loc": "", "extra": "{\"endpoint\":\"https://api.example.com\"}"}
+      ],
+      "expect": {"error": "agent-with-host"}
+    },
+    {
       "id": "platform",
       "section": "6.2",
       "description": "a route's platform does not filter which rows it matches",
