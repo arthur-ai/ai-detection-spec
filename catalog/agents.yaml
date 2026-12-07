@@ -1868,12 +1868,12 @@ agents:
     classification: Coding agent
     platforms: [darwin, linux, windows]
     # Studio's dmg, whose bundle id is its electron-builder appId; the Windows key below is
-    # derived from the same string. 29-reasonix, pending its first CI run, which is the first
-    # read on macOS: both macOS probe jobs waited over an hour for a hosted runner.
+    # derived from the same string. 29-reasonix, first read by CI run 47893683091 on
+    # 2026-12-07 on macOS 26 (both macOS probe jobs waited over an hour for a hosted runner).
     bundle_ids: [io.reasonix.studio]
     # The CLI's cask in the project's own tap, esengine/reasonix, which homebrew_packages
     # renders without its tap, type cask; a value while homebrew-core and homebrew-cask have
-    # no `reasonix`, which 29-reasonix asserts before installing. Pending, as above.
+    # no `reasonix`, which 29-reasonix asserts before installing. Read by the same run.
     homebrew: [reasonix]
     # npm's `reasonix`, a launcher whose optional dependencies are the @reasonix/cli-<platform>
     # binaries: 130-linux-reasonix-npm, and under %APPDATA%\npm in 132-windows-reasonix.

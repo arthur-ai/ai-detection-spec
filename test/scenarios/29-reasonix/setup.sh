@@ -1,9 +1,8 @@
 #!/bin/zsh
 # Reasonix on macOS: its CLI from the cask `reasonix` in esengine/reasonix, run as
 # `reasonix --version`, and Reasonix Studio from the release's dmg, installed and not run.
-# 2.61.0, the final release: the repository was archived on 2026-11-12. The values are those
-# 130 to 132 read on Linux and Windows; this scenario's first CI run is the first read on
-# macOS, as 27's was.
+# 2.61.0, the final release: the repository was archived on 2026-11-12. First read on macOS
+# by CI run 47893683091 on 2026-12-07, macOS 26, as 27's values were by a CI run.
 setopt nullglob
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest.sh"
