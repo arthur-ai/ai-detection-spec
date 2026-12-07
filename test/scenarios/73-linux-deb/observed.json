@@ -5,31 +5,31 @@
       "agent": "cursor",
       "route": "deb_packages",
       "value": "cursor",
-      "agent_version": "3.32.25-1796160219",
+      "agent_version": "3.33.23-1796366965",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47899380770"
     },
     {
       "agent": "cursor",
       "route": "deb_packages",
       "value": "cursor",
-      "agent_version": "3.32.25-1796160222",
+      "agent_version": "3.33.23-1796366982",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47443449922"
+      "run": "47899380770"
     },
     {
       "agent": "cursor",
       "route": "deb_packages",
       "value": "cursor",
-      "agent_version": "3.32.25-1796160219",
+      "agent_version": "3.33.23-1796366965",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47899380770"
     },
     {
       "agent": "cursor",
@@ -38,7 +38,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47899380770"
     },
     {
       "agent": "cursor",
@@ -47,7 +47,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47443449922"
+      "run": "47899380770"
     },
     {
       "agent": "cursor",
@@ -56,7 +56,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47899380770"
     }
   ]
 }

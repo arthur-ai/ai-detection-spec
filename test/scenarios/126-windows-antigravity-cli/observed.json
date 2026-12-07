@@ -8,17 +8,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47899380770"
     },
     {
       "agent": "antigravity",
       "route": "uninstall_keys",
       "value": "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe",
-      "agent_version": "1.5.24",
+      "agent_version": "1.5.25",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47899380770"
     }
   ]
 }
