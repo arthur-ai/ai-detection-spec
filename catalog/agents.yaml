@@ -1901,8 +1901,9 @@ agents:
   # without a login wrote (the probe); ~/.minimax-code-install-logs, which its installer
   # writes beside the install and 134 holds unclaimed; npm's `mmx-cli`, MiniMax's multimodal
   # CLI, a tool an agent calls; npm's `mcode`, someone else's 2022 package; its desktop
-  # app, MiniMax Agent, which no scenario installs; and its Windows install.ps1, which did
-  # not install on the runner (135-windows-minimax-code's header says why).
+  # app, also named MiniMax Code (3.1.24 for macOS and Windows on agent.minimax.io/download,
+  # read by the same probe), which no scenario installs yet; and its Windows install.ps1,
+  # which did not install on the runner (135-windows-minimax-code's header says why).
   - id: minimax-code
     name: MiniMax Code
     classification: Coding agent
@@ -1913,8 +1914,8 @@ agents:
     # Its curl installer, filecdn.minimax.chat/public/install.sh, installs to ~/.minimax-code
     # (bin/mcode one level below what the enumeration reads, releases/<version>/, and a Node
     # runtime where the host's is too old) and writes no launcher outside it.
-    # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, pending its first CI
-    # run for the probe's reason above.
+    # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, where probe run
+    # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
 # FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md 3.1).
 # A framework on a machine says an agent may be built or run there, never that one is;

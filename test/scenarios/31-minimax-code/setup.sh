@@ -1,9 +1,8 @@
 #!/bin/zsh
 # MiniMax Code through its curl installer, filecdn.minimax.chat/public/install.sh, on macOS,
-# then `mcode --version`. 134-linux-minimax-code-installer read the layout on Linux in probe
-# run 47890840351 on 2026-12-07: everything under ~/.minimax-code, nothing outside it, so
-# that directory is the only witness here. This scenario's first CI run is the first read on
-# macOS.
+# then `mcode --version`. Read off probe run 47890840351 on macos-26 on 2026-12-07, 0.8.5:
+# everything under ~/.minimax-code, nothing outside it but ~/.minimax-code-install-logs, so
+# that directory is the only witness here.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest.sh"
 script=$(mktemp /tmp/minimax-install.XXXXXX)
