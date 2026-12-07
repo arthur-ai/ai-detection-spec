@@ -7,9 +7,11 @@ Note "home before: $(Dirs)"
 $ps1 = Join-Path $env:RUNNER_TEMP 'mm-install.ps1'
 if (Get-Download 'https://filecdn.minimax.chat/public/install.ps1' $ps1) {
   Note "refs: $((Select-String -Path $ps1 -Pattern 'USERPROFILE[^''`"]*|LOCALAPPDATA[^''`"]*|https://[A-Za-z0-9./_-]+' -AllMatches | ForEach-Object { $_.Matches.Value } | Sort-Object -Unique | Select-Object -First 15) -join ' ')"
+  $env:Path = "$env:SystemRoot\System32;$env:Path"
+  Note "tar: $((Get-Command tar.exe).Source)"
   $log = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $ps1 *>&1 | Out-String)
-  Note "installer exit $LASTEXITCODE; tail: $((($log -split "`r?`n") | Where-Object { $_.Trim() } | Select-Object -Last 12) -join ' | ')"
-  Note "irm form: $(((& powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://filecdn.minimax.chat/public/install.ps1 | iex" *>&1 | Out-String) -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -Last 8) -join ' | ')"
+  Note "file form exit $LASTEXITCODE; tail: $((($log -split "`r?`n") | Where-Object { $_.Trim() } | Select-Object -Last 12) -join ' | ')"
+  $r = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://filecdn.minimax.chat/public/install.ps1 | iex" *>&1 | Out-String); Note "irm form exit $LASTEXITCODE: $((($r -split "`r?`n") | Where-Object { $_.Trim() } | Select-Object -Last 8) -join " | ")"
   Note "logs: $((Get-ChildItem $HOME -Force -Filter '.minimax*' -ErrorAction SilentlyContinue | ForEach-Object Name) -join ' ')"
   Note "local: $((Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA -ErrorAction SilentlyContinue | Where-Object Name -match 'mini|mcode' | ForEach-Object FullName) -join ' ')"
 }
