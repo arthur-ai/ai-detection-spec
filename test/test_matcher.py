@@ -1924,6 +1924,41 @@ check("...and ~/.pinvou and Pinvou's Tauri data directory are evidence, not valu
       {"/home/dana/.pinvou/", "/home/dana/.local/share/com.pinvou.pinvou3/"} <= set(_u),
       f"got {_c}")
 
+# REASONIX AND MINIMAX CODE, the pass of 2026-12-07. Reasonix's Studio names itself three ways:
+# the package, the .desktop entry its Electron binary is named for, and the bare product name,
+# which only the first two claim. MiniMax Code ships as `mcode`, a name npm gives to someone
+# else's package, beside MiniMax's mmx-cli, a tool an agent calls.
+_c, _u = _claims(_kind("npm", "reasonix", "dsnix", "@reasonix/cli-linux-x64", "@minimax-ai/code",
+                       "mmx-cli", "mcode", "@hmbown/minimax-cli")
+                 + _kind("deb", "reasonix-studio", "reasonix")
+                 + _kind("rpm", "reasonix-studio", "reasonix-studio-electron")
+                 + _kind("desktop", "reasonix-studio-electron.desktop", "reasonix.desktop",
+                         "reasonix-studio.desktop"))
+check("Reasonix's npm name, Studio's package and .desktop entry, and MiniMax Code's npm name resolve",
+      _c == {"reasonix": "reasonix", "reasonix-studio": "reasonix",
+             "reasonix-studio-electron.desktop": "reasonix",
+             "@minimax-ai/code": "minimax-code"}, f"got {_c}")
+check("...and the alias, a nested platform binary, mmx-cli, npm's `mcode` and a third party's "
+      "MiniMax CLI claim nothing, nor do the bare and binary names on the package routes",
+      {"dsnix", "@reasonix/cli-linux-x64", "mmx-cli", "mcode", "@hmbown/minimax-cli",
+       "reasonix-studio-electron", "reasonix.desktop", "reasonix-studio.desktop"} <= set(_u),
+      f"got {_c}, unmatched {_u}")
+_c, _u = _claims(_kind("file", "/home/dana/.reasonix/", "C:\\Users\\dana\\.reasonix\\",
+                       "/home/dana/.minimax-code/", "/home/dana/.minimax-code-install-logs/",
+                       "/home/dana/.minimax/", "/home/dana/.reasonix-studio/"))
+check("~/.reasonix and ~/.minimax-code resolve to their agents",
+      _c == {"/home/dana/.reasonix/": "reasonix", "C:\\Users\\dana\\.reasonix\\": "reasonix",
+             "/home/dana/.minimax-code/": "minimax-code"}, f"got {_c}")
+check("...and the installer's log directory and MiniMax's unwritten data directory do not",
+      {"/home/dana/.minimax-code-install-logs/", "/home/dana/.minimax/",
+       "/home/dana/.reasonix-studio/"} <= set(_u), f"got {_c}")
+import uuid as _uuid_rx
+_rx = next(a for a in _cat["agents"] if a["id"] == "reasonix")
+check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reasonix.studio",
+      _rx["uninstall_keys"] == [str(_uuid_rx.uuid5(
+          _uuid_rx.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "io.reasonix.studio"))],
+      f"got {_rx['uninstall_keys']}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in agents.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.
