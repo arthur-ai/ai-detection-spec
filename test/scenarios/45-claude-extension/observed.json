@@ -9,7 +9,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "chatgpt-extension",
@@ -29,7 +29,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "chatgpt-extension",
@@ -49,7 +49,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "claude-in-chrome",
@@ -79,7 +79,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "claude-in-chrome",
@@ -95,11 +95,11 @@
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.5.0",
+      "agent_version": "19.6.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "harpa",
@@ -125,11 +125,11 @@
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.5.0",
+      "agent_version": "19.6.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "harpa",
@@ -149,7 +149,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "merlin",
@@ -179,7 +179,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "merlin",
@@ -199,7 +199,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "monica",
@@ -229,7 +229,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "monica",
@@ -249,7 +249,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "sider",
@@ -279,7 +279,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "sider",

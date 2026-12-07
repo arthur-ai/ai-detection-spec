@@ -8,7 +8,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "cursor",
@@ -17,7 +17,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "cursor",
@@ -35,27 +35,27 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "cursor",
       "route": "rpm_packages",
       "value": "cursor",
-      "agent_version": "3.32.25",
+      "agent_version": "3.33.23",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "cursor",
       "route": "rpm_packages",
       "value": "cursor",
-      "agent_version": "3.32.25",
+      "agent_version": "3.33.23",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "cursor",
@@ -71,11 +71,11 @@
       "agent": "cursor",
       "route": "rpm_packages",
       "value": "cursor",
-      "agent_version": "3.32.25",
+      "agent_version": "3.33.23",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "47443449922"
+      "run": "47893769757"
     }
   ]
 }

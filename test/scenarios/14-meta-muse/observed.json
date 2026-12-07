@@ -8,7 +8,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "muse-code",
@@ -35,7 +35,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "muse-code",
@@ -50,11 +50,11 @@
       "agent": "muse-desktop",
       "route": "bundle_ids",
       "value": "com.meta.endo",
-      "agent_version": "15.0",
+      "agent_version": "15.1",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "muse-desktop",
@@ -80,11 +80,11 @@
       "agent": "muse-desktop",
       "route": "bundle_ids",
       "value": "com.meta.endo",
-      "agent_version": "15.0",
+      "agent_version": "15.1",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47443449922"
+      "run": "47893769757"
     },
     {
       "agent": "muse-desktop",
