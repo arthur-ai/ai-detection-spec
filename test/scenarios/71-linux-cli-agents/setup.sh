@@ -14,7 +14,9 @@ need_user
 # ~/.local/bin/claude as a symlink into ~/.local/share/claude/versions/<ver>. Run AS THE
 # USER, not as root, so it lands under /home/dana and exercises the branch a real fleet
 # has rather than the /root one.
-try_user "the Claude Code native installer" \
+# Retried whole: the script's own binary download has no retry, and on debian-12 in main run
+# 47144584632 it died on `curl: (92) HTTP/2 stream 1 was not closed cleanly`.
+retry "the Claude Code native installer" try_user "the Claude Code native installer" \
   'curl --retry 3 -fsSL https://claude.ai/install.sh | bash' || true
 
 # Genuine npm globals. Installed system-wide, which on Linux is

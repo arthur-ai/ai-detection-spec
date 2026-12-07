@@ -123,8 +123,8 @@ ones for the place you deploy to.
 | | |
 |---|---|
 | `agents-darwin.sql`<br>`agents-linux.sql`<br>`agents-windows.sql` | One row per agent found: `sudo osqueryi --json < agents-darwin.sql`. No container images, because those need `container-scan`'s bound |
-| `signatures.sql` | The catalog as SQL, for `discover --names`. Keep it next to `discover` |
-| `projects.sql` | The walk of every venv and `node_modules` under a home, matched on the machine because its rows cannot ship unfiltered. `discover --write` runs it as the `projects` branch; keep it next to `discover` |
+| `signatures.sql` | The catalog as SQL, for `discover --names`. Keep it in `dist/`, beside `discover`'s `bin/` |
+| `projects.sql` | The walk of every venv and `node_modules` under a home, matched on the machine because its rows cannot ship unfiltered. `discover --write` runs it as the `projects` branch; keep it in `dist/`, beside `discover`'s `bin/` |
 | `fleet-policies.yml` | One Fleet policy per agent per platform: `fleetctl apply -f fleet-policies.yml` |
 
 **Or, instead of the endpoint files, one script**

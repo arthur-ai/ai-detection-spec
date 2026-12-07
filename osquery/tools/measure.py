@@ -32,10 +32,22 @@ import time
 import build
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# bin/discover's default PROJECTS_SCAN_TIMEOUT, the bound the projects branch runs under.
-# Kept in step by hand, as DEEP_BOUND is. Set from the measurement in queries/COST.md;
+
+
+def bin_default(script, var):
+    """The default bin/SCRIPT gives VAR, declared as `VAR="${ENV:-N}"`. READ, NOT COPIED, so
+    a gate cannot time an artifact against a bound the endpoint no longer runs it under."""
+    found = re.search(r'^' + var + r'="\$\{\w+:-(\d+)\}"$', (ROOT / "bin" / script).read_text(),
+                      re.M)
+    if not found:
+        sys.exit(f"measure: osquery/bin/{script} no longer declares {var}'s default as "
+                 f'{var}="${{ENV:-N}}", so this gate cannot read the bound it measures against')
+    return float(found.group(1))
+
+
+# The bound the projects branch runs under, set from the measurement in queries/COST.md;
 # raise it from another, never from the band.
-PROJECTS_BOUND = 60.0
+PROJECTS_BOUND = bin_default("discover", "PROJECTS_SCAN_TIMEOUT")
 BANDS = {"fast": 1.0, "slow": 5.0, "expensive": float("inf"), "scheduled": PROJECTS_BOUND}
 
 # The gate fires at band * TOLERANCE, not at the band itself.
@@ -53,9 +65,8 @@ RUNS = 3
 # Well above any band, and there only so a blocking query fails the gate instead of
 # hanging it. A run that hits this is reported as inf seconds, which no band tolerates.
 TIMEOUT = 60
-# bin/container-scan's default CONTAINER_SCAN_TIMEOUT. Kept in step by hand; the two live
-# in different languages and there is no shared config file to put it in.
-DEEP_BOUND = 6.0
+# The wall clock bin/container-scan gives the deep artifact.
+DEEP_BOUND = bin_default("container-scan", "SCAN_TIMEOUT")
 # The macOS pair first so a Mac's answer does not change, then Linux, where both the deb
 # and the rpm install to /usr/bin, then where the Windows MSI installs. The POSIX entries are
 # kept in step with bin/container-scan's osqueryi_path.
@@ -187,10 +198,23 @@ def main():
     # so 10s is not its ceiling -- the wall clock is, and a deep artifact that cannot
     # finish inside its own bound on the ABSENT case is broken for a different reason than
     # a slow one.
+    #
+    # Both bounded artifacts are `posix` (tools/build.py refuses an expensive or scheduled
+    # query that is not), so on another platform they name tables osqueryi does not have and
+    # are skipped by name. On posix a missing one FAILS: timed only when it existed, an
+    # absent artifact read as PASS, and bin/discover --write cannot run without projects.sql.
+    def present(path):
+        if not build.runs_on("posix", plat):
+            skipped.append(f"{path.name}(posix)")
+            return False
+        if not path.exists():
+            failures.append(f"dist/{path.name}: missing, so nothing timed it; "
+                            f"python3 osquery/tools/build.py writes it")
+            return False
+        return True
+
     deep = ROOT / "dist" / "discovery-deep.sql"
-    # Every expensive query is `posix` (tools/build.py refuses one that is not), so on any
-    # other platform the deep artifact names tables osqueryi does not have.
-    if deep.exists() and build.runs_on("posix", plat):
+    if present(deep):
         secs, rows = measure(binary, body(deep.read_text()))
         results.append({"query": "dist/discovery-deep.sql", "band": "deep",
                         "seconds": round(secs, 2), "rows": rows,
@@ -204,7 +228,7 @@ def main():
     # reason as the deep artifact. Once, unprivileged: it walks this account's home, which is
     # the walk an endpoint pays per user.
     projects = ROOT / "dist" / "projects.sql"
-    if projects.exists() and build.runs_on("posix", plat):
+    if present(projects):
         secs, rows = measure(binary, body(projects.read_text()), runs=1,
                              timeout=max(TIMEOUT, PROJECTS_BOUND * TOLERANCE))
         results.append({"query": "dist/projects.sql", "band": "projects",

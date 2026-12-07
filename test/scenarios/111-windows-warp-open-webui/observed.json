@@ -8,7 +8,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "open-webui",
@@ -18,7 +18,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "warp",
@@ -27,27 +27,27 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "warp",
       "route": "uninstall_keys",
       "value": "warp-agent-cli-stable_is1",
-      "agent_version": "v0.2026.11.18.08.17.stable_06",
+      "agent_version": "v0.2026.12.02.08.21.stable_02",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     },
     {
       "agent": "warp",
       "route": "uninstall_keys",
       "value": "warp-terminal-stable_is1",
-      "agent_version": "v0.2026.11.18.08.17.stable_06",
+      "agent_version": "v0.2026.12.02.08.21.stable_02",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47164753296"
+      "run": "47443449922"
     }
   ]
 }

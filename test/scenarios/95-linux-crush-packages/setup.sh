@@ -27,7 +27,7 @@ case "$(pm)" in
   apt) pkg=$(mktemp /tmp/crush.XXXXXX.deb)
        retry "the Crush .deb" curl --retry 3 -fsSLo "$pkg" "$base/crush_${v}_${deb_arch}.deb" \
          || { rm -f "$pkg"; echo "FAIL: the Crush .deb did not download"; exit 1; }
-       try "dpkg -i crush" sudo_maybe dpkg -i "$pkg" || echo "WARN: crush did not install" ;;
+       try "dpkg -i crush" as_root_within 600 dpkg -i "$pkg" || echo "WARN: crush did not install" ;;
   dnf) pkg=$(mktemp /tmp/crush.XXXXXX.rpm)
        retry "the Crush .rpm" curl --retry 3 -fsSLo "$pkg" "$base/crush-${v}-1.${rpm_arch}.rpm" \
          || { rm -f "$pkg"; echo "FAIL: the Crush .rpm did not download"; exit 1; }

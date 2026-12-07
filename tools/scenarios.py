@@ -219,12 +219,14 @@ def shape_errors(name, exp, req=None, columns=None):
         if exp.get("platform") != "darwin":
             errors.append(f"{name}: requires.json carries a macOS floor on a "
                           f"{exp.get('platform')} scenario")
-    # ONE QUERY STEP. `deep` runs discover --deep and `osquery_extension` runs discover
-    # --extension, and the Linux jobs test `deep` first, so a scenario with both would lose
-    # the extension's rows and fail on their count, on a runner.
-    if exp.get("deep") and exp.get("osquery_extension"):
-        errors.append(f"{name}: declares both deep and osquery_extension; the query steps run "
-                      f"one or the other")
+    # ONE QUERY STEP. Each key picks one discover mode: `deep` --deep, `osquery_extension`
+    # --extension, `scheduled` --write. The query steps run the first they find, so a
+    # scenario with two loses the other's rows and checks, on a runner: a scheduled one
+    # would never run --write, and test/run.sh would read a status file nothing wrote.
+    modes = [k for k in ("deep", "osquery_extension", "scheduled") if exp.get(k)]
+    if len(modes) > 1:
+        errors.append(f"{name}: declares {' and '.join(modes)}; the query steps run one "
+                      f"discover mode")
     # A ROW KIND IS ONE THE SCENARIO COUNTS. A payload row of any other kind fails the run as
     # UNEXPECTED KIND, so a spec naming one can match nothing in a passing run: a misspelt
     # kind under forbid_rows passes whatever the payload holds.

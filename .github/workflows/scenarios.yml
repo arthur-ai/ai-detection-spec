@@ -372,11 +372,14 @@ jobs:
             sudo -n osquery/bin/discover --extension "$ext" > /tmp/out.json
           elif [ "$sched" = true ]; then
             # A `scheduled: true` scenario asserts on what `--write` writes: every branch, the
-            # projects walk included, which no composed artifact carries. The status line is
-            # printed so a `projects=timeout:60` is read beside the assertion that follows it.
+            # projects walk included, which no composed artifact carries. A projects branch
+            # that is not `ok` fails here, by name, as test/run.sh fails it: a walk that timed
+            # out or was refused would otherwise surface as an assertion about a missing row.
             sudo -n env OSQI=/usr/local/bin/osqueryi osquery/bin/discover \
               --write /tmp/out.json --status /tmp/status.txt > /dev/null
             cat /tmp/status.txt
+            grep -q ' projects=ok' /tmp/status.txt \
+              || { echo "::error::the projects branch did not report ok: $(cat /tmp/status.txt)"; exit 1; }
           else
             sudo -n /usr/local/bin/osqueryi --json < osquery/dist/discovery-darwin.sql > /tmp/out.json
           fi
@@ -592,6 +595,8 @@ jobs:
             # Every branch, the projects walk included; see the macOS job's note.
             sudo -n osquery/bin/discover --write /tmp/out.json --status /tmp/status.txt > /dev/null
             cat /tmp/status.txt
+            grep -q ' projects=ok' /tmp/status.txt \
+              || { echo "::error::the projects branch did not report ok: $(cat /tmp/status.txt)"; exit 1; }
           else
             sudo -n /usr/bin/osqueryi --json < osquery/dist/discovery-linux.sql > /tmp/out.json
           fi

@@ -40,8 +40,8 @@ url=$(retry "resolving the Cursor download URL" cursor_url) \
 echo "--- installing $url"
 retry "the Cursor download" curl --retry 3 -fsSLo /tmp/cursor.deb "$url" \
   || { echo "FAIL: the Cursor .deb did not download"; exit 1; }
-try "installing the Cursor .deb" sudo_maybe apt-get -qq install -y /tmp/cursor.deb \
-  || try "dpkg -i for Cursor" sudo_maybe dpkg -i /tmp/cursor.deb \
+try "installing the Cursor .deb" as_root_within 600 apt-get -qq install -y /tmp/cursor.deb \
+  || try "dpkg -i for Cursor" as_root_within 600 dpkg -i /tmp/cursor.deb \
   || echo "WARN: Cursor did not install"
 echo "--- what dpkg recorded:"
 dpkg -l 2>/dev/null | grep -iE "^i.*cursor" || echo "      no cursor package"

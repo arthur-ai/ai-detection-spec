@@ -314,6 +314,13 @@ _no_loc = classify_rows([{"kind": "scan", "id": "apps", "ver": str(int(_time.tim
 check("a marker with no loc names no place",
       "COULD NOT LOOK: apps" in _no_loc and "socket" not in _no_loc,
       f"got: {_no_loc.splitlines()[:1]}")
+# The same for a timeout: the projects walk reads local files, so its kill is no stall of a
+# connection, and what it read is gone with it.
+_walk = classify_rows([{"kind": "scan", "id": "projects", "ver": str(int(_time.time())),
+                        "loc": "", "extra": "timeout:60", "perms": ""}])
+check("a timeout with no loc claims no connection, and says its rows were not kept",
+      "COULD NOT LOOK: projects" in _walk and "connection" not in _walk
+      and "none of its rows were kept" in _walk, f"got: {_walk.splitlines()[:1]}")
 
 # bin/classify reads payloads a fleet collector may have merged from several hosts, so it
 # is not entitled to say which platform anything is. "no Docker socket on this Mac" was
@@ -431,6 +438,19 @@ _gp = json.loads(subprocess.run(
 check("a global install speaks for a finding before a project's newer copy",
       [(f.get("version"), f.get("path")) for f in _gp["frameworks"]]
       == [("4.0.0", "/usr/local/lib/node_modules/ai")], str(_gp["frameworks"]))
+# ...OF WHATEVER KIND. A uv tool directory is a `file` row, which is not an install record,
+# and the project's `pip` row is; the project's copy still does not speak for the finding.
+_gt = json.loads(subprocess.run(
+    [sys.executable, str(ROOT / "bin" / "classify"), "--json"],
+    input=json.dumps([{"kind": "pip", "id": "crewai", "ver": "1.15.49", "extra": "project",
+                       "perms": "", "loc": "/home/dana/proj/crew/.venv/lib/python3.12/site-packages"},
+                      {"kind": "file", "id": "/home/dana/.local/share/uv/tools/crewai/", "ver": "",
+                       "extra": "", "perms": "",
+                       "loc": "/home/dana/.local/share/uv/tools/crewai/"}]),
+    capture_output=True, text=True, check=True).stdout)
+check("a global tool directory speaks before a project's package row",
+      [(f.get("version"), f.get("path")) for f in _gt["frameworks"]]
+      == [(None, "/home/dana/.local/share/uv/tools/crewai/")], str(_gt["frameworks"]))
 
 # `matches` NAMES THE IDENTIFIER BEHIND EACH EVIDENCE ROW, in evidence order and on the route
 # that holds it: a container row is credited to `images`, whose values container_images
@@ -856,10 +876,18 @@ check("a Windows-only identifier is expected only of Windows scenarios",
 # THE FLOOR NOTE NAMES ONLY SCENARIOS THAT CAN MOVE A COUNT. It named every unrecorded one,
 # 00-baseline among them, whose empty must_find can never produce an identifier.
 _data = _st.collect()
-_short = {s for a in _data["agents"] for i in a["identifiers"]
+_short = {s for a in _st.entries(_data) for i in a["identifiers"]
           if i["state"] in ("none", "tested-absent") for s in i["asserted_by_ci"]}
 check("the floor note names no scenario that asserts no uncovered identifier",
       set(_data["floor_scenarios"]) <= _short, f"got {_data['floor_scenarios']}")
+# ...AND A FRAMEWORK HOLDS THE COUNT DOWN AS AN AGENT DOES, since the count is over both lists:
+# 129-linux-frameworks asserts only frameworks, and was left out while it had not recorded.
+_fw_short = {s for a in _data["frameworks"] for i in a["identifiers"]
+             if i["state"] in ("none", "tested-absent") for s in i["asserted_by_ci"]
+             if not (ROOT / "test" / "scenarios" / s / "observed.json").exists()}
+check("the floor note names an unrecorded scenario a framework holds down",
+      _fw_short <= set(_data["floor_scenarios"]),
+      f"missing {sorted(_fw_short - set(_data['floor_scenarios']))}")
 _bare = [n for n in _st.ci_scenarios()
          if not _st._scenarios.must_find(n, lambda m: _st._scenarios.read(m)[0], _cat["agents"])]
 check("...and a scenario with an empty must_find is never one of them",

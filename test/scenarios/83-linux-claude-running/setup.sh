@@ -17,7 +17,8 @@ set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
 need_curl
 need_user
-try_user "the Claude Code native installer" \
+# Retried whole, for 71's reason: the script's own binary download has no retry.
+retry "the Claude Code native installer" try_user "the Claude Code native installer" \
   'curl --retry 3 -fsSL https://claude.ai/install.sh | bash' || true
 
 as_user 'setsid bash -c "sleep 3600 | ~/.local/bin/claude mcp serve" </dev/null >/tmp/claude-mcp.log 2>&1 &' || true

@@ -9,7 +9,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "47397157209"
+      "run": "47443449922"
     },
     {
       "agent": "codewhale",
@@ -19,7 +19,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "47397157209"
+      "run": "47443449922"
     },
     {
       "agent": "codewhale",
@@ -29,7 +29,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "47397157209"
+      "run": "47443449922"
     }
   ]
 }

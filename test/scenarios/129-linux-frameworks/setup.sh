@@ -30,17 +30,24 @@ fi
 need_curl
 need_user
 need_pkgs python3 || true
-try_user "the uv installer" 'curl --retry 3 -fsSL https://astral.sh/uv/install.sh | sh' || true
+# pipefail, or a failed download hands `sh` nothing, which exits 0, and retry never retries.
+retry "the uv installer" try_user "the uv installer" \
+  'set -o pipefail; curl --retry 3 -fsSL https://astral.sh/uv/install.sh | sh' || true
 # --python 3.12, as 72-linux-python-agents pins: a resolver handed the newest interpreter
 # finds wheels missing for it, and the install fails on a machine where it is installable.
-try_user "a project venv" \
-  "mkdir -p \$HOME/proj/agents && \$HOME/.local/bin/uv venv --python 3.12 \$HOME/proj/agents/.venv" || true
-try_user "uv pip install of every Python framework, plus openai and mcp as controls" \
+# Created only when absent: uv refuses to overwrite a venv, so a retry would fail on the
+# venv its own first attempt made.
+retry "a project venv" try_user "a project venv" \
+  "mkdir -p \$HOME/proj/agents && { test -x \$HOME/proj/agents/.venv/bin/python || \$HOME/.local/bin/uv venv --python 3.12 \$HOME/proj/agents/.venv; }" || true
+retry "uv pip install of every Python framework" \
+  try_user "uv pip install of every Python framework, plus openai and mcp as controls" \
   "\$HOME/.local/bin/uv pip install -p \$HOME/proj/agents/.venv/bin/python langchain langgraph crewai autogen-agentchat pydantic-ai smolagents openai-agents openai mcp" || true
 need_node 22
-try_user "an npm project with every npm framework" \
+retry "an npm project with every npm framework" \
+  try_user "an npm project with every npm framework" \
   "mkdir -p \$HOME/proj/web && cd \$HOME/proj/web && npm init -y >/dev/null && npm install --no-audit --no-fund langchain @langchain/langgraph @mastra/core @openai/agents ai" || true
-try_user "a second project with only @langchain/openai, so @langchain/core arrives alone" \
+retry "a second npm project with only @langchain/openai" \
+  try_user "a second project with only @langchain/openai, so @langchain/core arrives alone" \
   "mkdir -p \$HOME/proj/web2 && cd \$HOME/proj/web2 && npm init -y >/dev/null && npm install --no-audit --no-fund @langchain/openai" || true
 try_user "the negative controls are installed" \
   "\$HOME/.local/bin/uv pip show -p \$HOME/proj/agents/.venv/bin/python langchain-core openai mcp litellm >/dev/null && test -f \$HOME/proj/web2/node_modules/@langchain/core/package.json" \
@@ -48,6 +55,6 @@ try_user "the negative controls are installed" \
 # What landed, as osquery reads it, so a value is read off this log and never typed.
 HOMEDIR="$(getent passwd "$SCENARIO_USER" | cut -d: -f6)"
 echo "--- python_packages in the project venv:"
-osqueryi --csv --separator ' ' "SELECT name, version FROM python_packages WHERE directory = '$HOMEDIR/proj/agents/.venv/lib/python3.12/site-packages' ORDER BY name" 2>/dev/null | sed 's/^/  /' | head -80
+osqueryi --csv --separator ' ' "SELECT name, version FROM python_packages WHERE directory = '$HOMEDIR/proj/agents/.venv/lib/python3.12/site-packages' ORDER BY name" 2>/dev/null | sed 's/^/  /' | head -400
 echo "--- npm_packages at the top of the project:"
-osqueryi --csv --separator ' ' "SELECT name, version FROM npm_packages WHERE directory = '$HOMEDIR/proj/web' AND depth = 0 ORDER BY name" 2>/dev/null | sed 's/^/  /' | head -40
+osqueryi --csv --separator ' ' "SELECT name, version FROM npm_packages WHERE directory = '$HOMEDIR/proj/web' AND depth = 0 ORDER BY name" 2>/dev/null | sed 's/^/  /' | head -400
