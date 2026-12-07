@@ -1,0 +1,20 @@
+{
+  "description": "PROBE 132-windows-reasonix",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=0",
+    "msix": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [],
+    "forbid": ["deepseek-harness"]
+  },
+  "why": "probe"
+}
