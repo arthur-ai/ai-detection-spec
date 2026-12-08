@@ -13,15 +13,15 @@ and the CI test behind each one.
 ![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
 ![identifiers](https://img.shields.io/badge/identifiers-269-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-247%2F268-A26A16)
-![real install](https://img.shields.io/badge/by_real_install-247-2E7D57)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-259%2F268-A26A16)
+![real install](https://img.shields.io/badge/by_real_install-259-2E7D57)
 
 </div>
 
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**247 of 268 identifiers are proved by a real install in CI.** The other 21 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**259 of 268 identifiers are proved by a real install in CI.** The other 9 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -33,8 +33,6 @@ review.
 Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
-
-> **This number is a floor.** `129-linux-frameworks` is in the CI matrix and has recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once it has run.
 
 # Agents (72)
 
@@ -153,15 +151,15 @@ Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
-| **AutoGen** | macOS, Linux | autogen-agentchat ⚠ | 129-linux-frameworks, 25-python-agents |
+| **AutoGen** | macOS, Linux | **`autogen-agentchat`** | 129-linux-frameworks, 25-python-agents |
 | **CrewAI** | macOS, Linux | **`crewai`** | 129-linux-frameworks, 25-python-agents, 72-linux-python-agents |
-| **LangChain** | macOS, Linux | langchain ⚠, langchain ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
-| **LangGraph** | macOS, Linux | @langchain/langgraph ⚠, langgraph ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
-| **Mastra** | macOS, Linux | @mastra/core ⚠ | 129-linux-frameworks, 20-cli-agents |
-| **OpenAI Agents SDK** | macOS, Linux | @openai/agents ⚠, openai-agents ⚠ | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
-| **Pydantic AI** | macOS, Linux | pydantic-ai ⚠, pydantic-ai-slim ⚠ | 129-linux-frameworks, 25-python-agents |
-| **smolagents** | macOS, Linux | smolagents ⚠ | 129-linux-frameworks, 25-python-agents |
-| **Vercel AI SDK** | macOS, Linux | ai ⚠ | 129-linux-frameworks, 20-cli-agents |
+| **LangChain** | macOS, Linux | **`langchain`**, **`langchain`** | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
+| **LangGraph** | macOS, Linux | **`@langchain/langgraph`**, **`langgraph`** | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
+| **Mastra** | macOS, Linux | **`@mastra/core`** | 129-linux-frameworks, 20-cli-agents |
+| **OpenAI Agents SDK** | macOS, Linux | **`@openai/agents`**, **`openai-agents`** | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
+| **Pydantic AI** | macOS, Linux | **`pydantic-ai`**, **`pydantic-ai-slim`** | 129-linux-frameworks, 25-python-agents |
+| **smolagents** | macOS, Linux | **`smolagents`** | 129-linux-frameworks, 25-python-agents |
+| **Vercel AI SDK** | macOS, Linux | **`ai`** | 129-linux-frameworks, 20-cli-agents |
 
 # MCP servers (8)
 
@@ -186,27 +184,15 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 
 | agent | route | identifier | state | reached by |
 |---|---|---|---|---|
-| AutoGen | PyPI | `autogen-agentchat` | did not appear | 25-python-agents |
 | Context7 | npx | `@upstash/context7-mcp` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | Context7 | mcp_endpoints | `mcp.context7.com` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | GitHub MCP Server | image | `ghcr.io/github/github-mcp-server` | did not appear | 128-linux-mcp-servers, 61-mcp-servers, 79-linux-image |
-| LangChain | npm | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
-| LangChain | PyPI | `langchain` | did not appear | 20-cli-agents, 25-python-agents |
-| LangGraph | npm | `@langchain/langgraph` | did not appear | 20-cli-agents, 25-python-agents |
-| LangGraph | PyPI | `langgraph` | did not appear | 20-cli-agents, 25-python-agents |
 | Linear MCP server | mcp_endpoints | `mcp.linear.app` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| Mastra | npm | `@mastra/core` | did not appear | 20-cli-agents |
 | Fetch MCP Server | uv | `mcp-server-fetch` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | Notion MCP | mcp_endpoints | `mcp.notion.com` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| OpenAI Agents SDK | npm | `@openai/agents` | did not appear | 20-cli-agents, 25-python-agents |
-| OpenAI Agents SDK | PyPI | `openai-agents` | did not appear | 20-cli-agents, 25-python-agents |
 | Playwright MCP | npx | `@playwright/mcp` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| Pydantic AI | PyPI | `pydantic-ai` | did not appear | 25-python-agents |
-| Pydantic AI | PyPI | `pydantic-ai-slim` | did not appear | 25-python-agents |
 | Sentry MCP Server | mcp_endpoints | `mcp.sentry.dev` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| smolagents | PyPI | `smolagents` | did not appear | 25-python-agents |
 | Vanta MCP server | mcp_endpoints | `mcp.vanta.com` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| Vercel AI SDK | npm | `ai` | did not appear | 20-cli-agents |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 
