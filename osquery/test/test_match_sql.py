@@ -305,6 +305,7 @@ def main():
         ("image", "paulgauthier/aider-fork:latest", None),
         ("image", "notpaulgauthier/aider:latest", None),
         ("image", "myreg:5000/paulgauthier/aider:1", None),
+        ("image", "paulgauthier/aider:v1:v2", None),          # the tag starts at the LAST `:`
         ("deb", "libxcursor1", None),
         ("deb", "cursor", "cursor"),
         ("npm", "@anthropic-ai/claude-code", "claude-code"),
@@ -396,6 +397,8 @@ def main():
                             " docker ghcr.io/github/github-mcp-server"}), None),
         (server_row("s15", {"manager": "docker",
                             "package": " ghcr.io/github/github-mcp-server:v1 "}), "github-mcp"),
+        (server_row("s16", {"manager": "docker",
+                            "package": "ghcr.io/github/github-mcp-server:v1:v2"}), None),
     ]
     srows = [r for r, _ in server_controls]
     got = sql_hits(osqi, srows, frag)
