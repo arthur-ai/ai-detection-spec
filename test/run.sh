@@ -69,12 +69,14 @@ run_scenario() {
   # ../../../osquery/bin/install-extension in the MCP scenarios. Landing guest.sh at
   # /tmp/guest.sh once broke every scenario on this path with "no such file or directory:
   # /guest.sh", and CI never saw it. The VM path is the one nothing else exercises.
-  vm_ssh "$vm" "mkdir -p /tmp/r/test/lib /tmp/r/osquery/bin"
-  vm_put "$vm" "$HERE/lib/guest.sh" /tmp/r/test/lib/guest.sh
+  # ALL OF test/lib GOES, not the helpers some scenario was known to use: guest.sh alone was
+  # shipped, and the MCP scenarios' mcp-initialize.sh, added later, never reached the guest.
+  vm_ssh "$vm" "mkdir -p /tmp/r/test /tmp/r/osquery/bin"
   vm_put "$vm" "$HERE/../osquery/bin/install-extension" /tmp/r/osquery/bin/install-extension
-  tar -C "$HERE" -czf "$ART/scenarios.tgz" scenarios
+  tar -C "$HERE" -czf "$ART/scenarios.tgz" scenarios lib
   vm_put "$vm" "$ART/scenarios.tgz" /tmp/scenarios.tgz
   vm_ssh "$vm" "tar -C /tmp/r/test -xzf /tmp/scenarios.tgz && test -r /tmp/r/test/lib/guest.sh \
+                && test -x /tmp/r/test/lib/mcp-initialize.sh \
                 && chmod +x /tmp/r/test/scenarios/*/setup.sh /tmp/r/osquery/bin/install-extension" \
     || { echo "FAIL: the guest tree under /tmp/r is not complete" >&2; return 1; }
   # Exit 3 from a setup script means "this environment cannot host this scenario" -- as

@@ -119,7 +119,8 @@ def document(catalog, routes, live, archived, commit=None, shas=None):
     out_routes = {}
     for name, r in routes["routes"].items():
         route = {k: r[k] for k in ("kind", "match", "platform")}
-        for key in ("values_from", "live", "retired", "value_pattern", "purl"):
+        for key in ("values_from", "live", "retired", "value_pattern", "purl", "reads",
+                    "managers"):
             if key in r:
                 route[key] = r[key]
         route["bindings"] = {b: dict(r[b]) for b in sorted(BINDINGS) if b in r}
@@ -150,10 +151,12 @@ def document(catalog, routes, live, archived, commit=None, shas=None):
     agents = [{"id": a["id"], "name": a["name"], "classification": a["classification"],
                "platforms": list(a["platforms"]), "identifiers": identifiers_of(a)}
               for a in catalog["agents"]]
-    # The same members and the same proof, without `classification` (SPEC.md 4.5).
-    frameworks = [{"id": f["id"], "name": f["name"], "platforms": list(f["platforms"]),
-                   "identifiers": identifiers_of(f)}
-                  for f in catalog.get("frameworks") or []]
+    # The same members and the same proof, without `classification` (SPEC.md 4.5, 4.6).
+    frameworks, servers = ([{"id": f["id"], "name": f["name"],
+                             "platforms": list(f["platforms"]),
+                             "identifiers": identifiers_of(f)}
+                            for f in catalog.get(key) or []]
+                           for key in ("frameworks", "servers"))
 
     doc = {"format": format_version(),
            "platforms": list(routes["platforms"]),
@@ -163,6 +166,8 @@ def document(catalog, routes, live, archived, commit=None, shas=None):
            "agents": agents}
     if frameworks:
         doc["frameworks"] = frameworks
+    if servers:
+        doc["servers"] = servers
     if catalog.get("removed"):
         doc["removed"] = [{"id": r["id"], "what_it_is": r["what_it_is"]} for r in catalog["removed"]]
     source = dict(shas or {})
@@ -176,7 +181,7 @@ def document(catalog, routes, live, archived, commit=None, shas=None):
 def unproved(doc):
     """Current identifiers with no proof: what --strict refuses."""
     return [f"{a['id']}: {i['route']} {i['value']!r}"
-            for a in doc["agents"] + doc.get("frameworks", [])
+            for a in doc["agents"] + doc.get("frameworks", []) + doc.get("servers", [])
             for i in a["identifiers"] if i["status"] == "current" and not i.get("proof")]
 
 
@@ -203,9 +208,11 @@ def main():
     if args.out:
         pathlib.Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         pathlib.Path(args.out).write_text(text)
-        n = sum(len(a["identifiers"]) for a in doc["agents"] + doc.get("frameworks", []))
+        n = sum(len(a["identifiers"])
+                for a in doc["agents"] + doc.get("frameworks", []) + doc.get("servers", []))
         print(f"export: wrote {args.out} ({len(doc['agents'])} agents, "
-              f"{len(doc.get('frameworks', []))} frameworks, {n} identifiers)", file=sys.stderr)
+              f"{len(doc.get('frameworks', []))} frameworks, "
+              f"{len(doc.get('servers', []))} servers, {n} identifiers)", file=sys.stderr)
     else:
         sys.stdout.write(text)
 

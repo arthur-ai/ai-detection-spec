@@ -14,11 +14,13 @@
     "jbplugin": ">=0",
     "nmh": ">=0",
     "npm": ">=0",
+    "npx": ">=0",
     "port": ">=0",
     "proc": ">=0",
     "rpm": ">=0",
     "scan": ">=1",
     "unit": ">=0",
+    "uv": ">=0",
     "vscodeext": ">=0"
   },
   "classified": {
@@ -32,7 +34,8 @@
       "hermes",
       "open-webui",
       "codewhale",
-      "octomind"
+      "octomind",
+      "github-mcp"
     ],
     "forbid": [
       "claude-code",
@@ -52,6 +55,7 @@
     "lettaai/letta:latest",
     "nousresearch/hermes-agent:latest",
     "ghcr.io/open-webui/open-webui:main-slim",
+    "ghcr.io/github/github-mcp-server:latest",
     "https://github.com/OpenHands/OpenHands",
     "https://github.com/block/goose",
     "https://github.com/letta-ai/letta-code",
