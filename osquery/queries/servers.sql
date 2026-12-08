@@ -88,7 +88,9 @@ UNION ALL
 -- ~/.npm/_npx/<hash>/node_modules/.bin/<cmd>, under node or directly, on macOS and Linux
 -- alike, and that link names the package either way. A shell whose command line merely
 -- mentions such a path is not that package running, so the path must be the executable or
--- a runtime's first argument.
+-- a runtime's first argument. The path may hold a space, because a home may
+-- (`/Users/Dana Smith`): the capture runs from the first `/` to the link, and the `file`
+-- join keeps it only when that is a real path, which `/bin/sh -c /home/...` is not.
 --
 -- `loc` IS THE LINK, NOT THE CLIENT, because `loc` is matched as a path (SPEC.md 6.4.4):
 -- Claude Code's native install runs from a path its own `process_paths` value names, so a
@@ -105,7 +107,7 @@ SELECT 'proc',
        json_object('client', r.client) AS extra,
        ''
   FROM (SELECT regex_match(p.cmdline,
-                           '^(?:(?:[^ ]*/)?(?:node|nodejs|bun|deno) +)?(/[^ ]+/\.npm/_npx/[0-9a-f]+/node_modules/\.bin/[^/ ]+)', 1) AS bin,
+                           '^(?:(?:[^ ]*/)?(?:node|nodejs|bun|deno) +)?(/.*?/\.npm/_npx/[0-9a-f]+/node_modules/\.bin/[^/ ]+)', 1) AS bin,
                CASE WHEN a1.cmdline LIKE 'npm exec%' THEN coalesce(a2.path, '')
                     WHEN a2.cmdline LIKE 'npm exec%' THEN coalesce(a3.path, '')
                     ELSE '' END AS client

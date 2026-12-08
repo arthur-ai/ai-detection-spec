@@ -1081,6 +1081,82 @@
       "expect": {"error": "endpoint_prefixes"}
     },
     {
+      "id": "endpoint-host-mode",
+      "section": "4.3",
+      "description": "a matcher refuses a route reading endpoint-host whose match is not exact: pypi-normalised would fold a host's dots, and a host is lowercased as it is read",
+      "catalog": {
+        "format": "ai-detection-spec/0.5",
+        "platforms": ["darwin", "linux", "windows"],
+        "platform_groups": {"posix": ["darwin", "linux"]},
+        "classifications": [
+          {
+            "name": "Coding agent",
+            "definition": "Operates on a codebase, usually with shell access."
+          }
+        ],
+        "routes": {
+          "hosts_folded": {
+            "kind": "mcp",
+            "reads": "endpoint-host",
+            "match": "pypi-normalised",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          }
+        },
+        "agents": [],
+        "servers": [
+          {
+            "id": "s",
+            "name": "S",
+            "platforms": ["darwin", "linux"],
+            "identifiers": [{"route": "hosts_folded", "value": "mcp-example-com", "status": "current"}]
+          }
+        ]
+      },
+      "rows": [
+        {"kind": "mcp", "id": "m0", "loc": "", "extra": "{\"endpoint\":\"https://MCP.Example.com\"}"}
+      ],
+      "expect": {"error": "hosts_folded"}
+    },
+    {
+      "id": "reads-unknown-on-another-kind",
+      "section": "4.3",
+      "description": "a matcher refuses a route of another kind that declares reads, whatever its value: the key is what another kind may not carry, and a value no route of kind mcp may have would otherwise pass a test of the value",
+      "catalog": {
+        "format": "ai-detection-spec/0.5",
+        "platforms": ["darwin", "linux", "windows"],
+        "platform_groups": {"posix": ["darwin", "linux"]},
+        "classifications": [
+          {
+            "name": "Coding agent",
+            "definition": "Operates on a codebase, usually with shell access."
+          }
+        ],
+        "routes": {
+          "npm_reads_bogus": {
+            "kind": "npm",
+            "reads": "bogus",
+            "match": "exact",
+            "platform": "posix",
+            "bindings": {"vector": {}}
+          }
+        },
+        "agents": [
+          {
+            "id": "a",
+            "name": "A",
+            "classification": "Coding agent",
+            "platforms": ["darwin", "linux"],
+            "identifiers": [{"route": "npm_reads_bogus", "value": "tool", "status": "current"}]
+          }
+        ]
+      },
+      "rows": [
+        {"kind": "npm", "id": "tool", "loc": ""}
+      ],
+      "expect": {"error": "npm_reads_bogus"}
+    },
+    {
       "id": "manager-on-two-routes",
       "section": "6",
       "description": "a matcher refuses a manager value on two routes of kind mcp: one row's package would then name a server on each",

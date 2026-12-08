@@ -643,8 +643,14 @@ class Scope:
                    if now[x] > now[y] for i in (x, y)}
         b_by_id = dict(zip(b_ids, entries(b)))
         h_by_id = dict(zip(h_ids, entries(h)))
+        # THE LIST IS PART OF THE ENTRY: bin/classify takes an entry's class from the list
+        # that holds it, so an unchanged entry moved from `servers:` to `frameworks:` is
+        # reported under another heading, and its scenarios' verdicts read that heading.
+        list_of = lambda d: {a["id"]: key for key in lists for a in d.get(key) or []}
+        b_list, h_list = list_of(b), list_of(h)
         moved = {i for i in b_by_id.keys() | h_by_id.keys()
-                 if b_by_id.get(i) != h_by_id.get(i)} | flipped
+                 if b_by_id.get(i) != h_by_id.get(i) or b_list.get(i) != h_list.get(i)} \
+            | flipped
         if not moved:
             return frozenset(), "the catalog's agents parse unchanged"
         # A CONTROL RERUNS WHERE A CHANGED AGENT'S ROWS CAN MATCH: the platforms of the routes

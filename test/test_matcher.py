@@ -2564,6 +2564,22 @@ check("live kinds are the kinds of routes marked `live`, and only those",
 check("the tool-dir bridge names the tool-dir routes and no npm route",
       _cl.Registry(_mini).bridged() == ["c"]
       and _cl.Registry(_reg).bridged() == ["pypi"], str(_cl.Registry(_reg).bridged()))
+# The authoring path reads routes.yaml with no JSON Schema step, so these refusals are the
+# registry's own (SPEC.md 4.3): the schema holds a catalog document to the same rules.
+_srv = lambda **r: {"platforms": ["darwin"], "routes": {"x": {"platform": "darwin", **r}}}
+check("the registry refuses `reads` on another kind, whatever its value",
+      _raises(ValueError, lambda: _cl.Registry(_srv(kind="npm", match="exact", reads="bogus")))
+      and _raises(ValueError, lambda: _cl.Registry(
+          _srv(kind="npm", match="exact", reads="package", managers=["npx"]))))
+check("the registry refuses `managers` beside reads other than package",
+      _raises(ValueError, lambda: _cl.Registry(
+          _srv(kind="mcp", match="exact", reads="endpoint-host", managers=["npx"]))))
+check("the registry refuses an endpoint-host route that matches other than exactly",
+      all(_raises(ValueError, lambda m=m: _cl.Registry(
+          _srv(kind="mcp", match=m, reads="endpoint-host")))
+          for m in ("pypi-normalised", "exact-normalised"))
+      and not _raises(ValueError, lambda: _cl.Registry(
+          _srv(kind="mcp", match="exact", reads="endpoint-host"))))
 
 # --- the row that speaks for a finding ----------------------------------------------
 # One rule for every consumer, so each one does not pick its own. Rows are the real shapes:

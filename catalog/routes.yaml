@@ -34,7 +34,8 @@
 #                 coordinate lands in someone else's SBOM pipeline, where nobody here sees it.
 #   reads         on a route of kind `mcp`, and only there: what of a server row it compares,
 #                 `package` or `endpoint-host` (SPEC.md 6.4.10). Its `match` is exact,
-#                 exact-normalised or pypi-normalised, and only servers list its values
+#                 exact-normalised or pypi-normalised, exact for a host, and only servers
+#                 list its values
 #   managers      with `reads: package`: the launchers whose package it compares, each on
 #                 one route only, so a row's launcher picks one route (SPEC.md 4.3)
 

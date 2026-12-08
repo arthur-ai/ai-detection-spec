@@ -72,14 +72,14 @@
       "type": "object",
       "required": ["kind", "match", "platform", "bindings"],
       "additionalProperties": false,
-      "description": "SPEC.md 4.3. A route of kind mcp reads server rows, declares `reads` and matches one whole value; no other route reads, and `managers` goes with `reads: package` alone.",
+      "description": "SPEC.md 4.3. A route of kind mcp reads server rows, declares `reads` and matches one whole value, exactly when it reads endpoint-host; no other route reads, and `managers` goes with `reads: package` alone.",
       "if": {"properties": {"kind": {"const": "mcp"}}},
       "then": {
         "required": ["reads"],
         "properties": {"match": {"enum": ["exact", "exact-normalised", "pypi-normalised"]}},
         "if": {"properties": {"reads": {"const": "package"}}},
         "then": {"required": ["managers"]},
-        "else": {"not": {"required": ["managers"]}}
+        "else": {"not": {"required": ["managers"]}, "properties": {"match": {"const": "exact"}}}
       },
       "else": {"allOf": [{"not": {"required": ["reads"]}}, {"not": {"required": ["managers"]}}]},
       "properties": {

@@ -1951,24 +1951,37 @@ frameworks:
 #   api.githubcopilot.com
 #             GitHub's remote server, on a host GitHub's other APIs share
 servers:
-  # https://github.com/microsoft/playwright-mcp
+  # Every package and image value below read off CI run 47909791047 on 2026-12-07, at the
+  # version beside it, which the setup pins: 128-linux-mcp-servers on Ubuntu 24.04 x86_64
+  # and 61-mcp-servers on macOS 26.6.2 arm64, osqueryi 5.23.1. An `npx` value is the target
+  # of a `.bin` link in ~/.npm/_npx/<hash>/node_modules/.bin/, and a `uv` value the name of a
+  # dist-info in ~/.cache/uv/environments-v2/<hash>/<hash>/lib/python3.12/site-packages/,
+  # each as servers.sql reads it; 128's log prints both listings.
+  #
+  # https://github.com/microsoft/playwright-mcp. 128 read
+  # .bin/playwright-mcp -> ../@playwright/mcp/cli.js.
   - id: playwright
     name: Playwright MCP
     platforms: [darwin, linux]
-    npx: ["@playwright/mcp"]
-  # https://github.com/upstash/context7, which documents both the package and the host.
+    npx: ["@playwright/mcp"]  # 0.0.86
+  # https://github.com/upstash/context7, which documents both the package and the host. 128
+  # read .bin/context7-mcp -> ../@upstash/context7-mcp/dist/index.js, running as
+  # `node ~/.npm/_npx/5315e100bd41edd5/node_modules/.bin/context7-mcp` on both platforms.
   - id: context7
     name: Context7
     platforms: [darwin, linux]
-    npx: ["@upstash/context7-mcp"]
+    npx: ["@upstash/context7-mcp"]  # 4.9.4
     mcp_endpoints: [mcp.context7.com]
-  # https://github.com/modelcontextprotocol/servers/tree/main/src/fetch
+  # https://github.com/modelcontextprotocol/servers/tree/main/src/fetch. 128 read
+  # mcp_server_fetch-2026.11.27.dist-info/.
   - id: mcp-fetch
     name: Fetch MCP Server
     platforms: [darwin, linux]
-    uv: [mcp-server-fetch]
+    uv: [mcp-server-fetch]  # 2026.11.27
   # https://github.com/github/github-mcp-server. The image is the server; Linux alone,
-  # because only Linux runners pull images.
+  # because only Linux runners pull images. 79-linux-image pulled
+  # ghcr.io/github/github-mcp-server:latest in the same run, on Ubuntu 24.04 x86_64 and
+  # aarch64, and docker_images named the repository; the run printed no version.
   - id: github-mcp
     name: GitHub MCP Server
     platforms: [linux]

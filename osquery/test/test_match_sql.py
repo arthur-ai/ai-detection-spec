@@ -334,6 +334,10 @@ def main():
         ("uv", "mcp_server_fetch", "mcp-fetch"),               # a dist-info name, PEP 503's way
         ("uv", "MCP.Server-Fetch", "mcp-fetch"),
         ("uv", "mcp-server-fetch2", None),
+        # PEP 503 folds a run of any length, and the SQL once folded 256 at most; a row that
+        # repeats the value has the value at its end, which instr() also finds at its start.
+        ("uv", "mcp" + "_" * 300 + "server.fetch", "mcp-fetch"),
+        ("uv", "mcp-server-fetch-mcp-server-fetch", None),
         ("pip", "mcp-server-fetch", None),                     # uv's values are uv's alone
     ]
     rows = [{"kind": k, "id": i, "ver": "", "loc": i if k == "file" else "",
@@ -381,6 +385,11 @@ def main():
                             "endpoint": "https://mcp.vanta.com/mcp"}), "vanta"),
         (server_row("s11", {"manager": "npx", "package": "@upstash/context7-mcp",
                             "endpoint": ""}), "context7"),
+        # PEP 503 on a configured package, past the run the SQL's fold once stopped at, and
+        # the manager compared as written, never lowercased.
+        (server_row("s12", {"manager": "uvx",
+                            "package": "MCP" + "-_." * 100 + "Server_Fetch"}), "mcp-fetch"),
+        (server_row("s13", {"manager": "UVX", "package": "mcp-server-fetch"}), None),
     ]
     srows = [r for r, _ in server_controls]
     got = sql_hits(osqi, srows, frag)

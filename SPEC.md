@@ -147,7 +147,7 @@ of the names.
 | `retired` | OPTIONAL. `true` when the route identifies nothing. Its kind stays registered, because evidence of that kind is still collected (§6.1) |
 | `value_pattern` | OPTIONAL. A regular expression every identifier on the route MUST match in full |
 | `purl` | OPTIONAL. The [package-url](https://github.com/package-url/purl-spec) type of the route's identifiers, present only when an identifier alone determines a package URL. A route whose coordinate needs more than the identifier, such as a distribution namespace, does not declare one |
-| `reads` | REQUIRED on a route of kind `mcp`, and not allowed on any other. What of a server row the route compares: `package` or `endpoint-host` (§6.4.10). Such a route's `match` is `exact`, `exact-normalised` or `pypi-normalised`, each of which compares one whole value |
+| `reads` | REQUIRED on a route of kind `mcp`, and not allowed on any other. What of a server row the route compares: `package` or `endpoint-host` (§6.4.10). Such a route's `match` is `exact`, `exact-normalised` or `pypi-normalised`, each of which compares one whole value, and `exact` when it reads `endpoint-host`: a host is lowercased as it is read, and either normalisation would compare something that is not a host |
 | `managers` | REQUIRED with `reads: package`, and not allowed otherwise. The non-empty list of `manager` values whose `package` the route compares (§6.4.10). A `manager` value is on one route at most, so a row's `manager` picks at most one such route |
 
 ### 4.4 Agents and identifiers
@@ -295,7 +295,8 @@ Such an identifier would match nothing, and say nothing. A matcher MUST also rej
 that declares a route of kind `scan` (§4.3): a scan marker is never compared with a route, so
 the route could match nothing either. It MUST reject a route of kind `mcp` without `reads`,
 and a route of another kind with one (§4.3), for the same reason. It MUST also reject a route
-of kind `mcp` whose `match` is another mode, a `manager` value on two routes (§4.3), and an
+of kind `mcp` whose `match` is another mode, one reading `endpoint-host` whose `match` is
+not `exact`, a `manager` value on two routes (§4.3), and an
 agent or framework with an identifier on a route of kind `mcp` (§4.6).
 
 ### 6.1 Rows and kinds

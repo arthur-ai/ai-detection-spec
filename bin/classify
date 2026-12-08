@@ -204,10 +204,14 @@ class Registry:
         # A SERVER ROW IS READ THROUGH `reads`, and only a route of its kind has one (SPEC.md
         # 4.3). Without it the route would compare nothing; on another kind it would be read
         # as one thing and declared as another.
+        # Presence, not the value, on another kind: `reads: bogus` on an npm route is in
+        # SERVER_READS no more than a missing one is, and would pass a value test.
         bad = [f"{n}: kind {r['kind']!r} with reads {r.get('reads')!r}"
                for n, r in self.routes.items()
-               if (r.get("kind") == SERVER_KIND) != (r.get("reads") in SERVER_READS)
-               or (r.get("reads") == "package") != bool(r.get("managers"))]
+               if (r.get("kind") == SERVER_KIND) != ("reads" in r)
+               or ("reads" in r and r["reads"] not in SERVER_READS)
+               or (r.get("reads") == "package") != bool(r.get("managers"))
+               or ("managers" in r and r.get("reads") != "package")]
         if bad:
             raise ValueError(f"routes.yaml: a route of kind {SERVER_KIND!r} reads one of "
                              f"{', '.join(SERVER_READS)}, `package` with `managers`, and no "
@@ -215,11 +219,17 @@ class Registry:
         # A SERVER ROUTE COMPARES ONE VALUE BY A MODE THAT TAKES ONE (SPEC.md 4.3). A server
         # row is looked up in the exact index alone, so a prefix or path mode there matched
         # nothing here while the rendered SQL compared it its own way.
+        # A HOST IS COMPARED EXACTLY. It is lowercased as it is read (SPEC.md 6.4.10), and
+        # PEP 503 would fold its dots into dashes, an image reference's rules read it as a
+        # repository: either compares something that is not a host, and the SQL renders a
+        # host one way only.
         modes = [f"{n} declares {r['match']!r}" for n, r in self.routes.items()
-                 if r["kind"] == SERVER_KIND and r["match"] not in SERVER_MODES]
+                 if r["kind"] == SERVER_KIND and r["match"] not in SERVER_MODES
+                 or r.get("reads") == "endpoint-host" and r["match"] != "exact"]
         if modes:
             raise ValueError(f"routes.yaml: a route of kind {SERVER_KIND!r} matches by "
-                             f"{', '.join(SERVER_MODES)} (SPEC.md 4.3): {'; '.join(modes)}")
+                             f"{', '.join(SERVER_MODES)}, and one reading endpoint-host by "
+                             f"exact (SPEC.md 4.3): {'; '.join(modes)}")
         # ONE ROUTE PER MANAGER (SPEC.md 4.3), so a row's `manager` picks at most one
         # `reads: package` route. Two would let one row name two servers, which the two
         # matchers would settle differently: the first route here, every route in the SQL.

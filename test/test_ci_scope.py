@@ -408,6 +408,16 @@ check("a scenario that only FORBIDS an agent runs when it changes",
 check("a framework edit runs the scenarios that name it, not every scenario",
       "72-linux-python-agents" in _edit_framework("crewai")
       and _edit_framework("crewai") != _LISTED)
+# An entry moved between lists, fields untouched, changes its class and the heading it is
+# reported under, so the scenarios naming it run.
+_moved_doc = copy.deepcopy(_catdoc)
+_pw = next(s for s in _moved_doc["servers"] if s["id"] == "playwright")
+_moved_doc["servers"].remove(_pw)
+_moved_doc["frameworks"].append(_pw)
+_moved = scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: yaml.safe_dump(_moved_doc)})
+check("an entry moved from servers: to frameworks: unchanged runs the scenarios naming it",
+      {"61-mcp-servers", "128-linux-mcp-servers"} <= _moved and _moved != _LISTED,
+      str(sorted(_moved)))
 _controls = {n for n in _LISTED if _expected(n).get("control")}
 _fe = {n for n in _LISTED if (_expected(n).get("classified") or {}).get("forbid_evidence")}
 check("forbid_evidence names no agent, so its scenarios run on any agent edit",

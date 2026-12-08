@@ -228,15 +228,20 @@ def server_image_regex(manager, repo):
             + r"(?::[^/@]*)?\s*(?![\s\S])")
 
 
-# PEP 503 IN SQLite, which has no regex replace: `_` and `.` become `-`, then each `--` one
-# `-`, eight times over, which folds any run of up to 256 separators; a run longer than that
-# in a package name is not a name. The pair is written `'-' || '-'` because build.flatten()
-# refuses any double dash left in a flattened Fleet query. lower() is ASCII-only (6.4.9).
-def pypi_sql(expr):
-    out = f"lower(replace(replace({expr}, '_', '-'), '.', '-'))"
-    for _ in range(8):
-        out = f"replace({out}, '-' || '-', '-')"
-    return out
+# PEP 503 IN SQLite, which has no regex replace (SPEC.md 6.4.9). The catalog value is
+# already normalised (SPEC.md 4.4, rule 5), so the row is not folded but matched: each `-`
+# of the value is a run of `-`, `_` and `.` of any length, and the row is lowercased first,
+# by lower(), which is ASCII-only as 6.4.9 is. A fold by repeated replace() collapses runs
+# only up to a length its pass count sets, past which the two matchers disagreed.
+def pypi_regex(value):
+    return "[-_.]+".join(re.escape(part) for part in value.split("-")) + r"(?![\s\S])"
+
+
+# THE WHOLE ROW, NOT ITS START: regex_match() returns the leftmost match, and for a row
+# that repeats the value (`mcp-server-fetch-mcp-server-fetch`) that is the end, whose text
+# instr() also finds at the start. Equal to the row, the match is the row.
+def full_match(expr):
+    return f"regex_match({expr}, s.value, 0) = {expr}"
 
 
 # The host of a server row's endpoint (SPEC.md 6.4.10), bin/classify's ENDPOINT_HOST, from
@@ -303,13 +308,16 @@ def signatures(classify, catalog, registry, platform=None):
             # package is rendered once per manager, as `<manager> <value>`, because the SQL
             # compares the two members joined; a host is rendered as it is.
             if spec["reads"] == "endpoint-host":
+                if mode != "exact":
+                    sys.exit(f"render_match: server route {route} reads endpoint-host by "
+                             f"{mode!r}; a host is compared exactly (SPEC.md 4.3)")
                 add(route, meta, "mcp-host", value)
                 continue
             for manager in spec["managers"]:
                 if mode == "exact":
                     add(route, meta, "mcp-package", f"{manager} {value}")
                 elif mode == "pypi-normalised":
-                    add(route, meta, "mcp-pypi", f"{manager} {value}")
+                    add(route, meta, "mcp-pypi", re.escape(manager) + " " + pypi_regex(value))
                 elif mode == "exact-normalised":
                     add(route, meta, "mcp-image", server_image_regex(manager, value))
                 else:
@@ -322,7 +330,7 @@ def signatures(classify, catalog, registry, platform=None):
         elif mode == "exact-normalised":
             add(route, meta, "image", image_regex(value))
         elif mode == "pypi-normalised":
-            add(route, meta, "pypi", value)
+            add(route, meta, "pypi", pypi_regex(value))
         else:
             sys.exit(f"render_match: route {route} has match mode {mode!r}, which has "
                      f"no renderer here. Add one; do not skip the route.")
@@ -356,7 +364,7 @@ def signatures(classify, catalog, registry, platform=None):
     for agent, _, _, kind, mode, value, _, _ in rows:
         if "\n" in value or "\r" in value:
             sys.exit(f"render_match: {agent}'s {kind} value contains a line break")
-        if mode in ("path", "image", "mcp-image"):
+        if mode in ("path", "image", "mcp-image", "pypi", "mcp-pypi"):
             try:
                 re.compile(value)
             except re.error as exc:
@@ -402,7 +410,7 @@ def fragment(sigs, tool_dirs):
     pkg = (f"json_valid(e.extra) AND {text.format('manager')} AND {text.format('package')}"
            f" AND instr({member.format('manager')}, ' ') = 0 AND NOT {remote}")
     joined = f"{member.format('manager')} || ' ' || {member.format('package')}"
-    joined_pypi = f"{member.format('manager')} || ' ' || {pypi_sql(member.format('package'))}"
+    joined_pypi = f"{member.format('manager')} || ' ' || lower({member.format('package')})"
     return (
         ", sig(agent, name, classification, kind, mode, value, superseded, class) AS (VALUES\n"
         f"  {values}),\n"
@@ -415,9 +423,9 @@ def fragment(sigs, tool_dirs):
         "                      OR instr(e.loc, regex_match(e.loc, s.value, 0)) = 1\n"
         "    WHEN 'image'    THEN regex_match(e.id, s.value, 0) IS NOT NULL\n"
         f"    WHEN 'tool-dir' THEN {tool_dir}\n"
-        f"    WHEN 'pypi'     THEN {pypi_sql('e.id')} = s.value\n"
+        f"    WHEN 'pypi'     THEN {full_match('lower(e.id)')}\n"
         f"    WHEN 'mcp-package' THEN CASE WHEN {pkg} THEN {joined} = s.value ELSE 0 END\n"
-        f"    WHEN 'mcp-pypi' THEN CASE WHEN {pkg} THEN {joined_pypi} = s.value ELSE 0 END\n"
+        f"    WHEN 'mcp-pypi' THEN CASE WHEN {pkg} THEN {full_match(joined_pypi)} ELSE 0 END\n"
         f"    WHEN 'mcp-image' THEN CASE WHEN {pkg}\n"
         f"      THEN instr({joined}, regex_match({joined}, s.value, 0)) = 1 ELSE 0 END\n"
         f"    WHEN 'mcp-host' THEN CASE WHEN json_valid(e.extra) AND {text.format('endpoint')}\n"
