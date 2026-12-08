@@ -13,15 +13,15 @@ and the CI test behind each one.
 ![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
 ![identifiers](https://img.shields.io/badge/identifiers-279-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-259%2F278-A26A16)
-![real install](https://img.shields.io/badge/by_real_install-259-2E7D57)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-268%2F278-A26A16)
+![real install](https://img.shields.io/badge/by_real_install-268-2E7D57)
 
 </div>
 
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**259 of 278 identifiers are proved by a real install in CI.** The other 19 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**268 of 278 identifiers are proved by a real install in CI.** The other 10 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -171,14 +171,14 @@ Model Context Protocol servers an agent can reach, listed apart from the agents 
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
-| **Context7** | macOS, Linux | @upstash/context7-mcp ⚠, mcp.context7.com ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
-| **GitHub MCP Server** | Linux | ghcr.io/github/github-mcp-server ⚠ | 128-linux-mcp-servers, 61-mcp-servers, 79-linux-image |
-| **Linear MCP server** | macOS, Linux | mcp.linear.app ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
-| **Fetch MCP Server** | macOS, Linux | mcp-server-fetch ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
-| **Notion MCP** | macOS, Linux | mcp.notion.com ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
-| **Playwright MCP** | macOS, Linux | @playwright/mcp ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
-| **Sentry MCP Server** | macOS, Linux | mcp.sentry.dev ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
-| **Vanta MCP server** | macOS, Linux | mcp.vanta.com ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
+| **Context7** | macOS, Linux | **`@upstash/context7-mcp`**, **`mcp.context7.com`** | 128-linux-mcp-servers, 61-mcp-servers |
+| **GitHub MCP Server** | Linux | **`ghcr.io/github/github-mcp-server`** | 128-linux-mcp-servers, 61-mcp-servers, 79-linux-image |
+| **Linear MCP server** | macOS, Linux | **`mcp.linear.app`** | 128-linux-mcp-servers, 61-mcp-servers |
+| **Fetch MCP Server** | macOS, Linux | **`mcp-server-fetch`** | 128-linux-mcp-servers, 61-mcp-servers |
+| **Notion MCP** | macOS, Linux | **`mcp.notion.com`** | 128-linux-mcp-servers, 61-mcp-servers |
+| **Playwright MCP** | macOS, Linux | **`@playwright/mcp`** | 128-linux-mcp-servers, 61-mcp-servers |
+| **Sentry MCP Server** | macOS, Linux | **`mcp.sentry.dev`** | 128-linux-mcp-servers, 61-mcp-servers |
+| **Vanta MCP server** | macOS, Linux | **`mcp.vanta.com`** | 128-linux-mcp-servers, 61-mcp-servers |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
 
@@ -188,15 +188,8 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 
 | agent | route | identifier | state | reached by |
 |---|---|---|---|---|
-| Context7 | npx | `@upstash/context7-mcp` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| Context7 | mcp_endpoints | `mcp.context7.com` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| GitHub MCP Server | image | `ghcr.io/github/github-mcp-server` | did not appear | 128-linux-mcp-servers, 61-mcp-servers, 79-linux-image |
-| Linear MCP server | mcp_endpoints | `mcp.linear.app` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| Fetch MCP Server | uv | `mcp-server-fetch` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | MiniMax Code | npm | `@minimax-ai/code` | no test | -- |
 | MiniMax Code | state dir | `~/.minimax-code` | no test | -- |
-| Notion MCP | mcp_endpoints | `mcp.notion.com` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| Playwright MCP | npx | `@playwright/mcp` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 | Reasonix | bundle id | `io.reasonix.studio` | no test | -- |
 | Reasonix | homebrew | `reasonix` | no test | -- |
 | Reasonix | npm | `reasonix` | no test | -- |
@@ -205,8 +198,6 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 | Reasonix | rpm_packages | `reasonix-studio` | no test | -- |
 | Reasonix | desktop_ids | `reasonix-studio-electron.desktop` | no test | -- |
 | Reasonix | uninstall_keys | `21c8f645-6bff-5f13-9496-7c7b6ee3f3d9` | no test | -- |
-| Sentry MCP Server | mcp_endpoints | `mcp.sentry.dev` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
-| Vanta MCP server | mcp_endpoints | `mcp.vanta.com` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 

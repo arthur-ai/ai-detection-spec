@@ -9,7 +9,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "dia",
@@ -39,7 +39,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "dia",
@@ -59,7 +59,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "dia",
@@ -89,7 +89,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "dia",
@@ -105,11 +105,11 @@
       "agent": "goose",
       "route": "bundle_ids",
       "value": "com.electron.goose",
-      "agent_version": "1.61.1",
+      "agent_version": "1.62.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "goose",
@@ -135,11 +135,11 @@
       "agent": "goose",
       "route": "bundle_ids",
       "value": "com.electron.goose",
-      "agent_version": "1.61.1",
+      "agent_version": "1.62.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "goose",
@@ -155,11 +155,11 @@
       "agent": "goose",
       "route": "homebrew",
       "value": "block-goose",
-      "agent_version": "1.61.1",
+      "agent_version": "1.62.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "goose",
@@ -185,11 +185,11 @@
       "agent": "goose",
       "route": "homebrew",
       "value": "block-goose",
-      "agent_version": "1.61.1",
+      "agent_version": "1.62.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "goose",
@@ -205,11 +205,11 @@
       "agent": "trae",
       "route": "bundle_ids",
       "value": "cn.trae.app",
-      "agent_version": "3.4.28",
+      "agent_version": "3.4.30",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "trae",
@@ -235,11 +235,11 @@
       "agent": "trae",
       "route": "bundle_ids",
       "value": "cn.trae.app",
-      "agent_version": "3.4.28",
+      "agent_version": "3.4.30",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "trae",
@@ -259,7 +259,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "trae",
@@ -289,7 +289,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "trae",
@@ -309,7 +309,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "trae",
@@ -339,7 +339,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "trae",
@@ -355,11 +355,11 @@
       "agent": "trae",
       "route": "homebrew",
       "value": "trae-cn",
-      "agent_version": "2.3.110868",
+      "agent_version": "2.3.113839",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "trae",
@@ -385,11 +385,11 @@
       "agent": "trae",
       "route": "homebrew",
       "value": "trae-cn",
-      "agent_version": "2.3.110868",
+      "agent_version": "2.3.113839",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "trae",

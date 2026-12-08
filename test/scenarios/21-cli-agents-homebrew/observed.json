@@ -9,7 +9,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "aider",
@@ -39,7 +39,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "aider",
@@ -55,11 +55,11 @@
       "agent": "antigravity",
       "route": "homebrew",
       "value": "antigravity-cli",
-      "agent_version": "1.5.25,4542227695927296",
+      "agent_version": "1.5.26,5842117080252416",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "antigravity",
@@ -75,11 +75,11 @@
       "agent": "antigravity",
       "route": "homebrew",
       "value": "antigravity-cli",
-      "agent_version": "1.5.25,4542227695927296",
+      "agent_version": "1.5.26,5842117080252416",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "antigravity",
@@ -99,7 +99,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "claude-code",
@@ -129,7 +129,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "claude-code",
@@ -149,7 +149,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "codex-cli",
@@ -179,7 +179,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "codex-cli",
@@ -195,11 +195,11 @@
       "agent": "copilot-cli",
       "route": "homebrew",
       "value": "copilot-cli",
-      "agent_version": "1.0.121",
+      "agent_version": "1.0.122",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "copilot-cli",
@@ -225,11 +225,11 @@
       "agent": "copilot-cli",
       "route": "homebrew",
       "value": "copilot-cli",
-      "agent_version": "1.0.121",
+      "agent_version": "1.0.122",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "copilot-cli",
@@ -249,7 +249,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "cursor",
@@ -279,7 +279,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "cursor",
@@ -295,11 +295,11 @@
       "agent": "factory-droid",
       "route": "homebrew",
       "value": "droid",
-      "agent_version": "1.28.0",
+      "agent_version": "1.29.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "factory-droid",
@@ -325,11 +325,11 @@
       "agent": "factory-droid",
       "route": "homebrew",
       "value": "droid",
-      "agent_version": "1.28.0",
+      "agent_version": "1.29.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "factory-droid",
@@ -345,11 +345,11 @@
       "agent": "gemini-cli",
       "route": "homebrew",
       "value": "gemini-cli",
-      "agent_version": "0.72.0",
+      "agent_version": "0.72.1",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "gemini-cli",
@@ -375,11 +375,11 @@
       "agent": "gemini-cli",
       "route": "homebrew",
       "value": "gemini-cli",
-      "agent_version": "0.72.0",
+      "agent_version": "0.72.1",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "gemini-cli",
@@ -399,7 +399,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "goose",
@@ -429,7 +429,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "goose",
@@ -449,7 +449,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "hermes",
@@ -479,7 +479,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "hermes",
@@ -495,11 +495,11 @@
       "agent": "kimi-code",
       "route": "homebrew",
       "value": "kimi-code",
-      "agent_version": "2.9.0",
+      "agent_version": "2.9.1",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "kimi-code",
@@ -515,11 +515,11 @@
       "agent": "kimi-code",
       "route": "homebrew",
       "value": "kimi-code",
-      "agent_version": "2.9.0",
+      "agent_version": "2.9.1",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "kimi-code",
@@ -535,11 +535,11 @@
       "agent": "kiro-cli",
       "route": "homebrew",
       "value": "kiro-cli",
-      "agent_version": "3.8.2",
+      "agent_version": "3.9.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "kiro-cli",
@@ -565,11 +565,11 @@
       "agent": "kiro-cli",
       "route": "homebrew",
       "value": "kiro-cli",
-      "agent_version": "3.8.2",
+      "agent_version": "3.9.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "kiro-cli",
@@ -589,7 +589,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "letta",
@@ -609,7 +609,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "letta",
@@ -629,7 +629,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "mistral-vibe",
@@ -659,7 +659,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "mistral-vibe",
@@ -679,7 +679,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "muse-code",
@@ -709,7 +709,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "muse-code",
@@ -725,11 +725,11 @@
       "agent": "opencode",
       "route": "homebrew",
       "value": "opencode",
-      "agent_version": "2.4.5",
+      "agent_version": "2.4.6",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "opencode",
@@ -755,11 +755,11 @@
       "agent": "opencode",
       "route": "homebrew",
       "value": "opencode",
-      "agent_version": "2.4.5",
+      "agent_version": "2.4.6",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "opencode",
@@ -775,11 +775,11 @@
       "agent": "qwen-code",
       "route": "homebrew",
       "value": "qwen-code",
-      "agent_version": "0.29.4",
+      "agent_version": "0.29.5",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "qwen-code",
@@ -805,11 +805,11 @@
       "agent": "qwen-code",
       "route": "homebrew",
       "value": "qwen-code",
-      "agent_version": "0.29.4",
+      "agent_version": "0.29.5",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "qwen-code",
