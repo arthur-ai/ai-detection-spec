@@ -220,8 +220,8 @@ def image_regex(repo):
 def server_image_regex(manager, repo):
     """A server row's `<manager> <package>` naming `repo`, as image_repo() reads one image
     reference: its tag, the implicit Docker Hub registry and `library/` optional, whitespace
-    around the reference trimmed. Matched from the start, which the fragment checks with
-    instr() (see fragment()), and to the end with a lookahead, as ecma() writes `\\Z`."""
+    around the reference trimmed. Unanchored, because the fragment compares the match with
+    the whole row (full_match()); the lookahead ends it, as ecma() writes `\\Z`."""
     hub = r"(?:(?:docker\.io|index\.docker\.io|registry-1\.docker\.io)/)?"
     lib = "" if "/" in repo else r"(?:library/)?"
     return (re.escape(manager) + r" \s*" + hub + lib + re.escape(repo)
@@ -238,8 +238,9 @@ def pypi_regex(value):
 
 
 # THE WHOLE ROW, NOT ITS START: regex_match() returns the leftmost match, and for a row
-# that repeats the value (`mcp-server-fetch-mcp-server-fetch`) that is the end, whose text
-# instr() also finds at the start. Equal to the row, the match is the row.
+# that repeats the value (`mcp-server-fetch-mcp-server-fetch`, or `docker <image>` twice)
+# that is the end, whose text instr() also finds at the start. Equal to the row, the match
+# is the row. The pypi and server image patterns carry no `^`, so nothing else anchors them.
 def full_match(expr):
     return f"regex_match({expr}, s.value, 0) = {expr}"
 
@@ -427,7 +428,7 @@ def fragment(sigs, tool_dirs):
         f"    WHEN 'mcp-package' THEN CASE WHEN {pkg} THEN {joined} = s.value ELSE 0 END\n"
         f"    WHEN 'mcp-pypi' THEN CASE WHEN {pkg} THEN {full_match(joined_pypi)} ELSE 0 END\n"
         f"    WHEN 'mcp-image' THEN CASE WHEN {pkg}\n"
-        f"      THEN instr({joined}, regex_match({joined}, s.value, 0)) = 1 ELSE 0 END\n"
+        f"      THEN {full_match(joined)} ELSE 0 END\n"
         f"    WHEN 'mcp-host' THEN CASE WHEN json_valid(e.extra) AND {text.format('endpoint')}\n"
         f"      THEN {host_sql(member.format('endpoint'))} = s.value ELSE 0 END\n"
         "    ELSE 0 END)\n")

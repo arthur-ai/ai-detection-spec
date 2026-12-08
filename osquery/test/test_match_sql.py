@@ -390,6 +390,12 @@ def main():
         (server_row("s12", {"manager": "uvx",
                             "package": "MCP" + "-_." * 100 + "Server_Fetch"}), "mcp-fetch"),
         (server_row("s13", {"manager": "UVX", "package": "mcp-server-fetch"}), None),
+        # An image is the whole package too: repeated, its last copy is the leftmost match,
+        # and instr() would find that text at the start.
+        (server_row("s14", {"manager": "docker", "package": "ghcr.io/github/github-mcp-server"
+                            " docker ghcr.io/github/github-mcp-server"}), None),
+        (server_row("s15", {"manager": "docker",
+                            "package": " ghcr.io/github/github-mcp-server:v1 "}), "github-mcp"),
     ]
     srows = [r for r, _ in server_controls]
     got = sql_hits(osqi, srows, frag)
