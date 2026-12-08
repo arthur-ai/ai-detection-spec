@@ -1,5 +1,5 @@
 {
-  "description": "MCP servers a real Claude Code is configured with, read through the Mac Admins osquery extension.",
+  "description": "MCP servers a real Claude Code is configured with, read through the Mac Admins osquery extension, and known servers fetched, running and configured.",
   "platform": "linux",
   "osquery_extension": "/usr/local/osquery-ext/macadmins_extension.ext",
   "counts": {
@@ -9,23 +9,41 @@
     "ext": ">=0",
     "file": ">=1",
     "jbplugin": ">=0",
-    "mcp": 4,
+    "mcp": 10,
     "nmh": ">=0",
     "npm": ">=0",
+    "npx": ">=3",
     "port": ">=0",
-    "proc": ">=0",
+    "proc": ">=1",
     "rpm": ">=0",
     "scan": ">=1",
     "unit": ">=0",
+    "uv": ">=1",
     "vscodeext": ">=0"
   },
   "classified": {
     "must_find": [
-      "claude-code"
+      "claude-code",
+      "context7",
+      "github-mcp",
+      "linear",
+      "mcp-fetch",
+      "notion",
+      "playwright",
+      "sentry",
+      "vanta"
     ]
   },
-  "why": "The MCP branch's scenario (SPEC.md 5.3). Real `claude mcp add` calls write four servers, and the extension v1.5.5, pinned by SHA-256, reads them as root through osquery/bin/discover --extension. Each require_rows holds one server to the fields parsed from its own configuration: the package and pinned version out of the launcher's arguments, a remote server's scheme and host, and the not_approved state of a project file Claude Code has not approved. `mcp` is an exact count, so a cache or a duplicate read as a server fails. The marker must read ok. must_not_contain holds the payload to none of the five secrets the setup planted and proved present.",
+  "why": "The MCP branch's scenario (SPEC.md 5.3), and the known servers' (SPEC.md 3.2). Real `claude mcp add` calls write ten servers, and the extension v1.5.5, pinned by SHA-256, reads them as root through osquery/bin/discover --extension. Each require_rows holds one server to the fields parsed from its own configuration: the package and pinned version out of the launcher's arguments, a remote server's scheme and host, and the not_approved state of a project file Claude Code has not approved. `mcp` is an exact count, so a cache or a duplicate read as a server fails. The marker must read ok. must_not_contain holds the payload to none of the five secrets the setup planted and proved present. The known servers are each read off what the setup did: npx and uvx fetching a package, a server npx launched still running through the scan, and a remote host configured once it answered an MCP initialize. mcp-remote, fetched the same way, must claim nothing; the classified verdict fails on any finding must_find does not name.",
   "require_rows": [
+    {"kind": "npx", "id": "@playwright/mcp", "loc": "/home/dana/.npm/_npx"},
+    {"kind": "npx", "id": "mcp-remote", "loc": "/home/dana/.npm/_npx"},
+    {"kind": "uv", "id": "mcp_server_fetch", "loc": "/home/dana/.cache/uv"},
+    {"kind": "proc", "id": "@upstash/context7-mcp", "loc": "/home/dana/.npm/_npx/"},
+    {"kind": "mcp", "id": "vanta", "loc": "/home/dana/.claude.json",
+     "extra": ["\"transport\":\"http\"", "\"endpoint\":\"https://mcp.vanta.com\""]},
+    {"kind": "mcp", "id": "playwright", "loc": "/home/dana/.claude.json",
+     "extra": ["\"manager\":\"npx\"", "\"package\":\"@playwright/mcp\""]},
     {"kind": "mcp", "id": "github-fake", "loc": "/home/dana/.claude.json", "ver": "2025.4.8",
      "extra": ["\"client\":\"claude_code\"", "\"transport\":\"stdio\"", "\"manager\":\"npx\"", "\"package\":\"@modelcontextprotocol/server-github\""]},
     {"kind": "mcp", "id": "remote-fake", "loc": "/home/dana/.claude.json",

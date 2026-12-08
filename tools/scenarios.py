@@ -302,11 +302,11 @@ def floor(name, where=SCENARIOS, _through=()):
 
 def catalog(root=ROOT):
     """(entries, platforms) from catalog/agents.yaml and catalog/routes.yaml. The entries
-    are the agents and then the frameworks (SPEC.md 3.1): a scenario names either by id in
-    must_find and forbid, and is held to both lists alike."""
+    are the agents, the frameworks and the servers (SPEC.md 3.1, 3.2): a scenario names any by
+    id in must_find and forbid, and is held to every list alike."""
     import yaml
     doc = yaml.safe_load((root / "catalog" / "agents.yaml").read_text())
-    agents = doc["agents"] + (doc.get("frameworks") or [])
+    agents = doc["agents"] + (doc.get("frameworks") or []) + (doc.get("servers") or [])
     platforms = yaml.safe_load((root / "catalog" / "routes.yaml").read_text())["platforms"]
     return agents, platforms
 
@@ -548,9 +548,10 @@ def classified_verdict(result, exp, want, evidence=()):
     """(lines, ok) for what bin/classify concluded: every agent in `want` (must_find, as
     derived) is found, each (agent, id) in `evidence` is found through a row with that id,
     nothing else is found, and no finding rests on forbid_evidence. A framework is reported
-    under `frameworks`, apart from the agents (SPEC.md 3.1), and is asserted the same way, so
-    a framework claiming an agent's row is caught too."""
-    findings = result["findings"] + result.get("frameworks", [])
+    under `frameworks` and a server under `servers`, apart from the agents (SPEC.md 3.1, 3.2),
+    and each is asserted the same way, so a framework or a server claiming an agent's row is
+    caught too."""
+    findings = result["findings"] + result.get("frameworks", []) + result.get("servers", [])
     found = {f["id"] for f in findings}
     cls = exp["classified"]
     lines, ok_all = [], True

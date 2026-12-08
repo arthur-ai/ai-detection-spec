@@ -4,7 +4,7 @@
     test/check_names_line.py --status-file inv.status names.write names.cache names.base
 
 Every file is one line of the form `<names>; <status>`. `<names>` is `none` or a comma
-list, whose `framework:` entries follow the agents or `none`. `<status>` is the status.txt line, so it is held to that contract: `ok` or
+list, whose `framework:` and then `server:` entries follow the agents or `none`. `<status>` is the status.txt line, so it is held to that contract: `ok` or
 `degraded`, an ISO timestamp, `rows=N`, then `branch=outcome` tokens drawn from the
 spec's scan outcomes, read from the evidence schema by test/conformance.py rather than
 copied here. With --status-file, the FIRST file's status half must equal that file byte for

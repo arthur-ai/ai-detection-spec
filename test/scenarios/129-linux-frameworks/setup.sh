@@ -17,6 +17,16 @@
 # would read exactly as one declined: the check below the installs fails the setup instead.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
+# THE RUNNER'S OWN IMAGES GO FIRST. GitHub's ubuntu-24.04 image pulls six at build time
+# (actions/runner-images, images/ubuntu/scripts/build/install-docker.sh), and one of them,
+# ghcr.io/github/github-mcp-server, is a catalogued MCP server. Being scheduled, this
+# scenario runs the container branch too, so that server would be found beside the
+# frameworks and fail `nothing else`. Images are asserted in 79-linux-image.
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  echo "--- images the runner brought, removed:"
+  docker image ls --format '  {{.Repository}}:{{.Tag}}'
+  docker image prune -af >/dev/null
+fi
 need_curl
 need_user
 need_pkgs python3 || true

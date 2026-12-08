@@ -105,7 +105,7 @@ def validate_registry(reg, modes=None):
     legal_platform = platforms | set(groups)
     modes = load_classify().MATCH_MODES if modes is None else modes
     required = {"platform", "kind", "match"}
-    optional = {"value_pattern", "retired", "values_from", "live", "purl"}
+    optional = {"value_pattern", "retired", "values_from", "live", "purl", "reads", "managers"}
     for name, r in (reg.get("routes") or {}).items():
         # Lowercase, digits and underscores: the names every reader of the registry can parse.
         if not re.fullmatch(r"[a-z][a-z0-9_]*", str(name)):
@@ -173,7 +173,7 @@ def validate_registry(reg, modes=None):
 # `unverified:`, the register it replaced, was not: a block of guesses written under it
 # passed, and nothing reads it. These are the keys some tool reads; anything else is a
 # record no code can disagree with.
-TOP_LEVEL = {"version", "agents", "frameworks", "removed", "classifications"}
+TOP_LEVEL = {"version", "agents", "frameworks", "servers", "removed", "classifications"}
 
 
 def top_level_errors(doc):
@@ -390,15 +390,24 @@ def main():
 
     errors_registry = validate_registry(reg)
     classify = load_classify()
+    # THE MATCHER'S OWN REFUSALS, RUN RATHER THAN COPIED (SPEC.md 6): a server route's mode
+    # and managers, and an agent's or framework's value on a server route, stop bin/classify,
+    # and a copy of each rule here is one more to drift.
+    try:
+        classify.build_index(doc, classify.Registry(reg))
+    except ValueError as exc:
+        errors_registry.append(f"bin/classify refuses this catalog: {exc}")
     live = live_observations(ROOT)
 
     errors = list(errors_registry)
     seen_ids, seen_route_values = set(), {}
-    # FRAMEWORKS PASS EVERY CHECK AN AGENT DOES, in the same loop, so a rule added for one
-    # holds for the other and ids and values are unique across both lists (SPEC.md 4.5).
-    # The one difference is `classification`, which a framework may not carry.
+    # FRAMEWORKS AND SERVERS PASS EVERY CHECK AN AGENT DOES, in the same loop, so a rule added
+    # for one holds for the others and ids and values are unique across the lists (SPEC.md
+    # 4.5, 4.6). The one difference is `classification`, which only an agent carries.
     frameworks = doc.get("frameworks") or []
-    entries = [(a, "agent") for a in doc["agents"]] + [(f, "framework") for f in frameworks]
+    servers = doc.get("servers") or []
+    entries = ([(a, "agent") for a in doc["agents"]] + [(f, "framework") for f in frameworks]
+               + [(s, "server") for s in servers])
 
     for agent, cls in entries:
         aid = agent.get("id", "<missing id>")
@@ -409,8 +418,8 @@ def main():
             errors.append(f"{aid}: missing {sorted(missing)}")
         if cls == "agent" and agent.get("classification") not in known:
             errors.append(f"{aid}: unknown classification {agent.get('classification')!r}")
-        if cls == "framework" and "classification" in agent:
-            errors.append(f"{aid}: a framework carries no classification (SPEC.md 4.5); "
+        if cls != "agent" and "classification" in agent:
+            errors.append(f"{aid}: a {cls} carries no classification (SPEC.md 4.5, 4.6); "
                           f"the classifications are the agents' vocabulary")
         if aid in seen_ids:
             errors.append(f"{aid}: duplicate id, which would produce duplicate findings")
@@ -601,6 +610,7 @@ def main():
             print(f"  {e}")
         sys.exit(1)
     print(f"catalog: ok, {len(doc['agents'])} agents, {len(frameworks)} frameworks, "
+          f"{len(servers)} servers, "
           f"{len(seen_route_values)} identifiers, scenario references resolve")
     # No exception count, because there is no longer a way to be an exception. Every agent
     # above passed the unconditional gate, so the number could only ever have been the

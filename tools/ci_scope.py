@@ -59,8 +59,8 @@ selected by every rule that would have consulted them. The rules, and what each 
                          no entry, so any changed entry may come to claim what they
                          forbid; and the `control` of each platform a changed entry claims. Two entries
                          whose order flipped are both changed: bin/classify gives a row
-                         both match to the first. A change outside `agents:` and
-                         `frameworks:` runs every scenario.
+                         both match to the first. A change outside `agents:`,
+                         `frameworks:` and `servers:` runs every scenario.
   rendered match SQL     nothing more when the catalog is in the same diff, since lint's
                          render_match.py --check holds them to it; otherwise the platform
                          that reads them.
@@ -624,11 +624,12 @@ class Scope:
         if base is None or head is None:
             return EVERY, "the catalog has no base to compare against"
         b, h = self.yaml.safe_load(base), self.yaml.safe_load(head)
-        # `frameworks:` is scoped as `agents:` is: an entry, named by scenarios the same way.
-        lists = ("agents", "frameworks")
+        # `frameworks:` and `servers:` are scoped as `agents:` is: entries, named by scenarios
+        # the same way.
+        lists = ("agents", "frameworks", "servers")
         if {k: v for k, v in b.items() if k not in lists} != \
            {k: v for k, v in h.items() if k not in lists}:
-            return EVERY, "the catalog changed outside `agents:` and `frameworks:`"
+            return EVERY, "the catalog changed outside `agents:`, `frameworks:` and `servers:`"
         entries = lambda d: [a for key in lists for a in d.get(key) or []]
         b_ids = [a["id"] for a in entries(b)]
         h_ids = [a["id"] for a in entries(h)]
@@ -642,8 +643,14 @@ class Scope:
                    if now[x] > now[y] for i in (x, y)}
         b_by_id = dict(zip(b_ids, entries(b)))
         h_by_id = dict(zip(h_ids, entries(h)))
+        # THE LIST IS PART OF THE ENTRY: bin/classify takes an entry's class from the list
+        # that holds it, so an unchanged entry moved from `servers:` to `frameworks:` is
+        # reported under another heading, and its scenarios' verdicts read that heading.
+        list_of = lambda d: {a["id"]: key for key in lists for a in d.get(key) or []}
+        b_list, h_list = list_of(b), list_of(h)
         moved = {i for i in b_by_id.keys() | h_by_id.keys()
-                 if b_by_id.get(i) != h_by_id.get(i)} | flipped
+                 if b_by_id.get(i) != h_by_id.get(i) or b_list.get(i) != h_list.get(i)} \
+            | flipped
         if not moved:
             return frozenset(), "the catalog's agents parse unchanged"
         # A CONTROL RERUNS WHERE A CHANGED AGENT'S ROWS CAN MATCH: the platforms of the routes

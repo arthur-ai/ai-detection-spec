@@ -325,6 +325,20 @@ def main():
         ("jbplugin", "cline-2.0.6.jar", None),                 # a bare jar is not the directory
         ("jbplugin", "continue-intellij-extension", "continue"),
         ("scan", "containers", None),
+        # MCP servers (SPEC.md 3.2), apart from the agents, and what must not be one.
+        ("npx", "@playwright/mcp", "playwright"),               # npx's cache
+        ("npx", "mcp-remote", None),                           # a bridge, not a server
+        ("npx", "@modelcontextprotocol/inspector", None),      # a developer's tool
+        ("npm", "@playwright/mcp", None),                      # npx's values are npx's alone
+        ("proc", "@playwright/mcp", "playwright"),             # running_npx reads npx
+        ("uv", "mcp_server_fetch", "mcp-fetch"),               # a dist-info name, PEP 503's way
+        ("uv", "MCP.Server-Fetch", "mcp-fetch"),
+        ("uv", "mcp-server-fetch2", None),
+        # PEP 503 folds a run of any length, and the SQL once folded 256 at most; a row that
+        # repeats the value has the value at its end, which instr() also finds at its start.
+        ("uv", "mcp" + "_" * 300 + "server.fetch", "mcp-fetch"),
+        ("uv", "mcp-server-fetch-mcp-server-fetch", None),
+        ("pip", "mcp-server-fetch", None),                     # uv's values are uv's alone
     ]
     rows = [{"kind": k, "id": i, "ver": "", "loc": i if k == "file" else "",
              "extra": "absent" if k == "scan" else "", "perms": ""}
@@ -341,6 +355,58 @@ def main():
             check(f"{kind} {ident!r} is NOT matched", not found, f"matched {sorted(found)}")
         else:
             check(f"{kind} {ident!r} is {agent}", found == {agent}, f"got {sorted(found)}")
+
+    # --- server rows: compared through `extra` (SPEC.md 6.4.10), never by id -------------
+    # Each `id` is distinct so a hit names its row; s7 to s9 must claim nothing: an agent's
+    # package a client launches, a server named for a package, and `extra` that is not
+    # JSON, which json_extract() would abort the statement on if the CASE did not guard.
+    def server_row(ident, extra):
+        return {"kind": "mcp", "id": ident, "ver": "", "loc": "/Users/u/.claude.json",
+                "extra": extra if isinstance(extra, str) else json.dumps(extra), "perms": ""}
+    server_controls = [
+        (server_row("s0", {"manager": "npx", "package": "@playwright/mcp"}), "playwright"),
+        (server_row("s1", {"manager": "uvx", "package": "MCP_Server.fetch"}), "mcp-fetch"),
+        (server_row("s2", {"manager": "docker",
+                           "package": "ghcr.io/github/github-mcp-server-fork"}), None),
+        (server_row("s3", {"manager": "docker",
+                           "package": "ghcr.io/github/github-mcp-server:v1"}), "github-mcp"),
+        (server_row("s4", {"manager": "mcp-remote",
+                           "endpoint": "https://MCP.Vanta.com:443"}), "vanta"),
+        (server_row("s5", {"manager": "mcp-remote",
+                           "endpoint": "https://mcp.vanta.com.example.net"}), None),
+        (server_row("s6", {"manager": "uvx", "package": "@playwright/mcp"}), None),
+        (server_row("s7", {"manager": "npx", "package": "@openai/codex"}), None),
+        (server_row("@playwright/mcp", {}), None),
+        (server_row("s9", "npx @playwright/mcp"), None),
+        # A ROW WITH AN ENDPOINT IS ITS HOST'S, its package unread, so one row never names
+        # two servers: Context7's package beside Vanta's host is Vanta, and an empty
+        # endpoint leaves the package to be read.
+        (server_row("s10", {"manager": "npx", "package": "@upstash/context7-mcp",
+                            "endpoint": "https://mcp.vanta.com/mcp"}), "vanta"),
+        (server_row("s11", {"manager": "npx", "package": "@upstash/context7-mcp",
+                            "endpoint": ""}), "context7"),
+        # PEP 503 on a configured package, past the run the SQL's fold once stopped at, and
+        # the manager compared as written, never lowercased.
+        (server_row("s12", {"manager": "uvx",
+                            "package": "MCP" + "-_." * 100 + "Server_Fetch"}), "mcp-fetch"),
+        (server_row("s13", {"manager": "UVX", "package": "mcp-server-fetch"}), None),
+        # An image is the whole package too: repeated, its last copy is the leftmost match,
+        # and instr() would find that text at the start.
+        (server_row("s14", {"manager": "docker", "package": "ghcr.io/github/github-mcp-server"
+                            " docker ghcr.io/github/github-mcp-server"}), None),
+        (server_row("s15", {"manager": "docker",
+                            "package": " ghcr.io/github/github-mcp-server:v1 "}), "github-mcp"),
+    ]
+    srows = [r for r, _ in server_controls]
+    got = sql_hits(osqi, srows, frag)
+    want = classify_hits(classify, srows, catalog, routes)
+    check("parity on the server rows", want == got, diff(want, got))
+    claimed = {(i, a, c) for a, _, i, _, c in got}
+    for row, server in server_controls:
+        mine = {(a, c) for i, a, c in claimed if i == row["id"]}
+        check(f"server row {row['id']} ({row['extra'][:48]}) is "
+              f"{server or 'NOT matched'}",
+              mine == ({(server, "server")} if server else set()), f"got {sorted(mine)}")
 
     # --- the spec's conformance vectors, through the SQL ---------------------------
     # The same vectors the repository's conformance test holds bin/classify to (SPEC.md 9),
@@ -433,7 +499,8 @@ def main():
     # rather than from render_match's signatures(); targets() there says why. Both ways:
     # the verdicts below take their kinds from the policy, so they cannot see a missing one.
     collects = collections.defaultdict(set)
-    for a in catalog["agents"] + (catalog.get("frameworks") or []):
+    for a in (catalog["agents"] + (catalog.get("frameworks") or [])
+              + (catalog.get("servers") or [])):
         for route, spec in registry.routes.items():
             if route not in registry.retired and a.get(registry.values_from.get(route, route)):
                 for p in registry.platforms_of(route):
@@ -528,15 +595,24 @@ def main():
     # A kind only a scheduled query emits is as unreachable here as an image kind.
     sched_only = {k for q in every if q["scheduled"] for k in q["kinds"]} - inline_kinds
     image_only = R.image_only_agents(sigs, inline_kinds)
+    # A server row comes from the opt-in extension's query alone, which nothing here composes,
+    # so a server known only by one is unreachable too, and named apart from the images.
+    config_only = R.config_only_servers(sigs)
     by_kinds = sorted({a for a, *_ in sigs}
                       - {a for a, _, _, k, *_ in sigs
-                         if k not in {"image", "container", "ilabel"} | sched_only})
-    check(f"unreachable entries are exactly those with no inline kind: {image_only}",
-          image_only == by_kinds, str(by_kinds))
+                         if k not in {"image", "container", "ilabel", "mcp"} | sched_only})
+    check(f"unreachable entries are exactly those with no inline kind: {image_only}, and the "
+          f"configuration-only servers {config_only}",
+          sorted(image_only + config_only) == by_kinds and not set(image_only) & set(config_only),
+          str(by_kinds))
     for p in [o for o in R.OUTPUTS if o != "signatures.sql"]:
         text = (ROOT / "dist" / p).read_text()
         check(f"{p} names every image-only agent",
               all(a in text for a in image_only))
+    for plat in ("darwin", "linux", "windows"):
+        text = (ROOT / "dist" / f"agents-{plat}.sql").read_text()
+        check(f"agents-{plat}.sql names every configuration-only server",
+              bool(config_only) and all(a in text for a in config_only))
 
     # --- the comparison itself bites: drop one agent and it must say so --------------
     without = [s for s in sigs if s[0] != "openclaw"]
@@ -558,10 +634,16 @@ def main():
     fw = {"kind": "file", "id": tool, "ver": "", "loc": tool, "extra": "", "perms": ""}
     ag = {"kind": "npm", "id": "@anthropic-ai/claude-code", "ver": "2.1.0",
           "loc": "/usr/local/lib/node_modules/@anthropic-ai/claude-code", "extra": "", "perms": ""}
+    # A server takes `none`'s place no more than a framework does (SPEC.md 3.2).
+    sv = {"kind": "npx", "id": "@playwright/mcp", "ver": "", "loc": "/Users/x/.npm/_npx",
+          "extra": "", "perms": ""}
     with tempfile.TemporaryDirectory() as tmp:
         for label, rows, want in (("a framework alone", [scan, fw], "none, framework:CrewAI"),
                                   ("an agent and a framework", [scan, fw, ag],
                                    "Claude Code 2.1.0, framework:CrewAI"),
+                                  ("a server alone", [scan, sv], "none, server:Playwright MCP"),
+                                  ("an agent, a framework and a server", [scan, sv, fw, ag],
+                                   "Claude Code 2.1.0, framework:CrewAI, server:Playwright MCP"),
                                   ("nothing", [scan], "none")):
             cache = pathlib.Path(tmp) / "cache.json"
             cache.write_text(json.dumps(rows))

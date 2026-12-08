@@ -82,17 +82,18 @@ def result(classify, vector):
     def idx(listed):
         return sorted(int(r[ROW]) for r in listed)
 
-    matches, findings, frameworks = [None] * len(rows), {}, {}
-    # The two lists are read the same way and kept apart, as SPEC.md 6.6 reports them: a
-    # framework finding in `findings`, or an agent's in `frameworks`, is the disagreement.
-    for into, listed in ((findings, out["findings"]), (frameworks, out.get("frameworks", []))):
+    matches, findings, frameworks, servers = [None] * len(rows), {}, {}, {}
+    # The three lists are read the same way and kept apart, as SPEC.md 6.6 reports them: a
+    # finding in another class's list is the disagreement.
+    for into, listed in ((findings, out["findings"]), (frameworks, out.get("frameworks", [])),
+                         (servers, out.get("servers", []))):
         for f in listed:
             evidence = [int(r[ROW]) for r in f["evidence"]]
             for i in evidence:
                 matches[i] = f["id"]
             into[f["id"]] = {"evidence": evidence,
-                             **{k: f[k] for k in ("running", "superseded", "only_superseded")
-                                if k in f}}
+                             **{k: f[k] for k in ("running", "configured", "superseded",
+                                                  "only_superseded") if k in f}}
     gap, absent = idx(out.get("gaps", [])), idx(out.get("absences", []))
     # `scans` reports each `ok` marker as {id, at}, not as the row, in input order.
     ok = [i for i, r in enumerate(rows) if r["kind"] == "scan" and i not in gap + absent]
@@ -102,26 +103,31 @@ def result(classify, vector):
     unmatched = idx(out.get("unmatched", []))
     # In the order the matcher reported them, NOT through idx(), which sorts: server rows
     # come back in input order (SPEC.md 6.1), and a sorted list would pass a reversed one.
-    servers = [int(r[ROW]) for r in out.get("servers", [])]
-    seen = set(unmatched) | set(gap) | set(absent) | set(ok) | set(servers) | {
+    server_rows = [int(r[ROW]) for r in out.get("server_rows", [])]
+    seen = set(unmatched) | set(gap) | set(absent) | set(ok) | set(server_rows) | {
         i for i, a in enumerate(matches) if a}
     dropped = [i for i in range(len(rows)) if i not in seen]
     if len(dropped) != out.get("dropped", 0):
         dropped = [f"bin/classify counted {out.get('dropped', 0)} dropped"]
-    got.update(matches=matches, unmatched=unmatched, dropped=dropped, servers=servers,
-               scans=ok, absences=absent, gaps=gap, findings=findings, frameworks=frameworks)
+    got.update(matches=matches, unmatched=unmatched, dropped=dropped, server_rows=server_rows,
+               scans=ok, absences=absent, gaps=gap, findings=findings, frameworks=frameworks,
+               servers=servers)
     return got
 
 
 def _finding(f):
     return {"evidence": f["evidence"], "running": f.get("running", False),
+            "configured": f.get("configured", False),
             "superseded": f.get("superseded", []),
             "only_superseded": f.get("only_superseded", False)}
 
 
+FINDING_KEYS = ("findings", "frameworks", "servers")
+
+
 def compare(got, expect,
-            keys=("matches", "unmatched", "dropped", "servers", "scans", "absences", "gaps",
-                  "findings", "frameworks")):
+            keys=("matches", "unmatched", "dropped", "server_rows", "scans", "absences", "gaps")
+            + FINDING_KEYS):
     """Where a matcher's result differs from a vector's expectation, as short strings.
     Only the members the vector states are compared, and only those in `keys`."""
     problems = []
@@ -129,7 +135,7 @@ def compare(got, expect,
         if key not in expect:
             continue
         want, have = expect[key], got.get(key)
-        if key in ("findings", "frameworks"):
+        if key in FINDING_KEYS:
             want = {a: _finding(f) for a, f in want.items()}
             have = {a: _finding(f) for a, f in (have or {}).items()}
         if want != have:

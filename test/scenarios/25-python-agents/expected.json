@@ -21,7 +21,9 @@
     "scan": ">=1",
     "image": ">=0",
     "container": ">=0",
-    "ilabel": ">=0"
+    "ilabel": ">=0",
+    "npx": ">=0",
+    "uv": ">=0"
   },
   "classified": {
     "must_find": [

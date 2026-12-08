@@ -29,16 +29,18 @@
 # that last produced it. docs/signature-lifecycle.md has the workflow.
 #
 # pipx and uv tool directories are not catalogued: the `pypi` route reads the package name
-# from them (SPEC.md 6.4.6). npx and bunx caches are not read at all; osquery/queries/
-# filesystem.sql records that gap.
+# from them (SPEC.md 6.4.6). npx's cache and uv's cached environments are read
+# (osquery/queries/servers.sql), and only `servers:` carry values there: a package in either
+# may be another's dependency, which says nothing about an agent. bunx's cache is not read.
 
 # The authoring form's version, which ships and moves with bin/classify; bin/classify refuses
 # any other, as it refuses an unsupported `format` in a catalog document (SPEC.md 10).
-# 5: a `frameworks:` list beside `agents:`, reported apart (SPEC.md 3.1). 4: `~/` values also
+# 6: a `servers:` list, reported apart (SPEC.md 3.2), and routes of kind `mcp`. 5: a
+# `frameworks:` list beside `agents:`, reported apart (SPEC.md 3.1). 4: `~/` values also
 # match under Windows home roots (SPEC.md 6.4.7). 3: `classifications` became {name,
 # definition}. 2: `platforms:` became required, and the route vocabulary moved to
 # catalog/routes.yaml.
-version: 5
+version: 6
 
 # REMOVED FOR FAILING SPEC.md 3, with the reason, because the temptation to re-add each is
 # obvious: all were easy to detect and belong in some AI inventory. Their rows stay in the
@@ -82,7 +84,8 @@ removed:
 #             Chrome ids the Web Store answers 404 for; ai_tools' fourth is 33 characters,
 #             one more than a Chrome id can be
 #   MCP configs, instruction files, sockets
-#             ai_tools' other types, which describe what an agent USES
+#             ai_tools' other types, which describe what an agent USES. A configuration is
+#             read as server rows, and a known server is listed under `servers:` (SPEC.md 3.2)
 #   herdr     not from ai_tools: a terminal multiplexer that hosts agents. It runs no model and
 #             acts on nothing itself; each agent in its panes is found by that agent's own values
 #   Arc (company.thebrowser.Browser)
@@ -1989,3 +1992,92 @@ frameworks:
     name: smolagents
     platforms: [darwin, linux]
     pypi: [smolagents]  # 1.26.0
+
+# MCP SERVERS (SPEC.md 3.2): what an agent can reach, never an agent, reported apart and
+# graded by how each was found: configured (a server row, from the opt-in extension), running
+# (`running_npx`) or fetched (`npx`, `uv`, `images`). A fetched package outlives the
+# configuration that caused it, so it is the weakest of the three.
+#
+# A PACKAGE IS A VALUE ONLY WHEN THE SERVER IS WHAT IT RUNS. One that serves MCP as one of
+# its commands -- `sentry mcp`, `snyk mcp` -- is a CLI on a machine, and is catalogued by its
+# endpoint or not at all (SPEC.md 3.2). Sentry's recommended local path is that command.
+#
+# A PACKAGE OR AN IMAGE IS READ OFF A RUN IN CI: a package off npx or uvx fetching it in
+# 61-mcp-servers and 128-linux-mcp-servers, an image off 79-linux-image's pull.
+#
+# A HOST IS NOT, AND CANNOT BE: nothing installs a remote server, so no install has a host
+# to read. Each host is the one its vendor documents, at the URL above it. CI proves what
+# can be proved: the host answers an unauthenticated MCP `initialize` as an MCP server does
+# (test/lib/mcp-initialize.sh: a 401 naming its OAuth resource metadata, or a 200 carrying
+# an `initialize` result), and a client the two MCP scenarios configure with it yields a
+# server row with that host. A host a vendor moves is caught by the probe failing, not by
+# any install. Names are each vendor's own heading, at the URL given.
+#
+# CONSIDERED AND NEVER ADDED:
+#   mcp-remote, @modelcontextprotocol/inspector and its -cli, -client and -server packages
+#             a bridge to a remote server and a developer's tool, not servers. mcp-remote's
+#             server is the URL it is handed, which the extension does not report
+#   awslabs.aws-diagram-mcp-server
+#             PyPI has yanked every release ("Superceeded by diagram agent skill in the
+#             deploy-on-aws plugin", read 2026-12-04), so no CI run can fetch it
+#   Atlassian's remote server
+#             its documentation page answered 404 on 2026-12-04; the host is unverified
+#   api.githubcopilot.com
+#             GitHub's remote server, on a host GitHub's other APIs share
+servers:
+  # Every package and image value below read off CI run 47909791047 on 2026-12-07, at the
+  # version beside it, which the setup pins: 128-linux-mcp-servers on Ubuntu 24.04 x86_64
+  # and 61-mcp-servers on macOS 26.6.2 arm64, osqueryi 5.23.1. An `npx` value is the target
+  # of a `.bin` link in ~/.npm/_npx/<hash>/node_modules/.bin/, and a `uv` value the name of a
+  # dist-info in ~/.cache/uv/environments-v2/<hash>/<hash>/lib/python3.12/site-packages/,
+  # each as servers.sql reads it; 128's log prints both listings.
+  #
+  # https://github.com/microsoft/playwright-mcp. 128 read
+  # .bin/playwright-mcp -> ../@playwright/mcp/cli.js.
+  - id: playwright
+    name: Playwright MCP
+    platforms: [darwin, linux]
+    npx: ["@playwright/mcp"]  # 0.0.86
+  # https://github.com/upstash/context7, which documents both the package and the host. 128
+  # read .bin/context7-mcp -> ../@upstash/context7-mcp/dist/index.js, running as
+  # `node ~/.npm/_npx/5315e100bd41edd5/node_modules/.bin/context7-mcp` on both platforms.
+  - id: context7
+    name: Context7
+    platforms: [darwin, linux]
+    npx: ["@upstash/context7-mcp"]  # 4.9.4
+    mcp_endpoints: [mcp.context7.com]
+  # https://github.com/modelcontextprotocol/servers/tree/main/src/fetch. 128 read
+  # mcp_server_fetch-2026.11.27.dist-info/.
+  - id: mcp-fetch
+    name: Fetch MCP Server
+    platforms: [darwin, linux]
+    uv: [mcp-server-fetch]  # 2026.11.27
+  # https://github.com/github/github-mcp-server. The image is the server; Linux alone,
+  # because only Linux runners pull images. 79-linux-image pulled
+  # ghcr.io/github/github-mcp-server:latest in the same run, on Ubuntu 24.04 x86_64 and
+  # aarch64, and docker_images named the repository; the run printed no version.
+  - id: github-mcp
+    name: GitHub MCP Server
+    platforms: [linux]
+    images: [ghcr.io/github/github-mcp-server]
+  # https://developer.vanta.com/docs/vanta-mcp, which also documents mcp.eu.vanta.com and
+  # mcp.aus.vanta.com; no run has configured those yet.
+  - id: vanta
+    name: Vanta MCP server
+    platforms: [darwin, linux]
+    mcp_endpoints: [mcp.vanta.com]
+  # https://linear.app/docs/mcp
+  - id: linear
+    name: Linear MCP server
+    platforms: [darwin, linux]
+    mcp_endpoints: [mcp.linear.app]
+  # https://developers.notion.com/guides/mcp/get-started-with-mcp
+  - id: notion
+    name: Notion MCP
+    platforms: [darwin, linux]
+    mcp_endpoints: [mcp.notion.com]
+  # https://mcp.sentry.dev/
+  - id: sentry
+    name: Sentry MCP Server
+    platforms: [darwin, linux]
+    mcp_endpoints: [mcp.sentry.dev]
