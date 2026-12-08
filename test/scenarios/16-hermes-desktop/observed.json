@@ -5,11 +5,11 @@
       "agent": "hermes",
       "route": "bundle_ids",
       "value": "com.nousresearch.hermes-bundled",
-      "agent_version": "0.22.0",
+      "agent_version": "1.0.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "hermes",
@@ -25,11 +25,11 @@
       "agent": "hermes",
       "route": "bundle_ids",
       "value": "com.nousresearch.hermes-bundled",
-      "agent_version": "0.22.0",
+      "agent_version": "1.0.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "hermes",

@@ -9,7 +9,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "codex-cli",
@@ -19,17 +19,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "copilot-cli",
       "route": "npm",
       "value": "@github/copilot",
-      "agent_version": "1.0.122",
+      "agent_version": "1.0.123",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "gemini-cli",
@@ -39,7 +39,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     }
   ]
 }

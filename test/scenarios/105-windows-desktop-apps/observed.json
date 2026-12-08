@@ -9,7 +9,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "cursor",
@@ -18,17 +18,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "cursor",
       "route": "uninstall_keys",
       "value": "{DADADADA-ADAD-ADAD-ADAD-ADADADADADAD}}_is1",
-      "agent_version": "3.33.23",
+      "agent_version": "3.33.34",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "windsurf",
@@ -38,7 +38,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     }
   ]
 }

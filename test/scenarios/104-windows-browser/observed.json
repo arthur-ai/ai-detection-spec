@@ -9,7 +9,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "claude-desktop",
@@ -19,7 +19,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "claude-desktop",
@@ -28,17 +28,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "claude-in-chrome",
       "route": "extension_ids",
       "value": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "agent_version": "1.0.110",
+      "agent_version": "1.0.111",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "harpa",
@@ -48,7 +48,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "merlin",
@@ -58,7 +58,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "monica",
@@ -68,7 +68,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     },
     {
       "agent": "sider",
@@ -78,7 +78,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "47899380770"
+      "run": "48149176496"
     }
   ]
 }
