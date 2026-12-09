@@ -85,28 +85,19 @@ try {
     } catch { Say "winget: not available ($_)" }
   }
 
-  # OpenWorker: the latest release's Windows asset.
-  $rel = & curl.exe -sSL --max-time 60 'https://api.github.com/repos/andrewyng/openworker/releases?per_page=4' | Out-String | ConvertFrom-Json
-  $stable = @($rel | Where-Object { -not $_.prerelease })[0]
-  Say ("openworker " + $stable.tag_name + ": " + (($stable.assets | ForEach-Object { $_.name }) -join ' '))
-  $ow = @($stable.assets | Where-Object { $_.name -match '(?i)(win|setup).*\.(exe|msi)$' -or $_.name -match '(?i)\.(exe|msi)$' } | ForEach-Object { $_.browser_download_url })
-  Say ("openworker windows assets: " + ($ow -join ' '))
-  if ($ow.Count -gt 0) { Probe 'openworker' $ow[0] }
-
-  # Capy: electron-builder's latest.yml.
-  $yml = & curl.exe -sS --max-time 60 'https://downloads.capy.ai/stable/latest.yml' | Out-String
-  Say ("capy latest.yml: " + ($yml -replace "`r?`n", ' '))
-  $m = [regex]::Match($yml, '(?m)^path:\s*(\S+)')
-  if ($m.Success) { Probe 'capy' ("https://downloads.capy.ai/stable/" + $m.Groups[1].Value) }
-
-  # Qoder: whatever the download page links for Windows.
-  $page = & curl.exe -sSL -A $ua --max-time 60 'https://qoder.com/download' | Out-String
-  $links = @([regex]::Matches($page, 'https?://[^"''\s<>)\\]+\.(exe|msi)') | ForEach-Object { $_.Value } | Sort-Object -Unique)
-  Say ("qoder page exe links: " + ($links -join ' '))
-  $ql = @($links | Where-Object { $_ -match '(?i)x64|user|win' -and $_ -notmatch '(?i)arm64' })
-  if ($ql.Count -eq 0) { $ql = $links }
-  if ($ql.Count -gt 0) { Probe 'qoder' $ql[0] }
-
+  # Second pass: Qoder IDE through winget, whose manifest names the installer.
+  foreach ($id in 'Alibaba.QoderIDE', 'Alibaba.QoderIDE.CN') {
+    $show = & winget show --id $id --exact --accept-source-agreements 2>&1 | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match '^(Version|Publisher|Installer Type|Installer Url|Description|Moniker)' }
+    Say ("winget show ${id}: " + ($show -join ' | '))
+    $u = ($show | Where-Object { $_ -match '^Installer Url' } | Select-Object -First 1) -replace '^Installer Url:\s*', ''
+    if ($u) { Probe $id $u }
+  }
+  foreach ($id in 'andrewyng.OpenWorker', 'OpenWorker.OpenWorker') {
+    $show = & winget show --id $id --exact --accept-source-agreements 2>&1 | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match '^(Found|Version|Publisher|Installer Type|Installer Url|No package)' }
+    Say ("winget show ${id}: " + ($show -join ' | '))
+  }
+  $w = & winget search OpenWorker --accept-source-agreements 2>&1 | Select-Object -Last 3
+  Say ("winget search OpenWorker: " + (($w | ForEach-Object { "$_".Trim() }) -join ' | '))
   Say ("home dot entries at end: " + ((Get-ChildItem -Force $env:USERPROFILE | Where-Object { $_.Name -like '.*' } | ForEach-Object { $_.Name }) -join ' '))
 } catch {
   Say "probe error: $_"
