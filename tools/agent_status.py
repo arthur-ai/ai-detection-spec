@@ -197,17 +197,8 @@ def _successors():
     return mod
 
 
-def entries(doc):
-    """The agents, the frameworks and the servers, in that order, of a catalog or of
-    collect()'s data.
-
-    ONE LIST FOR EVERY RULE ABOUT IDENTIFIERS. A framework (SPEC.md 3.1) and a server (3.2)
-    are proved, counted, gated and recorded exactly as an agent is; only the report keeps
-    them apart. Every loop over identifiers reads this, so a rule added for one holds for
-    the others.
-    """
-    return (list(doc["agents"]) + list(doc.get("frameworks") or [])
-            + list(doc.get("servers") or []))
+# Every entry of a catalog or of collect()'s data: bin/classify's, which says why.
+entries = classify_mod.entries
 
 
 def _obs_sort(rec):
@@ -584,7 +575,7 @@ def collect():
     recorded = {r["scenario"] for recs in live.values() for r in recs}
     unrecorded = sorted(in_ci - recorded)
 
-    agents = []
+    by_class = {cls: [] for cls in classify_mod.CLASSES}
     # SUPERSEDED VALUES COME FROM AN ARCHIVED OBSERVATION, not from a label. `retired:`
     # was a list of strings a person typed, and it exempted every one of them from the
     # coverage gate -- which is how two identifiers naming a release that was never
@@ -597,11 +588,7 @@ def collect():
     superseded_of = {a["id"]: {(str(s["route"]), str(s["value"]))
                                for s in a.get("superseded", [])}
                      for a in entries(catalog)}
-    frameworks, servers = [], []
-    class_of = {**{a["id"]: "agent" for a in catalog["agents"]},
-                **{f["id"]: "framework" for f in catalog.get("frameworks") or []},
-                **{s["id"]: "server" for s in catalog.get("servers") or []}}
-    for agent in entries(catalog):
+    for agent, cls in classify_mod.labelled(catalog):
         aid = agent["id"]
         idents = []
         proven_here = set()     # platforms a CI run produced any of this agent's identifiers on
@@ -671,8 +658,7 @@ def collect():
         # APART, as the report and the matcher keep them (SPEC.md 3.1, 3.2). Only an agent
         # carries a classification; every consumer of identifiers reads entries(), so each
         # is still counted, gated and recorded.
-        cls = class_of[aid]
-        {"agent": agents, "framework": frameworks, "server": servers}[cls].append({
+        by_class[cls].append({
             "id": aid, "name": agent["name"],
             **({"classification": agent["classification"]} if cls == "agent" else {}),
             "platforms": sorted(agent.get("platforms", [])),
@@ -702,8 +688,9 @@ def collect():
     # still short of a real install. Every unrecorded scenario was named before, so the note
     # blamed 00-baseline, whose must_find is empty and can never move a count, while the
     # shortfall was a recorded scenario whose observation predated a new value.
-    # Over all three lists, as the counts it qualifies are (entries()).
-    floor = sorted({s for a in agents + frameworks + servers for i in a["identifiers"]
+    # Over every list, as the counts it qualifies are (entries()).
+    lists = {key: by_class[cls] for key, cls in classify_mod.LISTS.items()}
+    floor = sorted({s for a in entries(lists) for i in a["identifiers"]
                     if i["state"] in ("none", "tested-absent")
                     for s in i["asserted_by_ci"] if s in unrecorded})
 
@@ -711,7 +698,7 @@ def collect():
             "removed": catalog.get("removed", []),
             "classifications": [c["name"] for c in catalog["classifications"]],
             "definitions": {c["name"]: c["definition"] for c in catalog["classifications"]},
-            "agents": agents, "frameworks": frameworks, "servers": servers,
+            **lists,
             "limits": limits}
 
 

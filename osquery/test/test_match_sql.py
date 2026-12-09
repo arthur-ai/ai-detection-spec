@@ -499,8 +499,7 @@ def main():
     # rather than from render_match's signatures(); targets() there says why. Both ways:
     # the verdicts below take their kinds from the policy, so they cannot see a missing one.
     collects = collections.defaultdict(set)
-    for a in (catalog["agents"] + (catalog.get("frameworks") or [])
-              + (catalog.get("servers") or [])):
+    for a in classify.entries(catalog):
         for route, spec in registry.routes.items():
             if route not in registry.retired and a.get(registry.values_from.get(route, route)):
                 for p in registry.platforms_of(route):

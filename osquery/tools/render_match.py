@@ -556,8 +556,7 @@ def targets():
     docs = [FLEET_HEAD.format(sha=sha, image_only=image_only_text)]
     here = {plat: signatures(classify, catalog, registry, plat) for plat in platforms}
     framework_ids = {f["id"] for f in catalog.get("frameworks") or []}
-    for agent in (catalog["agents"] + (catalog.get("frameworks") or [])
-                  + (catalog.get("servers") or [])):
+    for agent in classify.entries(catalog):
         for plat in agent["platforms"]:
             if plat not in platforms:
                 continue

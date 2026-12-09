@@ -37,6 +37,35 @@ FORMATS = frozenset({"ai-detection-spec/0.5"})
 # `frameworks:` or `servers:` would read the catalog in part and never say so.
 CATALOG_VERSION = 6
 
+# THE CATALOG'S LISTS, each with the class its entries are reported as (SPEC.md 3, 3.1, 3.2).
+# Every tool reads a catalog's entries through entries() or labelled(). Each tool used to join
+# the lists by hand, and test/test_export.py's count of published identifiers never gained
+# `servers`. test/test_conformance.py holds LISTS and REQUIRED_LISTS to the schema.
+LISTS = {"agents": "agent", "frameworks": "framework", "servers": "server"}
+CLASSES = tuple(LISTS.values())
+# A document without one of these is a KeyError in listed(), never a catalog of nothing.
+REQUIRED_LISTS = frozenset({"agents"})
+
+
+def listed(doc, key):
+    """The list `key` of a catalog in either form, or of a report built from one."""
+    return doc[key] if key in REQUIRED_LISTS else doc.get(key) or []
+
+
+def entries(doc):
+    """Every entry of `doc`, in LISTS order.
+
+    ONE LIST FOR EVERY RULE ABOUT IDENTIFIERS. A framework and a server are proved, counted,
+    gated and recorded exactly as an agent is; only the report keeps them apart. A rule
+    written over this holds for every list, including one added later.
+    """
+    return [e for key in LISTS for e in listed(doc, key)]
+
+
+def labelled(doc):
+    """entries(), each as (entry, class)."""
+    return [(e, cls) for key, cls in LISTS.items() for e in listed(doc, key)]
+
 
 def _yaml(path):
     """Read a YAML file, importing yaml LAZILY.
@@ -96,7 +125,7 @@ def from_document(doc, where="the catalog", schema=CATALOG_SCHEMA):
                   "platform_groups": dict(doc["platform_groups"]),
                   "routes": {name: {k: v for k, v in r.items() if k != "bindings"}
                              for name, r in doc["routes"].items()}}
-        def entries(items, fields):
+        def members(items, fields):
             out = []
             for a in items:
                 entry = {k: a[k] for k in fields}
@@ -111,22 +140,19 @@ def from_document(doc, where="the catalog", schema=CATALOG_SCHEMA):
                 out.append(entry)
             return out
 
-        agents = entries(doc["agents"], ("id", "name", "classification", "platforms"))
-        # A framework or a server carries no classification (SPEC.md 4.5, 4.6): that
-        # vocabulary is the agents'.
-        frameworks = entries(doc.get("frameworks") or [], ("id", "name", "platforms"))
-        servers = entries(doc.get("servers") or [], ("id", "name", "platforms"))
         # No `version`: that is the authoring form's, and `format` was checked above.
-        catalog = {"classifications": doc["classifications"], "agents": agents}
-        if frameworks:
-            catalog["frameworks"] = frameworks
-        if servers:
-            catalog["servers"] = servers
+        catalog = {"classifications": doc["classifications"]}
+        for key, cls in LISTS.items():
+            # A framework or a server carries no classification (SPEC.md 4.5, 4.6): that
+            # vocabulary is the agents'.
+            fields = (("id", "name", "classification", "platforms") if cls == "agent"
+                      else ("id", "name", "platforms"))
+            items = members(listed(doc, key), fields)
+            if items or key in REQUIRED_LISTS:
+                catalog[key] = items
         own = {n for n, r in routes["routes"].items()
                if not r.get("values_from") and not r.get("retired")}
-        stray = sorted({f"{a['id']} on {i['route']!r}"
-                        for a in (doc["agents"] + (doc.get("frameworks") or [])
-                                  + (doc.get("servers") or []))
+        stray = sorted({f"{a['id']} on {i['route']!r}" for a in entries(doc)
                         for i in a["identifiers"] if i["route"] not in own})
     except (KeyError, TypeError, AttributeError) as exc:
         sys.exit(f"classify: {where} says {fmt!r} and is not a catalog document: "
@@ -407,10 +433,7 @@ def build_index(catalog, registry):
     # them. The label is what split() reports them apart on (SPEC.md 3.1, 3.2); indexing them
     # in one pass is what lets rule 6 hold across the lists, since a row still meets one
     # signature. `classification` is read with a default because only an agent carries one.
-    entries = ([(a, "agent") for a in catalog["agents"]]
-               + [(f, "framework") for f in catalog.get("frameworks") or []]
-               + [(s, "server") for s in catalog.get("servers") or []])
-    for agent, cls in entries:
+    for agent, cls in labelled(catalog):
         base = {k: agent.get(k, "") for k in ("id", "name", "classification")}
         base["class"] = cls
         # WHICH GENERATION A VALUE BELONGS TO, CARRIED ON THE VALUE ITSELF. `meta` was one
@@ -933,9 +956,6 @@ def classify(rows, catalog, routes=None):
             dropped.append(row)
 
     return findings, unmatched, gaps, scans, absences, dropped, servers
-
-
-CLASSES = ("agent", "framework", "server")
 
 
 def split(findings):

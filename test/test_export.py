@@ -91,10 +91,11 @@ def main():
     doc = json.loads(first.stdout)
     catalog = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
     routes_yaml = yaml.safe_load((ROOT / "catalog" / "routes.yaml").read_text())["routes"]
-    # Both lists, every time identifiers are counted or walked: a framework's are published
-    # and proved exactly as an agent's (SPEC.md 4.5), one list apart.
-    ents_yaml = catalog["agents"] + (catalog.get("frameworks") or [])
-    ents = doc["agents"] + doc.get("frameworks", [])
+    # Every list, every time identifiers are counted or walked: a framework's and a server's
+    # are published and proved exactly as an agent's (SPEC.md 4.5, 4.6). Written out by hand,
+    # this count never gained `servers`, and passed with a server's identifier missing.
+    entries = export.classify.entries
+    ents_yaml, ents = entries(catalog), entries(doc)
     n_yaml = sum(len(a.get(r, []) or []) for a in ents_yaml for r in routes_yaml)
     n_doc = sum(len(a["identifiers"]) for a in ents)
     check("it publishes every identifier the catalog carries", n_doc == n_yaml,
@@ -190,7 +191,7 @@ def main():
     print("\nwhat the matcher matches, the document names")
     classify = export.agent_status.classify_mod
     published = {(a["id"], i["route"], i["value"])
-                 for a in doc["agents"] + doc.get("frameworks", []) for i in a["identifiers"]}
+                 for a in classify.entries(doc) for i in a["identifiers"]}
     real_catalog = classify.load_catalog(ROOT / "catalog" / "agents.yaml")
     real_routes = classify.load_routes()
     for path in sorted((ROOT / "test" / "fixtures").glob("*.json")):
