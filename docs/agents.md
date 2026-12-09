@@ -9,11 +9,11 @@
 Every AI agent this repo finds, every identifier it is matched on,
 and the CI test behind each one.
 
-![agents](https://img.shields.io/badge/agents-72-1D4E89)
+![agents](https://img.shields.io/badge/agents-73-1D4E89)
 ![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-269-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-268%2F268-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-272-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-268%2F271-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-268-2E7D57)
 
 </div>
@@ -21,7 +21,7 @@ and the CI test behind each one.
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 268 of 268. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**268 of 271 identifiers are proved by a real install in CI.** The other 3 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -34,7 +34,9 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-# Agents (72)
+> **This number is a floor.** `134-windows-hark`, `29-hark` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
+
+# Agents (73)
 
 Software that acts on the user's behalf. This is what the catalog is for.
 
@@ -103,6 +105,7 @@ General-purpose, and often bridged to messaging.
 |---|---|---|---|
 | **Craft Agents** | macOS, Linux, Windows | **`com.lukilabs.craft-agent`**, **`craft-agents`**, **`~/.craft-agent`**, **`~/.local/bin/craft-agents`**, **`~/AppData/Local/Craft Agents/bin/craft-agents.cmd`**, **`61dc82ee-e3b9-557b-98c4-20b9178a0f78`** | 116-linux-craft-agents, 120-windows-craft-octomind-npm, 19-craft-codewhale-octomind |
 | **Grok Bot** | macOS, Linux, Windows | **`com.anysphere.sand`**, **`grok-bot`**, **`~/AppData/Local/Programs/Grok Bot/`**, **`grok-bot`**, **`grok-bot`**, **`grok-bot.desktop`**, **`8db316bb-b3e2-5dd2-9554-ecccb62be362`** | 114-windows-grok-bot, 17-grok-bot, 69-linux-grok-bot |
+| **Hark** | macOS, Windows | com.harklabs.hark.mac, ~/AppData/Local/Hark/, Hark | 134-windows-hark, 29-hark |
 | **Hermes Agent** | macOS, Linux, Windows | **`com.nousresearch.hermes-bundled`**, **`hermes-agent`**, **`hermes-agent`**, **`nousresearch/hermes-agent`**, **`~/.hermes`**, **`~/.local/bin/hermes`**, **`~/AppData/Local/hermes/bin/hermes-acp.exe`**, **`~/AppData/Local/hermes/bin/`**, **`NousResearch.HermesBundled_e60prshbsznhj`** | 107-windows-hermes-installer, 108-windows-hermes-desktop, 109-windows-hermes-idle, 16-hermes-desktop, 21-cli-agents-homebrew, 25-python-agents, 72-linux-python-agents, 79-linux-image |
 | **Letta server** | Linux | **`lettaai/letta`** | 79-linux-image |
 | **Manus** | macOS | **`im.manus.desktop`**, **`manus`** | 15-manus |
@@ -177,6 +180,16 @@ Model Context Protocol servers an agent can reach, listed apart from the agents 
 | **Vanta MCP server** | macOS, Linux | **`mcp.vanta.com`** | 128-linux-mcp-servers, 61-mcp-servers |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
+
+## ⚠️ Identifiers that did not pass
+
+Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
+
+| agent | route | identifier | state | reached by |
+|---|---|---|---|---|
+| Hark | bundle id | `com.harklabs.hark.mac` | no test | -- |
+| Hark | process_paths | `~/AppData/Local/Hark/` | no test | -- |
+| Hark | uninstall_keys | `Hark` | no test | -- |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 

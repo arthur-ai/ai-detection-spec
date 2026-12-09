@@ -1,0 +1,29 @@
+{
+  "description": "Hark through the installer hark.com/windows links, launched.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=0",
+    "msix": ">=1",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "proc": ">=1",
+    "scan": ">=1",
+    "uninstall": ">=2",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "hark"
+    ]
+  },
+  "require_rows": [
+    {"kind": "proc", "id": "\\AppData\\Local\\Hark\\"},
+    {"kind": "uninstall", "id": "Hark", "loc": "HKEY_USERS\\", "extra": "Hark"}
+  ],
+  "why": "One install writes both values, so must_find alone would pass with either broken; require_rows names the running process and the Uninstall key each. The key is per user, so its row is under HKEY_USERS.",
+  "known_gaps": [
+    "A match says the Hark app is installed, not that a task ran on Hark's cloud computer or that the account is in use.",
+    "The key is per user, under HKEY_USERS, so it is read while that user is signed in."
+  ]
+}

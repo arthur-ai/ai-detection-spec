@@ -287,6 +287,7 @@ jobs:
           - 26-mistral-vibe-app
           - 27-pinvou-agent
           - 28-antigravity-mise
+          - 29-hark
           - 30-ide-agents
           - 40-browser
           - 45-claude-extension
@@ -674,6 +675,7 @@ jobs:
           - 123-windows-mistral-vibe
           - 124-windows-pinvou-agent
           - 126-windows-antigravity-cli
+          - 134-windows-hark
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}
     steps:
       - uses: actions/checkout@v4
