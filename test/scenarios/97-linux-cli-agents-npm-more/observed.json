@@ -15,11 +15,11 @@
       "agent": "command-code",
       "route": "npm",
       "value": "command-code",
-      "agent_version": "1.96.0",
+      "agent_version": "1.96.1",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "command-code",
@@ -87,7 +87,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "command-code",
@@ -148,11 +148,11 @@
       "agent": "devin-cli",
       "route": "npm",
       "value": "devin",
-      "agent_version": "3000.16.16",
+      "agent_version": "3000.17.16",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "devin-cli",
@@ -218,11 +218,11 @@
       "agent": "mastracode",
       "route": "npm",
       "value": "mastracode",
-      "agent_version": "0.51.0",
+      "agent_version": "0.52.0",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "mastracode",
@@ -292,7 +292,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "oh-my-pi",
