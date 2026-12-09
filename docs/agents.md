@@ -13,15 +13,15 @@ and the CI test behind each one.
 ![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
 ![identifiers](https://img.shields.io/badge/identifiers-284-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-268%2F283-A26A16)
-![real install](https://img.shields.io/badge/by_real_install-268-2E7D57)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-278%2F283-A26A16)
+![real install](https://img.shields.io/badge/by_real_install-278-2E7D57)
 
 </div>
 
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**268 of 283 identifiers are proved by a real install in CI.** The other 15 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**278 of 283 identifiers are proved by a real install in CI.** The other 5 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -34,7 +34,7 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-> **This number is a floor.** `130-linux-reasonix-npm`, `131-linux-reasonix-studio`, `132-windows-reasonix`, `133-linux-minimax-code-npm`, `134-linux-minimax-code-installer`, `135-windows-minimax-code`, `140-linux-decepticon`, `141-windows-decepticon`, `142-linux-ruflo`, `29-reasonix`, `31-minimax-code`, `36-decepticon` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
+> **This number is a floor.** `140-linux-decepticon`, `141-windows-decepticon`, `142-linux-ruflo`, `36-decepticon` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
 
 # Agents (76)
 
@@ -81,7 +81,7 @@ Operates on a codebase, usually with shell access.
 | **Letta** | macOS, Linux | **`letta-code`**, **`@letta-ai/letta-code`**, **`letta`**, **`letta/letta`**, **`https://github.com/letta-ai/letta-code`**, **`~/.letta`** | 21-cli-agents-homebrew, 72-linux-python-agents, 79-linux-image, 96-linux-cli-agents-npm |
 | **Maki** | macOS, Linux | **`maki`**, **`~/.local/bin/maki`** | 22-cli-agents-homebrew-more, 98-linux-installers-more |
 | **MastraCode** | Linux | **`mastracode`** | 97-linux-cli-agents-npm-more |
-| **MiniMax Code** | macOS, Linux, Windows | @minimax-ai/code, ~/.minimax-code | 133-linux-minimax-code-npm, 134-linux-minimax-code-installer, 135-windows-minimax-code, 31-minimax-code |
+| **MiniMax Code** | macOS, Linux, Windows | **`@minimax-ai/code`**, **`~/.minimax-code`** | 133-linux-minimax-code-npm, 134-linux-minimax-code-installer, 135-windows-minimax-code, 31-minimax-code |
 | **Mistral Vibe** | macOS, Linux, Windows | **`ai.mistral.lechat.desktop`**, **`mistral-vibe`**, **`mistral-vibe-app`**, **`mistral-vibe`**, **`~/.vibe`**, **`102a3a1f-fbe2-52e4-bb21-8e6b977cc08e`**, **`MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe`**, **`MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe`** | 123-windows-mistral-vibe, 21-cli-agents-homebrew, 26-mistral-vibe-app, 93-linux-cli-agents-more |
 | **Momentic Mo** | macOS, Linux, Windows | **`qa`** | 115-linux-npm-codewhale-qa, 120-windows-craft-octomind-npm, 19-craft-codewhale-octomind |
 | **Muse Code** | macOS, Linux | **`muse-code`**, **`~/.local/bin/muse`** | 14-meta-muse, 21-cli-agents-homebrew, 84-linux-installers |
@@ -93,7 +93,7 @@ Operates on a codebase, usually with shell access.
 | **Prime Agent** | Linux | **`~/.local/bin/prime-agent`** | 99-linux-prime-agent |
 | **Qoder** | Linux | **`@qoder-ai/qodercli`**, **`~/.qoder`**, **`~/.local/bin/qodercli`** | 84-linux-installers, 96-linux-cli-agents-npm |
 | **Qwen Code** | macOS, Linux | **`qwen-code`**, **`@qwen-code/qwen-code`**, **`~/.qwen`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more |
-| **Reasonix** | macOS, Linux, Windows | io.reasonix.studio, reasonix, reasonix, ~/.reasonix, reasonix-studio, reasonix-studio, reasonix-studio-electron.desktop, 21c8f645-6bff-5f13-9496-7c7b6ee3f3d9 | 130-linux-reasonix-npm, 131-linux-reasonix-studio, 132-windows-reasonix, 29-reasonix |
+| **Reasonix** | macOS, Linux, Windows | **`io.reasonix.studio`**, **`reasonix`**, **`reasonix`**, **`~/.reasonix`**, **`reasonix-studio`**, **`reasonix-studio`**, **`reasonix-studio-electron.desktop`**, **`21c8f645-6bff-5f13-9496-7c7b6ee3f3d9`** | 130-linux-reasonix-npm, 131-linux-reasonix-studio, 132-windows-reasonix, 29-reasonix |
 | **Roo Code** | macOS, Linux, Windows | **`rooveterinaryinc.roo-cline`** | 103-windows-vscode-agents, 30-ide-agents, 85-linux-vscode-agents |
 | **Ruflo** | Linux | ruflo, claude-flow | 142-linux-ruflo |
 | **SWE-agent** | Linux | **`sweagent/swe-agent`** | 79-linux-image |
@@ -193,16 +193,6 @@ Each one needs work, and the state column says what kind. **did not appear** mea
 | Decepticon | PyPI | `decepticon` | did not appear | 72-linux-python-agents |
 | Decepticon | state dir | `~/.decepticon` | did not appear | 72-linux-python-agents |
 | Decepticon | binary | `~/.local/bin/decepticon` | did not appear | 72-linux-python-agents |
-| MiniMax Code | npm | `@minimax-ai/code` | no test | -- |
-| MiniMax Code | state dir | `~/.minimax-code` | no test | -- |
-| Reasonix | bundle id | `io.reasonix.studio` | no test | -- |
-| Reasonix | homebrew | `reasonix` | no test | -- |
-| Reasonix | npm | `reasonix` | no test | -- |
-| Reasonix | state dir | `~/.reasonix` | no test | -- |
-| Reasonix | deb_packages | `reasonix-studio` | no test | -- |
-| Reasonix | rpm_packages | `reasonix-studio` | no test | -- |
-| Reasonix | desktop_ids | `reasonix-studio-electron.desktop` | no test | -- |
-| Reasonix | uninstall_keys | `21c8f645-6bff-5f13-9496-7c7b6ee3f3d9` | no test | -- |
 | Ruflo | npm | `ruflo` | no test | -- |
 | Ruflo | npm | `claude-flow` | no test | -- |
 

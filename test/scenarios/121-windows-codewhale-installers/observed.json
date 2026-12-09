@@ -8,7 +8,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395730308"
     },
     {
       "agent": "codewhale",
@@ -18,7 +18,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395730308"
     },
     {
       "agent": "codewhale",
@@ -28,7 +28,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395730308"
     }
   ]
 }
