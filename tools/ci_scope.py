@@ -624,13 +624,12 @@ class Scope:
         if base is None or head is None:
             return EVERY, "the catalog has no base to compare against"
         b, h = self.yaml.safe_load(base), self.yaml.safe_load(head)
-        # `frameworks:` and `servers:` are scoped as `agents:` is: entries, named by scenarios
-        # the same way.
-        lists = ("agents", "frameworks", "servers")
+        # Every list is scoped as `agents:` is: entries, named by scenarios the same way.
+        lists, entries = scenarios.classify().LISTS, scenarios.classify().entries
         if {k: v for k, v in b.items() if k not in lists} != \
            {k: v for k, v in h.items() if k not in lists}:
-            return EVERY, "the catalog changed outside `agents:`, `frameworks:` and `servers:`"
-        entries = lambda d: [a for key in lists for a in d.get(key) or []]
+            return EVERY, ("the catalog changed outside its lists, "
+                           + ", ".join(f"`{k}:`" for k in lists))
         b_ids = [a["id"] for a in entries(b)]
         h_ids = [a["id"] for a in entries(h)]
         # ORDER DECIDES ONE THING: which of two agents claims a row both of their prefix or

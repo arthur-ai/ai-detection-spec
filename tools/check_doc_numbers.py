@@ -45,10 +45,6 @@ def truth():
             print(f"  {line}")
         sys.exit(1)
     st = json.loads(proc.stdout)
-    # Identifiers are one count over agents, frameworks and servers alike: each is proved the
-    # same way, and the badge counts them together. The entry counts stay apart.
-    idents = [i for a in st["agents"] + st.get("frameworks", []) + st.get("servers", [])
-              for i in a["identifiers"]]
     # THE COVERAGE FORMULA IS BORROWED, NOT REPEATED. This file carried its own copy --
     # excluding only `alias` from the denominator while agent_status.badge_for() also
     # excluded `no-ci-platform`. The two agreed purely because no identifier had ever
@@ -63,6 +59,9 @@ def truth():
     status_mod = importlib.util.module_from_spec(spec)
     loader.exec_module(status_mod)
     covered, coverable, _ = status_mod.badge_for(st)
+    # Identifiers are one count over every list: each is proved the same way, and the badge
+    # counts them together. The entry counts below stay apart.
+    idents = [i for a in status_mod.entries(st) for i in a["identifiers"]]
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "scenarios.yml").read_text())
     return {
         "agents": len(cat["agents"]),
