@@ -82,11 +82,12 @@ def result(classify, vector):
     def idx(listed):
         return sorted(int(r[ROW]) for r in listed)
 
-    matches, findings, frameworks, servers = [None] * len(rows), {}, {}, {}
+    matches, findings, agent_frameworks, mcp_servers = [None] * len(rows), {}, {}, {}
     # The three lists are read the same way and kept apart, as SPEC.md 6.6 reports them: a
     # finding in another class's list is the disagreement.
-    for into, listed in ((findings, out["findings"]), (frameworks, out.get("frameworks", [])),
-                         (servers, out.get("servers", []))):
+    for into, listed in ((findings, out["findings"]),
+                         (agent_frameworks, out.get("agent_frameworks", [])),
+                         (mcp_servers, out.get("mcp_servers", []))):
         for f in listed:
             evidence = [int(r[ROW]) for r in f["evidence"]]
             for i in evidence:
@@ -103,15 +104,15 @@ def result(classify, vector):
     unmatched = idx(out.get("unmatched", []))
     # In the order the matcher reported them, NOT through idx(), which sorts: server rows
     # come back in input order (SPEC.md 6.1), and a sorted list would pass a reversed one.
-    server_rows = [int(r[ROW]) for r in out.get("server_rows", [])]
-    seen = set(unmatched) | set(gap) | set(absent) | set(ok) | set(server_rows) | {
+    mcp_server_rows = [int(r[ROW]) for r in out.get("mcp_server_rows", [])]
+    seen = set(unmatched) | set(gap) | set(absent) | set(ok) | set(mcp_server_rows) | {
         i for i, a in enumerate(matches) if a}
     dropped = [i for i in range(len(rows)) if i not in seen]
     if len(dropped) != out.get("dropped", 0):
         dropped = [f"bin/classify counted {out.get('dropped', 0)} dropped"]
-    got.update(matches=matches, unmatched=unmatched, dropped=dropped, server_rows=server_rows,
-               scans=ok, absences=absent, gaps=gap, findings=findings, frameworks=frameworks,
-               servers=servers)
+    got.update(matches=matches, unmatched=unmatched, dropped=dropped,
+               mcp_server_rows=mcp_server_rows, scans=ok, absences=absent, gaps=gap,
+               findings=findings, agent_frameworks=agent_frameworks, mcp_servers=mcp_servers)
     return got
 
 
@@ -122,15 +123,19 @@ def _finding(f):
             "only_superseded": f.get("only_superseded", False)}
 
 
-FINDING_KEYS = ("findings", "frameworks", "servers")
+FINDING_KEYS = ("findings", "agent_frameworks", "mcp_servers")
+EXPECT_KEYS = ("matches", "unmatched", "dropped", "mcp_server_rows", "scans", "absences",
+               "gaps") + FINDING_KEYS
 
 
-def compare(got, expect,
-            keys=("matches", "unmatched", "dropped", "server_rows", "scans", "absences", "gaps")
-            + FINDING_KEYS):
+def compare(got, expect, keys=EXPECT_KEYS):
     """Where a matcher's result differs from a vector's expectation, as short strings.
-    Only the members the vector states are compared, and only those in `keys`."""
-    problems = []
+    Only the members the vector states are compared, and only those in `keys`.
+
+    A MEMBER NO MATCHER IS HELD TO IS A PROBLEM, whatever `keys` says. A vector that states
+    its servers under a name this file does not read was otherwise skipped, and passed."""
+    problems = [f"{key}: the vector states a member nothing compares"
+                for key in sorted(set(expect) - set(EXPECT_KEYS))]
     for key in keys:
         if key not in expect:
             continue

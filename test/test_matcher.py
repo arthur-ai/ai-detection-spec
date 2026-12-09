@@ -74,7 +74,7 @@ check("an MCP SDK install is NOT an agent finding",
 # --- a framework is reported apart, never as an agent (SPEC.md 3.1) ------------------
 # The fixture holds crewai in the same uv tool-dir shape as aider: one is an agent and one
 # is a library an agent is built with, and the output must keep them apart.
-_fw = {f["id"]: f for f in r["frameworks"]}
+_fw = {f["id"]: f for f in r["agent_frameworks"]}
 check("a framework in a uv tool dir is NOT an agent finding", "crewai" not in found,
       "a framework says an agent may be built here, never that one is")
 check("...and IS a framework finding, matched on the same tool-dir route",
@@ -83,8 +83,8 @@ check("...and IS a framework finding, matched on the same tool-dir route",
 check("a framework finding carries no classification",
       "crewai" in _fw and "classification" not in _fw["crewai"],
       "the classifications are the agents' vocabulary (SPEC.md 4.5)")
-check("the frameworks list is always present, so an empty one says none matched",
-      "frameworks" in run("no-agents.json") and run("no-agents.json")["frameworks"] == [])
+check("the agent_frameworks list is always present, so an empty one says none matched",
+      run("no-agents.json").get("agent_frameworks") == [])
 
 # --- PyPI agents installed through pipx or uv -----------------------------------
 # The endpoint cannot query python_packages (15.6s, no WHERE push-down), so it globs
@@ -415,9 +415,9 @@ _rp = json.loads(subprocess.run(
                        "extra": "", "perms": ""}]),
     capture_output=True, text=True, check=True).stdout)
 check("a framework in a venv is a framework finding, with the venv as its path",
-      [(f["id"], f.get("path")) for f in _rp["frameworks"]]
+      [(f["id"], f.get("path")) for f in _rp["agent_frameworks"]]
       == [("smolagents", "/Users/x/proj/.venv/lib/python3.12/site-packages")],
-      str(_rp["frameworks"]))
+      str(_rp["agent_frameworks"]))
 check("an agent in an interpreter's own site-packages is an agent finding, through "
       "the same borrowed values",
       {f["id"] for f in _rp["findings"]} == {"aider"}, str([f["id"] for f in _rp["findings"]]))
@@ -436,8 +436,8 @@ _gp = json.loads(subprocess.run(
                        "loc": "/usr/local/lib/node_modules/ai"}]),
     capture_output=True, text=True, check=True).stdout)
 check("a global install speaks for a finding before a project's newer copy",
-      [(f.get("version"), f.get("path")) for f in _gp["frameworks"]]
-      == [("4.0.0", "/usr/local/lib/node_modules/ai")], str(_gp["frameworks"]))
+      [(f.get("version"), f.get("path")) for f in _gp["agent_frameworks"]]
+      == [("4.0.0", "/usr/local/lib/node_modules/ai")], str(_gp["agent_frameworks"]))
 # ...OF WHATEVER KIND. A uv tool directory is a `file` row, which is not an install record,
 # and the project's `pip` row is; the project's copy still does not speak for the finding.
 _gt = json.loads(subprocess.run(
@@ -449,8 +449,8 @@ _gt = json.loads(subprocess.run(
                        "loc": "/home/dana/.local/share/uv/tools/crewai/"}]),
     capture_output=True, text=True, check=True).stdout)
 check("a global tool directory speaks before a project's package row",
-      [(f.get("version"), f.get("path")) for f in _gt["frameworks"]]
-      == [(None, "/home/dana/.local/share/uv/tools/crewai/")], str(_gt["frameworks"]))
+      [(f.get("version"), f.get("path")) for f in _gt["agent_frameworks"]]
+      == [(None, "/home/dana/.local/share/uv/tools/crewai/")], str(_gt["agent_frameworks"]))
 
 # `matches` NAMES THE IDENTIFIER BEHIND EACH EVIDENCE ROW, in evidence order and on the route
 # that holds it: a container row is credited to `images`, whose values container_images
@@ -881,8 +881,8 @@ _short = {s for a in _st.entries(_data) for i in a["identifiers"]
 check("the floor note names no scenario that asserts no uncovered identifier",
       set(_data["floor_scenarios"]) <= _short, f"got {_data['floor_scenarios']}")
 # ...AND A FRAMEWORK HOLDS THE COUNT DOWN AS AN AGENT DOES, since the count is over both lists:
-# 129-linux-frameworks asserts only frameworks, and was left out while it had not recorded.
-_fw_short = {s for a in _data["frameworks"] for i in a["identifiers"]
+# 129-linux-agent-frameworks asserts only frameworks, and was left out while it had not recorded.
+_fw_short = {s for a in _data["agent_frameworks"] for i in a["identifiers"]
              if i["state"] in ("none", "tested-absent") for s in i["asserted_by_ci"]
              if not (ROOT / "test" / "scenarios" / s / "observed.json").exists()}
 check("the floor note names an unrecorded scenario a framework holds down",
@@ -1596,18 +1596,18 @@ check("an unclaimed label row is UNMATCHED, not dropped",
 # A SERVER ROW IS NOT EVIDENCE, even when its name is an agent's identifier (SPEC.md 5.3).
 # The first row is a control: the same value on the npm route does find the agent, so the
 # server row below it is declined rather than never looked at.
-_server = {"kind": "mcp", "id": "@anthropic-ai/claude-code", "ver": "",
-           "loc": "/Users/u/.cursor/mcp.json", "extra": '{"client":"cursor"}', "perms": ""}
+_mcp_server = {"kind": "mcp", "id": "@anthropic-ai/claude-code", "ver": "",
+               "loc": "/Users/u/.cursor/mcp.json", "extra": '{"client":"cursor"}', "perms": ""}
 r = classify_json([{"kind": "npm", "id": "@anthropic-ai/claude-code", "ver": "1.0.0",
                     "loc": "", "extra": "", "perms": ""}])
 check("the control: that value on the npm route is Claude Code",
       [f["id"] for f in r["findings"]] == ["claude-code"], f"got {r['findings']}")
-r = classify_json([_server])
+r = classify_json([_mcp_server])
 check("a server row named like an agent's identifier finds no agent",
       not r["findings"], f"got {[f['id'] for f in r['findings']]}")
 check("a server row is reported as a server row, unchanged",
-      r.get("server_rows") == [_server] and r.get("servers") == [],
-      f"got {r.get('server_rows')}, {r.get('servers')}")
+      r.get("mcp_server_rows") == [_mcp_server] and r.get("mcp_servers") == [],
+      f"got {r.get('mcp_server_rows')}, {r.get('mcp_servers')}")
 check("a server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 

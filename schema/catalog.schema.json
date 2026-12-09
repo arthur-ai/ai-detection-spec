@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-detection-spec:schema:catalog:0.5",
+  "$id": "urn:ai-detection-spec:schema:catalog:0.6",
   "title": "ai-detection-spec: catalog",
   "description": "A catalog of AI agents and how to recognise them on an endpoint. SPEC.md section 4.",
   "type": "object",
   "required": ["format", "platforms", "platform_groups", "classifications", "routes", "agents"],
   "additionalProperties": false,
   "properties": {
-    "format": {"type": "string", "pattern": "^ai-detection-spec/0\\.5$"},
+    "format": {"type": "string", "pattern": "^ai-detection-spec/0\\.6$"},
     "platforms": {
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": {"$ref": "#/$defs/name"}
@@ -38,10 +38,10 @@
       "additionalProperties": {"$ref": "#/$defs/route"}
     },
     "agents": {"type": "array", "items": {"$ref": "#/$defs/agent"}},
-    "frameworks": {"type": "array", "items": {"$ref": "#/$defs/framework"},
-                   "description": "Libraries an agent is built with, listed apart from the agents. SPEC.md section 3.1 and 4.5."},
-    "servers": {"type": "array", "items": {"$ref": "#/$defs/framework"},
-                "description": "Model Context Protocol servers an agent can reach, listed apart from the agents, with a framework's members. SPEC.md section 3.2 and 4.6."},
+    "agent_frameworks": {"type": "array", "items": {"$ref": "#/$defs/agent_framework"},
+                         "description": "Agent frameworks: libraries an agent is built with, listed apart from the agents. SPEC.md section 3.1 and 4.5."},
+    "mcp_servers": {"type": "array", "items": {"$ref": "#/$defs/agent_framework"},
+                    "description": "Model Context Protocol servers an agent can reach, listed apart from the agents, with an agent framework's members. SPEC.md section 3.2 and 4.6."},
     "removed": {
       "type": "array",
       "items": {
@@ -131,7 +131,7 @@
         "identifiers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/identifier"}}
       }
     },
-    "framework": {
+    "agent_framework": {
       "description": "SPEC.md 4.5. An agent's members except classification, which the agents' vocabulary is for.",
       "type": "object",
       "required": ["id", "name", "platforms", "identifiers"],

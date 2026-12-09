@@ -32,7 +32,7 @@ cannot tell from a clean machine.
 
 **The write path is also the only one that runs the `projects` branch**: a walk of every
 venv and `node_modules` under each home, for the agent frameworks a developer builds with
-([SPEC.md §3.1](../../SPEC.md#31-frameworks)). A package found in a project is credited to a
+([SPEC.md §3.1](../../SPEC.md#31-agent-frameworks)). A package found in a project is credited to a
 framework only, never to an agent ([`docs/limits.md`](../../docs/limits.md)). It is the one branch matched on the machine, because its rows cannot ship unfiltered, so it returns
 the matched package rows and one row per environment found. It runs under its own bound,
 `PROJECTS_SCAN_TIMEOUT` (60s; [`osquery/queries/COST.md`](../queries/COST.md#the-projects-walk)
@@ -134,11 +134,11 @@ finds Claude Code, and `contains "degraded"` finds machines where part of the sc
 Grok Build: check Smart Groups when you redeploy. `none; degraded …` is not
 a clean machine.
 
-A framework an agent is built with follows the agents with a `framework:` prefix, as
-`Grok Build 1.7.44, framework:CrewAI`. It is never listed as an agent: finding one says an
-agent may be built on the machine, not that one is. `contains "framework:"` finds those
-machines. With no agent the line still starts with `none`, as `none, framework:CrewAI`, so
-`begins with "none"` keeps meaning no agent.
+An agent framework, a library an agent is built with, follows the agents with an
+`agent_framework:` prefix, as `Grok Build 1.7.44, agent_framework:CrewAI`. It is never listed
+as an agent: finding one says an agent may be built on the machine, not that one is.
+`contains "agent_framework:"` finds those machines. With no agent the line still starts with
+`none`, as `none, agent_framework:CrewAI`, so `begins with "none"` keeps meaning no agent.
 
 - If the writer has never run, it prints `none; degraded <time> rows=1 inventory=no-cache`
   and exits 1. If the summary itself fails, it prints nothing and exits 1.

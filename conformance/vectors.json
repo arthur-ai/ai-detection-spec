@@ -1,5 +1,5 @@
 {
-  "format": "ai-detection-spec/0.5",
+  "format": "ai-detection-spec/0.6",
   "vectors": [
     {
       "id": "exact",
@@ -7,7 +7,7 @@
       "mode": "exact",
       "description": "exact compares the whole id, case-sensitively",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -52,7 +52,7 @@
       "mode": "prefix",
       "description": "prefix matches an id that starts with the value, case-sensitively",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -99,7 +99,7 @@
       "mode": "exact-normalised",
       "description": "an image row names several tags; each is normalised and compared exactly",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -162,7 +162,7 @@
       "mode": "home-dir",
       "description": "home-dir matches the directory itself under any home root, and nothing below or beside it",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -216,7 +216,7 @@
       "mode": "home-prefix",
       "description": "home-prefix matches the path and what is under it, never a name that starts with it",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -310,7 +310,7 @@
       "mode": "tool-dir",
       "description": "a pipx or uv directory names its distribution, and only a tool-dir route reads that name",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -446,7 +446,7 @@
       "mode": "home-dir",
       "description": "every home root is tried for every row, whatever the route's platform, each with its own separators",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -505,7 +505,7 @@
       "section": "6.4.8",
       "description": "a matcher stops with an error on a match mode it does not implement",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -540,7 +540,7 @@
       "section": "6.4.8",
       "description": "an unknown mode stops the matcher even on a route no identifier uses",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -581,7 +581,7 @@
       "section": "6.4.8",
       "description": "a mode that only starts like a home mode is unknown, not home-prefix",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -616,7 +616,7 @@
       "section": "6.1",
       "description": "an undeclared kind is dropped; a declared kind nothing claims is unmatched, a retired route's kind included",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -664,11 +664,11 @@
       }
     },
     {
-      "id": "server-rows",
+      "id": "mcp-server-rows",
       "section": "5.3",
       "description": "a row of kind mcp is a server row: reported as one, never matched to an agent whose identifier its id equals, and neither unmatched nor dropped",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -705,7 +705,7 @@
         "matches": ["a", null, null, null],
         "unmatched": [],
         "dropped": [3],
-        "server_rows": [1, 2],
+        "mcp_server_rows": [1, 2],
         "findings": {"a": {"evidence": [0]}}
       }
     },
@@ -715,7 +715,7 @@
       "mode": "pypi-normalised",
       "description": "pypi-normalised lowercases the row's name and folds each run of -, _ and . into one -; nothing else",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -756,11 +756,11 @@
       }
     },
     {
-      "id": "server-row-package",
+      "id": "mcp-server-row-package",
       "section": "6.4.10",
       "description": "a reads: package route compares a server row's package when its manager is listed, never the row's id, and a server finding says configured",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -787,7 +787,7 @@
           }
         },
         "agents": [],
-        "servers": [
+        "mcp_servers": [
           {
             "id": "s",
             "name": "S",
@@ -809,17 +809,17 @@
         "matches": ["s", "s", null, null, null, null, "s"],
         "unmatched": [],
         "dropped": [],
-        "server_rows": [0, 1, 2, 3, 4, 5],
+        "mcp_server_rows": [0, 1, 2, 3, 4, 5],
         "findings": {},
-        "servers": {"s": {"evidence": [0, 1, 6], "configured": true}}
+        "mcp_servers": {"s": {"evidence": [0, 1, 6], "configured": true}}
       }
     },
     {
-      "id": "server-row-endpoint-host",
+      "id": "mcp-server-row-endpoint-host",
       "section": "6.4.10",
       "description": "a reads: endpoint-host route compares the lowercased host of a server row's endpoint, past userinfo and before a port; never a longer host, and nothing without a scheme",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -838,7 +838,7 @@
           }
         },
         "agents": [],
-        "servers": [
+        "mcp_servers": [
           {
             "id": "s",
             "name": "S",
@@ -860,16 +860,16 @@
       "expect": {
         "matches": ["s", "s", "s", null, null, null, null, null],
         "unmatched": [],
-        "server_rows": [0, 1, 2, 3, 4, 5, 6, 7],
-        "servers": {"s": {"evidence": [0, 1, 2], "configured": true}}
+        "mcp_server_rows": [0, 1, 2, 3, 4, 5, 6, 7],
+        "mcp_servers": {"s": {"evidence": [0, 1, 2], "configured": true}}
       }
     },
     {
-      "id": "server-rows-meet-servers-only",
+      "id": "mcp-server-rows-meet-mcp-servers-only",
       "section": "6.1",
       "description": "a server row is compared with servers' identifiers only: a client configured to launch an agent's package has not installed the agent, while that agent's own row still finds it; a running server is a server finding",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -912,7 +912,7 @@
             "identifiers": [{"route": "npx", "value": "@scope/agent", "status": "current"}]
           }
         ],
-        "servers": [
+        "mcp_servers": [
           {
             "id": "s",
             "name": "S",
@@ -930,10 +930,10 @@
       "expect": {
         "matches": [null, "a", "s", "s"],
         "unmatched": [],
-        "server_rows": [0, 2],
+        "mcp_server_rows": [0, 2],
         "findings": {"a": {"evidence": [1]}},
-        "frameworks": {},
-        "servers": {"s": {"evidence": [2, 3], "configured": true, "running": true}}
+        "agent_frameworks": {},
+        "mcp_servers": {"s": {"evidence": [2, 3], "configured": true, "running": true}}
       }
     },
     {
@@ -941,7 +941,7 @@
       "section": "4.3",
       "description": "a matcher refuses a route that declares reads on a kind other than mcp: it would be read as one thing and declared as another",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -976,11 +976,11 @@
       "expect": {"error": "npm_with_reads"}
     },
     {
-      "id": "server-row-endpoint-wins",
+      "id": "mcp-server-row-endpoint-wins",
       "section": "6.4.10",
       "description": "a server row with an endpoint is compared by its host alone, even where its package names another server on an earlier route; an empty endpoint leaves the package to be read, and an endpoint with no scheme yields neither",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1014,7 +1014,7 @@
           }
         },
         "agents": [],
-        "servers": [
+        "mcp_servers": [
           {
             "id": "local",
             "name": "Local",
@@ -1037,9 +1037,9 @@
       "expect": {
         "matches": ["remote", "local", null],
         "unmatched": [],
-        "server_rows": [0, 1, 2],
-        "servers": {"remote": {"evidence": [0], "configured": true},
-                    "local": {"evidence": [1], "configured": true}}
+        "mcp_server_rows": [0, 1, 2],
+        "mcp_servers": {"remote": {"evidence": [0], "configured": true},
+                        "local": {"evidence": [1], "configured": true}}
       }
     },
     {
@@ -1047,7 +1047,7 @@
       "section": "4.3",
       "description": "a matcher refuses a route of kind mcp whose match is not exact, exact-normalised or pypi-normalised: a server row's value is compared whole",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1066,7 +1066,7 @@
           }
         },
         "agents": [],
-        "servers": [
+        "mcp_servers": [
           {
             "id": "s",
             "name": "S",
@@ -1085,7 +1085,7 @@
       "section": "4.3",
       "description": "a matcher refuses a route reading endpoint-host whose match is not exact: pypi-normalised would fold a host's dots, and a host is lowercased as it is read",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1104,7 +1104,7 @@
           }
         },
         "agents": [],
-        "servers": [
+        "mcp_servers": [
           {
             "id": "s",
             "name": "S",
@@ -1123,7 +1123,7 @@
       "section": "4.3",
       "description": "a matcher refuses a route of another kind that declares reads, whatever its value: the key is what another kind may not carry, and a value no route of kind mcp may have would otherwise pass a test of the value",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1161,7 +1161,7 @@
       "section": "6",
       "description": "a matcher refuses a manager value on two routes of kind mcp: one row's package would then name a server on each",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1197,7 +1197,7 @@
           }
         },
         "agents": [],
-        "servers": [
+        "mcp_servers": [
           {
             "id": "s",
             "name": "S",
@@ -1216,7 +1216,7 @@
       "section": "6",
       "description": "a matcher refuses an agent with an identifier on a route of kind mcp: a server row is compared with servers only, so the identifier would match nothing",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1254,7 +1254,7 @@
       "section": "6.2",
       "description": "a route's platform does not filter which rows it matches",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1294,7 +1294,7 @@
       "section": "6.3",
       "description": "a route reading another route's values matches them, and a live route marks the finding running",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1353,7 +1353,7 @@
       "section": "6.5",
       "description": "a row two of one agent's identifiers match is evidence once",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1405,7 +1405,7 @@
       "section": "6.6",
       "description": "a superseded identifier still finds its agent, and the finding says which rows it matched",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1481,11 +1481,11 @@
       }
     },
     {
-      "id": "frameworks",
+      "id": "agent-frameworks",
       "section": "6.6",
       "description": "a framework's rows are reported apart from the agents' findings and never among them, and a library that is not a framework matches nothing",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1511,7 +1511,7 @@
             "identifiers": [{"route": "npm", "value": "@scope/tool", "status": "current"}]
           }
         ],
-        "frameworks": [
+        "agent_frameworks": [
           {
             "id": "f",
             "name": "F",
@@ -1530,7 +1530,7 @@
         "unmatched": [2],
         "dropped": [],
         "findings": {"a": {"evidence": [1]}},
-        "frameworks": {"f": {"evidence": [0]}}
+        "agent_frameworks": {"f": {"evidence": [0]}}
       }
     },
     {
@@ -1538,7 +1538,7 @@
       "section": "6.7",
       "description": "scan markers are never evidence; they sort into scans, absences and gaps",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1605,7 +1605,7 @@
       "section": "10",
       "description": "a matcher refuses a catalog version it does not support; while the major version is 0, a minor version too",
       "catalog": {
-        "format": "ai-detection-spec/0.6",
+        "format": "ai-detection-spec/0.7",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1637,14 +1637,14 @@
         {"kind": "npm", "id": "@scope/tool-extra", "loc": ""},
         {"kind": "npm", "id": "@SCOPE/tool", "loc": ""}
       ],
-      "expect": {"error": "ai-detection-spec/0.6"}
+      "expect": {"error": "ai-detection-spec/0.7"}
     },
     {
       "id": "unindexed-route",
       "section": "6",
       "description": "a matcher refuses a catalog with an identifier on a route it does not declare",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1684,7 +1684,7 @@
       "section": "4.3",
       "description": "a matcher refuses a route of kind mcp that does not say what of a server row it reads: it could compare nothing",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [
@@ -1700,7 +1700,7 @@
             "platform": "posix",
             "bindings": {"vector": {}}
           },
-          "configured_servers": {
+          "configured_mcp_servers": {
             "kind": "mcp",
             "match": "exact",
             "platform": "posix",
@@ -1721,14 +1721,14 @@
         {"kind": "npm", "id": "tool", "loc": ""},
         {"kind": "mcp", "id": "tool", "loc": ""}
       ],
-      "expect": {"error": "configured_servers"}
+      "expect": {"error": "configured_mcp_servers"}
     },
     {
       "id": "reserved-kind-scan",
       "section": "4.3",
       "description": "a matcher refuses a catalog that declares a route of the reserved kind scan: rows of that kind are never compared with a route",
       "catalog": {
-        "format": "ai-detection-spec/0.5",
+        "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
         "platform_groups": {"posix": ["darwin", "linux"]},
         "classifications": [

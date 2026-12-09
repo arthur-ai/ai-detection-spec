@@ -253,9 +253,10 @@ check("every property is one docs/telemetry.md declares",
 AGREED = {
     "catalog_sha", "catalog_schema_version", "catalog_agents",
     "classify_sha",
-    # `findings_frameworks` counts framework findings (SPEC.md 6.6), apart from the agents':
+    # `findings_agent_frameworks` counts framework findings (SPEC.md 6.6), apart from the agents':
     # a count, like every field here, and one number for both would hide which is common.
-    "rows_total", "findings_agents", "findings_frameworks", "findings_servers", "findings_rows",
+    "rows_total", "findings_agents", "findings_agent_frameworks", "findings_mcp_servers",
+    "findings_rows",
     "unmatched_rows",
     "dropped_rows",
     "payload_bytes", "payload_packed_bytes",
@@ -436,8 +437,12 @@ check("...with the unhealthy code and the timeout kept as numbers",
       f"code={gp.get('gap_unhealthy_code')} timeout={gp.get('gap_timeout_seconds')}")
 check("an unknown reason is reported as 'other', never forwarded verbatim",
       "exploded" not in cap_gap.read_text() and "/Users/dana" not in cap_gap.read_text())
+# The table's name is also the tail of one field's name, `findings_mcp_servers`, which is the
+# only place it may appear: the field is taken out, and the name must be nowhere else.
 check("...and a known reason's parameter does not travel either",
-      "podman" not in cap_gap.read_text() and "mcp_servers" not in cap_gap.read_text(),
+      "podman" not in cap_gap.read_text()
+      and "findings_mcp_servers" in cap_gap.read_text()
+      and "mcp_servers" not in cap_gap.read_text().replace("findings_mcp_servers", ""),
       "gap_reasons carries the head of the vocabulary, never the tail")
 check("a stale branch is counted", gp.get("stale_branches") == 1,
       f"{gp.get('stale_branches')}")

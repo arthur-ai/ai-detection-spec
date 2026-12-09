@@ -1,4 +1,4 @@
--- name: servers
+-- name: mcp_servers
 -- description: Packages npx and uvx fetched, and npx-launched packages running now
 -- tables: file, processes
 -- min-osquery: 5.17.0
@@ -8,8 +8,8 @@
 -- Six columns: kind, id, ver, loc, extra, perms. See CONTRIBUTING.md before changing them.
 --
 -- ENUMERATE, DO NOT MATCH: no package name appears below (tools/check_no_catalog.py). The
--- catalog's `servers` (SPEC.md 3.2) are what reads these rows today. No agent sits on the
--- `npx` or `uv` routes, for the reason under the first branch.
+-- catalog's `mcp_servers` (SPEC.md 3.2) are what reads these rows today. No agent sits on
+-- the `npx` or `uv` routes, for the reason under the first branch.
 --
 -- WHAT A CLIENT LAUNCHES, NOT WHAT IT IS CONFIGURED TO LAUNCH. An MCP client starts a local
 -- server as `npx <pkg>` or `uvx <pkg>`, which fetch it into a cache rather than install it,

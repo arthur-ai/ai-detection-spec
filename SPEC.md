@@ -1,6 +1,6 @@
 # ai-detection-spec
 
-Version 0.5.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
+Version 0.6.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
 Apache License 2.0.
 
 ai-detection-spec is an open specification for telling whether an AI agent is installed or
@@ -46,8 +46,8 @@ interpreted as described in RFC 2119 and RFC 8174 when, and only when, they appe
 | term | meaning |
 |---|---|
 | agent | software that acts on a user's behalf (§3) |
-| framework | a library an agent is built with, listed apart from agents (§3.1) |
-| server | a Model Context Protocol server an agent can reach, listed apart from agents (§3.2) |
+| framework | an agent framework: a library an agent is built with, listed apart from agents (§3.1) |
+| server | a Model Context Protocol (MCP) server an agent can reach, listed apart from agents (§3.2) |
 | catalog | a document listing agents and how to recognise them (§4) |
 | route | one way an agent's identity reaches a binding, such as a package name in npm's global packages |
 | identifier | a value on a route, such as `@anthropic-ai/claude-code` on an `npm` route |
@@ -67,7 +67,7 @@ These classes fail the test:
 
 | class | why it is not an agent |
 |---|---|
-| a library an agent is built with | detecting it says a developer imported a protocol. One subclass, the framework, is listed apart under its own test (§3.1) |
+| a library an agent is built with | detecting it says a developer imported a protocol. One subclass, the agent framework, is listed apart under its own test (§3.1) |
 | a gateway an agent calls through | detecting it says traffic may be proxied |
 | a container or language runtime | it is how a binding looks, not what it looks for |
 | a model runner | it serves models; an agent is what drives one |
@@ -82,25 +82,25 @@ server as an agent found.
 A catalog declares its own classification vocabulary, with a definition for each term (§4.2).
 This version does not fix that vocabulary.
 
-### 3.1 Frameworks
+### 3.1 Agent frameworks
 
-A framework is a library whose purpose is building software that acts on a user's behalf: it
-runs the loop in which a model chooses a tool and the library executes it. A model client, a
-protocol SDK, a gateway, a vector store and an observability library are not frameworks: each
-is used by agents and by software that is not one.
+A framework is an agent framework: a library whose purpose is building software that acts on a
+user's behalf. It runs the loop in which a model chooses a tool and the library executes it. A
+model client, a protocol SDK, a gateway, a vector store and an observability library are not
+frameworks: each is used by agents and by software that is not one.
 
-A catalog MAY list frameworks, under `frameworks` (§4.5) and never under `agents`. A framework
-finding says that an agent MAY be built or run on the machine, never that one is. A matcher
-MUST report frameworks apart from agents (§6.6) and MUST NOT count them among the agents
-found.
+A catalog MAY list frameworks, under `agent_frameworks` (§4.5) and never under `agents`. A
+framework finding says that an agent MAY be built or run on the machine, never that one is. A
+matcher MUST report frameworks apart from agents (§6.6) and MUST NOT count them among the
+agents found.
 
-### 3.2 Servers
+### 3.2 MCP servers
 
-A server is a Model Context Protocol server: software that offers an agent tools to call. A
-catalog MAY list servers, under `servers` (§4.6) and never under `agents` or `frameworks`. A
-server finding says that the server is configured, running or present on the machine, and
-which (§6.6). A matcher MUST report servers apart from agents and frameworks and MUST NOT
-count them among the agents found.
+A server is a Model Context Protocol (MCP) server: software that offers an agent tools to
+call. A catalog MAY list servers, under `mcp_servers` (§4.6) and never under `agents` or
+`agent_frameworks`. A server finding says that the server is configured, running or present on
+the machine, and which (§6.6). A matcher MUST report servers apart from agents and frameworks
+and MUST NOT count them among the agents found.
 
 A server's package is an identifier only when running the package runs the server. A package
 that serves the protocol as one of its commands, such as a command-line tool with an `mcp`
@@ -116,14 +116,14 @@ MUST reject a catalog that does not.
 
 | member | |
 |---|---|
-| `format` | REQUIRED. `ai-detection-spec/<major>.<minor>`; this version is `ai-detection-spec/0.5` |
+| `format` | REQUIRED. `ai-detection-spec/<major>.<minor>`; this version is `ai-detection-spec/0.6` |
 | `platforms` | REQUIRED. The platform names a route may use: `darwin`, `linux`, `windows` |
 | `platform_groups` | REQUIRED. Names for sets of platforms, usable wherever a route names a platform. `posix`, for example, is `darwin` and `linux` |
 | `classifications` | REQUIRED. §4.2 |
 | `routes` | REQUIRED. §4.3 |
 | `agents` | REQUIRED. §4.4 |
-| `frameworks` | OPTIONAL. §4.5 |
-| `servers` | OPTIONAL. §4.6 |
+| `agent_frameworks` | OPTIONAL. §4.5 |
+| `mcp_servers` | OPTIONAL. §4.6 |
 | `removed` | OPTIONAL. Software the catalog once listed and removed for failing §3, as `{id, what_it_is}`, so that the reason survives the entry |
 | `source` | OPTIONAL. Where the document was produced from, for a reader who needs to trace it |
 
@@ -177,7 +177,7 @@ A conforming catalog MUST meet all of these:
    type that the identifier names, with no version. One on any other route carries none.
    Route names are the catalog's own, so the schema cannot check this.
 
-### 4.5 Frameworks
+### 4.5 Agent frameworks
 
 A framework (§3.1) is `{id, name, platforms, identifiers}`: the members of §4.4 except
 `classification`, which a framework does not carry. The rules of §4.4 apply to a framework as
@@ -185,7 +185,7 @@ they apply to an agent, and across the two lists together: an `id` is unique amo
 frameworks alike, and rule 6 holds between an agent and a framework as it holds between two
 agents.
 
-### 4.6 Servers
+### 4.6 MCP servers
 
 A server (§3.2) is `{id, name, platforms, identifiers}`, as a framework is (§4.5). The rules of
 §4.4 apply across all three lists: an `id` is unique among agents, frameworks and servers, and
@@ -245,7 +245,7 @@ unix seconds. `loc` MAY say where the source was looked for. `extra` is the outc
 5. A binding does not judge staleness. A reader computes a marker's age from `ver` and applies
    its own threshold.
 
-### 5.3 Server rows
+### 5.3 MCP server rows
 
 A row of kind `mcp` reports one Model Context Protocol server that a client on the machine is
 configured to use. It is not evidence for an agent (§3).
@@ -571,7 +571,7 @@ The binding named `osquery` declares two fields on each route:
 - **A binding conforms** when its output validates against `schema/evidence.schema.json` and it
   meets §8.
 
-Conformance is claimed per role and per version: *an ai-detection-spec 0.5 matcher*. A catalog
+Conformance is claimed per role and per version: *an ai-detection-spec 0.6 matcher*. A catalog
 states its version in `format`.
 
 Each vector names the section it tests. It carries a catalog, a list of rows and the expected
@@ -588,7 +588,7 @@ Every match mode has at least one row that must match and one that must not.
 
 ## 10. Versioning
 
-The `format` member carries the major and minor version. This document is version 0.5.0.
+The `format` member carries the major and minor version. This document is version 0.6.0.
 
 - A change that alters what a conforming matcher reports for an existing catalog and rows, or
   that removes or renames a member, increases the major version.

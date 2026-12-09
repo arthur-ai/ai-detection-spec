@@ -292,10 +292,10 @@ def _edit(agent):
     return scenarios([ci_scope.CATALOG], head=_with_agent(agent, name="edited"))
 
 
-def _edit_framework(fw):
+def _edit_agent_framework(fw):
     """The catalog with one framework's entry changed, and nothing else."""
     doc = copy.deepcopy(_catdoc)
-    for f in doc.get("frameworks") or []:
+    for f in doc.get("agent_frameworks") or []:
         if f["id"] == fw:
             f["name"] = "edited"
     return scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: yaml.safe_dump(doc)})
@@ -334,7 +334,7 @@ check("a catalog with no base runs every scenario",
       scenarios([ci_scope.CATALOG], base={ci_scope.CATALOG: None}) == _LISTED)
 check("a catalog edit outside `agents:` runs every scenario",
       scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: _replaced(
-          _cat, "\nversion: 6\n", "\nversion: 7\n")}) == _LISTED)
+          _cat, "\nversion: 7\n", "\nversion: 8\n")}) == _LISTED)
 _out, _ = ci_scope.scenarios_outputs(None, _reader())
 check("and every scenario means every exclusion is empty, the direction that runs more",
       all(line.endswith("=[]") for line in _out if line.startswith("exclude_")), str(_out))
@@ -406,16 +406,16 @@ check("a scenario that only FORBIDS an agent runs when it changes",
 # A framework is an entry like any other to the scope: the scenarios naming it run, and not
 # every one, which is what a change outside the two lists would cost.
 check("a framework edit runs the scenarios that name it, not every scenario",
-      "72-linux-python-agents" in _edit_framework("crewai")
-      and _edit_framework("crewai") != _LISTED)
+      "72-linux-python-agents" in _edit_agent_framework("crewai")
+      and _edit_agent_framework("crewai") != _LISTED)
 # An entry moved between lists, fields untouched, changes its class and the heading it is
 # reported under, so the scenarios naming it run.
 _moved_doc = copy.deepcopy(_catdoc)
-_pw = next(s for s in _moved_doc["servers"] if s["id"] == "playwright")
-_moved_doc["servers"].remove(_pw)
-_moved_doc["frameworks"].append(_pw)
+_pw = next(s for s in _moved_doc["mcp_servers"] if s["id"] == "playwright")
+_moved_doc["mcp_servers"].remove(_pw)
+_moved_doc["agent_frameworks"].append(_pw)
 _moved = scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: yaml.safe_dump(_moved_doc)})
-check("an entry moved from servers: to frameworks: unchanged runs the scenarios naming it",
+check("an entry moved from mcp_servers: to agent_frameworks: runs the scenarios naming it",
       {"61-mcp-servers", "128-linux-mcp-servers"} <= _moved and _moved != _LISTED,
       str(sorted(_moved)))
 _controls = {n for n in _LISTED if _expected(n).get("control")}
@@ -431,7 +431,7 @@ _fr_mac = {n for n in _fr if _expected(n).get("platform") == "darwin"}
 _rows_of = lambda names: {json.dumps(r, sort_keys=True) for n in names
                           for r in _expected(n)["classified"]["forbid_evidence_rows"]}
 check("forbid_evidence_rows off macOS names no agent, so its scenarios run on any agent edit",
-      "129-linux-frameworks" in _fr - _fr_mac and _fr - _fr_mac <= _edit("pi"),
+      "129-linux-agent-frameworks" in _fr - _fr_mac and _fr - _fr_mac <= _edit("pi"),
       f"{sorted(_fr - _fr_mac)} vs {sorted(_edit('pi'))}")
 check("every row a macOS scenario forbids, a scenario that runs on any edit forbids too",
       "25-python-agents" in _fr_mac and _rows_of(_fr_mac) <= _rows_of(_fr - _fr_mac),

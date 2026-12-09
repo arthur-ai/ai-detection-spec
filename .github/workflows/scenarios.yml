@@ -523,7 +523,7 @@ jobs:
           - 125-linux-pinvou-agent
           - 127-linux-antigravity-mise
           - 128-linux-mcp-servers
-          - 129-linux-frameworks
+          - 129-linux-agent-frameworks
           - 130-linux-reasonix-npm
           - 131-linux-reasonix-studio
           - 133-linux-minimax-code-npm

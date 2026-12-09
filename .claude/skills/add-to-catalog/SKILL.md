@@ -5,9 +5,9 @@ description: Add an agent, an agent framework or an MCP server to catalog/agents
 
 # Adding to the catalog
 
-The catalog holds three lists — `agents:`, `frameworks:` and `servers:` — and one process
-serves all three. Steps 2 to 6 are the same for each; where a list differs, the step says so,
-and step 4 has a section per list.
+The catalog holds three lists — `agents:`, `agent_frameworks:` and `mcp_servers:` — and one
+process serves all three. Steps 2 to 6 are the same for each; where a list differs, the step
+says so, and step 4 has a section per list.
 
 The gates already refuse the mechanical mistakes: an entry no scenario installs, a value two
 entries claim, an agent's value on a server route, a stale `osquery/dist/` or
@@ -16,8 +16,9 @@ list it belongs on, whether every route is covered, whether each value came off 
 install, and whether the scenario can tell a match from a lookalike.
 
 The rules live in `CONTRIBUTING.md` (**Adding an agent or an identifier**), the headers in
-`catalog/agents.yaml` (the file's, and the ones above `frameworks:` and `servers:`), and the
-comment on each route in `catalog/routes.yaml`. Read those; this is the order to apply them in.
+`catalog/agents.yaml` (the file's, and the ones above `agent_frameworks:` and
+`mcp_servers:`), and the comment on each route in `catalog/routes.yaml`. Read those; this is
+the order to apply them in.
 
 ## 1. Decide which list, if any
 
@@ -28,10 +29,10 @@ comment on each route in `catalog/routes.yaml`. Read those; this is the order to
   - **Something bundled with an editor** reports the editor, not a fleet's choice of agent.
     Copilot in VS Code is in `docs/blind-spots.yaml` for that reason.
   - `classification` is deployment shape, from the `classifications:` list. Not risk.
-- **A framework runs the agent loop**, where a model chooses a tool and the library executes
-  it (`SPEC.md` §3.1). It is never an agent, and carries no `classification`. A model client
-  (`openai`), a protocol SDK (`mcp`) or a gateway (`litellm`) is neither, and each is in
-  `removed:` or a scenario's negative controls.
+- **An agent framework runs the agent loop**, where a model chooses a tool and the library
+  executes it (`SPEC.md` §3.1). It is never an agent, and carries no `classification`. A
+  model client (`openai`), a protocol SDK (`mcp`) or a gateway (`litellm`) is neither, and
+  each is in `removed:` or a scenario's negative controls.
 - **An MCP server is what an agent can reach** (`SPEC.md` §3.2), never an agent. It is listed
   by the package a client launches, the image it runs, or the host it connects to. A package
   that serves MCP as one of its commands (`sentry mcp`, `snyk mcp`) is not listed by its
@@ -39,8 +40,8 @@ comment on each route in `catalog/routes.yaml`. Read those; this is the order to
   host other services share (`api.githubcopilot.com`) is not listed, because the host would
   name the gateway rather than the server.
 - **Check it has not been decided already.** `removed:` and the `CONSIDERED AND NEVER ADDED`
-  blocks, the one beneath `removed:` and the one in the servers header, carry reasons. Do
-  not re-litigate either without new evidence.
+  blocks, the one beneath `removed:` and the one in the `mcp_servers:` header, carry
+  reasons. Do not re-litigate either without new evidence.
 - **Declined?** Add it to the considered block for its list, with the reason. `removed:` is
   only for entries the catalog once carried.
 
@@ -72,7 +73,7 @@ blind to a fleet that used another.
   Each route's `platform:` is there too, and the entry's `platforms:` must agree. Each
   platform listed needs a CI scenario on it that produces one of the entry's identifiers, or
   the coverage gate fails: list only the platforms a run proves. The projects walk and
-  `servers.sql` are posix, so frameworks and servers are `[darwin, linux]`.
+  `mcp_servers.sql` are posix, so agent frameworks and MCP servers are `[darwin, linux]`.
 - **Not identifiers**: a generic name (Cursor writes `~/.local/bin/agent`, Grok
   `~/.grok/bin/agent`), a listening port, a package a third party publishes for the vendor's
   tool (npm `hermes-agent`). Leave them out and say why in the entry's comment, as `hermes`
@@ -156,16 +157,16 @@ Extend an existing scenario when the route and platform fit; start a new one whe
 `every_extension`, `python3 tools/scenarios.py --write` lists the catalog's ids in its
 `extension-ids.txt`, its setup installs them, and each agent is in its `must_find`.
 
-### A framework
+### An agent framework
 
 Add it to the existing installs rather than a new scenario: the identifiers are read off the
 same two tables either way, and a scenario per framework is a CI job per framework.
 
-- **Linux**: `129-linux-frameworks`. A Python framework joins the `uv pip install` into
+- **Linux**: `129-linux-agent-frameworks`. A Python framework joins the `uv pip install` into
   `~/proj/agents/.venv`, an npm one the `npm install` in `~/proj/web`. It is `scheduled`,
   because only the projects walk that `bin/discover --write` runs reaches a project.
 - **macOS**: `25-python-agents` (the `venv_with "$HOME/proj/agent"` line) for Python,
-  `20-cli-agents` (`frameworks_once`) for npm.
+  `20-cli-agents` (`agent_frameworks_once`) for npm.
 - **The controls are the framework's own core packages.** Name each as an exact row under
   129's `forbid_evidence_rows`, as `langchain-core` is, and add it to the setup's check that
   the controls installed. Exact rows, because `openai` is a prefix of `openai-agents`.

@@ -31,19 +31,29 @@ CATALOG_SCHEMA = ROOT / "schema" / "catalog.schema.json"
 # WHAT THIS MATCHER READS. A catalog document names its version in `format`, the authoring
 # form in `version`, and either one this matcher does not read is refused (SPEC.md 10): an
 # error the operator sees, never a catalog matched in part.
-FORMATS = frozenset({"ai-detection-spec/0.5"})
-# Bumped with the format when matching changes: a matcher that predates Windows home roots
-# would read this catalog and report every Windows path unmatched, and one that predates
-# `frameworks:` or `servers:` would read the catalog in part and never say so.
-CATALOG_VERSION = 6
+FORMATS = frozenset({"ai-detection-spec/0.6"})
+# Bumped with the format when matching changes or a list is renamed: a matcher that predates
+# Windows home roots would read this catalog and report every Windows path unmatched, and one
+# that predates `agent_frameworks:` or `mcp_servers:`, or knows either by its first name,
+# `frameworks:` or `servers:`, would read the catalog in part and never say so.
+CATALOG_VERSION = 7
 
 # THE CATALOG'S LISTS, each with the class its entries are reported as (SPEC.md 3, 3.1, 3.2).
 # Every walk over all of a catalog's entries, in any tool, goes through entries() or
 # labelled(); only code that treats one class apart, a report section or an agent's
 # `classification`, names a list. Each tool used to join the lists by hand, and
-# test/test_export.py's count of published identifiers never gained `servers`.
+# test/test_export.py's count of published identifiers never gained the third list.
 # test/test_conformance.py holds LISTS and REQUIRED_LISTS to the schema.
-LISTS = {"agents": "agent", "frameworks": "framework", "servers": "server"}
+#
+# `mcp_servers` AND `mcp_server`, NEVER A BARE `server`: in an endpoint inventory that word
+# also names a machine, and any software that listens. Never `mcp` either, which is the kind
+# of a row that says a client is configured with one (SPEC.md 5.3), one way of three that a
+# listed server is found. `agent_frameworks`, never a bare `frameworks`, for the same reason:
+# a web or a machine-learning framework is not one (SPEC.md 3.1).
+#
+# COMPARE A CLASS WHOLE. `agent_framework` begins with `agent`, so a reader matching the
+# prefix would count a library among the agents found.
+LISTS = {"agents": "agent", "agent_frameworks": "agent_framework", "mcp_servers": "mcp_server"}
 CLASSES = tuple(LISTS.values())
 # A document without one of these is a KeyError in listed(), never a catalog of nothing.
 REQUIRED_LISTS = frozenset({"agents"})
@@ -233,16 +243,16 @@ class Registry:
         # 4.3). Without it the route would compare nothing; on another kind it would be read
         # as one thing and declared as another.
         # Presence, not the value, on another kind: `reads: bogus` on an npm route is in
-        # SERVER_READS no more than a missing one is, and would pass a value test.
+        # MCP_SERVER_READS no more than a missing one is, and would pass a value test.
         bad = [f"{n}: kind {r['kind']!r} with reads {r.get('reads')!r}"
                for n, r in self.routes.items()
-               if (r.get("kind") == SERVER_KIND) != ("reads" in r)
-               or ("reads" in r and r["reads"] not in SERVER_READS)
+               if (r.get("kind") == MCP_SERVER_KIND) != ("reads" in r)
+               or ("reads" in r and r["reads"] not in MCP_SERVER_READS)
                or (r.get("reads") == "package") != bool(r.get("managers"))
                or ("managers" in r and r.get("reads") != "package")]
         if bad:
-            raise ValueError(f"routes.yaml: a route of kind {SERVER_KIND!r} reads one of "
-                             f"{', '.join(SERVER_READS)}, `package` with `managers`, and no "
+            raise ValueError(f"routes.yaml: a route of kind {MCP_SERVER_KIND!r} reads one of "
+                             f"{', '.join(MCP_SERVER_READS)}, `package` with `managers`, and no "
                              f"other route reads anything (SPEC.md 4.3): {'; '.join(bad)}")
         # A SERVER ROUTE COMPARES ONE VALUE BY A MODE THAT TAKES ONE (SPEC.md 4.3). A server
         # row is looked up in the exact index alone, so a prefix or path mode there matched
@@ -252,24 +262,24 @@ class Registry:
         # repository: either compares something that is not a host, and the SQL renders a
         # host one way only.
         modes = [f"{n} declares {r['match']!r}" for n, r in self.routes.items()
-                 if r["kind"] == SERVER_KIND and r["match"] not in SERVER_MODES
+                 if r["kind"] == MCP_SERVER_KIND and r["match"] not in MCP_SERVER_MODES
                  or r.get("reads") == "endpoint-host" and r["match"] != "exact"]
         if modes:
-            raise ValueError(f"routes.yaml: a route of kind {SERVER_KIND!r} matches by "
-                             f"{', '.join(SERVER_MODES)}, and one reading endpoint-host by "
+            raise ValueError(f"routes.yaml: a route of kind {MCP_SERVER_KIND!r} matches by "
+                             f"{', '.join(MCP_SERVER_MODES)}, and one reading endpoint-host by "
                              f"exact (SPEC.md 4.3): {'; '.join(modes)}")
         # ONE ROUTE PER MANAGER (SPEC.md 4.3), so a row's `manager` picks at most one
         # `reads: package` route. Two would let one row name two servers, which the two
         # matchers would settle differently: the first route here, every route in the SQL.
         owner = {}
         for n, r in self.routes.items():
-            for m in r.get("managers") or [] if r["kind"] == SERVER_KIND else []:
+            for m in r.get("managers") or [] if r["kind"] == MCP_SERVER_KIND else []:
                 if m in owner:
                     raise ValueError(f"routes.yaml: manager {m!r} is on both {owner[m]} and "
                                      f"{n}; each manager belongs to one route (SPEC.md 4.3)")
                 owner[m] = n
         # Declaration order, which is the order a server row tries them in (SPEC.md 6.5).
-        self.server_routes = [n for n, r in self.routes.items() if r["kind"] == SERVER_KIND]
+        self.mcp_server_routes = [n for n, r in self.routes.items() if r["kind"] == MCP_SERVER_KIND]
         self.retired = {n for n, r in self.routes.items() if r.get("retired")}
         # A route that reads ANOTHER route's catalog values. `container_images` matches the
         # same repository names as `images` and differs only in the row kind it arrives on,
@@ -293,10 +303,10 @@ class Registry:
         # as the MCP SDK until the two were split.
         #
         # Server routes are not here either: a server row is compared through `reads`, never
-        # by its `id`, which is a name the user chose (server_values()).
+        # by its `id`, which is a name the user chose (mcp_server_values()).
         self.kind_routes = {}
         for name, r in self.routes.items():
-            if r["kind"] == SERVER_KIND:
+            if r["kind"] == MCP_SERVER_KIND:
                 continue
             if r["match"] == "tool-dir":
                 self.kind_routes.setdefault(r["kind"], [])
@@ -474,12 +484,12 @@ def build_index(catalog, registry):
             # A SERVER ROW MEETS SERVERS ONLY (SPEC.md 6.1). `configured_npm` borrows npx's
             # values, and an agent listed there one day would otherwise be found on a machine
             # whose client is merely configured to launch it.
-            if registry.routes[route]["kind"] == SERVER_KIND and cls != "server":
+            if registry.routes[route]["kind"] == MCP_SERVER_KIND and cls != "mcp_server":
                 # Its OWN values, though, an agent or framework may not list (SPEC.md 4.6):
                 # skipped here, they would match nothing and say nothing.
                 if route not in registry.values_from and agent.get(route):
                     raise ValueError(f"{agent['id']} lists {route} values, and a route of kind "
-                                     f"{SERVER_KIND!r} compares servers only (SPEC.md 4.6)")
+                                     f"{MCP_SERVER_KIND!r} compares servers only (SPEC.md 4.6)")
                 continue
             # `values_from` lets a route index another's values -- see Registry. Absent,
             # a route reads its own key, which is every route but one.
@@ -633,11 +643,11 @@ def tool_names(*paths):
 SCAN_KIND = "scan"
 # A server row (SPEC.md 5.3): an MCP server a client is configured to use. A server is not an
 # agent (SPEC.md 3), so it is handled before the route loop, and compared only with servers'
-# identifiers, through the routes of its own kind and what each `reads` (server_values()).
-SERVER_KIND = "mcp"
-SERVER_READS = ("package", "endpoint-host")
+# identifiers, through the routes of its own kind and what each `reads` (mcp_server_values()).
+MCP_SERVER_KIND = "mcp"
+MCP_SERVER_READS = ("package", "endpoint-host")
 # The modes a server route may match by (SPEC.md 4.3): each compares one whole value.
-SERVER_MODES = ("exact", "exact-normalised", "pypi-normalised")
+MCP_SERVER_MODES = ("exact", "exact-normalised", "pypi-normalised")
 # NO ROUTE MAY DECLARE THIS KIND (SPEC.md 4.3). A marker is taken out before the route loop,
 # so a route of its kind could never be compared with a row: a catalog carrying one would
 # match less than it says, in silence. Refused where routes are read, as an unknown match
@@ -655,7 +665,7 @@ def endpoint_host(endpoint):
     return ascii_lower(m.group(1)) if m else ""
 
 
-def server_values(row, registry):
+def mcp_server_values(row, registry):
     """`(route, value)` for each server route a server row can be compared on, in the
     registry's order: the row's `package` on a `reads: package` route whose `managers` name
     its `manager`, and its endpoint's host on a `reads: endpoint-host` route (SPEC.md
@@ -673,7 +683,7 @@ def server_values(row, registry):
         return
     endpoint = extra.get("endpoint")
     remote = isinstance(endpoint, str) and endpoint != ""
-    for route in registry.server_routes:
+    for route in registry.mcp_server_routes:
         spec = registry.routes[route]
         if spec["reads"] == "package":
             package, manager = extra.get("package"), extra.get("manager")
@@ -860,17 +870,18 @@ def classify(rows, catalog, routes=None):
     may pass a pre-loaded `routes` so a tool classifying many payloads does not re-read
     the file. Left optional so the existing two-argument call keeps working.
 
-    Returns `(findings, unmatched, gaps, scans, absences, dropped, servers)`. `servers` is
-    last so that a caller indexing the first six still reads what it did. `dropped` is returned
-    rather than left to the caller's arithmetic: this loop is the only place that knows a
-    row fell off it, and a reconciliation that forgets `absences` reads them as dropped.
+    Returns `(findings, unmatched, gaps, scans, absences, dropped, mcp_server_rows)`.
+    `mcp_server_rows` is last so that a caller indexing the first six still reads what it
+    did. `dropped` is returned rather than left to the caller's arithmetic: this loop is the
+    only place that knows a row fell off it, and a reconciliation that forgets `absences`
+    reads them as dropped.
     """
     registry = Registry(routes if routes is not None else load_routes())
     exact, prefix, glob = build_index(catalog, registry)
     kind_routes = registry.kind_routes
     tool_kinds = {registry.routes[r]["kind"] for r in registry.bridged()}
     findings, unmatched, gaps, scans, absences, dropped = defaultdict(list), [], [], [], [], []
-    servers = []
+    mcp_server_rows = []
 
     for row in rows:
         kind, ident, loc = row.get("kind"), row.get("id", ""), row.get("loc", "")
@@ -891,15 +902,15 @@ def classify(rows, catalog, routes=None):
                 gaps.append(row)
             continue
 
-        if kind == SERVER_KIND:
+        if kind == MCP_SERVER_KIND:
             # Reported as it arrived, always, and compared only through the server routes:
             # its `id` is a name the user chose, and an agent whose identifier happened to
             # equal it would otherwise be found on a machine that only has the server
             # configured. build_index() gave those routes servers' values alone. A row no
             # server claims is neither unmatched nor dropped (SPEC.md 6.1): it is a server
             # row, and the catalog does not know that server.
-            servers.append(row)
-            for route, value in server_values(row, registry):
+            mcp_server_rows.append(row)
+            for route, value in mcp_server_values(row, registry):
                 mode = registry.match[route]
                 key = (route, image_repo(value) if mode == "exact-normalised" else
                        pypi_name(value) if mode == "pypi-normalised" else value)
@@ -957,11 +968,11 @@ def classify(rows, catalog, routes=None):
         else:
             dropped.append(row)
 
-    return findings, unmatched, gaps, scans, absences, dropped, servers
+    return findings, unmatched, gaps, scans, absences, dropped, mcp_server_rows
 
 
 def split(findings):
-    """`findings` as (agents, frameworks, servers), each `{id: [(meta, row), ...]}`.
+    """`findings` as (agents, agent frameworks, MCP servers), each `{id: [(meta, row), ...]}`.
 
     A framework and a server are each reported apart and never counted among the agents
     (SPEC.md 3.1, 3.2): a library an agent is built with says an agent MAY be built here, a
@@ -972,7 +983,7 @@ def split(findings):
     out = {c: {} for c in CLASSES}
     for aid, hits in findings.items():
         out[hits[0][0]["class"]][aid] = hits
-    return out["agent"], out["framework"], out["server"]
+    return out["agent"], out["agent_framework"], out["mcp_server"]
 
 
 # --- TELEMETRY -----------------------------------------------------------------------
@@ -1023,7 +1034,8 @@ TELEMETRY_TIMEOUT = 2.0
 EVENT_FIELDS = (
     "catalog_sha", "catalog_schema_version", "catalog_agents",
     "classify_sha",
-    "rows_total", "findings_agents", "findings_frameworks", "findings_servers", "findings_rows",
+    "rows_total", "findings_agents", "findings_agent_frameworks", "findings_mcp_servers",
+    "findings_rows",
     "unmatched_rows",
     "dropped_rows",
     "payload_bytes", "payload_packed_bytes",
@@ -1336,16 +1348,16 @@ def _run(state, started):
     # DROPPED IS COUNTED AND SAID, not only sent in telemetry. A row whose kind no route
     # declares can never match, and a kind missing from a catalog is how every
     # browser-extension row once vanished without a trace (SPEC.md 6.1).
-    findings, unmatched, gaps, scans, absences, dropped, server_rows = classify(
+    findings, unmatched, gaps, scans, absences, dropped, mcp_server_rows = classify(
         rows, catalog, routes)
     # Apart from here on: every count, headline and section below reads `findings` as the
-    # agents, `frameworks` as what an agent may be built with (SPEC.md 3.1) and `servers` as
-    # what an agent can reach (SPEC.md 3.2).
-    findings, frameworks, servers = split(findings)
+    # agents, `agent_frameworks` as what an agent may be built with (SPEC.md 3.1) and
+    # `mcp_servers` as what an agent can reach (SPEC.md 3.2).
+    findings, agent_frameworks, mcp_servers = split(findings)
     # WHETHER ANY CLIENT'S CONFIGURATION WAS READ, which only the opt-in extension does
     # (osquery/docs/mcp.md). Its marker says so whatever it found. Without one, a server
     # found here was found on disk or running, and a configured one could not have been.
-    configs_read = any(r.get("id") == SERVER_KIND for r in (*scans, *absences, *gaps))
+    configs_read = any(r.get("id") == MCP_SERVER_KIND for r in (*scans, *absences, *gaps))
     # ONE clock reading for the whole report. time.time() used to be called three times
     # per scan row inside a comprehension, so two rows in one payload could straddle a
     # second boundary and date themselves differently from the same scan.
@@ -1353,8 +1365,9 @@ def _run(state, started):
     aged = [(max(0, now - int(r.get("ver") or 0)), r) for r in scans]
     stale = [(a, r) for a, r in aged if a > STALE_AFTER]
 
-    state["props"].update(_measure(raw, rows, findings, frameworks, servers, unmatched, gaps,
-                                   scans, absences, dropped, aged, stale, catalog, routes, args))
+    state["props"].update(_measure(raw, rows, findings, agent_frameworks, mcp_servers,
+                                   unmatched, gaps, scans, absences, dropped, aged, stale,
+                                   catalog, routes, args))
     if state["check"]:
         # Before rendering, and instead of it. This mode answers "what leaves my machine",
         # and mixing the report into that answer would make it harder to read and to pipe.
@@ -1392,7 +1405,7 @@ def _run(state, started):
                 **({"running": True}
                    if any(r.get("kind") in live_kinds for _, r in hits) else {}),
                 **({"configured": True}
-                   if any(r.get("kind") == SERVER_KIND for _, r in hits) else {}),
+                   if any(r.get("kind") == MCP_SERVER_KIND for _, r in hits) else {}),
                 **({"superseded": [r.get("id") for m, r in hits if m.get("superseded")],
                     "only_superseded": all(m.get("superseded") for m, _ in hits)}
                    if any(m.get("superseded") for m, _ in hits) else {})}
@@ -1404,10 +1417,11 @@ def _run(state, started):
             # here, never that one is (SPEC.md 3.1); a consumer counting `findings` must not
             # be able to count these with them, and an empty list says "none matched" as
             # plainly as `findings: []` does.
-            "frameworks": [finding(aid, hits, "framework")
-                           for aid, hits in sorted(frameworks.items())],
+            "agent_frameworks": [finding(aid, hits, "agent_framework")
+                                 for aid, hits in sorted(agent_frameworks.items())],
             # The same, for servers (SPEC.md 3.2): what an agent can reach, never an agent.
-            "servers": [finding(aid, hits, "server") for aid, hits in sorted(servers.items())],
+            "mcp_servers": [finding(aid, hits, "mcp_server")
+                            for aid, hits in sorted(mcp_servers.items())],
             # Omitted rather than emitted empty when it was not computed. An empty
             # list says "nothing was unclassified", which is a strong and usually
             # wrong claim -- 686 rows on the reference Mac. A missing key makes a
@@ -1418,7 +1432,7 @@ def _run(state, started):
             # Omitted when there are none, which is not a claim that no server is
             # configured: only an `ok` scan marker for the source that reads them says it
             # looked, and that source is opt-in.
-            **({"server_rows": server_rows} if server_rows else {}),
+            **({"mcp_server_rows": mcp_server_rows} if mcp_server_rows else {}),
             # `gaps` is not subject to that argument and is never hidden behind a flag.
             # It is not a computed absence but a positive report that a branch could not
             # look, and a consumer that treats findings as complete while a gap is open
@@ -1545,7 +1559,7 @@ def _run(state, started):
             if detail and detail != row.get("id"):
                 print(f"            {detail}")
             # A process npx launched names the client that launched it, in `extra`
-            # (osquery/queries/servers.sql): which agent runs this server, said where it shows.
+            # (osquery/queries/mcp_servers.sql): which agent runs this server, said where it shows.
             client = launched_by(row)
             if client:
                 print(f"            launched by {client}")
@@ -1571,41 +1585,41 @@ def _run(state, started):
 
     # A SECOND SECTION, NEVER MORE ENTRIES IN THE FIRST (SPEC.md 3.1). What it says is the
     # weaker claim exactly: the library is here, so an agent may be built or run with it.
-    if frameworks:
-        print(f"\nAgent frameworks ({len(frameworks)}): libraries an agent is built with. "
+    if agent_frameworks:
+        print(f"\nAgent frameworks ({len(agent_frameworks)}): libraries an agent is built with. "
               "An agent may be built or run here; none is claimed by these rows.")
-        for aid, hits in sorted(frameworks.items()):
-            print(f"\n{hits[0][0]['name']}  [framework]")
+        for aid, hits in sorted(agent_frameworks.items()):
+            print(f"\n{hits[0][0]['name']}  [agent framework]")
             rows_of(hits)
 
     # After the agents and apart from them. A server is something an agent uses, and
     # printing one among the findings would count it as an agent found. Each says how it was
     # found, strongest first: a configuration names it, it runs, or its package was fetched,
     # which outlives the configuration that caused it.
-    if servers:
-        print(f"\nMCP servers ({len(servers)}), which an agent can reach. These are not "
+    if mcp_servers:
+        print(f"\nMCP servers ({len(mcp_servers)}), which an agent can reach. These are not "
               "agents:")
-        for aid, hits in sorted(servers.items()):
+        for aid, hits in sorted(mcp_servers.items()):
             kinds = {r.get("kind") for _, r in hits}
-            how = [w for w, on in (("configured", SERVER_KIND in kinds),
+            how = [w for w, on in (("configured", MCP_SERVER_KIND in kinds),
                                    ("running", bool(kinds & live_kinds)),
-                                   ("fetched", bool(kinds - live_kinds - {SERVER_KIND})))
+                                   ("fetched", bool(kinds - live_kinds - {MCP_SERVER_KIND})))
                    if on]
-            print(f"\n{hits[0][0]['name']}  [server]  {', '.join(how)}")
+            print(f"\n{hits[0][0]['name']}  [MCP server]  {', '.join(how)}")
             rows_of(hits)
     # SAID WITH NO SERVER FOUND TOO, which is when it matters most: a machine whose servers
     # are all configured remote ones, scanned without the extension, otherwise ended with no
     # MCP line at all, exactly as a machine with no server does.
     if not configs_read:
-        print(("\n  No" if servers else "\nMCP servers: no") + " client's configuration was "
+        print(("\n  No" if mcp_servers else "\nMCP servers: no") + " client's configuration was "
               "read, so a server configured and not yet run is not here. That needs the "
               "opt-in osquery extension: osquery/docs/mcp.md.")
 
     # THE ROWS AS THE CLIENTS' FILES NAME THEM, matched or not: a server the catalog does not
     # know is still one a client will launch.
-    if server_rows:
-        print(f"\nMCP servers configured ({len(server_rows)}), as each client names them:")
-        for row in server_rows:
+    if mcp_server_rows:
+        print(f"\nMCP servers configured ({len(mcp_server_rows)}), as each client names them:")
+        for row in mcp_server_rows:
             print(f"    {row.get('id','')}")
             if row.get("loc"):
                 print(f"            {row['loc']}")
@@ -1618,8 +1632,8 @@ def _run(state, started):
     # Exit 0 either way. Finding nothing is a valid answer, not an error.
 
 
-def _measure(raw, rows, findings, frameworks, servers, unmatched, gaps, scans, absences,
-             dropped, aged, stale, catalog, routes, args):
+def _measure(raw, rows, findings, agent_frameworks, mcp_servers, unmatched, gaps, scans,
+             absences, dropped, aged, stale, catalog, routes, args):
     """Counts, and nothing but counts. Every value here is a number, a bool, or a word
     from a vocabulary this file declares.
     """
@@ -1654,8 +1668,8 @@ def _measure(raw, rows, findings, frameworks, servers, unmatched, gaps, scans, a
         "findings_agents": len(findings),
         # Counted apart, as they are reported: a framework is not an agent found (SPEC.md
         # 3.1), and one number for both would hide how often each is what a fleet carries.
-        "findings_frameworks": len(frameworks),
-        "findings_servers": len(servers),
+        "findings_agent_frameworks": len(agent_frameworks),
+        "findings_mcp_servers": len(mcp_servers),
         "findings_rows": findings_rows,
         # Always populated regardless of --show-unmatched: the flag gates the OUTPUT, not
         # the list, so counting it here changes no behaviour.

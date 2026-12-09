@@ -41,7 +41,7 @@ def load_classify():
 REQUIRED = {"id", "name", "classification", "platforms"}
 # A framework (SPEC.md 4.5) is an agent's entry without `classification`: that vocabulary is
 # the agents', and a label on a framework would read as one.
-REQUIRED_FRAMEWORK = {"id", "name", "platforms"}
+REQUIRED_AGENT_FRAMEWORK = {"id", "name", "platforms"}
 OPTIONAL = {"superseded"}
 SUPERSEDED_REQUIRED = {"route", "value", "last_version", "last_proved", "by", "run"}
 
@@ -408,7 +408,7 @@ def main():
     entries = classify.labelled(doc)
     for agent, cls in entries:
         aid = agent.get("id", "<missing id>")
-        required = REQUIRED if cls == "agent" else REQUIRED_FRAMEWORK
+        required = REQUIRED if cls == "agent" else REQUIRED_AGENT_FRAMEWORK
 
         missing = required - set(agent)
         if missing:

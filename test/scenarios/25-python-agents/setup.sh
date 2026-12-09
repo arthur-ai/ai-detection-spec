@@ -95,7 +95,7 @@ ls -1 "$HOME/.local/bin/" 2>/dev/null | grep -i '^hermes' | sed 's/^/  bin: /'
 
 # A FRAMEWORK IN A PROJECT VENV, which only the projects walk reaches
 # (osquery/queries/projects.sql), so this scenario is `scheduled: true` and asserts on what
-# bin/discover --write writes. Every Python framework 129-linux-frameworks installs, so each
+# bin/discover --write writes. Every Python framework 129-linux-agent-frameworks installs, so each
 # is proved on darwin as well as Linux; and beside them a venv holding langchain-openai
 # alone, which brings langchain-core and no framework -- that venv must hold langchain-core
 # and produce no finding. The composite ships only matched rows, so the setup fails if

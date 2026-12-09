@@ -99,10 +99,10 @@ def main():
     n_doc = sum(len(a["identifiers"]) for a in ents)
     check("it publishes every identifier the catalog carries", n_doc == n_yaml,
           f"{n_doc} published, {n_yaml} in the catalog")
-    check("a framework is published under `frameworks`, without a classification",
-          bool(doc.get("frameworks")) and all("classification" not in f
-                                              for f in doc["frameworks"]),
-          str([f.get("id") for f in doc.get("frameworks", [])]))
+    check("a framework is published under `agent_frameworks`, without a classification",
+          bool(doc.get("agent_frameworks")) and all("classification" not in f
+                                                    for f in doc["agent_frameworks"]),
+          str([f.get("id") for f in doc.get("agent_frameworks", [])]))
     unbound = [n for n, r in doc["routes"].items()
                if set(r["bindings"]) != set(routes_yaml[n]) & set(export.BINDINGS)]
     check("each route publishes every binding it declares", not unbound, str(unbound[:3]))
