@@ -1,0 +1,63 @@
+{
+  "scenario": "29-reasonix",
+  "identifiers": [
+    {
+      "agent": "reasonix",
+      "route": "bundle_ids",
+      "value": "io.reasonix.studio",
+      "agent_version": "2.61.0",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "bundle_ids",
+      "value": "io.reasonix.studio",
+      "agent_version": "2.61.0",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "homebrew",
+      "value": "reasonix",
+      "agent_version": "2.61.0",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "homebrew",
+      "value": "reasonix",
+      "agent_version": "2.61.0",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "state_dirs",
+      "value": "~/.reasonix",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "state_dirs",
+      "value": "~/.reasonix",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "48395819460"
+    }
+  ]
+}

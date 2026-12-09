@@ -19,7 +19,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48395819460"
     },
     {
       "agent": "command-code",
@@ -87,7 +87,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48395819460"
     },
     {
       "agent": "command-code",
@@ -152,7 +152,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48395819460"
     },
     {
       "agent": "devin-cli",
@@ -222,7 +222,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48395819460"
     },
     {
       "agent": "mastracode",
@@ -292,7 +292,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48395819460"
     },
     {
       "agent": "oh-my-pi",
