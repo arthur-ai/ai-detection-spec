@@ -33,6 +33,6 @@
   ],
   "why": "The CLI is not run, so the npm package is MiniMax Code's only witness and removing it from the catalog turns must_find red. mmx-cli, MiniMax's multimodal CLI that an agent calls, is installed beside it and must claim nothing, which test/test_matcher.py holds against the whole catalog. claude-code and codex-cli are forbidden because npm globals are their route too.",
   "known_gaps": [
-    "MiniMax Code's own Windows installer, install.ps1, did not install on windows-2025 (this scenario's header says why), so no Windows run has read what a working install leaves. A failed run leaves ~\\.minimax-code, which the catalog's state_dirs value matches, so such a host is reported as MiniMax Code."
+    "MiniMax Code's own Windows installer, install.ps1, did not install on windows-2025 (this scenario's header says why), so no Windows run has read what a working install leaves. The `irm | iex` run that failed while unpacking left ~\\.minimax-code, which the catalog's state_dirs value matches, so a host where that happened is reported as MiniMax Code."
   ]
 }

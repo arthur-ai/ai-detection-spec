@@ -2058,7 +2058,8 @@ for _k in ("deb", "rpm"):
           _c == {"reasonix-studio": "reasonix"}
           and {"reasonix", "reasonix-studio-electron"} <= set(_u),
           f"got {_c}, unmatched {_u}")
-# C:\Users\dana\.minimax-code\ is what a failed install.ps1 leaves (135's known_gaps).
+# C:\Users\dana\.minimax-code\ is what install.ps1 left when it failed while unpacking (135's
+# known_gaps).
 _c, _u = _claims(_kind("file", "/home/dana/.reasonix/", "C:\\Users\\dana\\.reasonix\\",
                        "/home/dana/.minimax-code/", "C:\\Users\\dana\\.minimax-code\\",
                        "/home/dana/.minimax-code-install-logs/",
