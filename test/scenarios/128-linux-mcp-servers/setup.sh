@@ -29,7 +29,7 @@ for n in 1111 2222 3333 4444 5555; do
 done
 
 # KNOWN SERVERS (SPEC.md 3.2), each identifier read off what this run does to the machine,
-# the way a client does it: npx and uvx fetch into their caches (osquery/queries/mcp_servers.sql),
+# the way a client does it: npx and uvx fetch into their caches (osquery/queries/mcp-servers.sql),
 # one server keeps running through the scan, and each remote host answers an MCP request
 # before it is configured. proj-fake's `uvx mcp-server-fetch` and local-fake's image above
 # are configured as well, so mcp-fetch and github-mcp are found that way too.
@@ -55,7 +55,7 @@ echo "--- the running server's process, as osquery reads it:"
 sudo_maybe osqueryi --json \
   "SELECT pid, parent, substr(cmdline, 1, 120) AS cmd FROM processes WHERE cmdline LIKE '%/_npx/%'" \
   | sed 's/^/      /'
-echo "--- npx's and uv's caches, as osquery/queries/mcp_servers.sql reads them:"
+echo "--- npx's and uv's caches, as osquery/queries/mcp-servers.sql reads them:"
 sudo_maybe osqueryi --csv --separator ' ' \
   "SELECT substr(path, length('$home') + 1), symlink_target_path FROM file WHERE path LIKE '$home/.npm/_npx/%/node_modules/.bin/%'" \
   | sed 's/^/      /' | head -40

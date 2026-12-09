@@ -223,7 +223,7 @@ status_sql() {
 #
 # THE VERSION IS ONE OF THOSE SEEN, NOT THE HIGHEST. max() over strings is alphabetical, so
 # 1.9.0 beats 1.10.0; comparing versions properly is not a thing this SQL should attempt.
-# A FRAMEWORK IS PREFIXED AND LAST, NEVER LISTED AS AN AGENT. `class` comes from the
+# AN AGENT FRAMEWORK IS PREFIXED AND LAST, NEVER LISTED AS AN AGENT. `class` comes from the
 # signature table: 'agent' or 'agent_framework' (SPEC.md 3.1), compared whole, because the
 # second begins with the first. The prefix keeps a Smart Group matching "Cursor" from
 # matching a library, and `contains "agent_framework:"` finds the machines an agent may be
@@ -233,7 +233,7 @@ status_sql() {
 # venv and no agent prints `none, agent_framework:LangChain`, so a Smart Group reading
 # "begins with none" as "no agent" still does. One list of both read
 # `agent_framework:LangChain` there.
-# An MCP server (SPEC.md 3.2) follows the frameworks, prefixed `mcp_server:` for the same
+# An MCP server (SPEC.md 3.2) follows the agent frameworks, prefixed `mcp_server:` for the same
 # reasons. Each prefix is the class.
 names_sql() {
   printf "(SELECT coalesce((SELECT group_concat(n, ', ') FROM (SELECT name"
@@ -294,7 +294,7 @@ mcp_marker() {
 }
 
 # The MCP server rows and their marker, as one JSON array. ALWAYS a marker, never nothing:
-# `[]` here would read as a machine whose clients have no servers configured.
+# `[]` here would read as a machine whose clients have no MCP servers configured.
 #
 # ONE osqueryi WHEN IT WORKS. Loading the extension costs about 3.7s per osqueryi start
 # (queries/COST.md), and asking the registry first paid it twice. So the query runs first,

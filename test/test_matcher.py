@@ -71,16 +71,16 @@ check("an MCP SDK install is NOT an agent finding",
       "the SDK is a library an agent is built with. Detecting it says a developer "
       "imported a protocol, not that anything is acting on a user's behalf")
 
-# --- a framework is reported apart, never as an agent (SPEC.md 3.1) ------------------
+# --- an agent framework is reported apart, never as an agent (SPEC.md 3.1) ----------
 # The fixture holds crewai in the same uv tool-dir shape as aider: one is an agent and one
 # is a library an agent is built with, and the output must keep them apart.
 _fw = {f["id"]: f for f in r["agent_frameworks"]}
-check("a framework in a uv tool dir is NOT an agent finding", "crewai" not in found,
+check("an agent framework in a uv tool dir is NOT an agent finding", "crewai" not in found,
       "a framework says an agent may be built here, never that one is")
-check("...and IS a framework finding, matched on the same tool-dir route",
+check("...and IS an agent framework finding, matched on the same tool-dir route",
       _fw.get("crewai", {}).get("matches") == [{"route": "pypi", "value": "crewai"}],
       str(_fw.get("crewai")))
-check("a framework finding carries no classification",
+check("an agent framework finding carries no classification",
       "crewai" in _fw and "classification" not in _fw["crewai"],
       "the classifications are the agents' vocabulary (SPEC.md 4.5)")
 check("the agent_frameworks list is always present, so an empty one says none matched",
@@ -414,7 +414,7 @@ _rp = json.loads(subprocess.run(
                        "ver": "", "loc": "/Users/x/proj/.venv/lib/python3.12/site-packages",
                        "extra": "", "perms": ""}]),
     capture_output=True, text=True, check=True).stdout)
-check("a framework in a venv is a framework finding, with the venv as its path",
+check("an agent framework in a venv is an agent framework finding, with the venv as its path",
       [(f["id"], f.get("path")) for f in _rp["agent_frameworks"]]
       == [("smolagents", "/Users/x/proj/.venv/lib/python3.12/site-packages")],
       str(_rp["agent_frameworks"]))
@@ -840,8 +840,8 @@ check("recording credits the owning route for a row a values_from route matched"
       {(x["route"], x["value"]) for x in _rec_vf} == {("npm", "@openai/codex")},
       str(_rec_vf))
 
-# A SERVER ROW PROVES ONLY THE ENDPOINT HOST ITS OWN ROUTE OWNS (SPEC.md 3.2). A package a
-# configuration names is what a scenario typed, so a server row naming one proves nothing:
+# AN MCP SERVER ROW PROVES ONLY THE ENDPOINT HOST ITS OWN ROUTE OWNS (SPEC.md 3.2). A package a
+# configuration names is what a scenario typed, so an MCP server row naming one proves nothing:
 # npx or uvx fetching it is what does, and a `uv` row's dist-info spelling credits the value
 # as the catalog writes it.
 _rows_sv = [
@@ -858,7 +858,7 @@ with _tf2.NamedTemporaryFile("w", suffix=".json", delete=False) as _fh_sv:
 with _tf2.TemporaryDirectory() as _d:
     _st.record(_fh_sv.name, _d, out=pathlib.Path(_d) / "observed.json")
     _rec_sv = json.loads((pathlib.Path(_d) / "observed.json").read_text())["identifiers"]
-check("a server row credits its endpoint host, a configured package nothing, and a uv row "
+check("an MCP server row credits its endpoint host, a configured package nothing, and a uv row "
       "the catalog's spelling",
       {(x["route"], x["value"]) for x in _rec_sv}
       == {("mcp_endpoints", "mcp.vanta.com"), ("uv", "mcp-server-fetch")}, str(_rec_sv))
@@ -880,12 +880,13 @@ _short = {s for a in _st.entries(_data) for i in a["identifiers"]
           if i["state"] in ("none", "tested-absent") for s in i["asserted_by_ci"]}
 check("the floor note names no scenario that asserts no uncovered identifier",
       set(_data["floor_scenarios"]) <= _short, f"got {_data['floor_scenarios']}")
-# ...AND A FRAMEWORK HOLDS THE COUNT DOWN AS AN AGENT DOES, since the count is over both lists:
-# 129-linux-agent-frameworks asserts only frameworks, and was left out while it had not recorded.
+# ...AND AN AGENT FRAMEWORK HOLDS THE COUNT DOWN AS AN AGENT DOES, since the count is over
+# every list: 129-linux-agent-frameworks asserts only agent frameworks, and was left out
+# while it had not recorded.
 _fw_short = {s for a in _data["agent_frameworks"] for i in a["identifiers"]
              if i["state"] in ("none", "tested-absent") for s in i["asserted_by_ci"]
              if not (ROOT / "test" / "scenarios" / s / "observed.json").exists()}
-check("the floor note names an unrecorded scenario a framework holds down",
+check("the floor note names an unrecorded scenario an agent framework holds down",
       _fw_short <= set(_data["floor_scenarios"]),
       f"missing {sorted(_fw_short - set(_data['floor_scenarios']))}")
 _bare = [n for n in _st.ci_scenarios()
@@ -1593,9 +1594,9 @@ check("an unclaimed label row is UNMATCHED, not dropped",
       "https://github.com/BerriAI/litellm" in unmatched_ids(r),
       "a gateway is not an agent, and its source URL must be visibly declined")
 
-# A SERVER ROW IS NOT EVIDENCE, even when its name is an agent's identifier (SPEC.md 5.3).
+# AN MCP SERVER ROW IS NOT EVIDENCE, even when its name is an agent's identifier (SPEC.md 5.3).
 # The first row is a control: the same value on the npm route does find the agent, so the
-# server row below it is declined rather than never looked at.
+# MCP server row below it is declined rather than never looked at.
 _mcp_server = {"kind": "mcp", "id": "@anthropic-ai/claude-code", "ver": "",
                "loc": "/Users/u/.cursor/mcp.json", "extra": '{"client":"cursor"}', "perms": ""}
 r = classify_json([{"kind": "npm", "id": "@anthropic-ai/claude-code", "ver": "1.0.0",
@@ -1603,19 +1604,19 @@ r = classify_json([{"kind": "npm", "id": "@anthropic-ai/claude-code", "ver": "1.
 check("the control: that value on the npm route is Claude Code",
       [f["id"] for f in r["findings"]] == ["claude-code"], f"got {r['findings']}")
 r = classify_json([_mcp_server])
-check("a server row named like an agent's identifier finds no agent",
+check("an MCP server row named like an agent's identifier finds no agent",
       not r["findings"], f"got {[f['id'] for f in r['findings']]}")
-check("a server row is reported as a server row, unchanged",
+check("an MCP server row is reported as an MCP server row, unchanged",
       r.get("mcp_server_rows") == [_mcp_server] and r.get("mcp_servers") == [],
       f"got {r.get('mcp_server_rows')}, {r.get('mcp_servers')}")
-check("a server row is neither unmatched nor dropped",
+check("an MCP server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
 # WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
 # found as well: a machine whose servers are all configured remote ones read, without it,
 # exactly as one with none.
 _unread = classify_rows([])
-check("no server found and no configuration read: the text says so",
+check("no MCP server found and no configuration read: the text says so",
       "MCP servers: no client's configuration was read" in _unread,
       f"got: {_unread.strip().splitlines()[-1:]}")
 _read = classify_rows([{"kind": "scan", "id": "mcp", "ver": str(int(_time.time())),

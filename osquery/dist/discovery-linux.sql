@@ -75,7 +75,7 @@ SELECT DISTINCT 'file', t, '', t, '', '' FROM (
   SELECT regex_match(path, '^(.*/installs/[^/]+/)[^/]+/$', 1) AS t FROM file
    WHERE path LIKE '/home/%/.local/share/mise/installs/%/%/'
       OR path LIKE '/root/.local/share/mise/installs/%/%/')
--- KNOWN GAP: `npx`/`bunx` runs. filesystem.sql says what is missing and what mcp_servers.sql reads.
+-- KNOWN GAP: `npx`/`bunx` runs. filesystem.sql says what is missing and what mcp-servers.sql reads.
 
 UNION ALL
 
@@ -90,7 +90,7 @@ SELECT 'jbplugin' AS kind, regex_match(path, '([^/]+)/?$', 1) AS id, version AS 
 
 UNION ALL
 
--- from mcp_servers.sql
+-- from mcp-servers.sql
 SELECT 'npx' AS kind,
        regex_match(symlink_target_path,
                    '^\.\./((?:@[A-Za-z0-9][A-Za-z0-9._-]*/)?[A-Za-z0-9][A-Za-z0-9._-]*)/', 1) AS id,
@@ -148,7 +148,7 @@ UNION ALL
 --
 -- `loc` IS THE LINK, NOT THE CLIENT, because `loc` is matched as a path (SPEC.md 6.4.4):
 -- Claude Code's native install runs from a path its own `process_paths` value names, so a
--- server row carrying it would be credited to Claude Code. The client that launched npm is
+-- MCP server row carrying it would be credited to Claude Code. The client that launched npm is
 -- `extra`'s `client`, the executable path of npm's parent: npm is the server's parent on
 -- macOS and its grandparent on Linux, where `sh -c` sits between. Empty when npm is
 -- neither, or when the reader may not see the path. Only the link's target leaves the

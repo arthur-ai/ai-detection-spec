@@ -55,7 +55,7 @@ libraries an agent is built with, under [SPEC.md §3.1](SPEC.md#31-agent-framewo
 (it runs the loop in which a model chooses a tool), proved like an agent and reported apart by
 every tool.
 **MCP servers are a third** (`mcp_servers:`, [SPEC.md §3.2](SPEC.md#32-mcp-servers)), graded
-configured, running or fetched. A server row is compared with servers alone, and a package
+configured, running or fetched. An MCP server row is compared with MCP servers alone, and a package
 value is proved by npx or uvx fetching it, never by a configuration that names it.
 
 - **A removed entry keeps its fixture rows**, with the assertion inverted to *must not match*,
@@ -90,7 +90,7 @@ the build if an agent identifier leaks into them. **One branch is the exception*
 its enumeration (`osquery/queries/projects.sql`) is still catalog-free, but the rows are every
 package in every venv and `node_modules` under a home, which cannot fit the payload, so
 `osquery/tools/render_match.py` composes it with the signature table into
-`osquery/dist/projects.sql` and only the matched rows ship. A new framework reaches it on
+`osquery/dist/projects.sql` and only the matched rows ship. A new agent framework reaches it on
 redeploy, as `--names` already does. Matching happens off the machine in
 `bin/classify`, or **on the machine as a peer, not a fallback**: the binding renders the catalog
 into SQL, kept in step with `bin/classify` by the rules in `osquery/CLAUDE.md`.

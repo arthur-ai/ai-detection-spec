@@ -166,7 +166,7 @@ Later additions, 2026-10-07: `jetbrains.sql` 0.39s for 0 rows (no JetBrains IDE)
 for 865. In an Ubuntu container, one `bun add -g @google/gemini-cli` produced 6 `packages.sql`
 rows, because bun hoists a global's dependencies.
 
-`mcp_servers.sql`, 2026-12-04, osquery 5.24.0, unprivileged, on a Mac with 22 npx cache entries
+`mcp-servers.sql`, 2026-12-04, osquery 5.24.0, unprivileged, on a Mac with 22 npx cache entries
 and 157 uv cached environments: **0.80s for 245 rows**, 77 `npx`, 165 `uv` and 3 `proc`, and
 the composed artifact 2.14s for 1143. Its rows took that Mac's payload from 21.3KB to 23.9KB,
 80% of the 30KB budget; uv's whole cache instead of its environments would have been

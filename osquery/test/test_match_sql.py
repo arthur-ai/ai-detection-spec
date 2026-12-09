@@ -357,7 +357,7 @@ def main():
         else:
             check(f"{kind} {ident!r} is {agent}", found == {agent}, f"got {sorted(found)}")
 
-    # --- server rows: compared through `extra` (SPEC.md 6.4.10), never by id -------------
+    # --- MCP server rows: compared through `extra` (SPEC.md 6.4.10), never by id -------------
     # Each `id` is distinct so a hit names its row; s7 to s9 must claim nothing: an agent's
     # package a client launches, a server named for a package, and `extra` that is not
     # JSON, which json_extract() would abort the statement on if the CASE did not guard.
@@ -403,11 +403,11 @@ def main():
     srows = [r for r, _ in mcp_server_controls]
     got = sql_hits(osqi, srows, frag)
     want = classify_hits(classify, srows, catalog, routes)
-    check("parity on the server rows", want == got, diff(want, got))
+    check("parity on the MCP server rows", want == got, diff(want, got))
     claimed = {(i, a, c) for a, _, i, _, c in got}
     for row, mcp_server in mcp_server_controls:
         mine = {(a, c) for i, a, c in claimed if i == row["id"]}
-        check(f"server row {row['id']} ({row['extra'][:48]}) is "
+        check(f"MCP server row {row['id']} ({row['extra'][:48]}) is "
               f"{mcp_server or 'NOT matched'}",
               mine == ({(mcp_server, "mcp_server")} if mcp_server else set()),
               f"got {sorted(mine)}")
@@ -598,14 +598,14 @@ def main():
     # A kind only a scheduled query emits is as unreachable here as an image kind.
     sched_only = {k for q in every if q["scheduled"] for k in q["kinds"]} - inline_kinds
     image_only = R.image_only_agents(sigs, inline_kinds)
-    # A server row comes from the opt-in extension's query alone, which nothing here composes,
+    # An MCP server row comes from the opt-in extension's query alone, which nothing here composes,
     # so a server known only by one is unreachable too, and named apart from the images.
     config_only = R.config_only_mcp_servers(sigs)
     by_kinds = sorted({a for a, *_ in sigs}
                       - {a for a, _, _, k, *_ in sigs
                          if k not in {"image", "container", "ilabel", "mcp"} | sched_only})
     check(f"unreachable entries are exactly those with no inline kind: {image_only}, and the "
-          f"configuration-only servers {config_only}",
+          f"configuration-only MCP servers {config_only}",
           sorted(image_only + config_only) == by_kinds and not set(image_only) & set(config_only),
           str(by_kinds))
     for p in [o for o in R.OUTPUTS if o != "signatures.sql"]:
@@ -614,7 +614,7 @@ def main():
               all(a in text for a in image_only))
     for plat in ("darwin", "linux", "windows"):
         text = (ROOT / "dist" / f"agents-{plat}.sql").read_text()
-        check(f"agents-{plat}.sql names every configuration-only server",
+        check(f"agents-{plat}.sql names every configuration-only MCP server",
               bool(config_only) and all(a in text for a in config_only))
 
     # --- the comparison itself bites: drop one agent and it must say so --------------
@@ -641,13 +641,14 @@ def main():
     sv = {"kind": "npx", "id": "@playwright/mcp", "ver": "", "loc": "/Users/x/.npm/_npx",
           "extra": "", "perms": ""}
     with tempfile.TemporaryDirectory() as tmp:
-        for label, rows, want in (("a framework alone", [scan, fw],
+        for label, rows, want in (("an agent framework alone", [scan, fw],
                                    "none, agent_framework:CrewAI"),
-                                  ("an agent and a framework", [scan, fw, ag],
+                                  ("an agent and an agent framework", [scan, fw, ag],
                                    "Claude Code 2.1.0, agent_framework:CrewAI"),
-                                  ("a server alone", [scan, sv],
+                                  ("an MCP server alone", [scan, sv],
                                    "none, mcp_server:Playwright MCP"),
-                                  ("an agent, a framework and a server", [scan, sv, fw, ag],
+                                  ("an agent, an agent framework and an MCP server",
+                                   [scan, sv, fw, ag],
                                    "Claude Code 2.1.0, agent_framework:CrewAI, "
                                    "mcp_server:Playwright MCP"),
                                   ("nothing", [scan], "none")):

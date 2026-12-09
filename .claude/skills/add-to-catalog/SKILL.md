@@ -10,7 +10,7 @@ process serves all three. Steps 2 to 6 are the same for each; where a list diffe
 says so, and step 4 has a section per list.
 
 The gates already refuse the mechanical mistakes: an entry no scenario installs, a value two
-entries claim, an agent's value on a server route, a stale `osquery/dist/` or
+entries claim, an agent's value on an MCP server route, a stale `osquery/dist/` or
 `docs/agents.md`, a scenario in no CI matrix. This skill is for what they cannot see — which
 list it belongs on, whether every route is covered, whether each value came off a real
 install, and whether the scenario can tell a match from a lookalike.
@@ -73,7 +73,7 @@ blind to a fleet that used another.
   Each route's `platform:` is there too, and the entry's `platforms:` must agree. Each
   platform listed needs a CI scenario on it that produces one of the entry's identifiers, or
   the coverage gate fails: list only the platforms a run proves. The projects walk and
-  `mcp_servers.sql` are posix, so agent frameworks and MCP servers are `[darwin, linux]`.
+  `mcp-servers.sql` are posix, so agent frameworks and MCP servers are `[darwin, linux]`.
 - **Not identifiers**: a generic name (Cursor writes `~/.local/bin/agent`, Grok
   `~/.grok/bin/agent`), a listening port, a package a third party publishes for the vendor's
   tool (npm `hermes-agent`). Leave them out and say why in the entry's comment, as `hermes`
@@ -189,7 +189,7 @@ in both `must_find` lists.
 - **A host**: add `<id>=<url>` to the `for pair in …` loop. The loop runs
   `test/lib/mcp-initialize.sh` first, which passes only on a 401 naming OAuth resource
   metadata or a 200 carrying an `initialize` result, and fails the setup otherwise; then it
-  configures a client with the host, which yields the server row the host is compared with.
+  configures a client with the host, which yields the MCP server row the host is compared with.
 - **An image**: pull it in `79-linux-image` and add it to 79's `must_find`; it is Linux only.
   A `docker run` configuration in 61 or 128 is the configured grade, not the proof.
 - **Running** needs no scenario of its own: `running_npx` borrows the `npx` values, and

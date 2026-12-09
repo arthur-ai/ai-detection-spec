@@ -39,7 +39,7 @@ def load_classify():
 
 
 REQUIRED = {"id", "name", "classification", "platforms"}
-# A framework (SPEC.md 4.5) is an agent's entry without `classification`: that vocabulary is
+# An agent framework (SPEC.md 4.5) is an agent's entry without `classification`: that vocabulary is
 # the agents', and a label on a framework would read as one.
 REQUIRED_AGENT_FRAMEWORK = {"id", "name", "platforms"}
 OPTIONAL = {"superseded"}
@@ -391,9 +391,9 @@ def main():
 
     errors_registry = validate_registry(reg)
     classify = load_classify()
-    # THE MATCHER'S OWN REFUSALS, RUN RATHER THAN COPIED (SPEC.md 6): a server route's mode
-    # and managers, and an agent's or framework's value on a server route, stop bin/classify,
-    # and a copy of each rule here is one more to drift.
+    # THE MATCHER'S OWN REFUSALS, RUN RATHER THAN COPIED (SPEC.md 6): an MCP server route's mode
+    # and managers, and an agent's or agent framework's value on an MCP server route, stop
+    # bin/classify, and a copy of each rule here is one more to drift.
     try:
         classify.build_index(doc, classify.Registry(reg))
     except ValueError as exc:
@@ -402,9 +402,9 @@ def main():
 
     errors = list(errors_registry)
     seen_ids, seen_route_values = set(), {}
-    # FRAMEWORKS AND SERVERS PASS EVERY CHECK AN AGENT DOES, in the same loop, so a rule added
-    # for one holds for the others and ids and values are unique across the lists (SPEC.md
-    # 4.5, 4.6). The one difference is `classification`, which only an agent carries.
+    # AGENT FRAMEWORKS AND MCP SERVERS PASS EVERY CHECK AN AGENT DOES, in the same loop, so a
+    # rule added for one holds for the others and ids and values are unique across the lists
+    # (SPEC.md 4.5, 4.6). The one difference is `classification`, which only an agent carries.
     entries = classify.labelled(doc)
     for agent, cls in entries:
         aid = agent.get("id", "<missing id>")

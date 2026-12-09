@@ -3,7 +3,7 @@
 # an MCP server does, and 1 otherwise, saying what came back.
 #
 # WHAT MAKES A HOST A FACT BEFORE A SCENARIO CONFIGURES IT. `claude mcp add` writes any URL it
-# is given, so a server row proves only what the scenario typed; this proves the host serves
+# is given, so an MCP server row proves only what the scenario typed; this proves the host serves
 # the protocol. Two answers count, measured against eight vendors' hosts on 2026-12-04:
 #
 #   401 with a WWW-Authenticate challenge whose `resource_metadata` parameter is a URL, which

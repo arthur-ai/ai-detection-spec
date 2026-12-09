@@ -102,7 +102,7 @@ def result(classify, vector):
     if said != [(rows[i]["id"], int(rows[i]["ver"])) for i in ok]:
         ok = [f"bin/classify reported scans {said}"]
     unmatched = idx(out.get("unmatched", []))
-    # In the order the matcher reported them, NOT through idx(), which sorts: server rows
+    # In the order the matcher reported them, NOT through idx(), which sorts: MCP server rows
     # come back in input order (SPEC.md 6.1), and a sorted list would pass a reversed one.
     mcp_server_rows = [int(r[ROW]) for r in out.get("mcp_server_rows", [])]
     seen = set(unmatched) | set(gap) | set(absent) | set(ok) | set(mcp_server_rows) | {
@@ -133,7 +133,7 @@ def compare(got, expect, keys=EXPECT_KEYS):
     Only the members the vector states are compared, and only those in `keys`.
 
     A MEMBER NO MATCHER IS HELD TO IS A PROBLEM, whatever `keys` says. A vector that states
-    its servers under a name this file does not read was otherwise skipped, and passed."""
+    its MCP servers under a name this file does not read was otherwise skipped, and passed."""
     problems = [f"{key}: the vector states a member nothing compares"
                 for key in sorted(set(expect) - set(EXPECT_KEYS))]
     for key in keys:

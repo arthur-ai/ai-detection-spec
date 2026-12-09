@@ -1,4 +1,4 @@
--- name: mcp_servers
+-- name: mcp-servers
 -- description: Packages npx and uvx fetched, and npx-launched packages running now
 -- tables: file, processes
 -- min-osquery: 5.17.0
@@ -94,7 +94,7 @@ UNION ALL
 --
 -- `loc` IS THE LINK, NOT THE CLIENT, because `loc` is matched as a path (SPEC.md 6.4.4):
 -- Claude Code's native install runs from a path its own `process_paths` value names, so a
--- server row carrying it would be credited to Claude Code. The client that launched npm is
+-- MCP server row carrying it would be credited to Claude Code. The client that launched npm is
 -- `extra`'s `client`, the executable path of npm's parent: npm is the server's parent on
 -- macOS and its grandparent on Linux, where `sh -c` sits between. Empty when npm is
 -- neither, or when the reader may not see the path. Only the link's target leaves the

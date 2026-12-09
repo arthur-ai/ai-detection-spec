@@ -293,7 +293,7 @@ def _edit(agent):
 
 
 def _edit_agent_framework(fw):
-    """The catalog with one framework's entry changed, and nothing else."""
+    """The catalog with one agent framework's entry changed, and nothing else."""
     doc = copy.deepcopy(_catdoc)
     for f in doc.get("agent_frameworks") or []:
         if f["id"] == fw:
@@ -403,9 +403,9 @@ check("the scenarios that must find an agent run when it changes",
 # A forbid names a lookalike the scenario holds, which a changed signature may now claim.
 check("a scenario that only FORBIDS an agent runs when it changes",
       {"70-linux-baseline", "71-linux-cli-agents"} <= _edit("cursor"))
-# A framework is an entry like any other to the scope: the scenarios naming it run, and not
+# An agent framework is an entry like any other to the scope: the scenarios naming it run, and not
 # every one, which is what a change outside the two lists would cost.
-check("a framework edit runs the scenarios that name it, not every scenario",
+check("an agent framework edit runs the scenarios that name it, not every scenario",
       "72-linux-python-agents" in _edit_agent_framework("crewai")
       and _edit_agent_framework("crewai") != _LISTED)
 # An entry moved between lists, fields untouched, changes its class and the heading it is

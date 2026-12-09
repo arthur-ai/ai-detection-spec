@@ -207,8 +207,8 @@ def main():
          [mcp_server, {**root, "warning": "this account's home directory could not be opened, so "
                                           "none of its configuration is listed [reason=denied]"}],
          [], "unhealthy:incomplete"),
-        ("a server row the extension marks incomplete", [{**mcp_server, "scan_complete": 0}], [],
-         "unhealthy:incomplete"),
+        ("an MCP server row the extension marks incomplete",
+         [{**mcp_server, "scan_complete": 0}], [], "unhealthy:incomplete"),
         ("a sentence the list does not know, naming no account, fails safe",
          [mcp_server, {**nobody, "warning": "something new went wrong"}], [],
          "unhealthy:incomplete"),
@@ -230,12 +230,12 @@ def main():
                                "it declares are not listed [reason=denied]"}
     out = run(osqi, substitute(sql, [mcp_server, disabled, diag], []))
     rows = [r for r in out if r["kind"] == "mcp"]
-    check("one row per server, and none for a diagnostic", [r["id"] for r in rows]
+    check("one row per MCP server, and none for a diagnostic", [r["id"] for r in rows]
           == ["github", "off"], f"got {[r['id'] for r in rows]}")
     out2 = run(osqi, substitute(sql, [mcp_server, disabled, diag], [],
                                 users=((501, "/Users/alias", "/bin/zsh"),),
                                 existing=EXISTING + ("/Users/alias",)))
-    check("two accounts sharing a uid do not double its servers",
+    check("two accounts sharing a uid do not double its MCP servers",
           [r["id"] for r in out2 if r["kind"] == "mcp"] == ["github", "off"],
           f"got {[r['id'] for r in out2 if r['kind'] == 'mcp']}")
     check("six columns, in order", all(list(r) == ["kind", "id", "ver", "loc", "extra", "perms"]
@@ -245,7 +245,8 @@ def main():
     check("extra carries the package and the client",
           extra[0].get("package") == mcp_server["package_name"]
           and extra[0].get("client") == "cursor", str(extra[0]))
-    check("a server the file disables says so", extra[1].get("state") == "disabled", str(extra[1]))
+    check("an MCP server the file disables says so", extra[1].get("state") == "disabled",
+          str(extra[1]))
     check("perms, the working column, never leaves the statement",
           all(r["perms"] == "" for r in out), str([r["perms"] for r in out]))
     check("no warning text reaches a row", "could not be read" not in json.dumps(out))

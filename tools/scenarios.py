@@ -559,10 +559,10 @@ def counts_verdict(rows, exp):
 def classified_verdict(result, exp, want, evidence=()):
     """(lines, ok) for what bin/classify concluded: every agent in `want` (must_find, as
     derived) is found, each (agent, id) in `evidence` is found through a row with that id,
-    nothing else is found, and no finding rests on forbid_evidence. A framework is reported
-    under `agent_frameworks` and a server under `mcp_servers`, apart from the agents (SPEC.md 3.1,
-    3.2), and each is asserted the same way, so a framework or a server claiming an agent's
-    row is caught too."""
+    nothing else is found, and no finding rests on forbid_evidence. An agent framework is
+    reported under `agent_frameworks` and an MCP server under `mcp_servers`, apart from the
+    agents (SPEC.md 3.1, 3.2), and each is asserted the same way, so either one claiming an
+    agent's row is caught too."""
     findings = (result["findings"] + result.get("agent_frameworks", [])
                 + result.get("mcp_servers", []))
     found = {f["id"] for f in findings}

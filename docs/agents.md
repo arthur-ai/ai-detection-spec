@@ -190,7 +190,7 @@ Two easier questions are deliberately not the test: *is this AI software?* and *
 
 | removed | what it actually is |
 |---|---|
-| `mcp-sdk` | a protocol SDK, a library an agent is **built with**. Not a framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one |
+| `mcp-sdk` | a protocol SDK, a library an agent is **built with**. Not an agent framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one |
 | `litellm` | a gateway an agent **calls through** |
 | `docker` | a runtime: **how we look**, not what we look for |
 | `ollama` | a model runner. It **serves** models; an agent drives one |

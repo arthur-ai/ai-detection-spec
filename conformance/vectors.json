@@ -666,7 +666,7 @@
     {
       "id": "mcp-server-rows",
       "section": "5.3",
-      "description": "a row of kind mcp is a server row: reported as one, never matched to an agent whose identifier its id equals, and neither unmatched nor dropped",
+      "description": "a row of kind mcp is an MCP server row: reported as one, never matched to an agent whose identifier its id equals, and neither unmatched nor dropped",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
@@ -758,7 +758,7 @@
     {
       "id": "mcp-server-row-package",
       "section": "6.4.10",
-      "description": "a reads: package route compares a server row's package when its manager is listed, never the row's id, and a server finding says configured",
+      "description": "a reads: package route compares an MCP server row's package when its manager is listed, never the row's id, and an MCP server finding says configured",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
@@ -817,7 +817,7 @@
     {
       "id": "mcp-server-row-endpoint-host",
       "section": "6.4.10",
-      "description": "a reads: endpoint-host route compares the lowercased host of a server row's endpoint, past userinfo and before a port; never a longer host, and nothing without a scheme",
+      "description": "a reads: endpoint-host route compares the lowercased host of an MCP server row's endpoint, past userinfo and before a port; never a longer host, and nothing without a scheme",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
@@ -867,7 +867,7 @@
     {
       "id": "mcp-server-rows-meet-mcp-servers-only",
       "section": "6.1",
-      "description": "a server row is compared with servers' identifiers only: a client configured to launch an agent's package has not installed the agent, while that agent's own row still finds it; a running server is a server finding",
+      "description": "an MCP server row is compared with MCP servers' identifiers only: a client configured to launch an agent's package has not installed the agent, while that agent's own row still finds it; a running MCP server is an MCP server finding",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
@@ -978,7 +978,7 @@
     {
       "id": "mcp-server-row-endpoint-wins",
       "section": "6.4.10",
-      "description": "a server row with an endpoint is compared by its host alone, even where its package names another server on an earlier route; an empty endpoint leaves the package to be read, and an endpoint with no scheme yields neither",
+      "description": "an MCP server row with an endpoint is compared by its host alone, even where its package names another MCP server on an earlier route; an empty endpoint leaves the package to be read, and an endpoint with no scheme yields neither",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
@@ -1045,7 +1045,7 @@
     {
       "id": "mcp-route-mode",
       "section": "4.3",
-      "description": "a matcher refuses a route of kind mcp whose match is not exact, exact-normalised or pypi-normalised: a server row's value is compared whole",
+      "description": "a matcher refuses a route of kind mcp whose match is not exact, exact-normalised or pypi-normalised: an MCP server row's value is compared whole",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
@@ -1159,7 +1159,7 @@
     {
       "id": "manager-on-two-routes",
       "section": "6",
-      "description": "a matcher refuses a manager value on two routes of kind mcp: one row's package would then name a server on each",
+      "description": "a matcher refuses a manager value on two routes of kind mcp: one row's package would then name an MCP server on each",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
@@ -1214,7 +1214,7 @@
     {
       "id": "agent-on-mcp-route",
       "section": "6",
-      "description": "a matcher refuses an agent with an identifier on a route of kind mcp: a server row is compared with servers only, so the identifier would match nothing",
+      "description": "a matcher refuses an agent with an identifier on a route of kind mcp: an MCP server row is compared with MCP servers only, so the identifier would match nothing",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
@@ -1483,7 +1483,7 @@
     {
       "id": "agent-frameworks",
       "section": "6.6",
-      "description": "a framework's rows are reported apart from the agents' findings and never among them, and a library that is not a framework matches nothing",
+      "description": "an agent framework's rows are reported apart from the agents' findings and never among them, and a library that is not an agent framework matches nothing",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],
@@ -1682,7 +1682,7 @@
     {
       "id": "mcp-route-without-reads",
       "section": "4.3",
-      "description": "a matcher refuses a route of kind mcp that does not say what of a server row it reads: it could compare nothing",
+      "description": "a matcher refuses a route of kind mcp that does not say what of an MCP server row it reads: it could compare nothing",
       "catalog": {
         "format": "ai-detection-spec/0.6",
         "platforms": ["darwin", "linux", "windows"],

@@ -53,4 +53,4 @@ SELECT DISTINCT 'file', t, '', t, '', '' FROM (
   SELECT regex_match(path, '^(.*/installs/[^/]+/)[^/]+/$', 1) AS t FROM file
    WHERE path LIKE '/home/%/.local/share/mise/installs/%/%/'
       OR path LIKE '/root/.local/share/mise/installs/%/%/')
--- KNOWN GAP: `npx`/`bunx` runs. filesystem.sql says what is missing and what mcp_servers.sql reads.
+-- KNOWN GAP: `npx`/`bunx` runs. filesystem.sql says what is missing and what mcp-servers.sql reads.

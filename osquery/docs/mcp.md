@@ -5,11 +5,11 @@ as one ([SPEC.md §3.2](../../SPEC.md#32-mcp-servers)):
 
 - **By default, with core osquery**: a known server's package that npx or uvx fetched, and
   one npx launched that is running now, with the client that launched it.
-  `osquery/queries/mcp_servers.sql` reads npx's cache, uv's cached environments and the process
+  `osquery/queries/mcp-servers.sql` reads npx's cache, uv's cached environments and the process
   table, so every scan does this, with no extension.
 - **Opt-in, with the Mac Admins extension**: `osquery/bin/discover --mcp` adds one row for
   each server a client on the machine is configured to use: Claude Code, Claude Desktop,
-  Cursor, VS Code and the other clients the extension below reads. The rows are server rows
+  Cursor, VS Code and the other clients the extension below reads. The rows are MCP server rows
   ([SPEC.md §5.3](../../SPEC.md#53-mcp-server-rows)). Only a configuration names a remote server,
   so only these rows find one.
 
@@ -37,7 +37,7 @@ same script. If it fails, do not scan: `discover` would load any extension alrea
 path, without checking its version.
 
 `bin/classify` lists the known servers after the agents, under `MCP servers`, then every
-server row under `MCP servers configured`, each with the file that declares it, known or not.
+MCP server row under `MCP servers configured`, each with the file that declares it, known or not.
 A `COULD NOT LOOK: mcp` line above the agents means some configuration was not read, and
 [the marker](#the-marker) says why. With neither, the scan read every account and found no
 server.
@@ -165,7 +165,7 @@ to look.
 
 - **Windows.** `osquery/bin/discover.ps1` has no `--mcp`, `mcp.sql` is `platform: posix`, and
   the extension's Windows build has no Authenticode signature.
-- **Server rows in an Extension Attribute.** `--names` prints a known server after the agents
+- **MCP server rows in an Extension Attribute.** `--names` prints a known server after the agents
   as `mcp_server:<name>`, and the status line carries `mcp=`. An unknown server's row is in the
   payload only.
 - **What the default scan does not read**, in `docs/blind-spots.yaml`: a uvx server running

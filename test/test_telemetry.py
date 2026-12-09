@@ -253,8 +253,9 @@ check("every property is one docs/telemetry.md declares",
 AGREED = {
     "catalog_sha", "catalog_schema_version", "catalog_agents",
     "classify_sha",
-    # `findings_agent_frameworks` counts framework findings (SPEC.md 6.6), apart from the agents':
-    # a count, like every field here, and one number for both would hide which is common.
+    # `findings_agent_frameworks` counts agent framework findings (SPEC.md 6.6), apart from
+    # the agents': a count, like every field here, and one number for both would hide which
+    # is common.
     "rows_total", "findings_agents", "findings_agent_frameworks", "findings_mcp_servers",
     "findings_rows",
     "unmatched_rows",
@@ -403,7 +404,7 @@ gapful.write_text(json.dumps([
     # name stays on the endpoint, as the runtime's does.
     {"kind": "scan", "id": "mcp", "ver": str(now), "loc": "", "extra": "requires:mcp_servers",
      "perms": ""},
-    # A server row (SPEC.md 5.3). Its kind is a word of the spec's, so it travels by name;
+    # An MCP server row (SPEC.md 5.3). Its kind is a word of the spec's, so it travels by name;
     # its server name and file do not travel at all.
     {"kind": "mcp", "id": "github", "ver": "", "loc": "/Users/dana/.cursor/mcp.json",
      "extra": "{\"client\":\"cursor\"}", "perms": ""},
@@ -454,7 +455,7 @@ check("a row whose kind no route claims is counted as DROPPED",
       f"{gp.get('dropped_rows')} -- this number is the ext bug, made visible")
 check("...and its kind is reported as 'other' rather than by name",
       "other" in gp.get("kinds_seen", "") and "bogus" not in cap_gap.read_text())
-check("a server row is counted by its kind, neither dropped nor 'other'",
+check("an MCP server row is counted by its kind, neither dropped nor 'other'",
       "mcp" in gp.get("kinds_seen", "").split(",") and gp.get("dropped_rows") == 1,
       f"kinds_seen={gp.get('kinds_seen')!r} dropped={gp.get('dropped_rows')}")
 check("...and nothing of the server itself travels",

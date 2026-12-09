@@ -72,7 +72,7 @@
       "type": "object",
       "required": ["kind", "match", "platform", "bindings"],
       "additionalProperties": false,
-      "description": "SPEC.md 4.3. A route of kind mcp reads server rows, declares `reads` and matches one whole value, exactly when it reads endpoint-host; no other route reads, and `managers` goes with `reads: package` alone.",
+      "description": "SPEC.md 4.3. A route of kind mcp reads MCP server rows, declares `reads` and matches one whole value, exactly when it reads endpoint-host; no other route reads, and `managers` goes with `reads: package` alone.",
       "if": {"properties": {"kind": {"const": "mcp"}}},
       "then": {
         "required": ["reads"],
@@ -88,7 +88,7 @@
           "allOf": [{"$ref": "#/$defs/name"}, {"not": {"enum": ["scan"]}}]
         },
         "reads": {"enum": ["package", "endpoint-host"],
-                  "description": "What of a server row the route compares (SPEC.md 6.4.10)."},
+                  "description": "What of an MCP server row the route compares (SPEC.md 6.4.10)."},
         "managers": {"type": "array", "minItems": 1, "uniqueItems": true,
                      "items": {"type": "string", "minLength": 1},
                      "description": "The manager values whose package the route compares (SPEC.md 6.4.10)."},

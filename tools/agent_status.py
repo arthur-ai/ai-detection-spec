@@ -159,7 +159,7 @@ def replay(paths, catalog):
                             if pat.match(ident) or pat.match(loc):
                                 credit(src, value, exact_value=False)
 
-                # A SERVER ROW PROVES ONLY A VALUE ITS OWN ROUTE OWNS: an endpoint host,
+                # AN MCP SERVER ROW PROVES ONLY A VALUE ITS OWN ROUTE OWNS: an endpoint host,
                 # which the scenario had answer as an MCP server before configuring it. A
                 # package a configuration names is what the scenario typed, so it credits
                 # nothing, and npx or uvx fetching that package is what proves it.
@@ -935,7 +935,7 @@ def markdown(data):  # noqa: C901
                 out.append(table_row(a))
             out.append("")
 
-    # A SECOND TABLE, NEVER MORE ROWS IN THE FIRST. What a framework proves is the weaker
+    # A SECOND TABLE, NEVER MORE ROWS IN THE FIRST. What an agent framework proves is the weaker
     # claim, and a reader who scans the agents must not meet one among them (SPEC.md 3.1).
     if agent_frameworks:
         out += [f"# Agent frameworks ({len(agent_frameworks)})", "",

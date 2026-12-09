@@ -80,7 +80,7 @@ SELECT DISTINCT 'file', t, '', t, '', '' FROM (
    WHERE path LIKE '/Users/%/.local/share/mise/installs/%/%/')
 -- KNOWN GAP: an AGENT run through `npx`/`bunx` and never installed. npx's cache,
 -- ~/.npm/_npx/<hash>/node_modules/<pkg>, cannot tell the invoked package from its
--- dependencies by path (1938 rows on a reference Mac). queries/mcp_servers.sql reads the
+-- dependencies by path (1938 rows on a reference Mac). queries/mcp-servers.sql reads the
 -- `.bin` links instead, which narrows it to packages that ship a command, dependencies
 -- among them, so no agent is catalogued there, and while one runs, the `proc` row it
 -- writes finds the agent on running_npm. Such an agent may still be caught by its state
@@ -106,7 +106,7 @@ SELECT 'jbplugin' AS kind, regex_match(path, '([^/]+)/?$', 1) AS id, version AS 
 
 UNION ALL
 
--- from mcp_servers.sql
+-- from mcp-servers.sql
 SELECT 'npx' AS kind,
        regex_match(symlink_target_path,
                    '^\.\./((?:@[A-Za-z0-9][A-Za-z0-9._-]*/)?[A-Za-z0-9][A-Za-z0-9._-]*)/', 1) AS id,
@@ -164,7 +164,7 @@ UNION ALL
 --
 -- `loc` IS THE LINK, NOT THE CLIENT, because `loc` is matched as a path (SPEC.md 6.4.4):
 -- Claude Code's native install runs from a path its own `process_paths` value names, so a
--- server row carrying it would be credited to Claude Code. The client that launched npm is
+-- MCP server row carrying it would be credited to Claude Code. The client that launched npm is
 -- `extra`'s `client`, the executable path of npm's parent: npm is the server's parent on
 -- macOS and its grandparent on Linux, where `sh -c` sits between. Empty when npm is
 -- neither, or when the reader may not see the path. Only the link's target leaves the

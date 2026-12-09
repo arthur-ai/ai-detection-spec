@@ -30,7 +30,7 @@
 #
 # pipx and uv tool directories are not catalogued: the `pypi` route reads the package name
 # from them (SPEC.md 6.4.6). npx's cache and uv's cached environments are read
-# (osquery/queries/mcp_servers.sql), and only `mcp_servers:` carry values there: a package in
+# (osquery/queries/mcp-servers.sql), and only `mcp_servers:` carry values there: a package in
 # either may be another's dependency, which says nothing about an agent. bunx's cache is not
 # read.
 
@@ -50,7 +50,7 @@ version: 7
 # and tools/check_doc_numbers.py fails if a README names one of them.
 removed:
   - id: mcp-sdk
-    what_it_is: a protocol SDK, a library an agent is **built with**. Not a framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one
+    what_it_is: a protocol SDK, a library an agent is **built with**. Not an agent framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one
   - id: litellm
     what_it_is: a gateway an agent **calls through**
   - id: docker
@@ -87,7 +87,7 @@ removed:
 #             one more than a Chrome id can be
 #   MCP configs, instruction files, sockets
 #             ai_tools' other types, which describe what an agent USES. A configuration is
-#             read as server rows, and a known server is listed under `mcp_servers:`
+#             read as MCP server rows, and a known server is listed under `mcp_servers:`
 #             (SPEC.md 3.2)
 #   herdr     not from ai_tools: a terminal multiplexer that hosts agents. It runs no model and
 #             acts on nothing itself; each agent in its panes is found by that agent's own values
@@ -2001,7 +2001,7 @@ agent_frameworks:
     pypi: [smolagents]  # 1.26.0
 
 # MCP SERVERS (SPEC.md 3.2): what an agent can reach, never an agent, reported apart and
-# graded by how each was found: configured (a server row, from the opt-in extension), running
+# graded by how each was found: configured (an MCP server row, from the opt-in extension), running
 # (`running_npx`) or fetched (`npx`, `uv`, `images`). A fetched package outlives the
 # configuration that caused it, so it is the weakest of the three.
 #
@@ -2017,7 +2017,7 @@ agent_frameworks:
 # can be proved: the host answers an unauthenticated MCP `initialize` as an MCP server does
 # (test/lib/mcp-initialize.sh: a 401 naming its OAuth resource metadata, or a 200 carrying
 # an `initialize` result), and a client the two MCP scenarios configure with it yields a
-# server row with that host. A host a vendor moves is caught by the probe failing, not by
+# MCP server row with that host. A host a vendor moves is caught by the probe failing, not by
 # any install. Names are each vendor's own heading, at the URL given.
 #
 # CONSIDERED AND NEVER ADDED:
@@ -2037,7 +2037,7 @@ mcp_servers:
   # and 61-mcp-servers on macOS 26.6.2 arm64, osqueryi 5.23.1. An `npx` value is the target
   # of a `.bin` link in ~/.npm/_npx/<hash>/node_modules/.bin/, and a `uv` value the name of a
   # dist-info in ~/.cache/uv/environments-v2/<hash>/<hash>/lib/python3.12/site-packages/,
-  # each as mcp_servers.sql reads it; 128's log prints both listings.
+  # each as mcp-servers.sql reads it; 128's log prints both listings.
   #
   # https://github.com/microsoft/playwright-mcp. 128 read
   # .bin/playwright-mcp -> ../@playwright/mcp/cli.js.
