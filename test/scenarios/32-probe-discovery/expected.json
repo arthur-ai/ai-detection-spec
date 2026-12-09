@@ -1,0 +1,7 @@
+{
+  "description": "PROBE ONLY: what OpenWorker, Capy, Qoder, Dew and Dictator serve on macOS. Never merged.",
+  "platform": "darwin",
+  "counts": {"app": ">=0"},
+  "classified": {"must_find": []},
+  "why": "A probe: the setup prints what it read and exits 1, so nothing is asserted."
+}

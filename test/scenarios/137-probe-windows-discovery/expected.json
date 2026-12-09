@@ -1,0 +1,7 @@
+{
+  "description": "PROBE ONLY: what OpenWorker, Capy and Qoder serve on Windows. Never merged.",
+  "platform": "windows",
+  "counts": {"uninstall": ">=0"},
+  "classified": {"must_find": []},
+  "why": "A probe: the setup prints what it read and exits 1, so nothing is asserted."
+}

@@ -1,0 +1,7 @@
+{
+  "description": "PROBE ONLY: what OpenWorker, Capy and Qoder serve on Linux. Never merged.",
+  "platform": "linux",
+  "counts": {"deb": ">=0"},
+  "classified": {"must_find": []},
+  "why": "A probe: the setup prints what it read and exits 1, so nothing is asserted."
+}
