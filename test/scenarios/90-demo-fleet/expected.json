@@ -29,7 +29,7 @@
     "must_find": []
   },
   "why": "Every demo beat in one machine. must_find is what each composed scenario must find, so the demo's table is the union of theirs and cannot drift from them.",
-  "must_contain": [
+  "must_contain_text": [
     "com.anthropic.claudefordesktop",
     "com.todesktop.230313mzl4w4u92",
     "com.openai.codex",

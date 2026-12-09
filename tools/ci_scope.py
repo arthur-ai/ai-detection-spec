@@ -53,14 +53,15 @@ selected by every rule that would have consulted them. The rules, and what each 
   SCOPER                 nothing. This file decides what runs and runs in no scenario;
                          test/test_ci_scope.py proves it under lint, and a matrix cannot.
   catalog/agents.yaml    the scenarios that must find a changed agent or framework
-                         (must_find, as tools/scenarios.py derives it), hold its lookalikes
-                         (forbid), or observed it (observed.json); those carrying
-                         forbid_evidence, or forbid_evidence_rows off macOS, which name
-                         no entry, so any changed entry may come to claim what they
-                         forbid; and the `control` of each platform a changed entry claims. Two entries
-                         whose order flipped are both changed: bin/classify gives a row
-                         both match to the first. A change outside `agents:`,
-                         `frameworks:` and `servers:` runs every scenario.
+                         (must_find, as tools/scenarios.py derives it), name it among
+                         their lookalikes, or observed it (observed.json); those carrying
+                         must_not_claim_text, or must_not_claim_row off macOS, which name
+                         no entry, so any changed entry may come to claim what they hold
+                         unclaimed; and the `control` of each platform a changed entry
+                         claims. Two entries whose order flipped are both changed:
+                         bin/classify gives a row both match to the first. A change
+                         outside `agents:`, `frameworks:` and `servers:` runs every
+                         scenario.
   rendered match SQL     nothing more when the catalog is in the same diff, since lint's
                          render_match.py --check holds them to it; otherwise the platform
                          that reads them.
@@ -427,14 +428,14 @@ class Scope:
                 "scheduled": bool(exp.get("scheduled")),
                 "extension": bool(exp.get("osquery_extension")),
                 "control": bool(exp.get("control")),
-                "agents": found | set(cls.get("forbid") or []) | seen,
+                "agents": found | set(cls.get("lookalikes") or []) | seen,
                 "must_find": found,
                 # OFF macOS ONLY, for the exact rows: macOS minutes are the scarce ones, and
-                # each row a darwin scenario forbids is forbidden by a Linux one as well,
+                # each row a darwin scenario holds unclaimed a Linux one holds as well,
                 # which test/test_ci_scope.py asserts, so the Linux one carries it on every
                 # edit and the darwin one runs when its own entries change.
-                "any_agent": bool(cls.get("forbid_evidence")
-                                  or (cls.get("forbid_evidence_rows")
+                "any_agent": bool(cls.get("must_not_claim_text")
+                                  or (cls.get("must_not_claim_row")
                                       and exp["platform"] != "darwin"))}
 
     def where(self, test):
@@ -454,7 +455,7 @@ class Scope:
     def one_per_job(self):
         """One scenario from each job's list: the one with the most agents in must_find,
         ties broken by name. must_find and not the facts' `agents`, which a baseline's long
-        forbid list would win while giving --record nothing to write. Every scenario of a
+        lookalikes list would win while giving --record nothing to write. Every scenario of a
         job in which any facts could not be read: could-not-look must not read as
         nothing-to-run."""
         picked = set()

@@ -4,7 +4,7 @@
 # runs on. 128-linux-mcp-servers is its Linux twin and says why each server is there.
 # `claude mcp add` needs no login.
 #
-# EACH SERVER CARRIES A PLANTED SECRET, and expected.json's must_not_contain holds the
+# EACH SERVER CARRIES A PLANTED SECRET, and expected.json's must_not_contain_text holds the
 # payload to none of them. The loop below proves every one reached a file the extension
 # reads, or that assertion would pass on nothing.
 set -e
@@ -24,7 +24,7 @@ mkdir -p "$HOME/proj"
   -- docker run -i --rm -e TOKEN=FAKE_SECRET_5555 ghcr.io/github/github-mcp-server </dev/null)
 for n in 1111 2222 3333 4444 5555; do
   grep -q "FAKE_SECRET_$n" "$HOME/.claude.json" "$HOME/proj/.mcp.json" || {
-    echo "FAIL: FAKE_SECRET_$n reached no configuration file, so must_not_contain proves nothing"
+    echo "FAIL: FAKE_SECRET_$n reached no configuration file, so must_not_contain_text proves nothing"
     exit 1; }
 done
 

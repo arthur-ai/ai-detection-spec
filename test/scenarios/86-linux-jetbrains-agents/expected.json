@@ -26,14 +26,14 @@
       "amazon-q",
       "cody"
     ],
-    "forbid": [
+    "lookalikes": [
       "cline",
       "continue",
       "gemini-cli"
     ]
   },
-  "why": "The plugin directory is the only witness on this host for each agent -- no npm Copilot, no VS Code, no Gemini CLI -- so removing a value turns must_find red. gemini-cli is forbidden because Gemini Code Assist's directory is just `gemini`, and a separate Google product must not be read from it. cline and continue are forbidden because 80 installs those into the same kind of directory and none is installed here.",
-  "must_contain": [
+  "why": "The plugin directory is the only witness on this host for each agent -- no npm Copilot, no VS Code, no Gemini CLI -- so removing a value turns must_find red. gemini-cli is a lookalike because Gemini Code Assist's directory is just `gemini`, and a separate Google product must not be read from it. cline and continue are lookalikes because 80 installs those into the same kind of directory and none is installed here.",
+  "must_contain_text": [
     "/.local/share/JetBrains/IdeaIC2025.2/github-copilot-intellij",
     "/.local/share/JetBrains/IdeaIC2025.2/gemini",
     "/.local/share/JetBrains/IdeaIC2025.2/plugin-amazonq",

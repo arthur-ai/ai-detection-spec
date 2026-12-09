@@ -23,15 +23,15 @@
       "octomind",
       "momentic-qa"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "claude-desktop",
       "pi",
       "deepseek-harness"
     ]
   },
-  "why": "Craft Agents has two witnesses, its bundle id and its cask token, so must_contain names both, for 13's reason: must_find alone would pass with either broken. Codewhale and Octomind are not run, so each formula token is its agent's only witness, and must_contain pins the brew row; each token is a value only while homebrew-core and homebrew-cask have none of the same name, which setup.sh asserts before tapping. Mo is not run either, so npm's `qa` is its only witness, and must_contain pins the package row. claude-code and claude-desktop are forbidden because Craft Agents embeds the Claude Agent SDK and its native `claude` binary, pi because it embeds the Pi SDK, and deepseek-harness because Codewhale started as deepseek-tui and defaults to DeepSeek's models.",
-  "must_contain": [
+  "why": "Craft Agents has two witnesses, its bundle id and its cask token, so must_contain_text names both, for 13's reason: must_find alone would pass with either broken. Codewhale and Octomind are not run, so each formula token is its agent's only witness, and must_contain_text pins the brew row; each token is a value only while homebrew-core and homebrew-cask have none of the same name, which setup.sh asserts before tapping. Mo is not run either, so npm's `qa` is its only witness, and must_contain_text pins the package row. claude-code and claude-desktop are lookalikes because Craft Agents embeds the Claude Agent SDK and its native `claude` binary, pi because it embeds the Pi SDK, and deepseek-harness because Codewhale started as deepseek-tui and defaults to DeepSeek's models.",
+  "must_contain_text": [
     "com.lukilabs.craft-agent",
     "\"id\": \"craft-agents\"",
     "\"id\": \"codewhale\"",

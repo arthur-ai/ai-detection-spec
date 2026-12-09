@@ -20,7 +20,7 @@
   },
   "classified": {
     "must_find": [],
-    "forbid": [
+    "lookalikes": [
       "openclaw",
       "claude-code"
     ]
@@ -29,7 +29,7 @@
   "known_gaps": [
     "Asserts on a pair of ordinary packages rather than on an agent, because no catalogued agent's deb can be installed and removed without also removing the evidence this checks for."
   ],
-  "forbid_rows": [
+  "must_not_contain_row": [
     {
       "kind": "deb",
       "id": "nano"

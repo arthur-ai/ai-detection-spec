@@ -193,7 +193,7 @@ agents:
     # The VS Code extension, whose VSIX carries this CLI at
     # extension/resources/native-binary/claude. Read off 85-linux-vscode-agents on
     # 2026-10-07: v2.1.293 at ~/.vscode/extensions/anthropic.claude-code-2.1.293-linux-arm64.
-    # 78-linux-vscode forbids claude-code while installing saoudrizwan.claude-dev, which is
+    # 78-linux-vscode must not find claude-code while installing saoudrizwan.claude-dev, which is
     # the control that this value is matched exactly and Cline's is not mistaken for it.
     vscode_extensions: [anthropic.claude-code]
     # Anthropic's apt repository, read off a real install on 2026-10-19 (Ubuntu 22.04, a GCE
@@ -977,7 +977,7 @@ agents:
     homebrew: [muse-code]
 
   # A Cline fork, and its id is the substring trap for cline's: `roo-cline`. Read off
-  # 85-linux-vscode-agents on 2026-10-07, v3.54.0, which also forbids cline. Unpublished from
+  # 85-linux-vscode-agents on 2026-10-07, v3.54.0, whose lookalikes include cline. Unpublished from
   # the Marketplace by 2026-11-02, after no release since 2026-05-15. Installed machines keep
   # it, and the scenarios install the VSIX the Marketplace still serves by URL (85 says why).
   - id: roo-code
@@ -1179,7 +1179,8 @@ agents:
     homebrew: [droid]
 
   # Charm's Crush. The Go project that was opencode-ai/opencode before the rename, which is
-  # why the scenarios forbid `opencode`: the two must not be read as each other.
+  # why the scenarios name `opencode` among their lookalikes: the two must not be read as
+  # each other.
   #
   # NOT HERE: npm's unscoped `crush` is a 2014 MediaCrush client; test_matcher asserts it is
   # declined. Charm's apt and yum repositories (repo.charm.sh) are unread here; the release's
@@ -1197,7 +1198,8 @@ agents:
     deb_packages: [crush]
     rpm_packages: [crush]
 
-  # Alibaba's Qwen Code, a fork of Gemini CLI, so the scenarios forbid gemini-cli.
+  # Alibaba's Qwen Code, a fork of Gemini CLI, so the scenarios name gemini-cli among their
+  # lookalikes.
   # NOT HERE: npm's unscoped `qwen-code` is a 0.0.5 from an unrelated maintainer whose bin is
   # bundle/gemini.js; test_matcher asserts it is declined.
   - id: qwen-code
@@ -1516,8 +1518,8 @@ agents:
   # ---------------------------------------------------------------------------------------
 
   # Cognition's Devin CLI, "Devin for Terminal". Not windsurf's `devin-desktop` cask, which is
-  # the renamed Windsurf editor: the scenarios forbid windsurf, and test_matcher holds the two
-  # tokens apart.
+  # the renamed Windsurf editor: the scenarios name windsurf among their lookalikes, and
+  # test_matcher holds the two tokens apart.
   #
   # NOT HERE: npm's `devin-cli` is a 0.0.1 placeholder with no bin; test_matcher asserts it is
   # declined. ~/.devin is in the cask's zap stanza, but neither route wrote it on --version,
@@ -1538,7 +1540,8 @@ agents:
     homebrew: [devin-cli]
 
   # Oh My Pi (omp.sh), can1357's fork of Pi with its own package, binary and ~/.omp. A fork,
-  # so the scenarios forbid pi, and test_matcher holds the two packages apart.
+  # so the scenarios name pi among their lookalikes, and test_matcher holds the two packages
+  # apart.
   #
   # NOT HERE: ~/.local/bin/omp, which the curl installer writes. Three letters is someone
   # else's name too, as `vibe` is for mistral-vibe, and ~/.omp names the agent once it has
@@ -1824,7 +1827,8 @@ agents:
   # pinvou3-app), not a version.
   #
   # NOT HERE: the agents it bundles, under /usr/lib/pinvou3/runtime/ on Linux, which are its
-  # engines and not a fleet's install of Codex or Claude Code; each scenario forbids both. Its
+  # engines and not a fleet's install of Codex or Claude Code; each scenario names both among
+  # its lookalikes. Its
   # Tauri data directories (~/.local/share/com.pinvou.pinvou3, %LOCALAPPDATA%\com.pinvou.pinvou3)
   # name the same thing as ~/.pinvou3 one level deeper than state_dirs reads.
   - id: pinvou-agent

@@ -4,9 +4,9 @@
 # package.json rather than its listing.
 #
 # SEPARATE FROM 78 so that 78 keeps its control: it installs saoudrizwan.claude-dev and
-# forbids claude-code, which is what says Cline's id is not read as Claude Code's. Here the
-# trap runs the other way -- rooveterinaryinc.roo-cline is a Cline fork whose id contains
-# `cline` -- so this scenario forbids cline.
+# must not find claude-code, which is what says Cline's id is not read as Claude Code's.
+# Here the trap runs the other way -- rooveterinaryinc.roo-cline is a Cline fork whose id
+# contains `cline` -- so this scenario must not find cline, and names it among its lookalikes.
 #
 # Bare VS Code carries NONE of these: on a fresh install ~/.vscode/extensions does not
 # exist until the first extension lands, measured 2026-10-07. That is the difference from

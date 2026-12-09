@@ -22,13 +22,13 @@
     "must_find": [
       "claude-code"
     ],
-    "forbid": [
+    "lookalikes": [
       "openclaw",
       "cursor"
     ]
   },
-  "why": "The deb_packages route's scenario for Claude Code. The .deb installs /usr/bin/claude and nothing under a home directory, so binaries, state_dirs and process_paths all miss it and dpkg's row is the only evidence. must_find alone passes on those routes in other scenarios, so must_contain pins the package row itself. Read off a real apt install on Ubuntu 22.04 on 2026-10-19 (claude-code 2.1.292-1), which a fleet deployed through apt had been reporting every hour while the classifier called each machine clean.",
-  "must_contain": [
+  "why": "The deb_packages route's scenario for Claude Code. The .deb installs /usr/bin/claude and nothing under a home directory, so binaries, state_dirs and process_paths all miss it and dpkg's row is the only evidence. must_find alone passes on those routes in other scenarios, so must_contain_text pins the package row itself. Read off a real apt install on Ubuntu 22.04 on 2026-10-19 (claude-code 2.1.292-1), which a fleet deployed through apt had been reporting every hour while the classifier called each machine clean.",
+  "must_contain_text": [
     "\"id\": \"claude-code\", \"kind\": \"deb\""
   ],
   "known_gaps": [
