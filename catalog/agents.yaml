@@ -1850,7 +1850,9 @@ agents:
   # ---------------------------------------------------------------------------------------
   # FROM HERE, the weekly discovery pass of 2026-12-07, read off probe runs 47890099262 and
   # 47890840351 on that date: Ubuntu 24.04 on x86_64 and arm64, Debian 12, Rocky 9, Fedora 41
-  # and Amazon Linux 2023 on x86_64, and Windows Server 2025 on x86_64, osquery 5.23.1.
+  # and Amazon Linux 2023 on x86_64, Windows Server 2025 on x86_64, and macOS 26 for MiniMax
+  # Code only, osquery 5.23.1. Reasonix's macOS values were read by CI run 47893683091, and
+  # MiniMax Code's failed Windows installer by probe run 47891298123.
   # ---------------------------------------------------------------------------------------
 
   # Reasonix (esengine/DeepSeek-Reasonix), a coding agent that reads the code, edits files and

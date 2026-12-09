@@ -29,9 +29,15 @@
     ],
     "forbid_evidence": [
       "/.minimax-code/"
+    ],
+    "forbid_evidence_rows": [
+      {
+        "kind": "npm",
+        "id": "mmx-cli"
+      }
     ]
   },
-  "why": "`mcode --version` writes nothing, so the npm package is MiniMax Code's only witness and removing it from the catalog turns must_find red; forbid_evidence holds ~/.minimax-code absent, so a release that starts writing it fails here rather than adding a second witness unseen. mmx-cli, MiniMax's multimodal CLI that an agent calls, is installed beside it and must claim nothing, which must_find enforces. claude-code and codex-cli are forbidden because npm globals are their route too.",
+  "why": "`mcode --version` writes nothing, so the npm package is MiniMax Code's only witness and removing it from the catalog turns must_find red; forbid_evidence holds ~/.minimax-code absent, so a release that starts writing it fails here rather than adding a second witness unseen. mmx-cli, MiniMax's multimodal CLI that an agent calls, is installed beside it and must claim nothing, which forbid_evidence_rows holds. claude-code and codex-cli are forbidden because npm globals are their route too.",
   "must_contain": [
     "\"id\": \"@minimax-ai/code\"",
     "\"id\": \"mmx-cli\""

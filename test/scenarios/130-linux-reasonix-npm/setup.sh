@@ -1,9 +1,9 @@
 #!/bin/bash
 # Reasonix (esengine/DeepSeek-Reasonix) through npm `reasonix`, installed and not run. Read
-# off probe run 47890099262 on 2026-12-07: 2.61.0, the final release, on Ubuntu 24.04 x86_64
-# and arm64 and the four container images. The package is a launcher whose optional
-# dependencies are the @reasonix/cli-<platform> binaries, nested under it, so the one
-# top-level name is the only npm row.
+# off probe run 47890099262 on 2026-12-07: 2.61.0 on Ubuntu 24.04 x86_64 and arm64 and the
+# four container images. The package is a launcher whose optional dependencies are the
+# @reasonix/cli-<platform> binaries, nested under it, so the one top-level name is the only
+# npm row.
 #
 # NOT RUN, because `reasonix --version` already writes ~/.reasonix (the probe read it on
 # every image), and that directory would be a second witness here: expected.json holds it

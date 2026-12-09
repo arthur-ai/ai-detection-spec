@@ -1,13 +1,13 @@
 #!/bin/bash
 # Reasonix Studio, Reasonix's Electron desktop app, from the release's .deb on apt hosts and
 # its .rpm on dnf hosts, installed and not run. Read off probe run 47890099262 on 2026-12-07:
-# 2.61.0, the final release, on Ubuntu 24.04 x86_64 and arm64, Debian 12, Rocky 9, Fedora 41
-# and Amazon Linux 2023. Both packages are `reasonix-studio` and write
-# reasonix-studio-electron.desktop, the app under /opt/Reasonix Studio.
+# 2.61.0 on Ubuntu 24.04 x86_64 and arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux
+# 2023. Both packages are `reasonix-studio` and write reasonix-studio-electron.desktop, the
+# app under /opt/Reasonix Studio.
 #
-# PINNED TO studio-v2.61.0, not read off the latest redirect as 27's is: the repository was
-# archived on 2026-11-12, and its latest release is the CLI's tag, v2.61.0, whose assets
-# carry no Studio package.
+# PINNED TO studio-v2.61.0, not read off the latest redirect as 27's is: Reasonix is archived
+# (its catalog entry has the date and final release), and its latest release is the CLI's
+# tag, v2.61.0, whose assets carry no Studio package.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
 need_curl

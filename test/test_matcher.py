@@ -2040,25 +2040,33 @@ check("...and ~/.pinvou and Pinvou's Tauri data directory are evidence, not valu
 # else's package, beside MiniMax's mmx-cli, a tool an agent calls.
 _c, _u = _claims(_kind("npm", "reasonix", "dsnix", "@reasonix/cli-linux-x64", "@minimax-ai/code",
                        "mmx-cli", "mcode", "@hmbown/minimax-cli")
-                 + _kind("deb", "reasonix-studio", "reasonix")
-                 + _kind("rpm", "reasonix-studio", "reasonix-studio-electron")
                  + _kind("desktop", "reasonix-studio-electron.desktop", "reasonix.desktop",
                          "reasonix-studio.desktop"))
-check("Reasonix's npm name, Studio's package and .desktop entry, and MiniMax Code's npm name resolve",
-      _c == {"reasonix": "reasonix", "reasonix-studio": "reasonix",
-             "reasonix-studio-electron.desktop": "reasonix",
+check("Reasonix's npm name, Studio's .desktop entry and MiniMax Code's npm name resolve",
+      _c == {"reasonix": "reasonix", "reasonix-studio-electron.desktop": "reasonix",
              "@minimax-ai/code": "minimax-code"}, f"got {_c}")
-check("...and the alias, a nested platform binary, mmx-cli, npm's `mcode` and a third party's "
-      "MiniMax CLI claim nothing, nor do the bare and binary names on the package routes",
+check("...and the alias, a nested platform binary, mmx-cli, npm's `mcode`, a third party's "
+      "MiniMax CLI, and the bare and package names as .desktop entries claim nothing",
       {"dsnix", "@reasonix/cli-linux-x64", "mmx-cli", "mcode", "@hmbown/minimax-cli",
-       "reasonix-studio-electron", "reasonix.desktop", "reasonix-studio.desktop"} <= set(_u),
+       "reasonix.desktop", "reasonix-studio.desktop"} <= set(_u),
       f"got {_c}, unmatched {_u}")
+# One call per package route: _claims keys by id, and npm, deb and rpm share these names, so
+# rows of two routes in one call would let a match on one stand in for the other.
+for _k in ("deb", "rpm"):
+    _c, _u = _claims(_kind(_k, "reasonix-studio", "reasonix", "reasonix-studio-electron"))
+    check(f"Studio's {_k} package resolves to Reasonix, and the bare and binary names do not",
+          _c == {"reasonix-studio": "reasonix"}
+          and {"reasonix", "reasonix-studio-electron"} <= set(_u),
+          f"got {_c}, unmatched {_u}")
+# C:\Users\dana\.minimax-code\ is what a failed install.ps1 leaves (135's known_gaps).
 _c, _u = _claims(_kind("file", "/home/dana/.reasonix/", "C:\\Users\\dana\\.reasonix\\",
-                       "/home/dana/.minimax-code/", "/home/dana/.minimax-code-install-logs/",
+                       "/home/dana/.minimax-code/", "C:\\Users\\dana\\.minimax-code\\",
+                       "/home/dana/.minimax-code-install-logs/",
                        "/home/dana/.minimax/", "/home/dana/.reasonix-studio/"))
-check("~/.reasonix and ~/.minimax-code resolve to their agents",
+check("~/.reasonix and ~/.minimax-code resolve to their agents on Linux and Windows",
       _c == {"/home/dana/.reasonix/": "reasonix", "C:\\Users\\dana\\.reasonix\\": "reasonix",
-             "/home/dana/.minimax-code/": "minimax-code"}, f"got {_c}")
+             "/home/dana/.minimax-code/": "minimax-code",
+             "C:\\Users\\dana\\.minimax-code\\": "minimax-code"}, f"got {_c}")
 check("...and the installer's log directory and MiniMax's unwritten data directory do not",
       {"/home/dana/.minimax-code-install-logs/", "/home/dana/.minimax/",
        "/home/dana/.reasonix-studio/"} <= set(_u), f"got {_c}")

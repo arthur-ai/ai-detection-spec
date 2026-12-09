@@ -1,6 +1,6 @@
 # 132-windows-reasonix -- Reasonix on Windows through npm `reasonix` and Reasonix Studio's
 # NSIS installer, the app run once. Read off probe run 47890099262 on windows-2025 on
-# 2026-12-07: 2.61.0, the final release.
+# 2026-12-07: 2.61.0.
 #
 # Studio's setup, silent (/S), installs per user to %LOCALAPPDATA%\Programs\Reasonix Studio
 # and writes its Uninstall key under HKCU (DisplayName "Reasonix Studio 2.61.0", publisher

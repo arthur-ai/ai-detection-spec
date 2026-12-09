@@ -31,8 +31,8 @@
       "id": "mmx-cli"
     }
   ],
-  "why": "The CLI is not run, so the npm package is MiniMax Code's only witness and removing it from the catalog turns must_find red. mmx-cli, MiniMax's multimodal CLI that an agent calls, is installed beside it and must claim nothing, which must_find enforces. claude-code and codex-cli are forbidden because npm globals are their route too.",
+  "why": "The CLI is not run, so the npm package is MiniMax Code's only witness and removing it from the catalog turns must_find red. mmx-cli, MiniMax's multimodal CLI that an agent calls, is installed beside it and must claim nothing, which 133's forbid_evidence_rows holds for the same npm id on every catalog edit. claude-code and codex-cli are forbidden because npm globals are their route too.",
   "known_gaps": [
-    "MiniMax Code's own Windows installer, install.ps1, did not install on windows-2025 (this scenario's header says why), so a fleet that used it is found only by ~\\.minimax-code, which no Windows run has produced."
+    "MiniMax Code's own Windows installer, install.ps1, did not install on windows-2025 (this scenario's header says why), so no Windows run has read what a working install leaves. A failed run leaves ~\\.minimax-code, which the catalog's state_dirs value matches, so such a host is reported as MiniMax Code."
   ]
 }

@@ -9,15 +9,19 @@ set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
 need_curl
 need_user
-need_pkgs tar gzip >/dev/null 2>&1 || true
+need_pkgs tar gzip || true
 script=$(mktemp /tmp/minimax-install.XXXXXX)
 retry "MiniMax Code's install.sh" curl --retry 3 -fsSLo "$script" \
   https://filecdn.minimax.chat/public/install.sh \
   || { rm -f "$script"; echo "FAIL: MiniMax Code's install.sh did not download"; exit 1; }
 chmod 644 "$script"
 # Retried as a whole, judged by what it should leave: a CDN can reset a transfer mid-run.
+# RUNNING OUT EXITS 1, not WARN: install.sh's main() creates ~/.minimax-code and its lock
+# directory at stage 1, before it downloads Node or the package, so a failed run leaves this
+# scenario's only witness and the assertion would pass on it.
 retry "MiniMax Code's installer" try_user "MiniMax Code's installer" \
-  "timeout 300 bash $script </dev/null && test -x ~/.minimax-code/bin/mcode" || true
+  "timeout 300 bash $script </dev/null && test -x ~/.minimax-code/bin/mcode" \
+  || { rm -f "$script"; echo "FAIL: MiniMax Code did not install"; exit 1; }
 rm -f "$script"
 echo "--- version: $(as_user 'timeout 30 ~/.minimax-code/bin/mcode --version </dev/null' 2>&1 | head -1)"
 exit 0
