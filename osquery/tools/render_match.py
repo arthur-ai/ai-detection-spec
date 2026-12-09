@@ -213,8 +213,10 @@ def image_regex(repo):
     # repository after ", " matched in the classifier and not here -- the conformance
     # vectors found that, which nothing comparing the two on real rows had. No `@` in the
     # tag: `repo:v1@sha256:...` is a digest reference, which the classifier does not match.
+    # No `:` either: the tag starts at the LAST `:`, so `repo:v1:v2` is the repository
+    # `repo:v1`.
     return (r"(?:^|,)\s*" + hub + lib + re.escape(repo)
-            + r"(?::[^/,@]*)?\s*(?:,|$)")
+            + r"(?::[^/,@:]*)?\s*(?:,|$)")
 
 
 def server_image_regex(manager, repo):
@@ -225,7 +227,7 @@ def server_image_regex(manager, repo):
     hub = r"(?:(?:docker\.io|index\.docker\.io|registry-1\.docker\.io)/)?"
     lib = "" if "/" in repo else r"(?:library/)?"
     return (re.escape(manager) + r" \s*" + hub + lib + re.escape(repo)
-            + r"(?::[^/@]*)?\s*(?![\s\S])")
+            + r"(?::[^/@:]*)?\s*(?![\s\S])")
 
 
 # PEP 503 IN SQLite, which has no regex replace (SPEC.md 6.4.9). The catalog value is
@@ -556,8 +558,7 @@ def targets():
     docs = [FLEET_HEAD.format(sha=sha, image_only=image_only_text)]
     here = {plat: signatures(classify, catalog, registry, plat) for plat in platforms}
     framework_ids = {f["id"] for f in catalog.get("frameworks") or []}
-    for agent in (catalog["agents"] + (catalog.get("frameworks") or [])
-                  + (catalog.get("servers") or [])):
+    for agent in classify.entries(catalog):
         for plat in agent["platforms"]:
             if plat not in platforms:
                 continue

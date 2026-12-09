@@ -1,0 +1,38 @@
+{
+  "description": "Reasonix through npm `reasonix`, installed and not run.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=1",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "reasonix"
+    ],
+    "forbid": [
+      "deepseek-harness",
+      "codewhale"
+    ]
+  },
+  "why": "The CLI is not run, so the npm package is Reasonix's only witness and removing it from the catalog turns must_find red; must_not_contain holds ~/.reasonix absent after the install, so a release that starts writing it there fails here rather than adding a second witness unseen. deepseek-harness and codewhale are forbidden because Reasonix defaults to DeepSeek's models, as both do.",
+  "must_contain": [
+    "\"id\": \"reasonix\""
+  ],
+  "must_not_contain": [
+    "/.reasonix/"
+  ]
+}

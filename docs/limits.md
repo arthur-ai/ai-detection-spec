@@ -128,11 +128,13 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 129-linux-frameworks | A hoisted dependency is indistinguishable by path from a direct one: @mastra/core depends on ai, which npm hoists by default, so Vercel AI SDK is found wherever Mastra is, and crewai brings litellm and openai. The row is real; what the project meant to use is not in the row. |
 | 13-desktop-apps-more | Trae and Trae CN were read off their dmgs' Info.plist rather than a local install: the VM this was developed in had no IPv4 route to their CDNs. CI is the first real install of both. |
 | 13-desktop-apps-more | Sign-in gated, like 10: nothing exercises behaviour that appears once a user signs in. |
-| 134-windows-hark, 29-hark | A match says the Hark app is installed, not that a task ran on Hark's cloud computer or that the account is in use. |
-| 134-windows-hark | The key is per user, under HKEY_USERS, so it is read while that user is signed in. |
+| 132-windows-reasonix | Studio's install, under %LOCALAPPDATA%\Programs\Reasonix Studio, is found through its per-user key, which is read only while its user is signed in (docs/blind-spots.yaml); ~\.reasonix is read either way. |
+| 135-windows-minimax-code | MiniMax Code's own Windows installer, install.ps1, did not install on windows-2025 (this scenario's header says why), so no Windows run has read what a working install leaves. The `irm \| iex` run that failed while unpacking left ~\.minimax-code, which the catalog's state_dirs value matches, so a host where that happened is reported as MiniMax Code. |
 | 14-meta-muse | `~/.local/bin/muse` claims the launcher only. muse-bin-<version> beside it is read as unmatched evidence, not as a value: the launcher is always written with it, so the agent is found anyway, and claiming every `muse-<something>` would claim other vendors' tools. |
 | 14-meta-muse | Sign-in gated once installed, like 10: Muse for Mac is never launched, so its first-run permission prompts and whatever it writes under ~/Library go unobserved, and Muse Code is never run, so ~/.muse -- which the binary names for projects and worktrees -- is not produced here. |
 | 14-meta-muse | The DMG is whatever the production Sparkle channel serves on the day. A build that changes its bundle id shows up as a missing com.meta.endo, which is the point; a build that only bumps the version is recorded as that version. |
+| 143-windows-hark, 35-hark | A match says the Hark app is installed, not that a task ran on Hark's cloud computer or that the account is in use. |
+| 143-windows-hark | The key is per user, under HKEY_USERS, so it is read while that user is signed in. |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
 | 15-manus | Manus's Windows build is not installed anywhere. |
 | 16-hermes-desktop | Not launched, so running_apps is not exercised for Hermes, and what the app writes on first run is read only on the probe run the catalog cites. |
@@ -147,7 +149,7 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 24-warp-open-webui | Sign-in gated: neither app is launched, so nothing exercises what each writes once used. |
 | 26-mistral-vibe-app | The bundle id is the one Mistral's desktop app has carried since Le Chat 0.0.23-alpha (2026-01-28), the earliest build in its update bucket, and every build below 0.7.0 (2026-07-22) was a chat window with no local agent. The route compares the id alone, so an install that has not updated since is reported as Mistral Vibe; the row's `ver` is what tells it from 0.7.0 and later. |
 | 26-mistral-vibe-app | The cask declares Apple silicon only, so an Intel Mac has no Homebrew route to the app; whether Mistral ships an Intel build was not established. |
-| 29-hark | Hark is never launched on macOS, so no running-app value is read there. |
+| 35-hark | Hark is never launched on macOS, so no running-app value is read there. |
 | 40-browser | The planted extension is unreferenced by construction, so the sideloaded token is exercised only by 45-claude-extension. |
 | 45-claude-extension | Chrome for Testing registers the extension, because branded Chrome 137 and later refuse --load-extension. Branded Chrome's own install, update and ExtensionInstallForcelist paths are untested, and whether the policy needs an MDM-delivered profile on macOS is UNVERIFIED. |
 | 55-openclaw-npm | The gateway runs with --allow-unconfigured --auth none, which is not how a real deployment runs it: enough to open the listener and keep the process this scenario asserts running, with no channel connected and no model reachable. |
@@ -207,7 +209,7 @@ The install succeeded and the identifier matched. These are the ways it still fa
 
 `26-mistral-vibe-app` needs macOS 13 or newer, so CI skips it on older runners rather than failing it. Its `requires.json` carries the reason.
 
-`14-meta-muse`, `29-hark` need macOS 14 or newer, so CI skips them on older runners rather than failing them. Each scenario's `requires.json` carries the reason.
+`14-meta-muse`, `35-hark` need macOS 14 or newer, so CI skips them on older runners rather than failing them. Each scenario's `requires.json` carries the reason.
 
 `11-perplexity-desktop`, `57-clawdbot-era` need macOS 15 or newer, so CI skips them on older runners rather than failing them. Each scenario's `requires.json` carries the reason.
 

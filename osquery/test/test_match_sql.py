@@ -305,6 +305,7 @@ def main():
         ("image", "paulgauthier/aider-fork:latest", None),
         ("image", "notpaulgauthier/aider:latest", None),
         ("image", "myreg:5000/paulgauthier/aider:1", None),
+        ("image", "paulgauthier/aider:v1:v2", None),          # the tag starts at the LAST `:`
         ("deb", "libxcursor1", None),
         ("deb", "cursor", "cursor"),
         ("npm", "@anthropic-ai/claude-code", "claude-code"),
@@ -396,6 +397,8 @@ def main():
                             " docker ghcr.io/github/github-mcp-server"}), None),
         (server_row("s15", {"manager": "docker",
                             "package": " ghcr.io/github/github-mcp-server:v1 "}), "github-mcp"),
+        (server_row("s16", {"manager": "docker",
+                            "package": "ghcr.io/github/github-mcp-server:v1:v2"}), None),
     ]
     srows = [r for r, _ in server_controls]
     got = sql_hits(osqi, srows, frag)
@@ -499,8 +502,7 @@ def main():
     # rather than from render_match's signatures(); targets() there says why. Both ways:
     # the verdicts below take their kinds from the policy, so they cannot see a missing one.
     collects = collections.defaultdict(set)
-    for a in (catalog["agents"] + (catalog.get("frameworks") or [])
-              + (catalog.get("servers") or [])):
+    for a in classify.entries(catalog):
         for route, spec in registry.routes.items():
             if route not in registry.retired and a.get(registry.values_from.get(route, route)):
                 for p in registry.platforms_of(route):

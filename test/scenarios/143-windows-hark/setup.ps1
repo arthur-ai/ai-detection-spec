@@ -1,4 +1,4 @@
-# 134-windows-hark -- Hark on Windows, installed and running.
+# 143-windows-hark -- Hark on Windows, installed and running.
 #
 # Through the installer hark.com/windows links, an NSIS per-user setup that writes
 # ~\AppData\Local\Hark and an HKCU Uninstall key named `Hark`. The page is read at run time

@@ -12,8 +12,9 @@ What is held here, and why each one:
   * every match mode the schema declares has a vector with a row that must match and one
     that must not -- a mode with only positive cases passes a matcher that matches anything;
   * every vector's section is a heading in SPEC.md, so a citation cannot point at nothing;
-  * bin/classify's MATCH_MODES equals the schema's list, and its RESERVED_KINDS the kinds the
-    schema refuses on a route: each set is written in both, and two copies that are not
+  * bin/classify's MATCH_MODES equals the schema's list, its RESERVED_KINDS the kinds the
+    schema refuses on a route, and its LISTS and REQUIRED_LISTS the schema's lists of entries
+    and the ones it requires: each set is written in both, and two copies that are not
     checked are the `ext` bug;
   * the evidence fixtures validate against the evidence schema, so the rows this repository
     produces are rows the spec describes;
@@ -125,6 +126,18 @@ def main():
     check("bin/classify's RESERVED_KINDS is the schema's list",
           reserved and set(classify.RESERVED_KINDS) == reserved,
           f"classify {sorted(classify.RESERVED_KINDS)}, schema {sorted(reserved)}")
+    # A list of entries is a property whose members carry identifiers: `removed` does not.
+    defs = catalog_schema["$defs"]
+    lists = {k for k, p in catalog_schema["properties"].items()
+             if "identifiers" in defs.get(p.get("items", {}).get("$ref", "").split("/")[-1],
+                                          {}).get("properties", {})}
+    check("bin/classify's LISTS is the schema's lists of entries",
+          lists and set(classify.LISTS) == lists,
+          f"classify {sorted(classify.LISTS)}, schema {sorted(lists)}")
+    required = lists & set(catalog_schema["required"])
+    check("bin/classify's REQUIRED_LISTS is the lists the schema requires",
+          set(classify.REQUIRED_LISTS) == required,
+          f"classify {sorted(classify.REQUIRED_LISTS)}, schema {sorted(required)}")
 
     print("\nthis repository's rows, against the evidence schema")
     for path in sorted((ROOT / "test" / "fixtures").glob("*.json")):
