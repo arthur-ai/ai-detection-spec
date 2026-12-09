@@ -206,9 +206,8 @@ def main():
         pathlib.Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         pathlib.Path(args.out).write_text(text)
         n = sum(len(a["identifiers"]) for a in classify.entries(doc))
-        print(f"export: wrote {args.out} ({len(doc['agents'])} agents, "
-              f"{len(doc.get('frameworks', []))} frameworks, "
-              f"{len(doc.get('servers', []))} servers, {n} identifiers)", file=sys.stderr)
+        counts = ", ".join(f"{len(classify.listed(doc, k))} {k}" for k in classify.LISTS)
+        print(f"export: wrote {args.out} ({counts}, {n} identifiers)", file=sys.stderr)
     else:
         sys.stdout.write(text)
 

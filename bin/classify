@@ -38,9 +38,11 @@ FORMATS = frozenset({"ai-detection-spec/0.5"})
 CATALOG_VERSION = 6
 
 # THE CATALOG'S LISTS, each with the class its entries are reported as (SPEC.md 3, 3.1, 3.2).
-# Every tool reads a catalog's entries through entries() or labelled(). Each tool used to join
-# the lists by hand, and test/test_export.py's count of published identifiers never gained
-# `servers`. test/test_conformance.py holds LISTS and REQUIRED_LISTS to the schema.
+# Every walk over all of a catalog's entries, in any tool, goes through entries() or
+# labelled(); only code that treats one class apart, a report section or an agent's
+# `classification`, names a list. Each tool used to join the lists by hand, and
+# test/test_export.py's count of published identifiers never gained `servers`.
+# test/test_conformance.py holds LISTS and REQUIRED_LISTS to the schema.
 LISTS = {"agents": "agent", "frameworks": "framework", "servers": "server"}
 CLASSES = tuple(LISTS.values())
 # A document without one of these is a KeyError in listed(), never a catalog of nothing.

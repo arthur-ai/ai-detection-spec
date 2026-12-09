@@ -92,8 +92,7 @@ def main():
     catalog = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
     routes_yaml = yaml.safe_load((ROOT / "catalog" / "routes.yaml").read_text())["routes"]
     # Every list, every time identifiers are counted or walked: a framework's and a server's
-    # are published and proved exactly as an agent's (SPEC.md 4.5, 4.6). Written out by hand,
-    # this count never gained `servers`, and passed with a server's identifier missing.
+    # are published and proved exactly as an agent's (SPEC.md 4.5, 4.6).
     entries = export.classify.entries
     ents_yaml, ents = entries(catalog), entries(doc)
     n_yaml = sum(len(a.get(r, []) or []) for a in ents_yaml for r in routes_yaml)

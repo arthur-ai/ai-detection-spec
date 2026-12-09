@@ -1362,8 +1362,8 @@ def main():
         for a in sorted(servers, key=lambda x: x["id"]):
             entry_lines(a)
 
-    print(f"\n{len(agents)} agents, {len(frameworks)} frameworks, {len(servers)} servers, "
-          f"{n_ident} identifiers.")
+    counts = ", ".join(f"{len(classify_mod.listed(data, k))} {k}" for k in classify_mod.LISTS)
+    print(f"\n{counts}, {n_ident} identifiers.")
     print("  every one backed by a real install, or validate_catalog would have failed")
     n = lambda s: sum(1 for a in entries(data) for i in a["identifiers"] if i["state"] == s)
     # The same numbers as every badge and the page, from badge_for.
