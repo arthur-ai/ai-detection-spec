@@ -1,0 +1,119 @@
+{
+  "scenario": "131-linux-reasonix-studio",
+  "identifiers": [
+    {
+      "agent": "reasonix",
+      "route": "deb_packages",
+      "value": "reasonix-studio",
+      "agent_version": "2.61.0",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "deb_packages",
+      "value": "reasonix-studio",
+      "agent_version": "2.61.0",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "deb_packages",
+      "value": "reasonix-studio",
+      "agent_version": "2.61.0",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "desktop_ids",
+      "value": "reasonix-studio-electron.desktop",
+      "platform": "linux",
+      "os": "amzn-2023",
+      "arch": "x86_64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "desktop_ids",
+      "value": "reasonix-studio-electron.desktop",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "desktop_ids",
+      "value": "reasonix-studio-electron.desktop",
+      "platform": "linux",
+      "os": "fedora-41",
+      "arch": "x86_64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "desktop_ids",
+      "value": "reasonix-studio-electron.desktop",
+      "platform": "linux",
+      "os": "rocky-9.9",
+      "arch": "x86_64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "desktop_ids",
+      "value": "reasonix-studio-electron.desktop",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "desktop_ids",
+      "value": "reasonix-studio-electron.desktop",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "rpm_packages",
+      "value": "reasonix-studio",
+      "agent_version": "2.61.0",
+      "platform": "linux",
+      "os": "amzn-2023",
+      "arch": "x86_64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "rpm_packages",
+      "value": "reasonix-studio",
+      "agent_version": "2.61.0",
+      "platform": "linux",
+      "os": "fedora-41",
+      "arch": "x86_64",
+      "run": "48395819460"
+    },
+    {
+      "agent": "reasonix",
+      "route": "rpm_packages",
+      "value": "reasonix-studio",
+      "agent_version": "2.61.0",
+      "platform": "linux",
+      "os": "rocky-9.9",
+      "arch": "x86_64",
+      "run": "48395819460"
+    }
+  ]
+}
