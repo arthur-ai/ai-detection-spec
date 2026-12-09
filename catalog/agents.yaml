@@ -108,6 +108,17 @@ removed:
 #             not from ai_tools: a research-prototype bundle for DeepSeek Harness, built from a
 #             git checkout into a dsh profile (its deployment guide, read 2026-11-09). No
 #             route reads a checkout, and the harness it needs is `deepseek-harness`
+#   Orca (stablyai/orca), T3 Code (pingdotgg/t3code: casks t3-code and t3-code-cli, npm `t3`,
+#   winget T3Tools.T3Code)
+#             not from ai_tools: hosts for other agents, on herdr's side of the line. Orca's
+#             README (read 2026-12-09): "Works with any CLI agent", and its bots run "on your
+#             own Claude Code or Codex"; T3 Code's: "It drives the agents you are already
+#             signed in to." Neither runs a model of its own; each agent it drives is found
+#             by that agent's own values
+#   OSMates (cask `osmates`, osmates/osmates)
+#             not from ai_tools: a virtual machine manager an agent drives over MCP. Its
+#             README, read 2026-12-09: "Let an AI agent drive them." What an agent USES, as
+#             agent-desktop is
 
 # THE DEFINITIONS ARE DATA, not comments, because a catalog read by someone else's tool has
 # to explain its own words. Every one acts on the user's behalf; what does not is in
@@ -1846,6 +1857,48 @@ agents:
     # The NSIS setup's key, per machine under HKLM (DisplayName "pinvou3", publisher
     # "pinvou"), installing to C:\Program Files\pinvou3. 124-windows-pinvou-agent.
     uninstall_keys: [pinvou3]
+
+  # ---------------------------------------------------------------------------------------
+  # FROM HERE, the discovery pass of 2026-12-09, read off probe run PROBE_RUN on that date.
+  # ---------------------------------------------------------------------------------------
+
+  # Decepticon (BitterSecurity/Decepticon), an autonomous red-team agent: it plans and runs
+  # multi-step attack chains through a shell in a Kali sandbox. A Coding agent by deployment
+  # shape, a terminal agent driving a shell, because the vocabulary has no security term.
+  # Its installers (decepticon.red/install and install.ps1) fetch a launcher and its compose
+  # files and pull the service images; the scenarios skip the pull and stand in for the
+  # container runtime the installers require, which no value depends on (36's header).
+  #
+  # NOT HERE: npm's `decepticon`, another publisher's package from 2022. Its service images,
+  # which an install pulls by the gigabyte, are not read yet. `decepticon mcp serve` is one
+  # of its commands, so it is no server entry (SPEC.md 3.2).
+  - id: decepticon
+    name: Decepticon
+    classification: Coding agent
+    platforms: [darwin, linux, windows]
+    # The launcher its installer writes. PENDING CI: 36-decepticon and 140-linux-decepticon.
+    binaries: ["~/.local/bin/decepticon"]
+    # The installer's DECEPTICON_HOME, holding its compose and LiteLLM configuration, written
+    # on install. PENDING CI: 36, 140 and 141-windows-decepticon (%USERPROFILE%\.decepticon,
+    # whose bin\decepticon.exe no Windows branch reads).
+    state_dirs: ["~/.decepticon"]
+    # PyPI's `decepticon`, the agents as a package, with its decepticon-cli and decepticon-mcp
+    # commands; its README calls it the SDK. PENDING CI: 72-linux-python-agents, by
+    # `uv tool install`.
+    pypi: [decepticon]
+
+  # Ruflo (ruvnet/ruflo), formerly Claude Flow: a multi-agent harness that spawns and
+  # coordinates agents around Claude Code and Codex and calls five model providers itself
+  # (its README, read 2026-12-09), so not a host on herdr's side of the line. Its npm package
+  # was `claude-flow` until `ruflo`, first published 2026-02-16; both are published at the
+  # same version. `ruflo mcp start` is one of its commands, so it is no server entry
+  # (SPEC.md 3.2).
+  - id: ruflo
+    name: Ruflo
+    classification: Coding agent
+    platforms: [linux]
+    # PENDING CI: 142-linux-ruflo, npm -g.
+    npm: [ruflo, claude-flow]
 # FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md 3.1).
 # A framework on a machine says an agent may be built or run there, never that one is;
 # bin/classify reports them under their own heading and never among the agents, and the

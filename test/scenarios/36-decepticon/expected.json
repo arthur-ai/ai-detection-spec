@@ -1,0 +1,36 @@
+{
+  "description": "Decepticon through its vendor's curl installer on macOS, installed and not run.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=0",
+    "app": ">=0",
+    "npm": ">=0",
+    "file": ">=2",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "decepticon"
+    ],
+    "forbid": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "Decepticon has two witnesses here, the launcher at ~/.local/bin/decepticon and ~/.decepticon, both written by the installer; must_contain names each, and test/test_matcher.py holds each value alone. claude-code and codex-cli are forbidden because ~/.local/bin and top-level home directories are their routes too, and Decepticon's MCP command is made to be registered with both.",
+  "must_contain": [
+    "/.local/bin/decepticon",
+    "/.decepticon/"
+  ],
+  "known_gaps": [
+    "The service images the installer pulls are skipped, so no image value is read."
+  ]
+}
