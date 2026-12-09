@@ -26,13 +26,13 @@
     "forbid": [
       "deepseek-harness",
       "codewhale"
-    ],
-    "forbid_evidence": [
-      "/.reasonix/"
     ]
   },
-  "why": "The CLI is not run, so the npm package is Reasonix's only witness and removing it from the catalog turns must_find red; forbid_evidence holds ~/.reasonix absent after the install, so a release that starts writing it there fails here rather than adding a second witness unseen. deepseek-harness and codewhale are forbidden because Reasonix defaults to DeepSeek's models, as both do.",
+  "why": "The CLI is not run, so the npm package is Reasonix's only witness and removing it from the catalog turns must_find red; must_not_contain holds ~/.reasonix absent after the install, so a release that starts writing it there fails here rather than adding a second witness unseen. deepseek-harness and codewhale are forbidden because Reasonix defaults to DeepSeek's models, as both do.",
   "must_contain": [
     "\"id\": \"reasonix\""
+  ],
+  "must_not_contain": [
+    "/.reasonix/"
   ]
 }

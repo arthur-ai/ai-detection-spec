@@ -1904,11 +1904,12 @@ agents:
   #
   # NOT HERE: ~/.minimax, its data directory, which neither `mcode --version` nor a run
   # without a login wrote (the probe); ~/.minimax-code-install-logs, which its installer
-  # writes beside the install and 134 holds unclaimed; npm's `mmx-cli`, MiniMax's multimodal
-  # CLI, a tool an agent calls; npm's `mcode`, someone else's 2022 package; its desktop
-  # app, also named MiniMax Code (3.1.24 for macOS and Windows on agent.minimax.io/download,
-  # read by the same probe), which no scenario installs yet; and its Windows install.ps1,
-  # which did not install on the runner (135-windows-minimax-code's header says why).
+  # writes beside the install (134) and test_matcher holds unclaimed; npm's `mmx-cli`,
+  # MiniMax's multimodal CLI, a tool an agent calls; npm's `mcode`, someone else's 2022
+  # package; its desktop app, also named MiniMax Code (3.1.24 for macOS and Windows on
+  # agent.minimax.io/download, read by the same probe), which no scenario installs yet; and
+  # its Windows install.ps1, which did not install on the runner (135-windows-minimax-code's
+  # header says why).
   - id: minimax-code
     name: MiniMax Code
     classification: Coding agent
