@@ -8,7 +8,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "mistral-vibe",
@@ -18,7 +18,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "mistral-vibe",
@@ -28,7 +28,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "mistral-vibe",
@@ -38,7 +38,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395188762"
+      "run": "48395730308"
     }
   ]
 }
