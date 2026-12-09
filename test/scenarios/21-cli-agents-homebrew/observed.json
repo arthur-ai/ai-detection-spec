@@ -9,7 +9,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "aider",
@@ -39,7 +39,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "aider",
@@ -59,7 +59,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "antigravity",
@@ -79,7 +79,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "antigravity",
@@ -99,7 +99,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "claude-code",
@@ -129,7 +129,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "claude-code",
@@ -149,7 +149,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "codex-cli",
@@ -179,7 +179,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "codex-cli",
@@ -199,7 +199,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "copilot-cli",
@@ -229,7 +229,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "copilot-cli",
@@ -249,7 +249,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "cursor",
@@ -279,7 +279,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "cursor",
@@ -299,7 +299,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "factory-droid",
@@ -329,7 +329,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "factory-droid",
@@ -349,7 +349,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "gemini-cli",
@@ -379,7 +379,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "gemini-cli",
@@ -399,7 +399,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "goose",
@@ -429,7 +429,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "goose",
@@ -449,7 +449,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "hermes",
@@ -479,7 +479,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "hermes",
@@ -499,7 +499,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "kimi-code",
@@ -519,7 +519,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "kimi-code",
@@ -539,7 +539,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "kiro-cli",
@@ -569,7 +569,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "kiro-cli",
@@ -589,7 +589,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "letta",
@@ -609,7 +609,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "letta",
@@ -629,7 +629,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "mistral-vibe",
@@ -659,7 +659,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "mistral-vibe",
@@ -679,7 +679,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "muse-code",
@@ -709,7 +709,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "muse-code",
@@ -729,7 +729,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "opencode",
@@ -759,7 +759,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "opencode",
@@ -779,7 +779,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "qwen-code",
@@ -809,7 +809,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395188762"
+      "run": "48395730308"
     },
     {
       "agent": "qwen-code",
