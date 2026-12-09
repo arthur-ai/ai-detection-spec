@@ -103,20 +103,24 @@ need_brew() {
 # The scheduled run three hours earlier had fetched 2026.9.2 and passed, so the suite went
 # red with no commit behind it. A version floor is the part that was missing.
 #
-# UPGRADING MEANS THE UNVERSIONED `node`, NOT `node@24`. Both satisfy openclaw, but node@24
-# is keg-only, so its globals land under /opt/homebrew/opt/node@24/lib/node_modules instead
-# of /opt/homebrew/lib/node_modules -- and whether osquery's npm_packages enumerates that
-# prefix is unverified. Guessing wrong there returns zero npm rows, which is a machine with
-# no globals wearing the same face as a machine we installed one on. The unversioned
-# formula links into the prefix the failing install already named in its own error, so the
-# detection surface stays the one the green runs measured.
+# UPGRADING INSTALLS NODEJS.ORG'S BUILD, NOT HOMEBREW'S, the newest release of min's major,
+# as the Linux helper does. Homebrew links node against its own sqlite, and its node 26.15.0
+# on sqlite 3.55.0 stopped OpenClaw's gateway on 2026-12-09: ERR_SQLITE_ERROR "database
+# schema has changed" on an empty state directory, 2026.12.5 included, which had passed on
+# Homebrew's 26.14.0 the night before. nodejs.org's 26.15.0, which bundles sqlite 3.54.1,
+# listened (probe runs 48424977321 and 48429744724).
+#
+# NPM'S GLOBAL PREFIX DOES NOT MOVE with it: it stays the one the machine's npm already used,
+# /opt/homebrew on the runners, which osquery's npm_packages reads and the green runs
+# measured. Under the build's own directory a global would produce zero npm rows, a machine
+# with no globals wearing the same face as one we installed a global on.
 #
 # A FULL VERSION IS ACCEPTED, because a major floor let the same failure through again.
 # openclaw 2026.10.6, published 2026-10-22, moved to `>=24.22.1 <25 || >=26.12.1`; the
 # runner's preinstalled 26.8.1 met `need_node 24` and not the range, so nothing upgraded
-# and the preinstall refused. Homebrew's node is 26.12.1 as of 2026-10-24. The comparison
-# is field by field, in awk so it reads the same under zsh and bash. It still cannot say
-# `<25`; openclaw's preinstall names the version and exits 1, which keeps that case loud.
+# and the preinstall refused. The comparison is field by field, in awk so it reads the same
+# under zsh and bash. It still cannot say `<25`; openclaw's preinstall names the version
+# and exits 1, which keeps that case loud.
 version_at_least() {  # version_at_least HAVE MIN: dotted numeric, missing fields are 0
   awk -v a="$1" -v b="$2" 'BEGIN { n = split(a, x, "."); m = split(b, y, ".")
     for (i = 1; i <= (n > m ? n : m); i++) {
@@ -125,7 +129,7 @@ version_at_least() {  # version_at_least HAVE MIN: dotted numeric, missing field
 }
 
 need_node() {
-  local min=${1:-0} have=''
+  local min=${1:-0} have='' prefix='' v arch dir
   if command -v npm >/dev/null 2>&1; then
     # `node -v | sed` and not `node -v` alone: with no node on PATH the pipeline is still
     # sed's exit status, so this yields an empty string rather than tripping `set -e` in
@@ -133,23 +137,36 @@ need_node() {
     have=$(node -v 2>/dev/null | sed 's/^v//')
     if [ "$min" = 0 ]; then return 0; fi
     if [ -n "$have" ] && version_at_least "$have" "$min"; then return 0; fi
-    echo "--- node ${have:-unknown} is below the $min this scenario needs; upgrading"
+    echo "--- node ${have:-unknown} is below the $min this scenario needs; installing nodejs.org's build"
+    prefix=$(npm prefix -g 2>/dev/null)
   fi
-  # need_brew refreshes Homebrew's metadata, or this would install the version that failed.
-  need_brew || return 1
-  # Tolerant, because the VERIFICATION BELOW IS THE GATE, not these three. `brew install`
-  # on an already-current formula and `brew link` on an already-linked one both exit
-  # non-zero for reasons that are not failures, and a `set -e` caller would take the exit
-  # for one. Whether node actually moved is decided by asking node.
-  brew install node || brew upgrade node || true
-  # --overwrite because node@22 arrives LINKED on the runner despite being keg-only: it
-  # owns /opt/homebrew/bin/node, and the new node has to take that symlink from it.
-  brew link --overwrite node >/dev/null 2>&1 || true
+  [ -n "$prefix" ] || { need_brew && prefix=$(brew --prefix); } || return 1
+  case "$(uname -m)" in arm64) arch=arm64 ;; *) arch=x64 ;; esac
+  v=$(curl --retry 3 -fsSL https://nodejs.org/dist/index.json | python3 -c '
+import json, re, sys
+floor = [int(f) for f in sys.argv[1].split(".")]
+floor += [0] * (3 - len(floor))
+for r in json.load(sys.stdin):
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", r["version"]):  # a pre-release, such as -alpha
+        continue
+    have = [int(f) for f in r["version"][1:].split(".")]
+    if have >= floor and (floor[0] == 0 or have[0] == floor[0]):
+        print(r["version"])
+        break
+else:
+    sys.exit(1)' "$min") \
+    || { echo "FAIL: no nodejs.org release of node ${min%%.*} at or above $min" >&2; return 1; }
+  dir="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/node-$v-darwin-$arch"
+  mkdir -p "$dir" \
+    && curl --retry 3 -fsSL "https://nodejs.org/dist/$v/node-$v-darwin-$arch.tar.gz" \
+      | tar -xz -C "$dir" --strip-components 1 \
+    || { echo "FAIL: nodejs.org's node $v did not unpack" >&2; return 1; }
+  export PATH="$dir/bin:$PATH" NPM_CONFIG_PREFIX="$prefix"
   hash -r 2>/dev/null || true
   have=$(node -v 2>/dev/null | sed 's/^v//')
   if [ -z "$have" ] || ! version_at_least "$have" "$min"; then
-    echo "FAIL: need node >= $min, have ${have:-none} after installing Homebrew node" >&2
+    echo "FAIL: need node >= $min, have ${have:-none} after installing nodejs.org's $v" >&2
     return 1
   fi
-  node -v | sed 's/^/  node /'
+  echo "  node v$have from nodejs.org; npm globals in $(npm prefix -g)"
 }
