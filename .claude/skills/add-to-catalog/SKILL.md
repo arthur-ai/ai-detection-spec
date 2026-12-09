@@ -120,13 +120,17 @@ What makes the scenario prove the identifier rather than the entry, whichever li
 
 - **The new value should be the only witness on that host.** If another route also names the
   entry there, `must_find` passes with the new value wrong. 84's `why` says this outright.
+  Hold a second witness absent with `must_not_contain`, as 87 holds `~/.pi` after an npm
+  install that is not run. `forbid_evidence` asserts only that nothing claims a row, which
+  a directory the catalog declines passes while present, and `tools/ci_scope.py` runs a
+  scenario carrying it on every catalog edit, because it names no entry.
 - **A scenario finds exactly its `must_find`**: anything else the classifier finds fails it.
   So `classified.forbid` is not the guard. It names every entry the new rows could be
   mistaken for, and the converse, so that a change to one reruns the scenario: 85 forbids
   `cline` because `roo-cline` contains its id, and 78 forbids `claude-code` while installing
   Cline. `tools/scenarios.py` holds every other key and what it asserts (`must_contain`,
-  `require_rows`, `forbid_rows`, `forbid_evidence`, `forbid_evidence_rows`), and refuses one
-  it does not read.
+  `must_not_contain`, `require_rows`, `forbid_rows`, `forbid_evidence`,
+  `forbid_evidence_rows`), and refuses one it does not read.
 - **Install a negative control where one exists, and prove it installed.** A control that
   never installed reads exactly as one declined. 129 fails its setup unless `langchain-core`,
   `openai`, `mcp` and `litellm` are present, and 61 and 128 fetch `mcp-remote` beside the

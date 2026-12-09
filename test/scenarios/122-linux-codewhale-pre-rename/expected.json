@@ -27,15 +27,15 @@
       "deepseek-harness",
       "claude-code",
       "codex-cli"
-    ],
-    "forbid_evidence": [
-      "/.deepseek/",
-      "/.codewhale/"
     ]
   },
-  "why": "deepseek-tui 0.8.39 is Codewhale before its rename and its only witness here, so removing the value turns must_find red: must_contain pins the package row, forbid_rows holds npm's codewhale absent, and forbid_evidence holds ~/.codewhale absent too. It also holds ~/.deepseek, which `deepseek exec` names for its key, unwritten after that run stops, so a run that writes it fails here rather than leaving the catalog's reason for declining the directory untrue. deepseek-harness is forbidden because the package's name is DeepSeek's; claude-code and codex-cli because npm globals are their route too.",
+  "why": "deepseek-tui 0.8.39 is Codewhale before its rename and its only witness here, so removing the value turns must_find red: must_contain pins the package row, forbid_rows holds npm's codewhale absent, and must_not_contain holds ~/.codewhale absent too. It also holds ~/.deepseek, which `deepseek exec` names for its key, unwritten after that run stops, so a run that writes it fails here rather than leaving the catalog's reason for declining the directory untrue. deepseek-harness is forbidden because the package's name is DeepSeek's; claude-code and codex-cli because npm globals are their route too.",
   "must_contain": [
     "\"id\": \"deepseek-tui\", \"kind\": \"npm\""
+  ],
+  "must_not_contain": [
+    "/.deepseek/",
+    "/.codewhale/"
   ],
   "forbid_rows": [
     {
