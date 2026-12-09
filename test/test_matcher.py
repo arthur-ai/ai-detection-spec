@@ -2404,10 +2404,10 @@ def _se(exp, req=None):
 
 
 check("a scenario with every required key passes", _se(_exp()) == [], str(_se(_exp())))
-_top_fe = _exp()
-_top_fe["must_not_claim_text"] = ["/home/dana/.dsh/"]
+_top_claim = _exp()
+_top_claim["must_not_claim_text"] = ["/home/dana/.dsh/"]
 check("must_not_claim_text at the top level is refused, and told where it is read",
-      any("belongs under `classified`" in e for e in _se(_top_fe)), str(_se(_top_fe)))
+      any("belongs under `classified`" in e for e in _se(_top_claim)), str(_se(_top_claim)))
 check("...and a misspelled key under `classified`", bool(_se(_exp({"must_finds": ["a"]}))))
 _nocls = _exp()
 del _nocls["classified"]
@@ -2426,7 +2426,8 @@ for _label, _rows in (("a field outside the six columns", [{"kind": "deb", "name
     check(f"must_not_contain_row refuses {_label}, which matches no row and passes",
           bool(_se(_exp(counts=_kinds, must_not_contain_row=_rows))))
 check("...and passes an exact field",
-      _se(_exp(counts={"deb": ">=0"}, must_not_contain_row=[{"kind": "deb", "id": "nano"}])) == [])
+      _se(_exp(counts={"deb": ">=0"},
+               must_not_contain_row=[{"kind": "deb", "id": "nano"}])) == [])
 for _label, _rows in (("an empty string, a substring of everything", [{"id": ""}]),
                       ("an empty list, all() of nothing", [{"perms": []}]),
                       ("a spec naming no field", [{}]),
@@ -2435,7 +2436,7 @@ for _label, _rows in (("an empty string, a substring of everything", [{"id": ""}
           bool(_se(_exp(counts=_kinds, must_contain_row=_rows))))
 check("...and passes a substring, a list of them and a tail_of",
       _se(_exp(counts={"ext": ">=0"}, must_contain_row=[{"kind": "ext", "perms": ["a", "b"],
-                                                     "ver": {"tail_of": "loc"}}])) == [])
+                                                         "ver": {"tail_of": "loc"}}])) == [])
 check("a count that is neither exact nor a floor is refused",
       bool(_se(_exp(counts={"file": "5"}))) and bool(_se(_exp(counts={"file": True}))))
 check("...and both forms pass", _se(_exp(counts={"file": 3, "app": ">=1"})) == [])
@@ -2514,7 +2515,7 @@ check("must_contain_text's list means any of these",
 check("must_not_contain_row is exact: a substring of a row's id does not trip it",
       _cv(counts=_n, must_not_contain_row=[{"kind": "deb", "id": "nano"}])
       and not _cv(counts=_n, must_not_contain_row=[{"kind": "deb", "id": "nano-tiny"}]))
-check("must_contain_row' tail_of equals the field's last path component, on the same row",
+check("must_contain_row's tail_of equals the field's last path component, on the same row",
       _cv(counts=_n, must_contain_row=[{"kind": "ext", "ver": {"tail_of": "loc"}}])
       and not _cv(counts=_n, must_contain_row=[{"kind": "deb", "ver": {"tail_of": "loc"}}]))
 

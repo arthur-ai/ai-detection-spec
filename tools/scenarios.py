@@ -148,7 +148,7 @@ def _top(columns):
         "scheduled": (False, _true),
         "control": (False, _true),
         # must_contain_text: a string some row's JSON text contains, field names included, so
-        # `"id": "x"` pins a whole id. A list in place of a string means any of these.
+        # `"id": "x"` pins a whole id.
         "must_contain_text": (False, _probes),
         # must_not_contain_text: a string no row's JSON contains, such as a secret the setup
         # planted. The setup must also prove the string is where it planted it, or this

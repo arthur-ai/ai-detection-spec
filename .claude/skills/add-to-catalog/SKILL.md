@@ -216,9 +216,9 @@ in both `must_find` lists.
 - **A Windows scenario is `setup.ps1`**, Windows PowerShell 5.1 and ASCII only, dot-sourcing
   `test/lib/guest-windows.ps1` (`Invoke-Retry`, `Invoke-Try`, `Get-Download`, `Install-Exe`,
   `Reset-NpmPrefix`, `Install-NpmGlobal`, `Install-VSCodeExtension`, `Exit-Skip`), and it ends
-  in an explicit `exit`. A Windows path in `expected.json` is asserted with `must_contain_row`,
-  whose values are substrings of one field: `must_contain_text` matches the JSON text, where every
-  `\` is doubled.
+  in an explicit `exit`. A Windows path in `expected.json` is asserted with
+  `must_contain_row`, whose values are substrings of one field: `must_contain_text` matches
+  the JSON text, where every `\` is doubled.
 - `exit 3` is SKIP, for an environment that cannot host the scenario — a missing package
   family or architecture, never a failed download. Be slow to conclude even that (`CLAUDE.md`,
   *Testing*).
@@ -254,8 +254,8 @@ $ tools/gates.sh
   `--pending-ok`. That is not a pass: once the scenario has run, the coverage job re-checks
   the gate against the run's observations, merged across scenarios and platforms, and a
   value none of them produced fails there. The scenario itself fails only if the value is the
-  sole witness or `must_contain_text` names it. `tools/gates.sh`'s strict check stays red on them
-  until main records the run.
+  sole witness or `must_contain_text` names it. `tools/gates.sh`'s strict check stays red on
+  them until main records the run.
 - `osquery/test/test_match_sql.py` needs `osqueryi` and SKIPs without it. CI runs it for real.
 
 ## 6. Commit

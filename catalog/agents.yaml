@@ -193,8 +193,8 @@ agents:
     # The VS Code extension, whose VSIX carries this CLI at
     # extension/resources/native-binary/claude. Read off 85-linux-vscode-agents on
     # 2026-10-07: v2.1.293 at ~/.vscode/extensions/anthropic.claude-code-2.1.293-linux-arm64.
-    # 78-linux-vscode must not find claude-code while installing saoudrizwan.claude-dev, which is
-    # the control that this value is matched exactly and Cline's is not mistaken for it.
+    # 78-linux-vscode must not find claude-code while installing saoudrizwan.claude-dev, which
+    # is the control that this value is matched exactly and Cline's is not mistaken for it.
     vscode_extensions: [anthropic.claude-code]
     # Anthropic's apt repository, read off a real install on 2026-10-19 (Ubuntu 22.04, a GCE
     # VM): dpkg's row is `claude-code 2.1.292-1 amd64 install ok installed`, from
@@ -977,9 +977,10 @@ agents:
     homebrew: [muse-code]
 
   # A Cline fork, and its id is the substring trap for cline's: `roo-cline`. Read off
-  # 85-linux-vscode-agents on 2026-10-07, v3.54.0, whose lookalikes include cline. Unpublished from
-  # the Marketplace by 2026-11-02, after no release since 2026-05-15. Installed machines keep
-  # it, and the scenarios install the VSIX the Marketplace still serves by URL (85 says why).
+  # 85-linux-vscode-agents on 2026-10-07, v3.54.0, whose lookalikes include cline.
+  # Unpublished from the Marketplace by 2026-11-02, after no release since 2026-05-15.
+  # Installed machines keep it, and the scenarios install the VSIX the Marketplace still
+  # serves by URL (85 says why).
   - id: roo-code
     name: Roo Code
     classification: Coding agent
@@ -1828,9 +1829,9 @@ agents:
   #
   # NOT HERE: the agents it bundles, under /usr/lib/pinvou3/runtime/ on Linux, which are its
   # engines and not a fleet's install of Codex or Claude Code; each scenario names both among
-  # its lookalikes. Its
-  # Tauri data directories (~/.local/share/com.pinvou.pinvou3, %LOCALAPPDATA%\com.pinvou.pinvou3)
-  # name the same thing as ~/.pinvou3 one level deeper than state_dirs reads.
+  # its lookalikes. Its Tauri data directories (~/.local/share/com.pinvou.pinvou3,
+  # %LOCALAPPDATA%\com.pinvou.pinvou3) name the same thing as ~/.pinvou3 one level deeper
+  # than state_dirs reads.
   - id: pinvou-agent
     name: Pinvou Agent
     classification: Personal agent

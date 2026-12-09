@@ -7,8 +7,8 @@
 # and a running browser adds a `proc` row that names the agent, which would pass must_find
 # with the `app` row gone. So every process under the bundle is stopped and waited for, and
 # expected.json's must_not_contain_row holds the `proc` row absent: a browser still running
-# fails the run. One SIGTERM
-# sent 15s after Info.plist appeared left it running in run 44776625750.
+# fails the run. One SIGTERM sent 15s after Info.plist appeared left it running in run
+# 44776625750.
 #
 # WARN rather than exit: the assertion names what is missing.
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest.sh"
