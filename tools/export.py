@@ -34,6 +34,9 @@ import agent_status  # noqa: E402
 from observations import provable  # noqa: E402
 from validate_catalog import BINDINGS  # noqa: E402
 
+# The matcher agent_status loaded, for the catalog's lists (classify.LISTS).
+classify = agent_status.classify_mod
+
 # THE BINDING A PROOF NAMES. observed.json records no binding, because every harness that
 # writes it runs osquery. That holds only while osquery is the one binding, so document()
 # refuses a second until observations record theirs, rather than label its proof osquery.
@@ -148,26 +151,20 @@ def document(catalog, routes, live, archived, commit=None, shas=None):
                 identifiers.append(ident)
         return identifiers
 
-    agents = [{"id": a["id"], "name": a["name"], "classification": a["classification"],
-               "platforms": list(a["platforms"]), "identifiers": identifiers_of(a)}
-              for a in catalog["agents"]]
-    # The same members and the same proof, without `classification` (SPEC.md 4.5, 4.6).
-    frameworks, servers = ([{"id": f["id"], "name": f["name"],
-                             "platforms": list(f["platforms"]),
-                             "identifiers": identifiers_of(f)}
-                            for f in catalog.get(key) or []]
-                           for key in ("frameworks", "servers"))
-
     doc = {"format": format_version(),
            "platforms": list(routes["platforms"]),
            "platform_groups": {k: list(v) for k, v in routes.get("platform_groups", {}).items()},
            "classifications": [dict(c) for c in catalog["classifications"]],
-           "routes": out_routes,
-           "agents": agents}
-    if frameworks:
-        doc["frameworks"] = frameworks
-    if servers:
-        doc["servers"] = servers
+           "routes": out_routes}
+    for key, cls in classify.LISTS.items():
+        # Every list has the same members and the same proof; only an agent carries a
+        # `classification` (SPEC.md 4.5, 4.6). An optional list that is empty is left out.
+        members = [{"id": a["id"], "name": a["name"],
+                    **({"classification": a["classification"]} if cls == "agent" else {}),
+                    "platforms": list(a["platforms"]), "identifiers": identifiers_of(a)}
+                   for a in classify.listed(catalog, key)]
+        if members or key in classify.REQUIRED_LISTS:
+            doc[key] = members
     if catalog.get("removed"):
         doc["removed"] = [{"id": r["id"], "what_it_is": r["what_it_is"]} for r in catalog["removed"]]
     source = dict(shas or {})
@@ -181,7 +178,7 @@ def document(catalog, routes, live, archived, commit=None, shas=None):
 def unproved(doc):
     """Current identifiers with no proof: what --strict refuses."""
     return [f"{a['id']}: {i['route']} {i['value']!r}"
-            for a in doc["agents"] + doc.get("frameworks", []) + doc.get("servers", [])
+            for a in classify.entries(doc)
             for i in a["identifiers"] if i["status"] == "current" and not i.get("proof")]
 
 
@@ -208,11 +205,9 @@ def main():
     if args.out:
         pathlib.Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         pathlib.Path(args.out).write_text(text)
-        n = sum(len(a["identifiers"])
-                for a in doc["agents"] + doc.get("frameworks", []) + doc.get("servers", []))
-        print(f"export: wrote {args.out} ({len(doc['agents'])} agents, "
-              f"{len(doc.get('frameworks', []))} frameworks, "
-              f"{len(doc.get('servers', []))} servers, {n} identifiers)", file=sys.stderr)
+        n = sum(len(a["identifiers"]) for a in classify.entries(doc))
+        counts = ", ".join(f"{len(classify.listed(doc, k))} {k}" for k in classify.LISTS)
+        print(f"export: wrote {args.out} ({counts}, {n} identifiers)", file=sys.stderr)
     else:
         sys.stdout.write(text)
 

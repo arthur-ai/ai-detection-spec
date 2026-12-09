@@ -300,13 +300,25 @@ def floor(name, where=SCENARIOS, _through=()):
     return best
 
 
+@functools.lru_cache(maxsize=None)
+def classify():
+    """bin/classify as a module, for the catalog's lists: the matcher's LISTS and entries()."""
+    import importlib.machinery
+    import importlib.util
+    loader = importlib.machinery.SourceFileLoader("classify", str(ROOT / "bin" / "classify"))
+    spec = importlib.util.spec_from_loader("classify", loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
 def catalog(root=ROOT):
     """(entries, platforms) from catalog/agents.yaml and catalog/routes.yaml. The entries
-    are the agents, the frameworks and the servers (SPEC.md 3.1, 3.2): a scenario names any by
-    id in must_find and forbid, and is held to every list alike."""
+    are every list's (SPEC.md 3.1, 3.2): a scenario names any by id in must_find and forbid,
+    and is held to every list alike."""
     import yaml
     doc = yaml.safe_load((root / "catalog" / "agents.yaml").read_text())
-    agents = doc["agents"] + (doc.get("frameworks") or []) + (doc.get("servers") or [])
+    agents = classify().entries(doc)
     platforms = yaml.safe_load((root / "catalog" / "routes.yaml").read_text())["platforms"]
     return agents, platforms
 

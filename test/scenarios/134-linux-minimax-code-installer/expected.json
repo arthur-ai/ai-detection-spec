@@ -1,0 +1,36 @@
+{
+  "description": "MiniMax Code through its curl installer, then `mcode --version`.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=1",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "minimax-code"
+    ],
+    "forbid": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "The installer writes everything under ~/.minimax-code and nothing a package query reads, so that directory is MiniMax Code's only witness here and removing it from the catalog turns must_find red; setup.sh exits 1 when the install fails, because a failed run leaves that directory too. Its log directory, ~/.minimax-code-install-logs, is written beside it, which must_contain holds, and must claim nothing, which test/test_matcher.py holds against the whole catalog. claude-code and codex-cli are forbidden because ~/ directories are their route too.",
+  "must_contain": [
+    "/.minimax-code/",
+    "/.minimax-code-install-logs/"
+  ]
+}

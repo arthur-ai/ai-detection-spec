@@ -1859,6 +1859,83 @@ agents:
     uninstall_keys: [pinvou3]
 
   # ---------------------------------------------------------------------------------------
+  # FROM HERE, the weekly discovery pass of 2026-12-07, read off probe runs 47890099262 and
+  # 47890840351 on that date: Ubuntu 24.04 on x86_64 and arm64, Debian 12, Rocky 9, Fedora 41
+  # and Amazon Linux 2023 on x86_64, Windows Server 2025 on x86_64, and macOS 26 for MiniMax
+  # Code only, osquery 5.23.1. Reasonix's macOS values were read by CI run 47893683091, and
+  # MiniMax Code's failed Windows installer by probe run 47891298123.
+  # ---------------------------------------------------------------------------------------
+
+  # Reasonix (esengine/DeepSeek-Reasonix), a coding agent that reads the code, edits files and
+  # runs commands and tests in the project it is pointed at; DeepSeek is its default
+  # provider, and it is not `deepseek-harness`, DeepSeek's own `dsh`. ARCHIVED: the
+  # repository was archived on 2026-11-12 with 2.61.0 as its final release, CLI and Studio
+  # alike, and its README says it is no longer maintained. Carried for the installs that
+  # remain, as kimi-code carries the archived Python Kimi CLI. One entry for the CLI and
+  # Reasonix Studio, its Electron desktop app, which runs the same agent through a bundled
+  # host (resources/bin/reasonix-studio-host) and writes the same ~/.reasonix.
+  #
+  # NOT HERE: npm's `dsnix`, an alias package frozen at 0.53.1 (2026-05-29) that installs
+  # `reasonix` beneath it, where npm_packages does not read; the release's CLI tarballs and
+  # Studio's AppImage, which write nowhere fixed (docs/blind-spots.yaml has the AppImage
+  # case); and Studio's %LOCALAPPDATA%\Programs\Reasonix Studio, which its key names.
+  - id: reasonix
+    name: Reasonix
+    classification: Coding agent
+    platforms: [darwin, linux, windows]
+    # Studio's dmg, whose bundle id is its electron-builder appId; the Windows key below is
+    # derived from the same string. 29-reasonix, first read by CI run 47893683091 on
+    # 2026-12-07 on macOS 26 (both macOS probe jobs waited over an hour for a hosted runner).
+    bundle_ids: [io.reasonix.studio]
+    # The CLI's cask in the project's own tap, esengine/reasonix, which homebrew_packages
+    # renders without its tap, type cask; a value while homebrew-core and homebrew-cask have
+    # no `reasonix`, which 29-reasonix asserts before installing. Read by the same run.
+    homebrew: [reasonix]
+    # npm's `reasonix`, a launcher whose optional dependencies are the @reasonix/cli-<platform>
+    # binaries: 130-linux-reasonix-npm, and under %APPDATA%\npm in 132-windows-reasonix.
+    npm: [reasonix]
+    # Written by `reasonix --version` (the probe, on every Linux image) and by Studio when it
+    # first starts, before any key is set (the probe, on Windows). 132-windows-reasonix
+    # launches Studio and 29-reasonix runs the cask's CLI, and each holds it.
+    state_dirs: ["~/.reasonix"]
+    # Studio's .deb and .rpm are both `reasonix-studio`, and both write
+    # reasonix-studio-electron.desktop. 131-linux-reasonix-studio, on Ubuntu 24.04 x86_64 and
+    # arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux 2023.
+    deb_packages: [reasonix-studio]
+    rpm_packages: [reasonix-studio]
+    desktop_ids: [reasonix-studio-electron.desktop]
+    # Studio's electron-builder NSIS setup, per user under HKCU (DisplayName "Reasonix Studio
+    # 2.61.0", publisher "esengine"): UUIDv5 of its appId, io.reasonix.studio, which
+    # test_matcher derives. 132-windows-reasonix.
+    uninstall_keys: [21c8f645-6bff-5f13-9496-7c7b6ee3f3d9]
+
+  # MiniMax Code (MiniMax-AI/minimax-code), MiniMax's terminal coding agent, `mcode`: it
+  # edits the repository and runs commands, interactively or headless, and serves editors
+  # over the Agent Client Protocol. Open-sourced 2026-09; 0.8.5 below.
+  #
+  # NOT HERE: ~/.minimax, its data directory, which neither `mcode --version` nor a run
+  # without a login wrote (the probe); ~/.minimax-code-install-logs, which its installer
+  # writes beside the install (134) and test_matcher holds unclaimed; npm's `mmx-cli`,
+  # MiniMax's multimodal CLI, a tool an agent calls; npm's `mcode`, someone else's 2022
+  # package; its desktop app, also named MiniMax Code (3.1.24 for macOS and Windows on
+  # agent.minimax.io/download, read by the same probe), which no scenario installs yet; and
+  # its Windows install.ps1, which did not install on the runner (135-windows-minimax-code's
+  # header says why).
+  - id: minimax-code
+    name: MiniMax Code
+    classification: Coding agent
+    platforms: [darwin, linux, windows]
+    # npm's `@minimax-ai/code`: 133-linux-minimax-code-npm, and under %APPDATA%\npm in
+    # 135-windows-minimax-code.
+    npm: ["@minimax-ai/code"]
+    # Its curl installer, filecdn.minimax.chat/public/install.sh, installs to ~/.minimax-code
+    # (bin/mcode one level below what the enumeration reads, releases/<version>/, and a Node
+    # runtime where the host's is too old) and writes no launcher outside it.
+    # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, where probe run
+    # 47890840351 read the same layout on macos-26.
+    state_dirs: ["~/.minimax-code"]
+
+  # ---------------------------------------------------------------------------------------
   # FROM HERE, the discovery pass of 2026-12-09, read off probe run 48375541853 on that date:
   # Ubuntu 24.04 on x86_64 and arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux 2023,
   # macOS 15 on arm64 and Windows Server 2025, osquery 5.23.1. The macOS 26 job did not start.

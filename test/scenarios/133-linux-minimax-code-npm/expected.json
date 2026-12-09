@@ -1,0 +1,39 @@
+{
+  "description": "MiniMax Code through npm `@minimax-ai/code`, run only as `--version`, beside MiniMax's mmx-cli.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=2",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "minimax-code"
+    ],
+    "forbid": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "`mcode --version` writes nothing, so the npm package is MiniMax Code's only witness and removing it from the catalog turns must_find red; must_not_contain holds ~/.minimax-code absent, so a release that starts writing it fails here rather than adding a second witness unseen. mmx-cli, MiniMax's multimodal CLI that an agent calls, is installed beside it, which must_contain holds, and must claim nothing, which test/test_matcher.py holds against the whole catalog. claude-code and codex-cli are forbidden because npm globals are their route too.",
+  "must_contain": [
+    "\"id\": \"@minimax-ai/code\"",
+    "\"id\": \"mmx-cli\""
+  ],
+  "must_not_contain": [
+    "/.minimax-code/"
+  ]
+}

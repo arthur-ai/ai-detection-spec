@@ -171,12 +171,13 @@ def validate_registry(reg, modes=None):
 
 # THE TOP LEVEL IS CLOSED, as an agent's fields are. `untested:` was refused by name and
 # `unverified:`, the register it replaced, was not: a block of guesses written under it
-# passed, and nothing reads it. These are the keys some tool reads; anything else is a
-# record no code can disagree with.
-TOP_LEVEL = {"version", "agents", "frameworks", "servers", "removed", "classifications"}
+# passed, and nothing reads it. These are the keys some tool reads, with the matcher's lists
+# (LISTS); anything else is a record no code can disagree with.
+TOP_LEVEL = {"version", "removed", "classifications"}
 
 
-def top_level_errors(doc):
+def top_level_errors(doc, lists=None):
+    lists = load_classify().LISTS if lists is None else lists
     errors = []
     # `untested:` IS NO LONGER A KEY, and a catalog still carrying one is refused rather
     # than ignored -- by PRESENCE, because an empty `untested:` is the key all the same.
@@ -186,7 +187,7 @@ def top_level_errors(doc):
         errors.append("catalog carries `untested:`, which no longer exists. An identifier "
                       "no CI test covers is not excused by a reason any more: cover it, "
                       "supersede it if a run once proved it, or remove it.")
-    unknown = sorted(set(doc) - TOP_LEVEL - {"untested"})
+    unknown = sorted(set(doc) - TOP_LEVEL - set(lists) - {"untested"})
     if unknown:
         errors.append(f"catalog has top-level key(s) {unknown} that nothing "
                       f"reads, so nothing can check them. Put the fact where a tool reads "
@@ -404,11 +405,7 @@ def main():
     # FRAMEWORKS AND SERVERS PASS EVERY CHECK AN AGENT DOES, in the same loop, so a rule added
     # for one holds for the others and ids and values are unique across the lists (SPEC.md
     # 4.5, 4.6). The one difference is `classification`, which only an agent carries.
-    frameworks = doc.get("frameworks") or []
-    servers = doc.get("servers") or []
-    entries = ([(a, "agent") for a in doc["agents"]] + [(f, "framework") for f in frameworks]
-               + [(s, "server") for s in servers])
-
+    entries = classify.labelled(doc)
     for agent, cls in entries:
         aid = agent.get("id", "<missing id>")
         required = REQUIRED if cls == "agent" else REQUIRED_FRAMEWORK
@@ -596,12 +593,12 @@ def main():
             errors.append(f"{r['id']} is listed under `removed:` and is also a live agent. "
                           f"One of the two is wrong.")
 
-    errors.extend(top_level_errors(doc))
+    errors.extend(top_level_errors(doc, classify.LISTS))
     errors.extend(version_errors(doc, classify.CATALOG_VERSION))
     errors.extend(classification_errors(doc))
-    # Across both lists: an agent's value that claims a framework's row, or the reverse, is
+    # Across every list: an agent's value that claims a framework's row, or the reverse, is
     # settled by file order like any other overlap (SPEC.md 4.5).
-    errors.extend(overlap_errors([a for a, _ in entries], reg))
+    errors.extend(overlap_errors(classify.entries(doc), reg))
     errors.extend(unprovable_observation_errors(ROOT))
 
     if errors:
@@ -609,8 +606,8 @@ def main():
         for e in errors:
             print(f"  {e}")
         sys.exit(1)
-    print(f"catalog: ok, {len(doc['agents'])} agents, {len(frameworks)} frameworks, "
-          f"{len(servers)} servers, "
+    counts = ", ".join(f"{len(classify.listed(doc, k))} {k}" for k in classify.LISTS)
+    print(f"catalog: ok, {counts}, "
           f"{len(seen_route_values)} identifiers, scenario references resolve")
     # No exception count, because there is no longer a way to be an exception. Every agent
     # above passed the unconditional gate, so the number could only ever have been the
