@@ -1,0 +1,32 @@
+{
+  "description": "Capy from the .deb its feed names, installed and not run.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=1",
+    "deb+rpm": ">=1",
+    "desktop": ">=1",
+    "ext": ">=0",
+    "file": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "capy"
+    ]
+  },
+  "why": "Capy has two witnesses here, its package and its .desktop entry, so must_contain names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.capy is not written; 136 reads it on Windows. Nothing is forbidden: no catalogued agent shares a value with Capy.",
+  "must_contain": [
+    "\"id\": \"capy\"",
+    "capy.desktop"
+  ]
+}

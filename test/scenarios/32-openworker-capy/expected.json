@@ -1,0 +1,33 @@
+{
+  "description": "OpenWorker and Capy from their casks on macOS, installed and not run.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=2",
+    "app": ">=2",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "openworker",
+      "capy"
+    ]
+  },
+  "why": "Each agent also matches on the brew route, so must_find alone would pass with its bundle id broken; must_contain names both bundle ids for 13's reason. Nothing is forbidden: no catalogued agent shares a value or a namespace with either, and test_matcher holds their lookalikes apart.",
+  "must_contain": [
+    "com.openworker.desktop",
+    "ai.capy.desktop"
+  ],
+  "known_gaps": [
+    "Neither app is launched, so nothing reads what either writes once used; 136 launches Capy on Windows for ~/.capy."
+  ]
+}

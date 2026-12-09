@@ -1,0 +1,47 @@
+{
+  "description": "The Qoder IDE's global and China editions through their Inno Setup user installers on Windows; the China edition run once.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=1",
+    "nmh": ">=1",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=2",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "qoder"
+    ],
+    "forbid": [
+      "trae",
+      "cursor",
+      "windsurf",
+      "codebuddy"
+    ]
+  },
+  "require_rows": [
+    {
+      "kind": "uninstall",
+      "id": "{943D6004-554E-4B49-A1D5-52F999A1B3C9}_is1",
+      "extra": "Qoder IDE (User)"
+    },
+    {
+      "kind": "uninstall",
+      "id": "{5D8EA147-6C69-472E-B958-C37C7EFE95A2}_is1",
+      "extra": "Qoder CN IDE (User)"
+    },
+    {
+      "kind": "file",
+      "id": "C:\\Users\\runneradmin\\.qoder-cn\\"
+    }
+  ],
+  "why": "Three values name Qoder here, the two editions' keys and ~\\.qoder-cn, which the China edition writes when it first starts, so must_find would pass with any two broken; require_rows holds each row, and test_matcher resolves each value. The other VS Code-family coding IDEs are forbidden, because their Inno keys share this shape.",
+  "known_gaps": [
+    "The global edition is not launched, so its ~\\.qoder, which the CLI writes too, is held by the CLI's scenarios rather than here.",
+    "Both keys are per user, so each is read only while its user is signed in."
+  ]
+}
