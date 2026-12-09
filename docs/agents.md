@@ -9,11 +9,11 @@
 Every AI agent this repo finds, every identifier it is matched on,
 and the CI test behind each one.
 
-![agents](https://img.shields.io/badge/agents-72-1D4E89)
+![agents](https://img.shields.io/badge/agents-74-1D4E89)
 ![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-269-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-268%2F268-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-274-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-268%2F273-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-268-2E7D57)
 
 </div>
@@ -21,7 +21,7 @@ and the CI test behind each one.
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 268 of 268. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**268 of 273 identifiers are proved by a real install in CI.** The other 5 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -34,7 +34,9 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-# Agents (72)
+> **This number is a floor.** `140-linux-decepticon`, `141-windows-decepticon`, `142-linux-ruflo`, `36-decepticon` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
+
+# Agents (74)
 
 Software that acts on the user's behalf. This is what the catalog is for.
 
@@ -62,6 +64,7 @@ Operates on a codebase, usually with shell access.
 | **GitHub Copilot** | macOS, Linux, Windows | **`copilot-cli`**, **`@github/copilot`**, **`github-copilot-intellij`** | 101-windows-cli-agents, 20-cli-agents, 21-cli-agents-homebrew, 71-linux-cli-agents, 86-linux-jetbrains-agents |
 | **Crush** | Linux | **`@charmland/crush`**, **`crush`**, **`crush`** | 93-linux-cli-agents-more, 95-linux-crush-packages |
 | **Grok Build** | macOS, Linux, Windows | **`com.todesktop.230313mzl4w4u92`**, ~~`cursor`~~, **`grok-build-app`**, **`cursor-cli`**, **`~/.local/bin/cursor-agent`**, **`~/AppData/Local/Programs/cursor/`**, **`cursor`**, **`cursor`**, **`cursor.desktop`**, **`{DADADADA-ADAD-ADAD-ADAD-ADADADADADAD}}_is1`** | 10-desktop-apps, 105-windows-desktop-apps, 21-cli-agents-homebrew, 73-linux-deb, 77-linux-rpm, 84-linux-installers |
+| **Decepticon** | macOS, Linux, Windows | decepticon ⚠, ~/.decepticon ⚠, ~/.local/bin/decepticon ⚠ | 140-linux-decepticon, 141-windows-decepticon, 36-decepticon, 72-linux-python-agents |
 | **DeepSeek Harness** | Linux | **`@deepseek-ai/dsh`** | 93-linux-cli-agents-more |
 | **Devin CLI** | macOS, Linux | **`devin-cli`**, **`devin`**, **`~/.local/bin/devin`** | 22-cli-agents-homebrew-more, 97-linux-cli-agents-npm-more, 98-linux-installers-more |
 | **Factory Droid** | macOS, Linux | **`droid`**, **`@factory/cli`**, **`droid`**, **`~/.factory`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
@@ -90,6 +93,7 @@ Operates on a codebase, usually with shell access.
 | **Qoder** | Linux | **`@qoder-ai/qodercli`**, **`~/.qoder`**, **`~/.local/bin/qodercli`** | 84-linux-installers, 96-linux-cli-agents-npm |
 | **Qwen Code** | macOS, Linux | **`qwen-code`**, **`@qwen-code/qwen-code`**, **`~/.qwen`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more |
 | **Roo Code** | macOS, Linux, Windows | **`rooveterinaryinc.roo-cline`** | 103-windows-vscode-agents, 30-ide-agents, 85-linux-vscode-agents |
+| **Ruflo** | Linux | ruflo, claude-flow | 142-linux-ruflo |
 | **SWE-agent** | Linux | **`sweagent/swe-agent`** | 79-linux-image |
 | **Trae** | macOS | **`com.trae.app`**, **`cn.trae.app`**, **`trae`**, **`trae-cn`** | 13-desktop-apps-more |
 | **Warp** | macOS, Linux, Windows | **`dev.warp.Warp-Stable`**, **`warp`**, **`warp-agent-cli`**, **`~/.local/bin/warp`**, **`~/AppData/Local/Warp/bin/warp.cmd`**, **`~/AppData/Local/warp/bin/warp.cmd`**, **`warp-terminal`**, **`warp-terminal`**, **`warp-agent-cli-stable_is1`**, **`warp-terminal-stable_is1`** | 110-windows-installers-more, 111-windows-warp-open-webui, 112-linux-warp-app, 22-cli-agents-homebrew-more, 24-warp-open-webui, 98-linux-installers-more |
@@ -177,6 +181,18 @@ Model Context Protocol servers an agent can reach, listed apart from the agents 
 | **Vanta MCP server** | macOS, Linux | **`mcp.vanta.com`** | 128-linux-mcp-servers, 61-mcp-servers |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
+
+## ⚠️ Identifiers that did not pass
+
+Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
+
+| agent | route | identifier | state | reached by |
+|---|---|---|---|---|
+| Decepticon | PyPI | `decepticon` | did not appear | 72-linux-python-agents |
+| Decepticon | state dir | `~/.decepticon` | did not appear | 72-linux-python-agents |
+| Decepticon | binary | `~/.local/bin/decepticon` | did not appear | 72-linux-python-agents |
+| Ruflo | npm | `ruflo` | no test | -- |
+| Ruflo | npm | `claude-flow` | no test | -- |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 

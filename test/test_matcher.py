@@ -2034,6 +2034,26 @@ check("...and ~/.pinvou and Pinvou's Tauri data directory are evidence, not valu
       {"/home/dana/.pinvou/", "/home/dana/.local/share/com.pinvou.pinvou3/"} <= set(_u),
       f"got {_c}")
 
+# DECEPTICON AND RUFLO, added 2026-12-09. npm's `decepticon` is another publisher's 2022
+# package; the PyPI package's own commands sit beside the installer's launcher in
+# ~/.local/bin and must not be read as it; Ruflo's dependency @claude-flow/cli is not
+# its package.
+_c, _u = _claims(_kind("file", "/home/dana/.local/bin/decepticon", "/home/dana/.decepticon/",
+                       "C:\\Users\\dana\\.decepticon\\", "/home/dana/.local/bin/decepticon-cli",
+                       "/home/dana/.local/share/uv/tools/decepticon/"))
+check("Decepticon's launcher, its home and its uv tool directory resolve to it",
+      _c == {"/home/dana/.local/bin/decepticon": "decepticon",
+             "/home/dana/.decepticon/": "decepticon",
+             "C:\\Users\\dana\\.decepticon\\": "decepticon",
+             "/home/dana/.local/share/uv/tools/decepticon/": "decepticon"}, f"got {_c}")
+check("...and the PyPI package's decepticon-cli is evidence, not a value",
+      "/home/dana/.local/bin/decepticon-cli" in _u, f"got {_c}")
+_c, _u = _claims(_kind("npm", "ruflo", "claude-flow", "@claude-flow/cli", "decepticon"))
+check("Ruflo's two npm names resolve to it",
+      _c == {"ruflo": "ruflo", "claude-flow": "ruflo"}, f"got {_c}")
+check("...and its dependency and npm's unrelated `decepticon` claim nothing",
+      {"@claude-flow/cli", "decepticon"} <= set(_u), f"got {_c}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in agents.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.

@@ -1,0 +1,35 @@
+{
+  "description": "Decepticon through its vendor's PowerShell installer on Windows, installed and not run.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "decepticon"
+    ],
+    "forbid": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "require_rows": [
+    {
+      "kind": "file",
+      "id": "\\.decepticon\\"
+    }
+  ],
+  "why": "~\\.decepticon is Decepticon's only witness here: the launcher sits in its bin\\, below the depth the Windows file branch reads, so removing the state_dirs value turns must_find red. claude-code and codex-cli are forbidden because top-level home directories are their routes too.",
+  "known_gaps": [
+    "%USERPROFILE%\\.decepticon\\bin\\decepticon.exe is not read by any Windows branch.",
+    "The service images the installer pulls are skipped."
+  ]
+}

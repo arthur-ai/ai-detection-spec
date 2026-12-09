@@ -31,6 +31,11 @@ for pkg in aider-chat hermes-agent litellm letta crewai; do
     "\$HOME/.local/bin/uv tool install --python 3.12 $pkg" || true
 done
 
+# Decepticon's PyPI package declares Python >=3.13, so it gets its own interpreter. Installed
+# and not run, so its tool directory is its only witness here; its curl installer is 140's.
+retry "uv tool install decepticon" try_user "uv tool install decepticon" \
+  "\$HOME/.local/bin/uv tool install --python 3.13 decepticon" || true
+
 # aider writes ~/.aider on a VERSION CHECK, not on a model call: is_first_run_of_new_version()
 # writes installs.json, so --just-check-update needs no API key, no network credential and
 # no repository. A first attempt used --version, which exits before anything is written and

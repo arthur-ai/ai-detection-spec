@@ -1,0 +1,39 @@
+{
+  "description": "Ruflo through both its npm names, ruflo and claude-flow, by npm -g.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=2",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "ruflo"
+    ],
+    "forbid": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "Ruflo's two npm packages are its only witnesses here, and must_contain names each, so neither stands in for the other; test/test_matcher.py holds each value alone. claude-code and codex-cli are forbidden because Ruflo is a harness around both, and nothing it installs may be read as either.",
+  "must_contain": [
+    "\"id\": \"ruflo\"",
+    "\"id\": \"claude-flow\""
+  ],
+  "known_gaps": [
+    "Ruflo's npm packages on macOS and Windows, its curl installer and its Claude Code plugin are not exercised."
+  ]
+}
