@@ -5,31 +5,31 @@
       "agent": "command-code",
       "route": "npm",
       "value": "command-code",
-      "agent_version": "1.96.0",
+      "agent_version": "1.96.1",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "command-code",
       "route": "npm",
       "value": "command-code",
-      "agent_version": "1.96.0",
+      "agent_version": "1.96.1",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "command-code",
       "route": "npm",
       "value": "command-code",
-      "agent_version": "1.96.0",
+      "agent_version": "1.96.1",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "command-code",
@@ -45,31 +45,31 @@
       "agent": "command-code",
       "route": "npm",
       "value": "command-code",
-      "agent_version": "1.96.0",
+      "agent_version": "1.96.1",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "command-code",
       "route": "npm",
       "value": "command-code",
-      "agent_version": "1.96.0",
+      "agent_version": "1.96.1",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "command-code",
       "route": "npm",
       "value": "command-code",
-      "agent_version": "1.96.0",
+      "agent_version": "1.96.1",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "command-code",
@@ -78,7 +78,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "command-code",
@@ -87,7 +87,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "command-code",
@@ -96,7 +96,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "command-code",
@@ -114,7 +114,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "command-code",
@@ -123,7 +123,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "command-code",
@@ -132,37 +132,37 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "devin-cli",
       "route": "npm",
       "value": "devin",
-      "agent_version": "3000.16.16",
+      "agent_version": "3000.17.16",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "devin-cli",
       "route": "npm",
       "value": "devin",
-      "agent_version": "3000.16.16",
+      "agent_version": "3000.17.16",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "devin-cli",
       "route": "npm",
       "value": "devin",
-      "agent_version": "3000.16.16",
+      "agent_version": "3000.17.16",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "devin-cli",
@@ -178,61 +178,61 @@
       "agent": "devin-cli",
       "route": "npm",
       "value": "devin",
-      "agent_version": "3000.16.16",
+      "agent_version": "3000.17.16",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "devin-cli",
       "route": "npm",
       "value": "devin",
-      "agent_version": "3000.16.16",
+      "agent_version": "3000.17.16",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "devin-cli",
       "route": "npm",
       "value": "devin",
-      "agent_version": "3000.16.16",
+      "agent_version": "3000.17.16",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "mastracode",
       "route": "npm",
       "value": "mastracode",
-      "agent_version": "0.51.0",
+      "agent_version": "0.52.0",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "mastracode",
       "route": "npm",
       "value": "mastracode",
-      "agent_version": "0.51.0",
+      "agent_version": "0.52.0",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "mastracode",
       "route": "npm",
       "value": "mastracode",
-      "agent_version": "0.51.0",
+      "agent_version": "0.52.0",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "mastracode",
@@ -248,31 +248,31 @@
       "agent": "mastracode",
       "route": "npm",
       "value": "mastracode",
-      "agent_version": "0.51.0",
+      "agent_version": "0.52.0",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "mastracode",
       "route": "npm",
       "value": "mastracode",
-      "agent_version": "0.51.0",
+      "agent_version": "0.52.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "mastracode",
       "route": "npm",
       "value": "mastracode",
-      "agent_version": "0.51.0",
+      "agent_version": "0.52.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "oh-my-pi",
@@ -282,7 +282,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "oh-my-pi",
@@ -292,7 +292,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395188762"
     },
     {
       "agent": "oh-my-pi",
@@ -302,7 +302,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "oh-my-pi",
@@ -322,7 +322,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "oh-my-pi",
@@ -332,17 +332,17 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48395932766"
     },
     {
       "agent": "oh-my-pi",
       "route": "npm",
       "value": "@oh-my-pi/pi-coding-agent",
-      "agent_version": "19.4.9",
+      "agent_version": "19.4.10",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48395932766"
     }
   ]
 }
