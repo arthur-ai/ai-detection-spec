@@ -30,17 +30,19 @@
 #
 # pipx and uv tool directories are not catalogued: the `pypi` route reads the package name
 # from them (SPEC.md 6.4.6). npx's cache and uv's cached environments are read
-# (osquery/queries/servers.sql), and only `servers:` carry values there: a package in either
-# may be another's dependency, which says nothing about an agent. bunx's cache is not read.
+# (osquery/queries/mcp-servers.sql), and only `mcp_servers:` carry values there: a package in
+# either may be another's dependency, which says nothing about an agent. bunx's cache is not
+# read.
 
 # The authoring form's version, which ships and moves with bin/classify; bin/classify refuses
 # any other, as it refuses an unsupported `format` in a catalog document (SPEC.md 10).
-# 6: a `servers:` list, reported apart (SPEC.md 3.2), and routes of kind `mcp`. 5: a
+# 7: `frameworks:` became `agent_frameworks:`, and `servers:` became `mcp_servers:`. 6: a
+# `servers:` list, reported apart (SPEC.md 3.2), and routes of kind `mcp`. 5: a
 # `frameworks:` list beside `agents:`, reported apart (SPEC.md 3.1). 4: `~/` values also
 # match under Windows home roots (SPEC.md 6.4.7). 3: `classifications` became {name,
 # definition}. 2: `platforms:` became required, and the route vocabulary moved to
 # catalog/routes.yaml.
-version: 6
+version: 7
 
 # REMOVED FOR FAILING SPEC.md 3, with the reason, because the temptation to re-add each is
 # obvious: all were easy to detect and belong in some AI inventory. Their rows stay in the
@@ -48,7 +50,7 @@ version: 6
 # and tools/check_doc_numbers.py fails if a README names one of them.
 removed:
   - id: mcp-sdk
-    what_it_is: a protocol SDK, a library an agent is **built with**. Not a framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one
+    what_it_is: a protocol SDK, a library an agent is **built with**. Not an agent framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one
   - id: litellm
     what_it_is: a gateway an agent **calls through**
   - id: docker
@@ -70,9 +72,9 @@ removed:
 #             model runners and local chat, on the side of the line jan is on
 #   crewai, langgraph, langchain, autogen, openai-agents, semantic-kernel, eve
 #             libraries an agent is built with, so never agents. Those that run the agent
-#             loop are FRAMEWORKS, listed apart under `frameworks:` at the foot of this file
-#             (SPEC.md 3.1). semantic-kernel and eve (Vercel's, eve.dev, not from ai_tools)
-#             have not been read off an install yet
+#             loop are AGENT FRAMEWORKS, listed apart under `agent_frameworks:` at the foot
+#             of this file (SPEC.md 3.1). semantic-kernel and eve (Vercel's, eve.dev, not
+#             from ai_tools) have not been read off an install yet
 #   tabnine, supermaven, codeium, intellicode
 #             completion engines; they suggest and the user accepts
 #   aws-toolkit, mintlify, sourcery, phind, genieai
@@ -85,7 +87,8 @@ removed:
 #             one more than a Chrome id can be
 #   MCP configs, instruction files, sockets
 #             ai_tools' other types, which describe what an agent USES. A configuration is
-#             read as server rows, and a known server is listed under `servers:` (SPEC.md 3.2)
+#             read as MCP server rows, and a known server is listed under `mcp_servers:`
+#             (SPEC.md 3.2)
 #   herdr     not from ai_tools: a terminal multiplexer that hosts agents. It runs no model and
 #             acts on nothing itself; each agent in its panes is found by that agent's own values
 #   Arc (company.thebrowser.Browser)
@@ -1960,8 +1963,8 @@ agents:
     # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, where probe run
     # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
-# FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md 3.1).
-# A framework on a machine says an agent may be built or run there, never that one is;
+# AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
+# 3.1). A framework on a machine says an agent may be built or run there, never that one is;
 # bin/classify reports them under their own heading and never among the agents, and the
 # headline count never includes one. The test for this list: the library runs the loop in
 # which a model chooses a tool and the library executes it. A model client (openai), a
@@ -1972,7 +1975,7 @@ agents:
 # IDENTIFIERS ARE THE TOP-LEVEL PACKAGES ONLY, the one whose presence means the loop is
 # available. `langchain-core` and `@langchain/core` are deliberately not values: they arrive
 # as dependencies of software that is not an agent, and the fixtures hold them unmatched.
-frameworks:
+agent_frameworks:
   # `uv tool install crewai` is the install CrewAI documents, so it lands in a uv tool
   # directory and the `pypi` route reads the name back. Read off 72-linux-python-agents in CI
   # run 47276694330 on 2026-12-04, Ubuntu 24.04 x86_64 and aarch64, as a path ending
@@ -1982,8 +1985,9 @@ frameworks:
     platforms: [darwin, linux]
     pypi: [crewai]  # 1.15.49
   # Every value from here, and crewai's in a venv, read off CI run 47349281037 on 2026-12-04,
-  # at the version beside it: 129-linux-frameworks on Ubuntu 24.04 x86_64 (osqueryi 5.23.1),
-  # and at the same versions 25-python-agents and 20-cli-agents on macOS 26. A `pypi` value
+  # at the version beside it: 129-linux-agent-frameworks, which that run names
+  # 129-linux-frameworks, on Ubuntu 24.04 x86_64 (osqueryi 5.23.1), and at the same versions
+  # 25-python-agents and 20-cli-agents on macOS 26. A `pypi` value
   # is the METADATA `Name:` python_packages read from
   # ~/proj/agents/.venv/lib/python3.12/site-packages (25: ~/proj/agent/); an `npm` value is
   # the `name` npm_packages read from ~/proj/web/node_modules/<name>/package.json. First read
@@ -2034,7 +2038,7 @@ frameworks:
     pypi: [smolagents]  # 1.26.0
 
 # MCP SERVERS (SPEC.md 3.2): what an agent can reach, never an agent, reported apart and
-# graded by how each was found: configured (a server row, from the opt-in extension), running
+# graded by how each was found: configured (an MCP server row, from the opt-in extension), running
 # (`running_npx`) or fetched (`npx`, `uv`, `images`). A fetched package outlives the
 # configuration that caused it, so it is the weakest of the three.
 #
@@ -2050,7 +2054,7 @@ frameworks:
 # can be proved: the host answers an unauthenticated MCP `initialize` as an MCP server does
 # (test/lib/mcp-initialize.sh: a 401 naming its OAuth resource metadata, or a 200 carrying
 # an `initialize` result), and a client the two MCP scenarios configure with it yields a
-# server row with that host. A host a vendor moves is caught by the probe failing, not by
+# MCP server row with that host. A host a vendor moves is caught by the probe failing, not by
 # any install. Names are each vendor's own heading, at the URL given.
 #
 # CONSIDERED AND NEVER ADDED:
@@ -2064,13 +2068,13 @@ frameworks:
 #             its documentation page answered 404 on 2026-12-04; the host is unverified
 #   api.githubcopilot.com
 #             GitHub's remote server, on a host GitHub's other APIs share
-servers:
+mcp_servers:
   # Every package and image value below read off CI run 47909791047 on 2026-12-07, at the
   # version beside it, which the setup pins: 128-linux-mcp-servers on Ubuntu 24.04 x86_64
   # and 61-mcp-servers on macOS 26.6.2 arm64, osqueryi 5.23.1. An `npx` value is the target
   # of a `.bin` link in ~/.npm/_npx/<hash>/node_modules/.bin/, and a `uv` value the name of a
   # dist-info in ~/.cache/uv/environments-v2/<hash>/<hash>/lib/python3.12/site-packages/,
-  # each as servers.sql reads it; 128's log prints both listings.
+  # each as mcp-servers.sql reads it; 128's log prints both listings.
   #
   # https://github.com/microsoft/playwright-mcp. 128 read
   # .bin/playwright-mcp -> ../@playwright/mcp/cli.js.

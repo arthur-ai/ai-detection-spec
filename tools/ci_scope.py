@@ -60,8 +60,8 @@ selected by every rule that would have consulted them. The rules, and what each 
                          unclaimed; and the `control` of each platform a changed entry
                          claims. Two entries whose order flipped are both changed:
                          bin/classify gives a row both match to the first. A change
-                         outside `agents:`, `frameworks:` and `servers:` runs every
-                         scenario.
+                         outside `agents:`, `agent_frameworks:` and `mcp_servers:` runs
+                         every scenario.
   rendered match SQL     nothing more when the catalog is in the same diff, since lint's
                          render_match.py --check holds them to it; otherwise the platform
                          that reads them.
@@ -644,7 +644,7 @@ class Scope:
         b_by_id = dict(zip(b_ids, entries(b)))
         h_by_id = dict(zip(h_ids, entries(h)))
         # THE LIST IS PART OF THE ENTRY: bin/classify takes an entry's class from the list
-        # that holds it, so an unchanged entry moved from `servers:` to `frameworks:` is
+        # that holds it, so an unchanged entry moved from `mcp_servers:` to `agent_frameworks:` is
         # reported under another heading, and its scenarios' verdicts read that heading.
         list_of = lambda d: {a["id"]: key for key in lists for a in d.get(key) or []}
         b_list, h_list = list_of(b), list_of(h)

@@ -31,14 +31,15 @@ and lead with the breaks either way.
 ```console
 $ python3 - <<'EOF'
 import subprocess, yaml
-ents = lambda d: d["agents"] + d.get("frameworks", [])   # both lists, SPEC.md 3.1
+ents = lambda d: [e for k in ("agents", "agent_frameworks", "mcp_servers")   # every list
+                  for e in d.get(k, [])]
 o = ents(yaml.safe_load(subprocess.run(["git","show","<prev-tag>:catalog/agents.yaml"],
                                        capture_output=True, text=True).stdout))
 n = ents(yaml.safe_load(open("catalog/agents.yaml")))
 f = lambda a, g: sorted(set().union(*(g(e) for e in a)))
 print("entries   ", len(o), "->", len(n))
 for label, g in (("ids", lambda e: {e["id"]}), ("keys", set),
-                 ("classes", lambda e: {e.get("classification")} - {None}),  # frameworks have none
+                 ("classes", lambda e: {e.get("classification")} - {None}),  # only agents carry one
                  ("platforms", lambda e: {(e["id"], p) for p in e.get("platforms", ())})):
     print(f"{label:10}", sorted(set(f(o,g)) - set(f(n,g))), "gone")
 EOF

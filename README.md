@@ -25,7 +25,7 @@ Three things. Each can be taken on its own.
 | | What it is | Who takes it |
 |---|---|---|
 | **The spec** [`SPEC.md`](SPEC.md), [`schema/`](schema), [`conformance/`](conformance) | The contract between a catalog, a collector and a matcher, [defined below](#what-the-spec-is). [`bin/classify`](bin/classify) is the reference matcher | People building it into an MDM, an EDR or an inventory tool |
-| **The catalog** [`catalog/`](catalog) | **75 agents, 9 frameworks, 8 MCP servers and 282 identifiers**, written to the spec. CI must see each identifier on a real install, in a job called a scenario, and [the coverage page](docs/agents.md) is generated from what those jobs recorded | Anyone who needs the facts |
+| **The catalog** [`catalog/`](catalog) | **75 agents, 9 agent frameworks, 8 MCP servers and 282 identifiers**, written to the spec. CI must see each identifier on a real install, in a job called a scenario, and [the coverage page](docs/agents.md) is generated from what those jobs recorded | Anyone who needs the facts |
 | **The osquery implementation** [`osquery/`](osquery) | The catalog rendered as queries for macOS, Linux and Windows, and the scripts that run them. The spec calls a collector a *binding*, and this is the first one | Security and IT teams who want to run it on a fleet this week |
 
 ## Run it
@@ -62,7 +62,7 @@ Jamf Extension Attribute or a Fleet policy, and running it across a fleet.
 
 Every scan on macOS and Linux finds the catalog's known Model Context Protocol servers that
 npx or uvx fetched, and those npx launched that are running, with core osquery alone. To also
-list every server that Claude Code, Claude Desktop, Cursor, VS Code and other clients are
+list every MCP server that Claude Code, Claude Desktop, Cursor, VS Code and other clients are
 configured to use, remote ones included, opt in to the MCP branch. It needs the Mac Admins
 osquery extension, which the first line installs, checked against the version this repo pins
 ([the MCP quickstart](osquery/docs/mcp.md#quickstart)):
@@ -72,7 +72,7 @@ $ sudo osquery/bin/install-extension
 $ sudo osquery/bin/discover --extension /usr/local/osquery-ext/macadmins_extension.ext | bin/classify
 ```
 
-`bin/classify` lists the servers after the agents, and never as agents. The scan never
+`bin/classify` lists the MCP servers after the agents, and never as agents. The scan never
 reports a server's environment variables, headers or arguments as written, where
 configurations keep their secrets
 ([what leaves the machine](osquery/docs/mcp.md#what-leaves-the-machine)).
@@ -130,10 +130,10 @@ with, a gateway it calls through, a model runner, a container runtime or a code-
 engine is not an agent, even when it is easy to detect. Listing one of those as an agent found
 on a machine would claim more than the scan saw.
 
-One class of library is listed apart: a **framework** an agent is built with, such as
-CrewAI. It is reported under its own heading and never counted as an agent, because finding
-one says an agent may be built on that machine, not that one is
-([SPEC.md §3.1](SPEC.md#31-frameworks)).
+One class of library is listed apart: an **agent framework**, which an agent is built with,
+such as CrewAI. It is reported under its own heading and never counted as an agent, because
+finding one says an agent may be built on that machine, not that one is
+([SPEC.md §3.1](SPEC.md#31-agent-frameworks)).
 
 ## Adopting it
 

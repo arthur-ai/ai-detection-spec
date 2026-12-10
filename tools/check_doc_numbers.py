@@ -65,8 +65,8 @@ def truth():
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "scenarios.yml").read_text())
     return {
         "agents": len(cat["agents"]),
-        "frameworks": len(cat.get("frameworks") or []),
-        "MCP servers": len(cat.get("servers") or []),
+        "agent frameworks": len(cat.get("agent_frameworks") or []),
+        "MCP servers": len(cat.get("mcp_servers") or []),
         "identifiers": len(idents),
         "scenarios": len(wf["jobs"]["scenario"]["strategy"]["matrix"]["scenario"]),
         "blind spots": len(st["blind_spots"]),
@@ -77,10 +77,13 @@ def truth():
 PATTERNS = [(re.compile(rf"(\d+)\s+{word}\b"), word)
             for word in ("agents", "identifiers", "scenarios", "blind spots")]
 # `1 framework` is a count too: the singular is matched, so the first entry cannot
-# escape the check by being alone.
-PATTERNS.append((re.compile(r"(\d+)\s+frameworks?\b"), "frameworks"))
-# `MCP servers`, not `servers`: a bare `3 servers` in prose may count anything.
-PATTERNS.append((re.compile(r"(\d+)\s+MCP servers?\b"), "MCP servers"))
+# escape the check by being alone. The qualifier is optional, so a bare `9 frameworks` is
+# still held to this list. `9 agent frameworks` is no count of agents: that pattern takes
+# the plural only.
+PATTERNS.append((re.compile(r"(?<![\d.])(\d+)\s+(?:agent )?frameworks?\b"), "agent frameworks"))
+# `MCP servers`, not `servers`: a bare `3 servers` in prose may count anything. NOT THE TAIL
+# OF A SECTION NUMBER, for either: SPEC.md's heading `3.2 MCP servers` read as a count of 2.
+PATTERNS.append((re.compile(r"(?<![\d.])(\d+)\s+MCP servers?\b"), "MCP servers"))
 COVERAGE = re.compile(r"(\d+)\s*/\s*(\d+)\s*(?:identifiers|coverage)?")
 
 
@@ -217,7 +220,7 @@ def main():
             print(f"  {b}")
         sys.exit(1)
     print(f"doc-numbers: ok, prose agrees with the tree "
-          f"({facts['agents']} agents, {facts['frameworks']} frameworks, "
+          f"({facts['agents']} agents, {facts['agent frameworks']} agent frameworks, "
           f"{facts['MCP servers']} MCP servers, "
           f"{facts['identifiers']} identifiers, "
           f"{facts['coverage'][0]}/{facts['coverage'][1]} covered)")
