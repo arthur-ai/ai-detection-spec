@@ -5,11 +5,11 @@
       "agent": "amazon-q",
       "route": "jetbrains_plugins",
       "value": "plugin-amazonq",
-      "agent_version": "4.13.263",
+      "agent_version": "4.14.263",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "amazon-q",
@@ -35,11 +35,11 @@
       "agent": "amazon-q",
       "route": "jetbrains_plugins",
       "value": "plugin-amazonq",
-      "agent_version": "4.13.263",
+      "agent_version": "4.14.263",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "amazon-q",
@@ -55,11 +55,11 @@
       "agent": "amazon-q",
       "route": "vscode_extensions",
       "value": "amazonwebservices.amazon-q-vscode",
-      "agent_version": "2.11.0",
+      "agent_version": "2.12.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "amazon-q",
@@ -85,11 +85,11 @@
       "agent": "amazon-q",
       "route": "vscode_extensions",
       "value": "amazonwebservices.amazon-q-vscode",
-      "agent_version": "2.11.0",
+      "agent_version": "2.12.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "amazon-q",
@@ -109,7 +109,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "blackbox",
@@ -139,7 +139,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "blackbox",
@@ -159,7 +159,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "codegpt",
@@ -189,7 +189,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "codegpt",
@@ -209,7 +209,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "cody",
@@ -239,7 +239,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "cody",
@@ -255,11 +255,11 @@
       "agent": "gemini-code-assist",
       "route": "vscode_extensions",
       "value": "google.geminicodeassist",
-      "agent_version": "2.111.0",
+      "agent_version": "2.113.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "gemini-code-assist",
@@ -285,11 +285,11 @@
       "agent": "gemini-code-assist",
       "route": "vscode_extensions",
       "value": "google.geminicodeassist",
-      "agent_version": "2.111.0",
+      "agent_version": "2.113.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "gemini-code-assist",
@@ -309,7 +309,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "roo-code",
@@ -339,7 +339,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48585894418"
+      "run": "48663480276"
     },
     {
       "agent": "roo-code",
