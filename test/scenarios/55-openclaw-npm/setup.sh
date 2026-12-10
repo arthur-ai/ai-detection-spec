@@ -62,4 +62,6 @@ lsof -nP -iTCP:18789 -sTCP:LISTEN >/dev/null 2>&1 \
 # What osquery/queries/running.sql reads: the gateway's workers run node on a script under
 # node_modules/openclaw. Printed so a missing `proc` row says which half was missing.
 echo "--- the gateway's processes:"
-pgrep -fl 'node_modules/openclaw/' | sed 's/^/    /' || echo "    none running"
+pgrep -fl 'node_modules/openclaw/' | sed 's/^/    /'
+# Its own test: the pipeline above exits with sed's status, so an `|| echo` never ran.
+pgrep -f 'node_modules/openclaw/' >/dev/null || echo "    none running"
