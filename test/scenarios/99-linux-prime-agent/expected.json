@@ -23,16 +23,16 @@
     "must_find": [
       "prime-agent"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli"
     ],
-    "forbid_evidence": [
+    "must_not_claim_text": [
       "/.prime/"
     ]
   },
-  "why": "~/.local/bin/prime-agent is the only witness, so removing it turns must_find red. ~/.prime is on disk and forbid_evidence holds it unclaimed, because Prime Intellect's separate `prime` CLI keeps its config there too. claude-code and codex-cli are forbidden because ~/.local/bin and top-level home directories are their routes too.",
-  "must_contain": [
+  "why": "~/.local/bin/prime-agent is the only witness, so removing it turns must_find red. ~/.prime is on disk and must_not_claim_text holds it unclaimed, because Prime Intellect's separate `prime` CLI keeps its config there too. claude-code and codex-cli are lookalikes because ~/.local/bin and top-level home directories are their routes too.",
+  "must_contain_text": [
     "/home/dana/.local/bin/prime-agent",
     "/home/dana/.prime/"
   ],

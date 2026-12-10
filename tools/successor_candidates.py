@@ -5,7 +5,7 @@
     python3 tools/successor_candidates.py /tmp/out.json --route bundle_ids --baseline base.json
 
 A RENAME HAS TWO HALVES AND ONLY ONE WAS WATCHED. Three separate guards fire when an
-identifier stops appearing -- the shrink guard, `tested-absent`, and a `must_contain`
+identifier stops appearing -- the shrink guard, `tested-absent`, and a `must_contain_text`
 assertion. Nothing fires when a NEW one arrives unclaimed, and a rename does both, in one
 run, on one machine, in one payload. `com.openai.chat` did not merely vanish;
 `com.openai.codex` arrived in its place, on the same runner, in the same JSON.

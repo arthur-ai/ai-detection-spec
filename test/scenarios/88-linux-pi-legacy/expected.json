@@ -23,13 +23,13 @@
     "must_find": [
       "pi"
     ],
-    "forbid": [
+    "lookalikes": [
       "openclaw",
       "claude-code"
     ]
   },
-  "why": "Two witnesses, so must_contain names each: the deprecated @mariozechner scope, which machines installed before the move still report, and ~/.pi, which an npm install creates only on first run. A separate host from 87 because both scopes install the same pi binary.",
-  "must_contain": [
+  "why": "Two witnesses, so must_contain_text names each: the deprecated @mariozechner scope, which machines installed before the move still report, and ~/.pi, which an npm install creates only on first run. A separate host from 87 because both scopes install the same pi binary.",
+  "must_contain_text": [
     "@mariozechner/pi-coding-agent",
     "/home/dana/.pi/"
   ]

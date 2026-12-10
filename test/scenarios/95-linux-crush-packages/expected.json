@@ -23,12 +23,12 @@
     "must_find": [
       "crush"
     ],
-    "forbid": [
+    "lookalikes": [
       "opencode"
     ]
   },
-  "why": "The package installs /usr/bin/crush and nothing under a home directory, and nothing else on this host names Crush, so the deb or rpm row is the only witness and removing the value turns must_find red. opencode is forbidden because Crush was opencode-ai/opencode before its rename.",
-  "must_contain": [
+  "why": "The package installs /usr/bin/crush and nothing under a home directory, and nothing else on this host names Crush, so the deb or rpm row is the only witness and removing the value turns must_find red. opencode is a lookalike because Crush was opencode-ai/opencode before its rename.",
+  "must_contain_text": [
     "\"id\": \"crush\""
   ],
   "known_gaps": [

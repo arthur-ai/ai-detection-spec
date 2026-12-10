@@ -120,17 +120,20 @@ What makes the scenario prove the identifier rather than the entry, whichever li
 
 - **The new value should be the only witness on that host.** If another route also names the
   entry there, `must_find` passes with the new value wrong. 84's `why` says this outright.
-  Hold a second witness absent with `must_not_contain`, as 87 holds `~/.pi` after an npm
-  install that is not run. `forbid_evidence` asserts only that nothing claims a row, which
+  Hold a second witness absent with `must_not_contain_text`, as 87 holds `~/.pi` after an npm
+  install that is not run. `must_not_claim_text` asserts only that nothing claims a row, which
   a directory the catalog declines passes while present, and `tools/ci_scope.py` runs a
   scenario carrying it on every catalog edit, because it names no entry.
 - **A scenario finds exactly its `must_find`**: anything else the classifier finds fails it.
-  So `classified.forbid` is not the guard. It names every entry the new rows could be
-  mistaken for, and the converse, so that a change to one reruns the scenario: 85 forbids
-  `cline` because `roo-cline` contains its id, and 78 forbids `claude-code` while installing
-  Cline. `tools/scenarios.py` holds every other key and what it asserts (`must_contain`,
-  `must_not_contain`, `require_rows`, `forbid_rows`, `forbid_evidence`,
-  `forbid_evidence_rows`), and refuses one it does not read.
+  So `classified.lookalikes` is not a check. It names every entry the new rows could be
+  mistaken for, and the converse, so that a change to one reruns the scenario: 85 lists
+  `cline` because `roo-cline` contains its id, and 78 lists `claude-code` while installing
+  Cline. Every check starts with `must_` or `must_not_`: `contain` is checked against the
+  scanner's rows and `claim` against what a finding cites, `_text` is a string anywhere in a
+  row and `_row` the fields of one row. `tools/scenarios.py` holds each key and what it
+  asserts (`must_contain_text`, `must_not_contain_text`, `must_contain_row`,
+  `must_not_contain_row`, `must_not_claim_text`, `must_not_claim_row`), and refuses one it
+  does not read.
 - **Install a negative control where one exists, and prove it installed.** A control that
   never installed reads exactly as one declined. 129 fails its setup unless `langchain-core`,
   `openai`, `mcp` and `litellm` are present, and 61 and 128 fetch `mcp-remote` beside the
@@ -167,7 +170,7 @@ same two tables either way, and a scenario per framework is a CI job per framewo
 - **macOS**: `25-python-agents` (the `venv_with "$HOME/proj/agent"` line) for Python,
   `20-cli-agents` (`frameworks_once`) for npm.
 - **The controls are the framework's own core packages.** Name each as an exact row under
-  129's `forbid_evidence_rows`, as `langchain-core` is, and add it to the setup's check that
+  129's `must_not_claim_row`, as `langchain-core` is, and add it to the setup's check that
   the controls installed. Exact rows, because `openai` is a prefix of `openai-agents`.
 - **If the resolver refuses the set**, split the venv and say which pair conflicts, rather
   than dropping one (129's header).
@@ -213,9 +216,9 @@ in both `must_find` lists.
 - **A Windows scenario is `setup.ps1`**, Windows PowerShell 5.1 and ASCII only, dot-sourcing
   `test/lib/guest-windows.ps1` (`Invoke-Retry`, `Invoke-Try`, `Get-Download`, `Install-Exe`,
   `Reset-NpmPrefix`, `Install-NpmGlobal`, `Install-VSCodeExtension`, `Exit-Skip`), and it ends
-  in an explicit `exit`. A Windows path in `expected.json` is asserted with `require_rows`,
-  whose values are substrings of one field: `must_contain` matches the JSON text, where every
-  `\` is doubled.
+  in an explicit `exit`. A Windows path in `expected.json` is asserted with
+  `must_contain_row`, whose values are substrings of one field: `must_contain_text` matches
+  the JSON text, where every `\` is doubled.
 - `exit 3` is SKIP, for an environment that cannot host the scenario — a missing package
   family or architecture, never a failed download. Be slow to conclude even that (`CLAUDE.md`,
   *Testing*).
@@ -251,8 +254,8 @@ $ tools/gates.sh
   `--pending-ok`. That is not a pass: once the scenario has run, the coverage job re-checks
   the gate against the run's observations, merged across scenarios and platforms, and a
   value none of them produced fails there. The scenario itself fails only if the value is the
-  sole witness or `must_contain` names it. `tools/gates.sh`'s strict check stays red on them
-  until main records the run.
+  sole witness or `must_contain_text` names it. `tools/gates.sh`'s strict check stays red on
+  them until main records the run.
 - `osquery/test/test_match_sql.py` needs `osqueryi` and SKIPs without it. CI runs it for real.
 
 ## 6. Commit

@@ -23,16 +23,16 @@
     "must_find": [
       "pi"
     ],
-    "forbid": [
+    "lookalikes": [
       "openclaw",
       "claude-code"
     ]
   },
-  "why": "The npm value is the only witness: nothing runs pi, so ~/.pi does not exist and removing @earendil-works/pi-coding-agent from the catalog turns must_find red. must_not_contain holds ~/.pi absent, so a release that starts writing it on --version fails here rather than adding a second witness unseen. openclaw is forbidden because it is built on Pi's libraries, and installing Pi must not read as it.",
-  "must_contain": [
+  "why": "The npm value is the only witness: nothing runs pi, so ~/.pi does not exist and removing @earendil-works/pi-coding-agent from the catalog turns must_find red. must_not_contain_text holds ~/.pi absent, so a release that starts writing it on --version fails here rather than adding a second witness unseen. openclaw is a lookalike because it is built on Pi's libraries, and installing Pi must not read as it.",
+  "must_contain_text": [
     "@earendil-works/pi-coding-agent"
   ],
-  "must_not_contain": [
+  "must_not_contain_text": [
     "/.pi/"
   ],
   "known_gaps": [

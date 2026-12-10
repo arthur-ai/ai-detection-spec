@@ -21,8 +21,8 @@
       "hark"
     ]
   },
-  "why": "The bundle id is Hark's only witness on this host, so removing it turns must_find red. must_contain closes the quote so that a longer id, such as an iOS build's, does not satisfy the probe.",
-  "must_contain": [
+  "why": "The bundle id is Hark's only witness on this host, so removing it turns must_find red. must_contain_text closes the quote so that a longer id, such as an iOS build's, does not satisfy the probe.",
+  "must_contain_text": [
     "\"id\": \"com.harklabs.hark.mac\""
   ],
   "known_gaps": [
