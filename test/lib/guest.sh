@@ -91,8 +91,8 @@ need_brew() {
 
 # need_node [min]   min: a major (24) or a full version (26.12.1)
 #
-# WITH NO ARGUMENT THIS IS PRESENCE-ONLY, which is what it has always been and what four
-# of its five callers want. That default is deliberate: a scenario that just needs `npm`
+# WITH NO ARGUMENT THIS IS PRESENCE-ONLY, which is what it has always been. That default is
+# deliberate: a scenario that just needs `npm`
 # on PATH should not start upgrading the runner's toolchain underneath itself.
 #
 # The presence-only test is also what broke 55-openclaw-npm. GitHub's macOS images ship a
@@ -157,10 +157,12 @@ else:
     sys.exit(1)' "$min") \
     || { echo "FAIL: no nodejs.org release of node ${min%%.*} at or above $min" >&2; return 1; }
   dir="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/node-$v-darwin-$arch"
+  # Through a file, not a pipe: bsdtar reads empty input as an empty archive and exits 0, so
+  # a failed download piped into it would never reach this `||`.
   mkdir -p "$dir" \
-    && curl --retry 3 -fsSL "https://nodejs.org/dist/$v/node-$v-darwin-$arch.tar.gz" \
-      | tar -xz -C "$dir" --strip-components 1 \
-    || { echo "FAIL: nodejs.org's node $v did not unpack" >&2; return 1; }
+    && curl --retry 3 -fsSL -o "$dir.tar.gz" "https://nodejs.org/dist/$v/node-$v-darwin-$arch.tar.gz" \
+    && tar -xzf "$dir.tar.gz" -C "$dir" --strip-components 1 \
+    || { echo "FAIL: nodejs.org's node $v did not download or unpack" >&2; return 1; }
   export PATH="$dir/bin:$PATH" NPM_CONFIG_PREFIX="$prefix"
   hash -r 2>/dev/null || true
   have=$(node -v 2>/dev/null | sed 's/^v//')
