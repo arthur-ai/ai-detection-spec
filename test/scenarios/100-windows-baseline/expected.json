@@ -16,7 +16,7 @@
   "classified": {
     "must_find": []
   },
-  "require_rows": [
+  "must_contain_row": [
     {"kind": "scan", "id": "containers", "extra": "unreadable:docker"}
   ],
   "why": "Nothing may be found on a machine that carries a great deal of other software, and as a control it reruns whenever a Windows agent changes. The floors say each branch ran, not that anything is installed: the runner's profile always has dotdirs (.cargo, .dotnet), Windows ships inbox MSIX packages and a BrowserCore native-messaging host, and a runner has hundreds of programs, so a zero in `file`, `msix`, `nmh` or `uninstall` would mean the branch did not run. The image runs Docker Engine for Windows containers, which osquery cannot read, so the containers marker must say `unreadable:docker` rather than `absent`: declining to look and finding nothing may not share a word.",

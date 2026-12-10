@@ -23,13 +23,13 @@
     "must_find": [
       "reasonix"
     ],
-    "forbid": [
+    "lookalikes": [
       "deepseek-harness",
       "codewhale"
     ]
   },
-  "why": "Reasonix Studio has two witnesses here, its package and its .desktop entry, so must_contain names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.reasonix is not written; 132 reads it on Windows. deepseek-harness and codewhale are forbidden because Reasonix defaults to DeepSeek's models, as both do.",
-  "must_contain": [
+  "why": "Reasonix Studio has two witnesses here, its package and its .desktop entry, so must_contain_text names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.reasonix is not written; 132 reads it on Windows. deepseek-harness and codewhale are lookalikes because Reasonix defaults to DeepSeek's models, as both do.",
+  "must_contain_text": [
     "\"id\": \"reasonix-studio\"",
     "reasonix-studio-electron.desktop"
   ]

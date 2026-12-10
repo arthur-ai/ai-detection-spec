@@ -22,13 +22,13 @@
     "must_find": [
       "claude-code"
     ],
-    "forbid": [
+    "lookalikes": [
       "openclaw",
       "cursor"
     ]
   },
-  "why": "The rpm_packages route's scenario for Claude Code, the rpm family's half of 89-linux-claude-deb. The package installs /usr/bin/claude and nothing under a home directory, so rpm's database row is the only evidence, and must_contain pins that row rather than letting must_find pass on another route. It also keeps proving what 77-linux-rpm proves: one composed artifact reads deb_packages and rpm_packages on either family without the absent table failing the statement.",
-  "must_contain": [
+  "why": "The rpm_packages route's scenario for Claude Code, the rpm family's half of 89-linux-claude-deb. The package installs /usr/bin/claude and nothing under a home directory, so rpm's database row is the only evidence, and must_contain_text pins that row rather than letting must_find pass on another route. It also keeps proving what 77-linux-rpm proves: one composed artifact reads deb_packages and rpm_packages on either family without the absent table failing the statement.",
+  "must_contain_text": [
     "\"id\": \"claude-code\", \"kind\": \"rpm\""
   ],
   "known_gaps": [

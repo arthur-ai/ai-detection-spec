@@ -32,8 +32,8 @@
       "vanta"
     ]
   },
-  "why": "The MCP branch on macOS, where the Jamf pilot runs. The same ten `claude mcp add` servers as 128-linux-mcp-servers, and the same known servers fetched, running and configured, read as root through osquery/bin/discover --extension with the macOS build of the extension v1.5.5, pinned by SHA-256. Each require_rows holds one server to the fields parsed from its own configuration, `mcp` is an exact count, the marker must read ok, and must_not_contain holds the payload to none of the five secrets the setup planted and proved present.",
-  "require_rows": [
+  "why": "The MCP branch on macOS, where the Jamf pilot runs. The same ten `claude mcp add` servers as 128-linux-mcp-servers, and the same known servers fetched, running and configured, read as root through osquery/bin/discover --extension with the macOS build of the extension v1.5.5, pinned by SHA-256. Each must_contain_row holds one server to the fields parsed from its own configuration, `mcp` is an exact count, the marker must read ok, and must_not_contain_text holds the payload to none of the five secrets the setup planted and proved present.",
+  "must_contain_row": [
     {"kind": "npx", "id": "@playwright/mcp", "loc": "/.npm/_npx"},
     {"kind": "npx", "id": "mcp-remote", "loc": "/.npm/_npx"},
     {"kind": "uv", "id": "mcp_server_fetch", "loc": "/.cache/uv"},
@@ -52,7 +52,7 @@
      "extra": ["\"manager\":\"docker\"", "\"package\":\"ghcr.io/github/github-mcp-server\""]},
     {"kind": "scan", "id": "mcp", "extra": "ok"}
   ],
-  "must_not_contain": [
+  "must_not_contain_text": [
     "FAKE_SECRET"
   ],
   "known_gaps": [

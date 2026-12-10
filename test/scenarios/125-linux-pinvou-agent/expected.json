@@ -23,14 +23,14 @@
     "must_find": [
       "pinvou-agent"
     ],
-    "forbid": [
+    "lookalikes": [
       "codewhale",
       "codex-cli",
       "claude-code"
     ]
   },
-  "why": "Pinvou Agent has two witnesses here, its package and its .desktop entry, so must_contain names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.pinvou3 is not written; 124 reads it on Windows. codewhale is forbidden because Pinvou's engine is a fork of it, and codex-cli and claude-code because the package ships both under /usr/lib/pinvou3/runtime/ as further engines, which must not read as a fleet's install of either.",
-  "must_contain": [
+  "why": "Pinvou Agent has two witnesses here, its package and its .desktop entry, so must_contain_text names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.pinvou3 is not written; 124 reads it on Windows. codewhale is a lookalike because Pinvou's engine is a fork of it, and codex-cli and claude-code because the package ships both under /usr/lib/pinvou3/runtime/ as further engines, which must not read as a fleet's install of either.",
+  "must_contain_text": [
     "\"id\": \"pinvou3\"",
     "pinvou3.desktop"
   ]

@@ -22,7 +22,7 @@
 
 # STOPPED UNTIL IT STAYS STOPPED: a warp process stopped once was running again by the time
 # rows were read (probe run 44709924340). Fifteen quiet seconds, within two minutes, and
-# expected.json's forbid_rows holds the result.
+# expected.json's must_not_contain_row holds the result.
 function Stop-Warp {
   $quiet = 0
   for ($i = 0; $i -lt 24 -and $quiet -lt 3; $i++) {

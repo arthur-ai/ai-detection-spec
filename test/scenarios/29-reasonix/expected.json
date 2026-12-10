@@ -20,13 +20,13 @@
     "must_find": [
       "reasonix"
     ],
-    "forbid": [
+    "lookalikes": [
       "deepseek-harness",
       "codewhale"
     ]
   },
-  "why": "Reasonix has three witnesses here, the cask token, Studio's bundle id and ~/.reasonix, which `reasonix --version` writes, so must_contain names all three, for 13's reason: must_find alone would pass with any two broken. deepseek-harness and codewhale are forbidden because Reasonix defaults to DeepSeek's models, as both do.",
-  "must_contain": [
+  "why": "Reasonix has three witnesses here, the cask token, Studio's bundle id and ~/.reasonix, which `reasonix --version` writes, so must_contain_text names all three, for 13's reason: must_find alone would pass with any two broken. deepseek-harness and codewhale are lookalikes because Reasonix defaults to DeepSeek's models, as both do.",
+  "must_contain_text": [
     "\"id\": \"reasonix\"",
     "io.reasonix.studio",
     "/.reasonix/"

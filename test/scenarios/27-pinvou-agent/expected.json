@@ -20,14 +20,14 @@
     "must_find": [
       "pinvou-agent"
     ],
-    "forbid": [
+    "lookalikes": [
       "codewhale",
       "codex-cli",
       "claude-code"
     ]
   },
-  "why": "The bundle id is Pinvou Agent's only witness here: the app is not run, so ~/.pinvou3 is not written. codewhale is forbidden because Pinvou's engine is a fork of it, and codex-cli and claude-code because the app bundles both as further engines, so none of the three may be read off what it ships.",
-  "must_contain": [
+  "why": "The bundle id is Pinvou Agent's only witness here: the app is not run, so ~/.pinvou3 is not written. codewhale is a lookalike because Pinvou's engine is a fork of it, and codex-cli and claude-code because the app bundles both as further engines, so none of the three may be read off what it ships.",
+  "must_contain_text": [
     "com.pinvou.pinvou3"
   ]
 }

@@ -23,17 +23,17 @@
     "must_find": [
       "minimax-code"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli"
     ]
   },
-  "why": "`mcode --version` writes nothing, so the npm package is MiniMax Code's only witness and removing it from the catalog turns must_find red; must_not_contain holds ~/.minimax-code absent, so a release that starts writing it fails here rather than adding a second witness unseen. mmx-cli, MiniMax's multimodal CLI that an agent calls, is installed beside it, which must_contain holds, and must claim nothing, which test/test_matcher.py holds against the whole catalog. claude-code and codex-cli are forbidden because npm globals are their route too.",
-  "must_contain": [
+  "why": "`mcode --version` writes nothing, so the npm package is MiniMax Code's only witness and removing it from the catalog turns must_find red; must_not_contain_text holds ~/.minimax-code absent, so a release that starts writing it fails here rather than adding a second witness unseen. mmx-cli, MiniMax's multimodal CLI that an agent calls, is installed beside it, which must_contain_text holds, and must claim nothing, which test/test_matcher.py holds against the whole catalog. claude-code and codex-cli are lookalikes because npm globals are their route too.",
+  "must_contain_text": [
     "\"id\": \"@minimax-ai/code\"",
     "\"id\": \"mmx-cli\""
   ],
-  "must_not_contain": [
+  "must_not_contain_text": [
     "/.minimax-code/"
   ]
 }

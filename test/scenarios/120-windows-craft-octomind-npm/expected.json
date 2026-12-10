@@ -19,7 +19,7 @@
       "codewhale",
       "momentic-qa"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "claude-desktop",
       "pi",
@@ -28,7 +28,7 @@
       "warp"
     ]
   },
-  "require_rows": [
+  "must_contain_row": [
     {
       "kind": "uninstall",
       "id": "61dc82ee-e3b9-557b-98c4-20b9178a0f78"
@@ -58,7 +58,7 @@
       "id": "qa"
     }
   ],
-  "forbid_rows": [
+  "must_not_contain_row": [
     {
       "kind": "proc",
       "id": "C:\\Users\\runneradmin\\AppData\\Local\\Programs\\@craft-agentelectron\\Craft Agents.exe"
@@ -68,7 +68,7 @@
       "id": "C:\\Users\\runneradmin\\.codewhale\\"
     }
   ],
-  "why": "Octomind's witness is its launcher under %LOCALAPPDATA%\\octomind\\bin\\ alone, and each npm package is its agent's only witness, because none of the three CLIs is run: forbid_rows holds ~\\.codewhale, which a first run writes, absent. Craft Agents has three witnesses: the Uninstall key its installer writes, the launcher install-app.ps1 adds, and ~\\.craft-agent, which the app writes when the installer starts it. require_rows holds all three, so removing any one value leaves the others to find it. forbid_rows holds the app stopped, and require_rows holds its executable at the path forbid_rows names, so a moved install fails here rather than leaving that row unable to match. claude-code and claude-desktop are forbidden because Craft Agents embeds the Claude Agent SDK and its native `claude` binary, pi because it embeds the Pi SDK, deepseek-harness because Codewhale started as deepseek-tui and defaults to DeepSeek's models, and hermes and warp because their launchers are read by the same per-user branch.",
+  "why": "Octomind's witness is its launcher under %LOCALAPPDATA%\\octomind\\bin\\ alone, and each npm package is its agent's only witness, because none of the three CLIs is run: must_not_contain_row holds ~\\.codewhale, which a first run writes, absent. Craft Agents has three witnesses: the Uninstall key its installer writes, the launcher install-app.ps1 adds, and ~\\.craft-agent, which the app writes when the installer starts it. must_contain_row holds all three, so removing any one value leaves the others to find it. must_not_contain_row holds the app stopped, and must_contain_row holds its executable at the path must_not_contain_row names, so a moved install fails here rather than leaving that row unable to match. claude-code and claude-desktop are lookalikes because Craft Agents embeds the Claude Agent SDK and its native `claude` binary, pi because it embeds the Pi SDK, deepseek-harness because Codewhale started as deepseek-tui and defaults to DeepSeek's models, and hermes and warp because their launchers are read by the same per-user branch.",
   "known_gaps": [
     "Craft Agents' installer starts the app and setup stops it, so it is not proved running, and no agent here is signed in: what each writes in use is not read.",
     "Codewhale's archive installer, which writes %USERPROFILE%\\bin, is not exercised; no Windows branch reads that directory."

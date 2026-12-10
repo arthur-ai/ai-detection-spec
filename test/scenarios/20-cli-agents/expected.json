@@ -44,12 +44,12 @@
       "mastra",
       "openai-agents"
     ],
-    "forbid": [
+    "lookalikes": [
       "openclaw"
     ]
   },
-  "why": "file >= 2 because Claude Code shows up twice under enumeration: the ~/.local/bin/ shim and the ~/.claude/ state dotdir. Both come from product-free globs now, which is the point -- the old query named the file 'claude' outright. npm >= 4 covers the four npm globals; it is a floor rather than an equality because npm installs each package's dependencies globally too and the row count is not ours to predict. Pi comes from its own installer, which writes ~/.pi and no npm global; forbid_rows holds both its npm names absent, so ~/.pi is its only witness here. require_rows proves the Claude Code shim carries a version. The shim branch reads it off the ~/.local/share/claude/versions/<version> file the shim links to. scheduled: the payload is bin/discover --write's, so nodeproj >= 1 is the project the walk found, and every npm framework must land under `frameworks` from its node_modules, which proves each on darwin.",
-  "must_contain": [
+  "why": "file >= 2 because Claude Code shows up twice under enumeration: the ~/.local/bin/ shim and the ~/.claude/ state dotdir. Both come from product-free globs now, which is the point -- the old query named the file 'claude' outright. npm >= 4 covers the four npm globals; it is a floor rather than an equality because npm installs each package's dependencies globally too and the row count is not ours to predict. Pi comes from its own installer, which writes ~/.pi and no npm global; must_not_contain_row holds both its npm names absent, so ~/.pi is its only witness here. must_contain_row proves the Claude Code shim carries a version. The shim branch reads it off the ~/.local/share/claude/versions/<version> file the shim links to. scheduled: the payload is bin/discover --write's, so nodeproj >= 1 is the project the walk found, and every npm framework must land under `frameworks` from its node_modules, which proves each on darwin.",
+  "must_contain_text": [
     "/.local/bin/claude",
     "@openai/codex",
     "@google/gemini-cli",
@@ -62,10 +62,10 @@
     "/.grok/",
     "proj/web/node_modules/ai"
   ],
-  "require_rows": [
+  "must_contain_row": [
     {"kind": "file", "id": "/.local/bin/claude", "ver": "."}
   ],
-  "forbid_rows": [
+  "must_not_contain_row": [
     {
       "kind": "npm",
       "id": "@earendil-works/pi-coding-agent"

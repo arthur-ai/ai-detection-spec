@@ -5,8 +5,8 @@
 # Testing launched once with --load-extension, a flag branded Chrome 137 and later refuse.
 # The profile is branded Chrome's, ~/.config/google-chrome, which is where osquery looks.
 #
-# APART FROM 75-linux-browser, which plants an extension with no manifest key and forbids
-# claude-in-chrome: its empty id is the control, and these real ids are read against it.
+# APART FROM 75-linux-browser, which plants an extension with no manifest key and must not
+# find claude-in-chrome: its empty id is the control, and these real ids are read against it.
 set -e
 lib="$(cd "$(dirname "$0")/../../lib" && pwd)"
 source "$lib/guest-linux.sh"

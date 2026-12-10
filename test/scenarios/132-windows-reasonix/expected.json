@@ -16,12 +16,12 @@
     "must_find": [
       "reasonix"
     ],
-    "forbid": [
+    "lookalikes": [
       "deepseek-harness",
       "codewhale"
     ]
   },
-  "require_rows": [
+  "must_contain_row": [
     {
       "kind": "uninstall",
       "id": "21c8f645-6bff-5f13-9496-7c7b6ee3f3d9",
@@ -36,7 +36,7 @@
       "id": "reasonix"
     }
   ],
-  "why": "Reasonix has three witnesses here, the npm package, the key Studio's setup writes under HKCU and ~\\.reasonix, which the app writes when it first starts, and require_rows holds all three, so removing one value leaves the others to find it and the row's absence still fails the run. deepseek-harness and codewhale are forbidden because Reasonix defaults to DeepSeek's models, as both do.",
+  "why": "Reasonix has three witnesses here, the npm package, the key Studio's setup writes under HKCU and ~\\.reasonix, which the app writes when it first starts, and must_contain_row holds all three, so removing one value leaves the others to find it and the row's absence still fails the run. deepseek-harness and codewhale are lookalikes because Reasonix defaults to DeepSeek's models, as both do.",
   "known_gaps": [
     "Studio's install, under %LOCALAPPDATA%\\Programs\\Reasonix Studio, is found through its per-user key, which is read only while its user is signed in (docs/blind-spots.yaml); ~\\.reasonix is read either way."
   ]

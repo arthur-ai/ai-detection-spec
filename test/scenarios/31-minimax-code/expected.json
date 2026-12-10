@@ -20,13 +20,13 @@
     "must_find": [
       "minimax-code"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli"
     ]
   },
-  "why": "The installer writes everything under ~/.minimax-code, so that directory is MiniMax Code's only witness here and removing it from the catalog turns must_find red; setup.sh exits 1 when the install fails, because a failed run leaves that directory too. claude-code and codex-cli are forbidden because ~/ directories are their route too.",
-  "must_contain": [
+  "why": "The installer writes everything under ~/.minimax-code, so that directory is MiniMax Code's only witness here and removing it from the catalog turns must_find red; setup.sh exits 1 when the install fails, because a failed run leaves that directory too. claude-code and codex-cli are lookalikes because ~/ directories are their route too.",
+  "must_contain_text": [
     "/.minimax-code/"
   ]
 }

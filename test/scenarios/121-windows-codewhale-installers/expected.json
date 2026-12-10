@@ -16,13 +16,13 @@
     "must_find": [
       "codewhale"
     ],
-    "forbid": [
+    "lookalikes": [
       "deepseek-harness",
       "opera-neon",
       "cursor"
     ]
   },
-  "require_rows": [
+  "must_contain_row": [
     {
       "kind": "uninstall",
       "loc": "\\Uninstall\\CodeWhale",
@@ -37,7 +37,7 @@
       "id": "\\AppData\\Local\\Programs\\CodeWhale\\Uninstall.exe"
     }
   ],
-  "forbid_rows": [
+  "must_not_contain_row": [
     {
       "kind": "file",
       "id": "C:\\Users\\runneradmin\\.codewhale\\"
@@ -47,7 +47,7 @@
       "id": "codewhale"
     }
   ],
-  "why": "Codewhale has three witnesses here: the key its NSIS setup writes, the key winget writes for its portable package, and the setup's uninstaller, the one file of either install at the depth the per-user app branch reads. require_rows holds each, the setup's key by the end of its registry path because winget's key contains its name, so removing one value leaves the others to find it. forbid_rows holds npm's package and ~\\.codewhale absent, so neither a third route nor a first run is what finds it. deepseek-harness is forbidden because Codewhale started as deepseek-tui, opera-neon because its launcher is read by the same per-user app branch, and cursor because its Uninstall key is read by the same branch.",
+  "why": "Codewhale has three witnesses here: the key its NSIS setup writes, the key winget writes for its portable package, and the setup's uninstaller, the one file of either install at the depth the per-user app branch reads. must_contain_row holds each, the setup's key by the end of its registry path because winget's key contains its name, so removing one value leaves the others to find it. must_not_contain_row holds npm's package and ~\\.codewhale absent, so neither a third route nor a first run is what finds it. deepseek-harness is a lookalike because Codewhale started as deepseek-tui, opera-neon because its launcher is read by the same per-user app branch, and cursor because its Uninstall key is read by the same branch.",
   "known_gaps": [
     "winget's package is portable: its files are under %LOCALAPPDATA%\\Microsoft\\WinGet, which no Windows branch reads, so its Uninstall key is its only witness."
   ]
