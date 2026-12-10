@@ -25,7 +25,7 @@ try_user "the uv installer" 'curl --retry 3 -fsSL https://astral.sh/uv/install.s
 # run writes ~/.letta, a second value, which 96 proves.
 # crewai is a FRAMEWORK, listed apart from the agents (SPEC.md 3.1). `uv tool install crewai`
 # is the install CrewAI documents, so it lands in the same tool directory the pypi route
-# reads aider from, and it must arrive under `frameworks`, never among the findings.
+# reads aider from, and it must arrive under `agent_frameworks`, never among the findings.
 for pkg in aider-chat hermes-agent litellm letta crewai; do
   retry "uv tool install $pkg" try_user "uv tool install $pkg" \
     "\$HOME/.local/bin/uv tool install --python 3.12 $pkg" || true

@@ -5,7 +5,7 @@
 -- cost: extension
 -- platform: posix
 --
--- SERVER ROWS, NOT AGENT EVIDENCE (SPEC.md 5.3). A server is not an agent, so no route
+-- MCP SERVER ROWS, NOT AGENT EVIDENCE (SPEC.md 5.3). A server is not an agent, so no route
 -- declares this kind and nothing here is matched against the catalog.
 --
 -- `mcp_servers` IS NOT A CORE TABLE. It comes from the Mac Admins osquery extension
@@ -37,7 +37,7 @@
 -- is short. The diagnostic rows have no server name, so they feed the marker and are not
 -- rows. What counts:
 --
---   - A SERVER ROW, BY `scan_complete`. That flag is the extension's own judgment, made from
+--   - AN MCP SERVER ROW, BY `scan_complete`. That flag is the extension's own judgment, made from
 --     its closed list of warning codes (`scope()` in tables/mcp_servers/warnings.go).
 --   - A DIAGNOSTIC ROW, BY ITS SENTENCE. The extension writes `scan_complete = 0` on every
 --     diagnostic row, including the ones that report a loss-free fact, such as a recorded
@@ -67,7 +67,7 @@
 --     `os_version` answers nothing, the bound is 501, which counts more, not less. The
 --     extension never inspects an account that cannot log in, so `nobody` produces no row.
 --     `account` is one row per uid, a person if any account with that uid is one: two
---     accounts sharing a uid once doubled every server row joined to them.
+--     accounts sharing a uid once doubled every MCP server row joined to them.
 --   - AND A ROW NAMING NO ACCOUNT. When the extension cannot list accounts it returns one
 --     diagnostic row with an empty `user_id` (tables/mcp_servers/discover.go). That row
 --     joins to no account, and bounding on the account's home alone read it as `ok`: no rows

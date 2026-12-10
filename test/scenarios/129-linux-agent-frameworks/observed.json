@@ -1,5 +1,5 @@
 {
-  "scenario": "129-linux-frameworks",
+  "scenario": "129-linux-agent-frameworks",
   "identifiers": [
     {
       "agent": "autogen",

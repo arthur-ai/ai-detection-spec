@@ -55,13 +55,13 @@ side by side. What keeps the rendered files honest:
   tens of thousands and cannot ship unfiltered. Its enumeration, `osquery/queries/projects.sql`,
   still holds no catalog. The bundle carries `signatures.sql` for `--names`, `projects.sql` for
   `--write`, and nothing else that names an agent.
-- A framework ([SPEC.md §3.1](../SPEC.md#31-frameworks)) is a signature row whose `class` is
-  `framework`. `agents-<platform>.sql` returns it after the agents with that column, and
-  `--names` prints it after them with a `framework:` prefix, so neither reads it as an agent.
-  An MCP server is the same with `server` ([SPEC.md §3.2](../SPEC.md#32-servers)). A server
-  row's `extra` is JSON and other rows' is not, so a server mode reads it only inside a `CASE`
-  that checked `json_valid()` first: `json_extract()` on `chrome,unreferenced` aborts the
-  statement.
+- An agent framework ([SPEC.md §3.1](../SPEC.md#31-agent-frameworks)) is a signature row whose
+  `class` is `agent_framework`. `agents-<platform>.sql` returns it after the agents with that
+  column, and `--names` prints it after them with an `agent_framework:` prefix, so neither
+  reads it as an agent. An MCP server is the same with `mcp_server`
+  ([SPEC.md §3.2](../SPEC.md#32-mcp-servers)). An MCP server row's `extra` is JSON and other rows'
+  is not, so an MCP server mode reads it only inside a `CASE` that checked `json_valid()` first:
+  `json_extract()` on `chrome,unreferenced` aborts the statement.
 
 ## What the endpoint scripts may call
 

@@ -1,4 +1,4 @@
--- name: servers
+-- name: mcp-servers
 -- description: Packages npx and uvx fetched, and npx-launched packages running now
 -- tables: file, processes
 -- min-osquery: 5.17.0
@@ -8,8 +8,8 @@
 -- Six columns: kind, id, ver, loc, extra, perms. See CONTRIBUTING.md before changing them.
 --
 -- ENUMERATE, DO NOT MATCH: no package name appears below (tools/check_no_catalog.py). The
--- catalog's `servers` (SPEC.md 3.2) are what reads these rows today. No agent sits on the
--- `npx` or `uv` routes, for the reason under the first branch.
+-- catalog's `mcp_servers` (SPEC.md 3.2) are what reads these rows today. No agent sits on
+-- the `npx` or `uv` routes, for the reason under the first branch.
 --
 -- WHAT A CLIENT LAUNCHES, NOT WHAT IT IS CONFIGURED TO LAUNCH. An MCP client starts a local
 -- server as `npx <pkg>` or `uvx <pkg>`, which fetch it into a cache rather than install it,
@@ -94,7 +94,7 @@ UNION ALL
 --
 -- `loc` IS THE LINK, NOT THE CLIENT, because `loc` is matched as a path (SPEC.md 6.4.4):
 -- Claude Code's native install runs from a path its own `process_paths` value names, so a
--- server row carrying it would be credited to Claude Code. The client that launched npm is
+-- MCP server row carrying it would be credited to Claude Code. The client that launched npm is
 -- `extra`'s `client`, the executable path of npm's parent: npm is the server's parent on
 -- macOS and its grandparent on Linux, where `sh -c` sits between. Empty when npm is
 -- neither, or when the reader may not see the path. Only the link's target leaves the

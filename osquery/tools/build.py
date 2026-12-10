@@ -204,6 +204,12 @@ def frontmatter(text, path):
     for key in ("name", "description", "cost", "platform"):
         if key not in fm:
             sys.exit(f"{path.name}: missing '-- {key}:' in frontmatter")
+    # A NAME IS A STATUS TOKEN: `--write` prints `<name>=<outcome>` for each branch, and
+    # test/docker_states.sh holds every token's name to lowercase letters and hyphens.
+    # `mcp_servers` built clean and failed only there, in the runtime jobs.
+    if not re.fullmatch(r"[a-z]+(-[a-z]+)*", fm["name"]):
+        sys.exit(f"{path.name}: name must be lowercase words joined by hyphens, as every "
+                 f"status token is, got {fm['name']!r}")
     if fm["cost"] not in ("fast", "slow", "expensive", "extension", "scheduled"):
         sys.exit(f"{path.name}: cost must be fast, slow, expensive, extension or "
                  f"scheduled, got {fm['cost']!r}")

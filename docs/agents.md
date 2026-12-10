@@ -10,7 +10,7 @@ Every AI agent this repo finds, every identifier it is matched on,
 and the CI test behind each one.
 
 ![agents](https://img.shields.io/badge/agents-74-1D4E89)
-![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
+![agent frameworks](https://img.shields.io/badge/agent_frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
 ![identifiers](https://img.shields.io/badge/identifiers-279-1D4E89)
 ![covered](https://img.shields.io/badge/covered_by_a_CI_test-278%2F278-2E7D57)
@@ -147,25 +147,25 @@ A chat client that can run tools on the machine, for example through MCP.
 | **Open WebUI** | macOS, Linux, Windows | **`com.openwebui.desktop`**, **`open-webui`**, **`open-webui`**, **`ghcr.io/open-webui/open-webui`**, **`https://github.com/open-webui/open-webui`**, **`open-webui`**, **`9ff447fd-c978-5e9a-bd5b-350e7a68afc0`** | 111-windows-warp-open-webui, 113-linux-open-webui-desktop, 24-warp-open-webui, 79-linux-image |
 | **Perplexity** | macOS | **`ai.perplexity.macv3`**, **`perplexity`** | 11-perplexity-desktop |
 
-# Frameworks (9)
+# Agent frameworks (9)
 
-Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](../SPEC.md#31-frameworks)). One present on a machine says an agent may be built or run there, never that one is. Each identifier is proved the same way an agent's is.
+Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](../SPEC.md#31-agent-frameworks)). One present on a machine says an agent may be built or run there, never that one is. Each identifier is proved the same way an agent's is.
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
-| **AutoGen** | macOS, Linux | **`autogen-agentchat`** | 129-linux-frameworks, 25-python-agents |
-| **CrewAI** | macOS, Linux | **`crewai`** | 129-linux-frameworks, 25-python-agents, 72-linux-python-agents |
-| **LangChain** | macOS, Linux | **`langchain`**, **`langchain`** | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
-| **LangGraph** | macOS, Linux | **`@langchain/langgraph`**, **`langgraph`** | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
-| **Mastra** | macOS, Linux | **`@mastra/core`** | 129-linux-frameworks, 20-cli-agents |
-| **OpenAI Agents SDK** | macOS, Linux | **`@openai/agents`**, **`openai-agents`** | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
-| **Pydantic AI** | macOS, Linux | **`pydantic-ai`**, **`pydantic-ai-slim`** | 129-linux-frameworks, 25-python-agents |
-| **smolagents** | macOS, Linux | **`smolagents`** | 129-linux-frameworks, 25-python-agents |
-| **Vercel AI SDK** | macOS, Linux | **`ai`** | 129-linux-frameworks, 20-cli-agents |
+| **AutoGen** | macOS, Linux | **`autogen-agentchat`** | 129-linux-agent-frameworks, 25-python-agents |
+| **CrewAI** | macOS, Linux | **`crewai`** | 129-linux-agent-frameworks, 25-python-agents, 72-linux-python-agents |
+| **LangChain** | macOS, Linux | **`langchain`**, **`langchain`** | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| **LangGraph** | macOS, Linux | **`@langchain/langgraph`**, **`langgraph`** | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| **Mastra** | macOS, Linux | **`@mastra/core`** | 129-linux-agent-frameworks, 20-cli-agents |
+| **OpenAI Agents SDK** | macOS, Linux | **`@openai/agents`**, **`openai-agents`** | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| **Pydantic AI** | macOS, Linux | **`pydantic-ai`**, **`pydantic-ai-slim`** | 129-linux-agent-frameworks, 25-python-agents |
+| **smolagents** | macOS, Linux | **`smolagents`** | 129-linux-agent-frameworks, 25-python-agents |
+| **Vercel AI SDK** | macOS, Linux | **`ai`** | 129-linux-agent-frameworks, 20-cli-agents |
 
 # MCP servers (8)
 
-Model Context Protocol servers an agent can reach, listed apart from the agents ([SPEC.md §3.2](../SPEC.md#32-servers)). A finding says the server is configured, running or fetched on a machine, and which; it never says an agent is there. Each identifier is proved the same way an agent's is.
+Model Context Protocol servers an agent can reach, listed apart from the agents ([SPEC.md §3.2](../SPEC.md#32-mcp-servers)). A finding says the server is configured, running or fetched on a machine, and which; it never says an agent is there. Each identifier is proved the same way an agent's is.
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Two easier questions are deliberately not the test: *is this AI software?* and *
 
 | removed | what it actually is |
 |---|---|
-| `mcp-sdk` | a protocol SDK, a library an agent is **built with**. Not a framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one |
+| `mcp-sdk` | a protocol SDK, a library an agent is **built with**. Not an agent framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one |
 | `litellm` | a gateway an agent **calls through** |
 | `docker` | a runtime: **how we look**, not what we look for |
 | `ollama` | a model runner. It **serves** models; an agent drives one |
