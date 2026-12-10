@@ -27,7 +27,7 @@ need_pkgs tar gzip || true
 old=/tmp/mise-2026.11.7/mise
 retry "mise 2026.11.7 on cheat" try_user "mise 2026.11.7 on cheat" \
   "set -o pipefail; curl --retry 3 -fsSL https://mise.run | MISE_VERSION=v2026.11.7 MISE_INSTALL_PATH=$old sh && $old install cheat@5 && $old uninstall --all cheat" \
-  || { echo "WARN: mise 2026.11.7 did not install and uninstall cheat, so forbid_rows would hold nothing"; exit 1; }
+  || { echo "WARN: mise 2026.11.7 did not install and uninstall cheat, so must_not_contain_row would hold nothing"; exit 1; }
 retry "the mise installer" try_user "the mise installer" \
   'set -o pipefail; curl --retry 3 -fsSL https://mise.run | sh && test -x ~/.local/bin/mise' \
   || { echo "WARN: mise did not install, so nothing after it can run"; exit 1; }
@@ -42,7 +42,7 @@ retry "mise install jq" try_user "mise install jq" \
   'mise install jq@latest && ls -d ~/.local/share/mise/installs/jq/*/ >/dev/null' || true
 # cheat's directory, with links in it and no version under it, after the current mise ran.
 as_user 'test -L ~/.local/share/mise/installs/cheat/latest && ! ls -d ~/.local/share/mise/installs/cheat/*/ >/dev/null 2>&1' \
-  || { echo "WARN: no leftover cheat directory under ~/.local/share/mise/installs, so forbid_rows would hold nothing"; exit 1; }
+  || { echo "WARN: no leftover cheat directory under ~/.local/share/mise/installs, so must_not_contain_row would hold nothing"; exit 1; }
 echo "--- agy: $(as_user 'timeout 30 ~/.local/share/mise/installs/antigravity-cli/latest/agy --version </dev/null' 2>&1 | head -1)"
 echo "--- what landed in the user's home:"
 as_user 'ls -1d ~/.*/ ~/.local/bin/* ~/.local/share/mise/installs/*/* ~/.local/share/mise/shims/* 2>&1' \

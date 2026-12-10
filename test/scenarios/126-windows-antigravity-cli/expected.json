@@ -16,16 +16,16 @@
     "must_find": [
       "antigravity"
     ],
-    "forbid": [
+    "lookalikes": [
       "gemini-cli",
       "gemini-code-assist"
     ]
   },
-  "require_rows": [
+  "must_contain_row": [
     {"kind": "file", "id": "\\AppData\\Local\\agy\\bin\\agy.exe"},
     {"kind": "uninstall", "id": "Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe"}
   ],
-  "why": "Nothing else here names Antigravity, so its witnesses are the two things Google's Windows routes write, each held by require_rows: install.ps1's agy.exe under %LOCALAPPDATA%\\agy\\bin\\ and winget's Uninstall key, so the scenario cannot pass on one route while the other is broken. gemini-cli is forbidden because agy is its successor, and gemini-code-assist because it is Google's other coding agent.",
+  "why": "Nothing else here names Antigravity, so its witnesses are the two things Google's Windows routes write, each held by must_contain_row: install.ps1's agy.exe under %LOCALAPPDATA%\\agy\\bin\\ and winget's Uninstall key, so the scenario cannot pass on one route while the other is broken. gemini-cli is a lookalike because agy is its successor, and gemini-code-assist because it is Google's other coding agent.",
   "known_gaps": [
     "Installed, never run, and never signed in: what agy writes on first use is not read here.",
     "winget's copy of agy.exe, under %LOCALAPPDATA%\\Microsoft\\WinGet\\Packages\\, and its Links\\agy.exe alias are read by no query; its key is the witness."

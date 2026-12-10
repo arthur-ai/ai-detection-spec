@@ -17,13 +17,13 @@
       "hermes"
     ]
   },
-  "require_rows": [
+  "must_contain_row": [
     {
       "kind": "file",
       "id": "\\AppData\\Local\\hermes\\bin\\hermes-acp.exe"
     }
   ],
-  "why": "The idle twin of 107, which launches Hermes before rows are collected; setup.ps1 says why that leaves the installer's own launchers unproved. Nothing is launched here, so require_rows holds the file row to hermes-acp.exe, the catalogued value, as the installer left it.",
+  "why": "The idle twin of 107, which launches Hermes before rows are collected; setup.ps1 says why that leaves the installer's own launchers unproved. Nothing is launched here, so must_contain_row holds the file row to hermes-acp.exe, the catalogued value, as the installer left it.",
   "known_gaps": [
     "An install with HERMES_HOME set, or install.ps1's -HermesHome pointed elsewhere, puts its launchers in that directory's bin\\, which no catalogued value names, so it is invisible while idle."
   ]

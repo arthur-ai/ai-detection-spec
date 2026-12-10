@@ -31,13 +31,13 @@
       "kilo-code",
       "augment"
     ],
-    "forbid": [
+    "lookalikes": [
       "openclaw",
       "cursor"
     ]
   },
-  "why": "THE POINT OF THE LINUX PORT IN ONE SCENARIO: not one identifier here was added for Linux. The npm route and the `~/`-rooted path routes were always portable, so what was missing was queries that look under /home and /root and a matcher whose HOME_ROOTS resolves them. If this passes, the portable half of the catalog works on Linux with no catalog edit at all. require_rows proves the ~/.local/bin/claude link carries a version. The link leads into ~/.local/share/claude/versions/<version>, and the shim branch reads that name as `ver`.",
-  "must_contain": [
+  "why": "THE POINT OF THE LINUX PORT IN ONE SCENARIO: not one identifier here was added for Linux. The npm route and the `~/`-rooted path routes were always portable, so what was missing was queries that look under /home and /root and a matcher whose HOME_ROOTS resolves them. If this passes, the portable half of the catalog works on Linux with no catalog edit at all. must_contain_row proves the ~/.local/bin/claude link carries a version. The link leads into ~/.local/share/claude/versions/<version>, and the shim branch reads that name as `ver`.",
+  "must_contain_text": [
     "@openai/codex",
     "@google/gemini-cli",
     "@github/copilot",
@@ -48,7 +48,7 @@
     "@kilocode/cli",
     "@augmentcode/auggie"
   ],
-  "require_rows": [
+  "must_contain_row": [
     {"kind": "file", "id": "/.local/bin/claude", "ver": "."}
   ],
   "known_gaps": [

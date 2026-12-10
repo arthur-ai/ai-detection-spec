@@ -23,13 +23,13 @@
     "must_find": [
       "gemini-cli"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "openclaw"
     ]
   },
-  "why": "One variable: 71 proves @google/gemini-cli through npm's own prefix, so the only thing this run can be wrong about is the directory. file >= 1 is the ~/.bun dotdir the state-directory branch reports. claude-code is forbidden because nothing installs it, and bun hoists gemini-cli's optional packages beside it, so none of them may be claimed as an agent.",
-  "must_contain": [
+  "why": "One variable: 71 proves @google/gemini-cli through npm's own prefix, so the only thing this run can be wrong about is the directory. file >= 1 is the ~/.bun dotdir the state-directory branch reports. claude-code is a lookalike: nothing installs it, and bun hoists gemini-cli's optional packages beside it, so none of them may be claimed as an agent.",
+  "must_contain_text": [
     "/home/dana/.bun/install/global/node_modules/@google/gemini-cli"
   ],
   "known_gaps": [

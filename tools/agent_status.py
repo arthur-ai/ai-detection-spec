@@ -1149,7 +1149,7 @@ def _pending(data, argv):
       statically, at lint time   does SOME CI scenario commit to this identifier's agent?
                                  That promises the AGENT, not the identifier: assert.sh's
                                  must_find check passes when any route finds the agent,
-                                 and the note above its must_contain probe says so. The
+                                 and the note above its must_contain_text probe says so. The
                                  scenario fails on its own name only when the identifier
                                  is the sole witness there.
       after the matrix runs      did the identifier actually appear? Only observations can

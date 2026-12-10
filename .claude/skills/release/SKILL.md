@@ -267,7 +267,7 @@ before rerunning anything:
 
 | line | what it means |
 |---|---|
-| `classified nothing else: FAIL - also found <agent>` | a signature claims rows in a scenario that does not name its agent. If the scenario does not install that agent, a fleet would report the same false finding: fix the signature. If it does, name the agent in `must_find`. `(a declared lookalike)` beside the name means the scenario's `forbid` predicted it |
+| `classified nothing else: FAIL - also found <agent>` | a signature claims rows in a scenario that does not name its agent. If the scenario does not install that agent, a fleet would report the same false finding: fix the signature. If it does, name the agent in `must_find`. `(a declared lookalike)` beside the name means the scenario's `lookalikes` predicted it |
 | `FAIL  dist/agents-<platform>.sql claims nothing beyond must_find` | the same, in the rendered SQL the endpoint runs. Beside the line above it has the same cause; alone, the SQL and `bin/classify` disagree, and the parity line before it (`match SQL agrees with the classifier on N evidence rows`) says whether on the collected rows |
 | `classified '<agent>' through '<id>': FAIL` | an extension id `every_extension` installs is not evidence for its agent: the Web Store stopped serving it, or the id is wrong. `docs/signature-lifecycle.md` has the triage |
 

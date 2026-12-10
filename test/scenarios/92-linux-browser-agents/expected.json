@@ -22,14 +22,14 @@
   "classified": {
     "must_find": [],
     "every_extension": true,
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "claude-desktop",
       "chatgpt-desktop",
       "codex-cli"
     ]
   },
-  "why": "Each browser agent on Linux, where nothing proved one before. An extension id is derived from its manifest key, so it is the same on every OS; the id is each agent's only witness here. `forbid` keeps Claude's and ChatGPT's extensions from being read as the same vendor's CLI or desktop app.",
+  "why": "Each browser agent on Linux, where nothing proved one before. An extension id is derived from its manifest key, so it is the same on every OS; the id is each agent's only witness here. `lookalikes` names the same vendors' CLIs and desktop apps, which Claude's and ChatGPT's extensions must not be read as.",
   "known_gaps": [
     "Chrome for Testing registers the extensions. Branded Chrome's own install and ExtensionInstallForcelist, which a managed fleet uses, are untested.",
     "x86_64 only: Google ships no Linux arm64 Chrome, so the arm64 runner skips this."

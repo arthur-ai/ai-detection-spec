@@ -79,9 +79,9 @@ def run_sql(osqi, sql, privileged=False, timeout=None):
         if "password" not in proc.stderr:
             raise RuntimeError(f"osqueryi exited {proc.returncode}: {proc.stderr.strip()[:300]}")
         # A developer's Mac, where sudo wants a password. Say so and read what this
-        # account can: the live check then sees one home rather than all of them, which
-        # can only make a must_find miss, never make a forbid pass by accident on a row
-        # it would otherwise have seen. CI runners and the containers never land here.
+        # account can: the live check then sees one home rather than all of them, so it can
+        # miss a must_find agent, and "claims nothing beyond must_find" cannot see an agent
+        # in another home. CI runners and the containers never land here.
         print("  (sudo -n refused; running the live artifact unprivileged, so other "
               "users' homes are unread)")
     proc = subprocess.run(cmd, input=sql, capture_output=True, text=True, encoding="utf-8",

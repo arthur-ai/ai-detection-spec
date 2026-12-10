@@ -23,16 +23,16 @@
     "must_find": [
       "claude-code"
     ],
-    "forbid": [
+    "lookalikes": [
       "openclaw",
       "cursor"
     ]
   },
-  "why": "The process_paths route's scenario. The proc row's loc is the executable a running Claude Code reports, under ~/.local/share/claude/versions/, which only osquery/queries/running.sql emits. must_find alone would pass on the presence routes, so the assertion is on the proc row itself, and require_rows holds it to the release its path names.",
-  "must_contain": [
+  "why": "The process_paths route's scenario. The proc row's loc is the executable a running Claude Code reports, under ~/.local/share/claude/versions/, which only osquery/queries/running.sql emits. must_find alone would pass on the presence routes, so the assertion is on the proc row itself, and must_contain_row holds it to the release its path names.",
+  "must_contain_text": [
     "\"kind\": \"proc\", \"loc\": \"/home/dana/.local/share/claude/versions/"
   ],
-  "require_rows": [
+  "must_contain_row": [
     {"kind": "proc", "loc": "/home/dana/.local/share/claude/versions/", "ver": {"tail_of": "loc"}}
   ],
   "known_gaps": [

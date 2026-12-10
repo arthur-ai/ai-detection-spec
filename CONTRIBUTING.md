@@ -36,7 +36,7 @@ scenario, not only reading the diff. Contributions are accepted under the
 4. **Prove it in a scenario** under `test/scenarios/`: a `setup.sh` (`setup.ps1` on Windows)
    that installs it and an `expected.json` that puts it in `classified.must_find`. A scenario
    finds exactly its `must_find`, so a lookalike that becomes a finding fails it. Under
-   `classified.forbid`, list any agent the new rows could be mistaken for, so a change to
+   `classified.lookalikes`, list any agent the new rows could be mistaken for, so a change to
    that agent reruns the scenario: Roo Code's extension id, `rooveterinaryinc.roo-cline`,
    contains Cline's name. A Chrome extension needs no scenario edit: the scenarios that
    declare `every_extension` install and find every one the catalog lists. Add a new scenario

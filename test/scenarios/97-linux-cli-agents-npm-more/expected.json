@@ -26,7 +26,7 @@
       "devin-cli",
       "oh-my-pi"
     ],
-    "forbid": [
+    "lookalikes": [
       "pi",
       "openclaw",
       "claude-code",
@@ -34,15 +34,15 @@
       "windsurf"
     ]
   },
-  "why": "Devin CLI and Oh My Pi are installed and not run, so their package is the only witness and removing it from the catalog turns must_find red; must_not_contain holds ~/.omp absent, so a release that starts writing it on install fails here rather than adding a second witness unseen. MastraCode writes no top-level directory, so its npm row is its only witness. Command Code has two, its package and ~/.commandcode, so must_contain names both. Oh My Pi is a fork of Pi and bun hoists its dependencies beside it, so pi and openclaw (built on Pi's libraries) are forbidden; windsurf because its cask is devin-desktop; claude-code and codex-cli because top-level home directories are their routes too.",
-  "must_contain": [
+  "why": "Devin CLI and Oh My Pi are installed and not run, so their package is the only witness and removing it from the catalog turns must_find red; must_not_contain_text holds ~/.omp absent, so a release that starts writing it on install fails here rather than adding a second witness unseen. MastraCode writes no top-level directory, so its npm row is its only witness. Command Code has two, its package and ~/.commandcode, so must_contain_text names both. Oh My Pi is a fork of Pi and bun hoists its dependencies beside it, so pi and openclaw (built on Pi's libraries) are lookalikes; windsurf because its cask is devin-desktop; claude-code and codex-cli because top-level home directories are their routes too.",
+  "must_contain_text": [
     "\"id\": \"mastracode\"",
     "\"id\": \"command-code\"",
     "\"id\": \"devin\"",
     "\"id\": \"@oh-my-pi/pi-coding-agent\"",
     "/home/dana/.commandcode/"
   ],
-  "must_not_contain": [
+  "must_not_contain_text": [
     "/.omp/"
   ],
   "known_gaps": [
