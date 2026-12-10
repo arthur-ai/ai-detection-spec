@@ -7,7 +7,7 @@
 #
 # EACH CARRIES A PLANTED SECRET where a configuration keeps one: an environment value, a
 # URL query, a header, a launcher flag, and a `-e` passed to docker. expected.json's
-# must_not_contain holds the payload to none of them, and the loop below proves every one
+# must_not_contain_text holds the payload to none of them, and the loop below proves every one
 # reached a file the extension reads, or that assertion would pass on nothing.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
@@ -24,7 +24,7 @@ as_user 'mkdir -p ~/proj && cd ~/proj && ~/.local/bin/claude mcp add --scope pro
 as_user 'cd ~/proj && ~/.local/bin/claude mcp add --scope local local-fake -- docker run -i --rm -e TOKEN=FAKE_SECRET_5555 ghcr.io/github/github-mcp-server </dev/null'
 for n in 1111 2222 3333 4444 5555; do
   sudo_maybe grep -q "FAKE_SECRET_$n" "$home/.claude.json" "$home/proj/.mcp.json" || {
-    echo "FAIL: FAKE_SECRET_$n reached no configuration file, so must_not_contain proves nothing"
+    echo "FAIL: FAKE_SECRET_$n reached no configuration file, so must_not_contain_text proves nothing"
     exit 1; }
 done
 

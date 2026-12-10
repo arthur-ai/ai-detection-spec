@@ -22,7 +22,7 @@
   },
   "classified": {
     "must_find": [],
-    "forbid": [
+    "lookalikes": [
       "openclaw",
       "claude-code",
       "cursor",

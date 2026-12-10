@@ -22,17 +22,17 @@
     "must_find": [
       "cursor"
     ],
-    "forbid": [
+    "lookalikes": [
       "windsurf",
       "claude-code"
     ],
-    "forbid_evidence": [
+    "must_not_claim_text": [
       "libxcursor",
       "libwayland-cursor"
     ]
   },
-  "why": "The only Linux scenario carrying identifiers that did not exist before: deb_packages `cursor` and desktop_ids `cursor.desktop`, both read off a real 200MB install rather than off the download filename. It also gets the negative control free -- Ubuntu ships libxcursor1 and libwayland-cursor0, and an exact route must decline both. forbid_evidence is what makes that a test rather than an observation: `correctly declined` and `never looked at` are the same shape without it, which is exactly what the dropped `ext` kind hid behind.",
-  "must_contain": [
+  "why": "The only Linux scenario carrying identifiers that did not exist before: deb_packages `cursor` and desktop_ids `cursor.desktop`, both read off a real 200MB install rather than off the download filename. It also gets the negative control free -- Ubuntu ships libxcursor1 and libwayland-cursor0, and an exact route must decline both. must_not_claim_text is what makes that a test rather than an observation: `correctly declined` and `never looked at` are the same shape without it, which is exactly what the dropped `ext` kind hid behind.",
+  "must_contain_text": [
     "cursor",
     "cursor.desktop"
   ],

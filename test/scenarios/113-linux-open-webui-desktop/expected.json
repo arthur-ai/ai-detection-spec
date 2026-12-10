@@ -25,7 +25,7 @@
     ]
   },
   "why": "Nothing else on this host names Open WebUI, so the deb row is its only witness and removing the value turns must_find red.",
-  "must_contain": [
+  "must_contain_text": [
     "\"id\": \"open-webui\""
   ],
   "known_gaps": [

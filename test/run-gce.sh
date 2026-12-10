@@ -20,9 +20,9 @@
 #     so the wall-clock figures in osquery/docs/deployment.md come from here, dated.
 #
 # ONE VM PER SCENARIO, because the first version of this ran them all on one and every
-# `forbid` after 71-linux-cli-agents failed: that scenario installs claude-code and
-# codex-cli, and 72 through 78 assert those are absent. The order cannot be fixed either,
-# since 71 forbids cursor and 73 installs it. A scenario's contract is a throwaway host,
+# scenario after 71-linux-cli-agents failed: that scenario installs claude-code and
+# codex-cli, and 72 through 78 must not find them. The order cannot be fixed either,
+# since 71 must not find cursor and 73 installs it. A scenario's contract is a throwaway host,
 # which is what CI gives it, and what this now gives it too. The facts and timing run on
 # the first scenario's VM only, before it installs anything.
 #

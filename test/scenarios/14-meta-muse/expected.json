@@ -21,13 +21,13 @@
       "muse-desktop",
       "muse-code"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli"
     ]
   },
-  "why": "Each product has exactly one witness on this host -- the bundle id for Muse for Mac, the ~/.local/bin/muse launcher for Muse Code -- so removing either value turns its must_find red. Neither is installed through Homebrew here: `muse` is disabled because the vendor's download wants a signed-in account, and the `muse-code` cask puts a second `muse` on PATH, so it goes on another machine, 21-cli-agents-homebrew. com.meta.endo is a raw probe as well because the cask's zap stanza names the same id, and the probe is what says it was read off the shipped app rather than copied. claude-code and codex-cli are forbidden because their routes are ~/.local/bin and top-level home directories too, and a new neighbour there must not be read as either.",
-  "must_contain": [
+  "why": "Each product has exactly one witness on this host -- the bundle id for Muse for Mac, the ~/.local/bin/muse launcher for Muse Code -- so removing either value turns its must_find red. Neither is installed through Homebrew here: `muse` is disabled because the vendor's download wants a signed-in account, and the `muse-code` cask puts a second `muse` on PATH, so it goes on another machine, 21-cli-agents-homebrew. com.meta.endo is a raw probe as well because the cask's zap stanza names the same id, and the probe is what says it was read off the shipped app rather than copied. claude-code and codex-cli are lookalikes because their routes are ~/.local/bin and top-level home directories too, and a new neighbour there must not be read as either.",
+  "must_contain_text": [
     "com.meta.endo",
     "/.local/bin/muse",
     "/.local/bin/muse-bin-"

@@ -71,7 +71,7 @@ MANIFEST
 # A NAME NO AGENT CLAIMS. This tests the query's paths, which a fixture can prove; it
 # cannot prove an identifier. It once copied Claude Desktop's bridge,
 # com.anthropic.claude_browser_extension, and every run recorded Claude Desktop as observed
-# on Linux, which it has no build for, from this file. forbid_evidence keeps any agent from
+# on Linux, which it has no build for, from this file. must_not_claim_text keeps any agent from
 # claiming it again.
 nmh='{"name":"com.example.fixture_host","type":"stdio","path":"/opt/fixture/bridge",
  "allowed_origins":["chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/"]}'

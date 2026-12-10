@@ -32,15 +32,15 @@
       "codegpt",
       "blackbox"
     ],
-    "forbid": [
+    "lookalikes": [
       "cline",
       "continue",
       "cursor",
       "windsurf"
     ]
   },
-  "why": "Nothing else on this host can name these agents: no npm, no CLI, no editor but VS Code. So for each one the extension id is the only witness, and removing it turns must_find red -- claude-code and codex-cli included, since neither CLI is installed here. cline is FORBIDDEN because rooveterinaryinc.roo-cline is a Cline fork whose id contains `cline`; this is the converse of 78, which forbids claude-code while installing Cline. continue, cursor and windsurf are forbidden for 78's reason: an extension found in VS Code must not be read as another product being installed.",
-  "must_contain": [
+  "why": "Nothing else on this host can name these agents: no npm, no CLI, no editor but VS Code. So for each one the extension id is the only witness, and removing it turns must_find red -- claude-code and codex-cli included, since neither CLI is installed here. cline is a lookalike because rooveterinaryinc.roo-cline is a Cline fork whose id contains `cline`; this is the converse of 78, whose lookalikes include claude-code while it installs Cline. continue, cursor and windsurf are lookalikes for 78's reason: an extension found in VS Code must not be read as another product being installed.",
+  "must_contain_text": [
     "anthropic.claude-code",
     "openai.chatgpt",
     "rooveterinaryinc.roo-cline",

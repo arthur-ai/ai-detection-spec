@@ -22,7 +22,7 @@
     ]
   },
   "why": "The retired names were recorded as coverable only by a fixture, on the reasoning that nothing installs them any more. Both packages are still on npm, so the reasoning was wrong and this scenario is the correction: a real install, producing the real rows, for the identifiers a fleet that never upgraded still reports.",
-  "must_contain": [
+  "must_contain_text": [
     "clawdbot",
     "moltbot"
   ],

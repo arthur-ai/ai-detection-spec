@@ -16,18 +16,18 @@
     "must_find": [
       "decepticon"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli"
     ]
   },
-  "require_rows": [
+  "must_contain_row": [
     {
       "kind": "file",
       "id": "\\.decepticon\\"
     }
   ],
-  "why": "~\\.decepticon is Decepticon's only witness here: the launcher sits in its bin\\, below the depth the Windows file branch reads, so removing the state_dirs value turns must_find red. claude-code and codex-cli are forbidden because top-level home directories are their routes too.",
+  "why": "~\\.decepticon is Decepticon's only witness here: the launcher sits in its bin\\, below the depth the Windows file branch reads, so removing the state_dirs value turns must_find red. claude-code and codex-cli are lookalikes because top-level home directories are their routes too.",
   "known_gaps": [
     "%USERPROFILE%\\.decepticon\\bin\\decepticon.exe is not read by any Windows branch.",
     "The service images the installer pulls are skipped."

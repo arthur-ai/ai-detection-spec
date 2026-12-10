@@ -20,13 +20,13 @@
     "must_find": [
       "decepticon"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli"
     ]
   },
-  "why": "Decepticon has two witnesses here, the launcher at ~/.local/bin/decepticon and ~/.decepticon, both written by the installer; must_contain names each, and test/test_matcher.py holds each value alone. claude-code and codex-cli are forbidden because ~/.local/bin and top-level home directories are their routes too, and Decepticon's MCP command is made to be registered with both.",
-  "must_contain": [
+  "why": "Decepticon has two witnesses here, the launcher at ~/.local/bin/decepticon and ~/.decepticon, both written by the installer; must_contain_text names each, and test/test_matcher.py holds each value alone. claude-code and codex-cli are lookalikes because ~/.local/bin and top-level home directories are their routes too, and Decepticon's MCP command is made to be registered with both.",
+  "must_contain_text": [
     "/.local/bin/decepticon",
     "/.decepticon/"
   ],

@@ -21,11 +21,11 @@
       "chatgpt-desktop"
     ]
   },
-  "why": "com.openai.chat is a single value here, not 10-desktop-apps' either-or list, because pinning it is the reason this scenario exists. must_find alone cannot do that: com.openai.codex satisfies it too. forbid_rows asserts the current build is absent, so the evidence comes only from the pre-rename build.",
-  "must_contain": [
+  "why": "com.openai.chat is a single value here, not 10-desktop-apps' either-or list, because pinning it is the reason this scenario exists. must_find alone cannot do that: com.openai.codex satisfies it too. must_not_contain_row asserts the current build is absent, so the evidence comes only from the pre-rename build.",
+  "must_contain_text": [
     "com.openai.chat"
   ],
-  "forbid_rows": [
+  "must_not_contain_row": [
     {
       "kind": "app",
       "id": "com.openai.codex"

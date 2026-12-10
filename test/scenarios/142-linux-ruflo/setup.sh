@@ -1,7 +1,7 @@
 #!/bin/bash
 # Ruflo through both its npm names, `ruflo` and `claude-flow`, the name it had until
 # 2026-02, by npm -g as root; `--version` is run as the user for the log alone.
-# Each package is in must_contain, so neither stands in for the other.
+# Each package is in must_contain_text, so neither stands in for the other.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
 need_curl

@@ -24,18 +24,18 @@
       "codewhale",
       "momentic-qa"
     ],
-    "forbid": [
+    "lookalikes": [
       "deepseek-harness",
       "claude-code",
       "codex-cli"
     ]
   },
-  "why": "Each CLI is run only as `--version`, so each npm package is its agent's only witness and removing it from the catalog turns must_find red; must_not_contain holds ~/.codewhale absent after both the install and `codewhale --version`, so a release that starts writing it on either fails here rather than adding a second witness unseen. deepseek-harness is forbidden because Codewhale started as deepseek-tui and defaults to DeepSeek's models; claude-code and codex-cli because npm globals are their route too.",
-  "must_contain": [
+  "why": "Each CLI is run only as `--version`, so each npm package is its agent's only witness and removing it from the catalog turns must_find red; must_not_contain_text holds ~/.codewhale absent after both the install and `codewhale --version`, so a release that starts writing it on either fails here rather than adding a second witness unseen. deepseek-harness is a lookalike because Codewhale started as deepseek-tui and defaults to DeepSeek's models; claude-code and codex-cli because npm globals are their route too.",
+  "must_contain_text": [
     "\"id\": \"codewhale\"",
     "\"id\": \"qa\""
   ],
-  "must_not_contain": [
+  "must_not_contain_text": [
     "/.codewhale/"
   ],
   "known_gaps": [

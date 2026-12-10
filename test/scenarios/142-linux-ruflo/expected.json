@@ -23,13 +23,13 @@
     "must_find": [
       "ruflo"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli"
     ]
   },
-  "why": "Ruflo's two npm packages are its only witnesses here, and must_contain names each, so neither stands in for the other; test/test_matcher.py holds each value alone. claude-code and codex-cli are forbidden because Ruflo is a harness around both, and nothing it installs may be read as either.",
-  "must_contain": [
+  "why": "Ruflo's two npm packages are its only witnesses here, and must_contain_text names each, so neither stands in for the other; test/test_matcher.py holds each value alone. claude-code and codex-cli are lookalikes because Ruflo is a harness around both, and nothing it installs may be read as either.",
+  "must_contain_text": [
     "\"id\": \"ruflo\"",
     "\"id\": \"claude-flow\""
   ],

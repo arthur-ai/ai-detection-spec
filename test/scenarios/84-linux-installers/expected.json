@@ -32,14 +32,14 @@
       "kimi-code",
       "qoder"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli",
       "openclaw"
     ]
   },
-  "why": "Each installer's own script names where it writes, and each of those places is already enumerated: a file directly under ~/.local/bin, or a top-level ~/.<dir>/. So these agents were invisible for want of a catalog value, not a query. Nothing else on this host can name any of them -- no npm global, no package, no editor -- so removing a value turns its must_find red. Qoder CLI is the exception, with two values here, ~/.local/bin/qodercli and ~/.qoder, so must_contain names both. Pi's installer runs npm ci into ~/.pi/agent/install, which npm_packages does not read; forbid_rows holds both its npm names absent, and Kimi Code's and Qoder CLI's, so an installer that starts writing an npm global fails here rather than adding a second witness unseen. claude-code and codex-cli are forbidden because their own routes are ~/.local/bin and top-level home directories too, and new neighbours there must not be read as either. openclaw is forbidden because it is built on Pi's libraries.",
-  "must_contain": [
+  "why": "Each installer's own script names where it writes, and each of those places is already enumerated: a file directly under ~/.local/bin, or a top-level ~/.<dir>/. So these agents were invisible for want of a catalog value, not a query. Nothing else on this host can name any of them -- no npm global, no package, no editor -- so removing a value turns its must_find red. Qoder CLI is the exception, with two values here, ~/.local/bin/qodercli and ~/.qoder, so must_contain_text names both. Pi's installer runs npm ci into ~/.pi/agent/install, which npm_packages does not read; must_not_contain_row holds both its npm names absent, and Kimi Code's and Qoder CLI's, so an installer that starts writing an npm global fails here rather than adding a second witness unseen. claude-code and codex-cli are lookalikes because their own routes are ~/.local/bin and top-level home directories too, and new neighbours there must not be read as either. openclaw is a lookalike because it is built on Pi's libraries.",
+  "must_contain_text": [
     "/.opencode/",
     "/.grok/",
     "/.local/bin/cursor-agent",
@@ -53,7 +53,7 @@
     "/.local/bin/qodercli",
     "/.qoder/"
   ],
-  "forbid_rows": [
+  "must_not_contain_row": [
     {
       "kind": "npm",
       "id": "@earendil-works/pi-coding-agent"

@@ -25,7 +25,7 @@
     ]
   },
   "why": "Nothing from Warp's Agent CLI is installed here, so the deb or rpm row is Warp's only witness and removing the value turns must_find red.",
-  "must_contain": [
+  "must_contain_text": [
     "\"id\": \"warp-terminal\""
   ],
   "known_gaps": [

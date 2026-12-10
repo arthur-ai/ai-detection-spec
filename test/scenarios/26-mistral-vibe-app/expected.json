@@ -21,8 +21,8 @@
       "mistral-vibe"
     ]
   },
-  "why": "The app has two witnesses, its bundle id and its cask token, and neither the CLI's formula nor ~/.vibe is on this host, so must_contain names both, for 13's reason: must_find alone would pass with either broken. The bundle id keeps Le Chat's name, ai.mistral.lechat.desktop.",
-  "must_contain": [
+  "why": "The app has two witnesses, its bundle id and its cask token, and neither the CLI's formula nor ~/.vibe is on this host, so must_contain_text names both, for 13's reason: must_find alone would pass with either broken. The bundle id keeps Le Chat's name, ai.mistral.lechat.desktop.",
+  "must_contain_text": [
     "ai.mistral.lechat.desktop",
     "\"id\": \"mistral-vibe-app\""
   ],

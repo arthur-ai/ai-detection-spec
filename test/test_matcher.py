@@ -2424,10 +2424,10 @@ def _se(exp, req=None):
 
 
 check("a scenario with every required key passes", _se(_exp()) == [], str(_se(_exp())))
-_top_fe = _exp()
-_top_fe["forbid_evidence"] = ["/home/dana/.dsh/"]
-check("forbid_evidence at the top level is refused, and told where it is read",
-      any("belongs under `classified`" in e for e in _se(_top_fe)), str(_se(_top_fe)))
+_top_claim = _exp()
+_top_claim["must_not_claim_text"] = ["/home/dana/.dsh/"]
+check("must_not_claim_text at the top level is refused, and told where it is read",
+      any("belongs under `classified`" in e for e in _se(_top_claim)), str(_se(_top_claim)))
 check("...and a misspelled key under `classified`", bool(_se(_exp({"must_finds": ["a"]}))))
 _nocls = _exp()
 del _nocls["classified"]
@@ -2443,18 +2443,20 @@ for _label, _rows in (("a field outside the six columns", [{"kind": "deb", "name
                       ("a tail_of form", [{"ver": {"tail_of": "loc"}}]),
                       ("a spec naming no field", [{}]),
                       ("an empty string", [{"id": ""}])):
-    check(f"forbid_rows refuses {_label}, which matches no row and passes",
-          bool(_se(_exp(counts=_kinds, forbid_rows=_rows))))
+    check(f"must_not_contain_row refuses {_label}, which matches no row and passes",
+          bool(_se(_exp(counts=_kinds, must_not_contain_row=_rows))))
 check("...and passes an exact field",
-      _se(_exp(counts={"deb": ">=0"}, forbid_rows=[{"kind": "deb", "id": "nano"}])) == [])
+      _se(_exp(counts={"deb": ">=0"},
+               must_not_contain_row=[{"kind": "deb", "id": "nano"}])) == [])
 for _label, _rows in (("an empty string, a substring of everything", [{"id": ""}]),
                       ("an empty list, all() of nothing", [{"perms": []}]),
                       ("a spec naming no field", [{}]),
                       ("a tail_of naming no column", [{"ver": {"tail_of": "path"}}])):
-    check(f"require_rows refuses {_label}", bool(_se(_exp(counts=_kinds, require_rows=_rows))))
+    check(f"must_contain_row refuses {_label}",
+          bool(_se(_exp(counts=_kinds, must_contain_row=_rows))))
 check("...and passes a substring, a list of them and a tail_of",
-      _se(_exp(counts={"ext": ">=0"}, require_rows=[{"kind": "ext", "perms": ["a", "b"],
-                                                     "ver": {"tail_of": "loc"}}])) == [])
+      _se(_exp(counts={"ext": ">=0"}, must_contain_row=[{"kind": "ext", "perms": ["a", "b"],
+                                                         "ver": {"tail_of": "loc"}}])) == [])
 check("a count that is neither exact nor a floor is refused",
       bool(_se(_exp(counts={"file": "5"}))) and bool(_se(_exp(counts={"file": True}))))
 check("...and both forms pass", _se(_exp(counts={"file": 3, "app": ">=1"})) == [])
@@ -2480,8 +2482,8 @@ def _ce(docs, name="s", where=None):
 
 
 check("a must_find naming no catalog id is refused", bool(_ce({"s": _exp({"must_find": ["x"]})})))
-check("...and an agent both found and forbidden",
-      bool(_ce({"s": _exp({"must_find": ["cli"], "forbid": ["cli"]})})))
+check("...and an agent both found and a lookalike",
+      bool(_ce({"s": _exp({"must_find": ["cli"], "lookalikes": ["cli"]})})))
 check("...and a passing scenario passes", _ce({"s": _exp({"must_find": ["cli"]})}) == [])
 check("every_extension derives the platform's extension agents and no other's",
       _sc.must_find("s", {"s": _exp({"every_extension": True}, platform="windows")}.__getitem__,
@@ -2527,15 +2529,15 @@ def _cv(**k):
 check("a `+` count sums its kinds", _cv(counts=_n))
 check("...a kind no count names fails", not _cv(counts={"deb+rpm": 2}))
 check("...and an exact count is exact", not _cv(counts={"deb+rpm": 3, "ext": 1}))
-check("must_contain's list means any of these",
-      _cv(counts=_n, must_contain=[["absent", "nano-tiny"]])
-      and not _cv(counts=_n, must_contain=["absent"]))
-check("forbid_rows is exact: a substring of a row's id does not trip it",
-      _cv(counts=_n, forbid_rows=[{"kind": "deb", "id": "nano"}])
-      and not _cv(counts=_n, forbid_rows=[{"kind": "deb", "id": "nano-tiny"}]))
-check("require_rows' tail_of equals the field's last path component, on the same row",
-      _cv(counts=_n, require_rows=[{"kind": "ext", "ver": {"tail_of": "loc"}}])
-      and not _cv(counts=_n, require_rows=[{"kind": "deb", "ver": {"tail_of": "loc"}}]))
+check("must_contain_text's list means any of these",
+      _cv(counts=_n, must_contain_text=[["absent", "nano-tiny"]])
+      and not _cv(counts=_n, must_contain_text=["absent"]))
+check("must_not_contain_row is exact: a substring of a row's id does not trip it",
+      _cv(counts=_n, must_not_contain_row=[{"kind": "deb", "id": "nano"}])
+      and not _cv(counts=_n, must_not_contain_row=[{"kind": "deb", "id": "nano-tiny"}]))
+check("must_contain_row's tail_of equals the field's last path component, on the same row",
+      _cv(counts=_n, must_contain_row=[{"kind": "ext", "ver": {"tail_of": "loc"}}])
+      and not _cv(counts=_n, must_contain_row=[{"kind": "deb", "ver": {"tail_of": "loc"}}]))
 
 _found = {"findings": [{"id": "cli", "evidence": [{"id": "libxcli1"}]}]}
 
@@ -2545,11 +2547,12 @@ def _vd(want, **cls):
 
 
 check("every must_find agent must be found", not _vd(["cli", "e1"])[1] and _vd(["cli"])[1])
-_extra = _vd([], forbid=["cli"])
+_extra = _vd([], lookalikes=["cli"])
 check("an agent found beyond must_find fails, named as the lookalike it was declared",
       not _extra[1] and any("cli (a declared lookalike)" in l for l in _extra[0]), str(_extra[0]))
-check("a forbid_evidence string in a finding's evidence fails, whichever agent claimed it",
-      not _vd(["cli"], forbid_evidence=["libxcli"])[1] and _vd(["cli"], forbid_evidence=["zz"])[1])
+check("a must_not_claim_text string in a finding's evidence fails, whichever agent claimed it",
+      not _vd(["cli"], must_not_claim_text=["libxcli"])[1]
+      and _vd(["cli"], must_not_claim_text=["zz"])[1])
 _two = {"findings": [{"id": "e1", "evidence": [{"kind": "ext", "id": "aaaa"}]}]}
 check("every_extension wants each id as evidence for its agent, not one id per agent",
       _sc.evidence_wanted(_exp({"every_extension": True}), _AG + [
@@ -2559,7 +2562,8 @@ check("every_extension wants each id as evidence for its agent, not one id per a
       and not _sc.classified_verdict(_two, _exp(), {"e1"}, [("e1", "aaaa"), ("e1", "zzzz")])[1])
 _win = {"findings": [{"id": "cli", "evidence": [{"kind": "npm", "loc": "C:\\Users\\dana\\npm"}]}]}
 check("...a Windows path among them, which the evidence's JSON text would have escaped",
-      not _sc.classified_verdict(_win, _exp({"forbid_evidence": ["C:\\Users\\dana"]}), {"cli"})[1])
+      not _sc.classified_verdict(_win, _exp({"must_not_claim_text": ["C:\\Users\\dana"]}),
+                                 {"cli"})[1])
 check("a harness reads a field's default where the scenario is silent, and its value where it says",
       _sc.field("00-baseline", "deep") is False and _sc.field("79-linux-image", "deep") is True)
 def _raises(exc, fn):
@@ -2574,9 +2578,9 @@ def _raises(exc, fn):
 
 
 check("a row spec's kind must be one the scenario counts: any other fails the run as unexpected",
-      bool(_se(_exp(forbid_rows=[{"kind": "debb", "id": "nano"}])))
-      and bool(_se(_exp(require_rows=[{"kind": "debb", "id": "nano"}])))
-      and _se(_exp(forbid_rows=[{"kind": "file", "id": "nano"}])) == [])
+      bool(_se(_exp(must_not_contain_row=[{"kind": "debb", "id": "nano"}])))
+      and bool(_se(_exp(must_contain_row=[{"kind": "debb", "id": "nano"}])))
+      and _se(_exp(must_not_contain_row=[{"kind": "file", "id": "nano"}])) == [])
 check("a scenario that composes itself is a ValueError, not a RecursionError past every gate",
       _raises(ValueError, lambda: _sc.must_find(
           "s", {"s": _exp(composes=["s"])}.__getitem__, _AG)))

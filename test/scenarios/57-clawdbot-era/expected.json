@@ -22,7 +22,7 @@
     ]
   },
   "why": "The macOS app shipped as Clawdis, then Clawdbot, then OpenClaw. This scenario installs the Clawdbot generation so com.clawdbot.mac is proved by a real install like every other identifier. `must_find` names openclaw because the predecessor IS OpenClaw under its earlier name, and the raw probe pins the bundle id itself: must_find alone would pass on any other openclaw route, and this scenario installs none of them.",
-  "must_contain": [
+  "must_contain_text": [
     "com.clawdbot.mac"
   ],
   "known_gaps": [
