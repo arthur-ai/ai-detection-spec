@@ -8,7 +8,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "antigravity",
@@ -18,7 +18,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     }
   ]
 }

@@ -5,21 +5,21 @@
       "agent": "chatgpt-extension",
       "route": "extension_ids",
       "value": "hehggadaopoacecdllhhajmbjkdcmajg",
-      "agent_version": "1.26.1130.10935",
+      "agent_version": "1.26.1207.11233",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "claude-desktop",
       "route": "msix_families",
       "value": "Claude_pzs8sxrjxfjjc",
-      "agent_version": "18.57950.1.0",
+      "agent_version": "19.9903.0.0",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "claude-desktop",
@@ -28,27 +28,27 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "claude-in-chrome",
       "route": "extension_ids",
       "value": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "agent_version": "1.0.111",
+      "agent_version": "1.0.112",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.7.0",
+      "agent_version": "19.8.0",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "merlin",
@@ -58,7 +58,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "monica",
@@ -68,7 +68,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "sider",
@@ -78,7 +78,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48395730308"
+      "run": "48663480276"
     }
   ]
 }

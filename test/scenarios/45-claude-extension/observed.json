@@ -5,11 +5,11 @@
       "agent": "chatgpt-extension",
       "route": "extension_ids",
       "value": "hehggadaopoacecdllhhajmbjkdcmajg",
-      "agent_version": "1.26.1130.10935",
+      "agent_version": "1.26.1207.11233",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "chatgpt-extension",
@@ -25,11 +25,11 @@
       "agent": "chatgpt-extension",
       "route": "extension_ids",
       "value": "hehggadaopoacecdllhhajmbjkdcmajg",
-      "agent_version": "1.26.1130.10935",
+      "agent_version": "1.26.1207.11233",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "chatgpt-extension",
@@ -45,11 +45,11 @@
       "agent": "claude-in-chrome",
       "route": "extension_ids",
       "value": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "agent_version": "1.0.111",
+      "agent_version": "1.0.112",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "claude-in-chrome",
@@ -75,11 +75,11 @@
       "agent": "claude-in-chrome",
       "route": "extension_ids",
       "value": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "agent_version": "1.0.111",
+      "agent_version": "1.0.112",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "claude-in-chrome",
@@ -95,11 +95,11 @@
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.7.0",
+      "agent_version": "19.8.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "harpa",
@@ -125,11 +125,11 @@
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.7.0",
+      "agent_version": "19.8.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "harpa",
@@ -149,7 +149,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "merlin",
@@ -179,7 +179,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "merlin",
@@ -199,7 +199,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "monica",
@@ -229,7 +229,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "monica",
@@ -249,7 +249,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "sider",
@@ -279,7 +279,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48395730308"
+      "run": "48663480276"
     },
     {
       "agent": "sider",

@@ -159,12 +159,12 @@ def replay(paths, catalog):
                             if pat.match(ident) or pat.match(loc):
                                 credit(src, value, exact_value=False)
 
-                # A SERVER ROW PROVES ONLY A VALUE ITS OWN ROUTE OWNS: an endpoint host,
+                # AN MCP SERVER ROW PROVES ONLY A VALUE ITS OWN ROUTE OWNS: an endpoint host,
                 # which the scenario had answer as an MCP server before configuring it. A
                 # package a configuration names is what the scenario typed, so it credits
                 # nothing, and npx or uvx fetching that package is what proves it.
-                for route, value in (classify_mod.server_values(ev, REGISTRY)
-                                     if kind == classify_mod.SERVER_KIND else ()):
+                for route, value in (classify_mod.mcp_server_values(ev, REGISTRY)
+                                     if kind == classify_mod.MCP_SERVER_KIND else ()):
                     if route not in REGISTRY.values_from and value in [
                             str(v) for v in agent.get(route, [])]:
                         credit(route, value)
@@ -792,8 +792,8 @@ def markdown(data):  # noqa: C901
     file's diff is non-empty, the catalog or its coverage genuinely moved.
     """
     agents = data["agents"]
-    frameworks = data.get("frameworks") or []
-    servers = data.get("servers") or []
+    agent_frameworks = data.get("agent_frameworks") or []
+    mcp_servers = data.get("mcp_servers") or []
     # The counts are over every list: an identifier is proved the same way whichever list
     # holds it (SPEC.md 4.5). The sections below keep the two apart.
     n_ident = sum(len(a["identifiers"]) for a in entries(data))
@@ -814,10 +814,11 @@ def markdown(data):  # noqa: C901
         "and the CI test behind each one.",
         "",
         f"![agents](https://img.shields.io/badge/agents-{len(agents)}-1D4E89)",
-        *([f"![frameworks](https://img.shields.io/badge/frameworks-{len(frameworks)}-1D4E89)"]
-          if frameworks else []),
-        *([f"![MCP servers](https://img.shields.io/badge/MCP_servers-{len(servers)}-1D4E89)"]
-          if servers else []),
+        *([f"![agent frameworks](https://img.shields.io/badge/agent_frameworks-"
+           f"{len(agent_frameworks)}-1D4E89)"]
+          if agent_frameworks else []),
+        *([f"![MCP servers](https://img.shields.io/badge/MCP_servers-{len(mcp_servers)}-1D4E89)"]
+          if mcp_servers else []),
         f"![identifiers](https://img.shields.io/badge/identifiers-{n_ident}-1D4E89)",
         f"![covered](https://img.shields.io/badge/covered_by_a_CI_test-"
         f"{badge_for(data)[0]}%2F{badge_for(data)[1]}-{badge_for(data)[2]})",
@@ -934,27 +935,27 @@ def markdown(data):  # noqa: C901
                 out.append(table_row(a))
             out.append("")
 
-    # A SECOND TABLE, NEVER MORE ROWS IN THE FIRST. What a framework proves is the weaker
+    # A SECOND TABLE, NEVER MORE ROWS IN THE FIRST. What an agent framework proves is the weaker
     # claim, and a reader who scans the agents must not meet one among them (SPEC.md 3.1).
-    if frameworks:
-        out += [f"# Frameworks ({len(frameworks)})", "",
+    if agent_frameworks:
+        out += [f"# Agent frameworks ({len(agent_frameworks)})", "",
                 "Libraries an agent is built with, listed apart from the agents "
-                "([SPEC.md §3.1](../SPEC.md#31-frameworks)). One present on a machine says an "
-                "agent may be built or run there, never that one is. Each identifier is proved "
-                "the same way an agent's is.", "",
+                "([SPEC.md §3.1](../SPEC.md#31-agent-frameworks)). One present on a machine "
+                "says an agent may be built or run there, never that one is. Each identifier is "
+                "proved the same way an agent's is.", "",
                 "| name | platforms | identifiers | scenarios |", "|---|---|---|---|"]
-        for a in sorted(frameworks, key=lambda x: x["id"]):
+        for a in sorted(agent_frameworks, key=lambda x: x["id"]):
             out.append(table_row(a))
         out.append("")
     # A THIRD, for the same reason (SPEC.md 3.2).
-    if servers:
-        out += [f"# MCP servers ({len(servers)})", "",
+    if mcp_servers:
+        out += [f"# MCP servers ({len(mcp_servers)})", "",
                 "Model Context Protocol servers an agent can reach, listed apart from the "
-                "agents ([SPEC.md §3.2](../SPEC.md#32-servers)). A finding says the server is "
+                "agents ([SPEC.md §3.2](../SPEC.md#32-mcp-servers)). A finding says the server is "
                 "configured, running or fetched on a machine, and which; it never says an agent "
                 "is there. Each identifier is proved the same way an agent's is.", "",
                 "| name | platforms | identifiers | scenarios |", "|---|---|---|---|"]
-        for a in sorted(servers, key=lambda x: x["id"]):
+        for a in sorted(mcp_servers, key=lambda x: x["id"]):
             out.append(table_row(a))
         out.append("")
 
@@ -1330,8 +1331,8 @@ def main():
         return
 
     agents = data["agents"]
-    frameworks = data.get("frameworks") or []
-    servers = data.get("servers") or []
+    agent_frameworks = data.get("agent_frameworks") or []
+    mcp_servers = data.get("mcp_servers") or []
     n_ident = sum(len(a["identifiers"]) for a in entries(data))
     n_scen = sum(1 for a in agents if a["scenarios"])
     by_class = collections.defaultdict(list)
@@ -1351,15 +1352,15 @@ def main():
             print(f"\n  {cls}")
             for a in sorted(by_class[cls], key=lambda x: x["id"]):
                 entry_lines(a)
-    if frameworks:
-        print(f"\n{'=' * 62}\nFRAMEWORKS -- an agent may be built with one; none is claimed"
+    if agent_frameworks:
+        print(f"\n{'=' * 62}\nAGENT FRAMEWORKS -- an agent may be built with one; none is claimed"
               f"\n{'=' * 62}\n")
-        for a in sorted(frameworks, key=lambda x: x["id"]):
+        for a in sorted(agent_frameworks, key=lambda x: x["id"]):
             entry_lines(a)
-    if servers:
+    if mcp_servers:
         print(f"\n{'=' * 62}\nMCP SERVERS -- what an agent can reach; none is an agent"
               f"\n{'=' * 62}\n")
-        for a in sorted(servers, key=lambda x: x["id"]):
+        for a in sorted(mcp_servers, key=lambda x: x["id"]):
             entry_lines(a)
 
     counts = ", ".join(f"{len(classify_mod.listed(data, k))} {k}" for k in classify_mod.LISTS)
