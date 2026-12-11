@@ -21,19 +21,19 @@
   },
   "classified": {
     "must_find": [],
-    "forbid": [
+    "lookalikes": [
       "claude-in-chrome",
       "openclaw"
     ],
-    "forbid_evidence": [
+    "must_not_claim_text": [
       "com.example.fixture_host"
     ]
   },
-  "why": "The extension branch and both native-messaging casings, on paths read off a real install. `claude-in-chrome` is FORBIDDEN rather than expected, and that is the interesting part: osquery derives `identifier` from the manifest `key`, which a planted extension does not carry, so the id comes back EMPTY. A scenario that expected the agent here would be asserting something the platform cannot produce. What is asserted is that the branch returns the row, the permissions and the <all_urls> flag -- and that an empty id is not silently matched to anything. The bridge is planted once per scope under a name no agent claims, and require_rows pins each scope's row: a fixture proves the query's paths, never an identifier.",
-  "must_contain": [
+  "why": "The extension branch and both native-messaging casings, on paths read off a real install. `claude-in-chrome` must not be found, rather than expected, and that is the interesting part: osquery derives `identifier` from the manifest `key`, which a planted extension does not carry, so the id comes back EMPTY. A scenario that expected the agent here would be asserting something the platform cannot produce. What is asserted is that the branch returns the row, the permissions and the <all_urls> flag -- and that an empty id is not silently matched to anything. The bridge is planted once per scope under a name no agent claims, and must_contain_row pins each scope's row: a fixture proves the query's paths, never an identifier.",
+  "must_contain_text": [
     "nativeMessaging"
   ],
-  "require_rows": [
+  "must_contain_row": [
     {"kind": "ext", "extra": ",unreferenced", "perms": ["cookies", "<all_urls>"]},
     {"kind": "nmh", "id": "com.example.fixture_host.json", "loc": "/.config/google-chrome/NativeMessagingHosts/"},
     {"kind": "nmh", "id": "com.example.fixture_host.json", "loc": "/etc/opt/chrome/native-messaging-hosts/"}

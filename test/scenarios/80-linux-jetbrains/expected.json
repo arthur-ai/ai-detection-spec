@@ -24,14 +24,14 @@
       "cline",
       "continue"
     ],
-    "forbid": [
+    "lookalikes": [
       "cursor",
       "windsurf",
       "claude-code"
     ]
   },
   "why": "The second editor route for the two agents 78-linux-vscode proves through VS Code. Nothing else here can name either agent: no npm cline and no VS Code are installed, so removing either catalog value turns must_find red. The identifier is the plugin directory name, because the table exposes no plugin.xml id; the directory is the root of the vendor's zip.",
-  "must_contain": [
+  "must_contain_text": [
     "/.local/share/JetBrains/IdeaIC2025.2/continue-intellij-extension",
     "/.local/share/JetBrains/IdeaIC2025.2/cline"
   ],

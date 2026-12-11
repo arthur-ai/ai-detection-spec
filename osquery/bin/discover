@@ -24,9 +24,10 @@
 #     Claude Code 2.0.1, Cursor 1.7.44; ok 2026-10-05T13:20:11Z rows=775 apps=ok ... containers=absent
 #     none; degraded 2026-10-05T13:20:11Z rows=612 ... containers=timeout:6
 #
-# A framework -- a library an agent is built with, never an agent (SPEC.md 3.1) -- follows
-# the agents in the names half with a `framework:` prefix: `Cursor 1.7.44, framework:CrewAI`,
-# and an MCP server (SPEC.md 3.2) follows those with `server:`.
+# An agent framework -- a library an agent is built with, never an agent (SPEC.md 3.1) --
+# follows the agents in the names half with an `agent_framework:` prefix:
+# `Cursor 1.7.44, agent_framework:CrewAI`, and an MCP server (SPEC.md 3.2) follows those with
+# `mcp_server:`.
 #
 # TWO ARTIFACTS, TWO PROCESSES. dist/discovery-<platform>.sql composes every fast and slow
 # query and cannot block. dist/discovery-deep.sql can block forever, so bin/container-scan
@@ -222,25 +223,29 @@ status_sql() {
 #
 # THE VERSION IS ONE OF THOSE SEEN, NOT THE HIGHEST. max() over strings is alphabetical, so
 # 1.9.0 beats 1.10.0; comparing versions properly is not a thing this SQL should attempt.
-# A FRAMEWORK IS PREFIXED AND LAST, NEVER LISTED AS AN AGENT. `class` comes from the
-# signature table: 'agent' or 'framework' (SPEC.md 3.1). The prefix keeps a Smart Group
-# matching "Cursor" from matching a library, and `contains "framework:"` finds the machines an
-# agent may be built on. It lives inside the names half because test/check_names_line.py holds
-# the status half byte-equal to status.txt.
+# AN AGENT FRAMEWORK IS PREFIXED AND LAST, NEVER LISTED AS AN AGENT. `class` comes from the
+# signature table: 'agent' or 'agent_framework' (SPEC.md 3.1), compared whole, because the
+# second begins with the first. The prefix keeps a Smart Group matching "Cursor" from
+# matching a library, and `contains "agent_framework:"` finds the machines an agent may be
+# built on. It lives inside the names half because test/check_names_line.py holds the status
+# half byte-equal to status.txt.
 # THE AGENTS COME FIRST, OR `none`, EVEN BESIDE A FRAMEWORK: a machine with LangChain in a
-# venv and no agent prints `none, framework:LangChain`, so a Smart Group reading "begins with
-# none" as "no agent" still does. One list of both read `framework:LangChain` there.
-# An MCP server (SPEC.md 3.2) follows the frameworks, prefixed `server:` for the same reasons.
+# venv and no agent prints `none, agent_framework:LangChain`, so a Smart Group reading
+# "begins with none" as "no agent" still does. One list of both read
+# `agent_framework:LangChain` there.
+# An MCP server (SPEC.md 3.2) follows the agent frameworks, prefixed `mcp_server:` for the same
+# reasons. Each prefix is the class.
 names_sql() {
   printf "(SELECT coalesce((SELECT group_concat(n, ', ') FROM (SELECT name"
   printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
   printf " WHERE class = 'agent' GROUP BY agent ORDER BY name)), 'none')"
-  printf " || coalesce(', ' || (SELECT group_concat(n, ', ') FROM (SELECT 'framework:' || name"
+  printf " || coalesce(', ' || (SELECT group_concat(n, ', ') FROM"
+  printf " (SELECT 'agent_framework:' || name"
   printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
-  printf " WHERE class = 'framework' GROUP BY agent ORDER BY name)), '')"
-  printf " || coalesce(', ' || (SELECT group_concat(n, ', ') FROM (SELECT 'server:' || name"
+  printf " WHERE class = 'agent_framework' GROUP BY agent ORDER BY name)), '')"
+  printf " || coalesce(', ' || (SELECT group_concat(n, ', ') FROM (SELECT 'mcp_server:' || name"
   printf " || CASE WHEN max(ver) != '' THEN ' ' || max(ver) ELSE '' END AS n FROM hit"
-  printf " WHERE class = 'server' GROUP BY agent ORDER BY name)), ''))"
+  printf " WHERE class = 'mcp_server' GROUP BY agent ORDER BY name)), ''))"
 }
 
 # One osqueryi call, both answers, into SUMMARY_STATUS and SUMMARY_NAMES -- bash 3.2 has no
@@ -289,7 +294,7 @@ mcp_marker() {
 }
 
 # The MCP server rows and their marker, as one JSON array. ALWAYS a marker, never nothing:
-# `[]` here would read as a machine whose clients have no servers configured.
+# `[]` here would read as a machine whose clients have no MCP servers configured.
 #
 # ONE osqueryi WHEN IT WORKS. Loading the extension costs about 3.7s per osqueryi start
 # (queries/COST.md), and asking the registry first paid it twice. So the query runs first,

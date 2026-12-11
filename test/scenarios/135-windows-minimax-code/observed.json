@@ -1,0 +1,15 @@
+{
+  "scenario": "135-windows-minimax-code",
+  "identifiers": [
+    {
+      "agent": "minimax-code",
+      "route": "npm",
+      "value": "@minimax-ai/code",
+      "agent_version": "0.8.8",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "48663480276"
+    }
+  ]
+}

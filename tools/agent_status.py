@@ -159,12 +159,12 @@ def replay(paths, catalog):
                             if pat.match(ident) or pat.match(loc):
                                 credit(src, value, exact_value=False)
 
-                # A SERVER ROW PROVES ONLY A VALUE ITS OWN ROUTE OWNS: an endpoint host,
+                # AN MCP SERVER ROW PROVES ONLY A VALUE ITS OWN ROUTE OWNS: an endpoint host,
                 # which the scenario had answer as an MCP server before configuring it. A
                 # package a configuration names is what the scenario typed, so it credits
                 # nothing, and npx or uvx fetching that package is what proves it.
-                for route, value in (classify_mod.server_values(ev, REGISTRY)
-                                     if kind == classify_mod.SERVER_KIND else ()):
+                for route, value in (classify_mod.mcp_server_values(ev, REGISTRY)
+                                     if kind == classify_mod.MCP_SERVER_KIND else ()):
                     if route not in REGISTRY.values_from and value in [
                             str(v) for v in agent.get(route, [])]:
                         credit(route, value)
@@ -197,17 +197,8 @@ def _successors():
     return mod
 
 
-def entries(doc):
-    """The agents, the frameworks and the servers, in that order, of a catalog or of
-    collect()'s data.
-
-    ONE LIST FOR EVERY RULE ABOUT IDENTIFIERS. A framework (SPEC.md 3.1) and a server (3.2)
-    are proved, counted, gated and recorded exactly as an agent is; only the report keeps
-    them apart. Every loop over identifiers reads this, so a rule added for one holds for
-    the others.
-    """
-    return (list(doc["agents"]) + list(doc.get("frameworks") or [])
-            + list(doc.get("servers") or []))
+# Every entry of a catalog or of collect()'s data: bin/classify's, which says why.
+entries = classify_mod.entries
 
 
 def _obs_sort(rec):
@@ -584,7 +575,7 @@ def collect():
     recorded = {r["scenario"] for recs in live.values() for r in recs}
     unrecorded = sorted(in_ci - recorded)
 
-    agents = []
+    by_class = {cls: [] for cls in classify_mod.CLASSES}
     # SUPERSEDED VALUES COME FROM AN ARCHIVED OBSERVATION, not from a label. `retired:`
     # was a list of strings a person typed, and it exempted every one of them from the
     # coverage gate -- which is how two identifiers naming a release that was never
@@ -597,11 +588,7 @@ def collect():
     superseded_of = {a["id"]: {(str(s["route"]), str(s["value"]))
                                for s in a.get("superseded", [])}
                      for a in entries(catalog)}
-    frameworks, servers = [], []
-    class_of = {**{a["id"]: "agent" for a in catalog["agents"]},
-                **{f["id"]: "framework" for f in catalog.get("frameworks") or []},
-                **{s["id"]: "server" for s in catalog.get("servers") or []}}
-    for agent in entries(catalog):
+    for agent, cls in classify_mod.labelled(catalog):
         aid = agent["id"]
         idents = []
         proven_here = set()     # platforms a CI run produced any of this agent's identifiers on
@@ -671,8 +658,7 @@ def collect():
         # APART, as the report and the matcher keep them (SPEC.md 3.1, 3.2). Only an agent
         # carries a classification; every consumer of identifiers reads entries(), so each
         # is still counted, gated and recorded.
-        cls = class_of[aid]
-        {"agent": agents, "framework": frameworks, "server": servers}[cls].append({
+        by_class[cls].append({
             "id": aid, "name": agent["name"],
             **({"classification": agent["classification"]} if cls == "agent" else {}),
             "platforms": sorted(agent.get("platforms", [])),
@@ -702,8 +688,9 @@ def collect():
     # still short of a real install. Every unrecorded scenario was named before, so the note
     # blamed 00-baseline, whose must_find is empty and can never move a count, while the
     # shortfall was a recorded scenario whose observation predated a new value.
-    # Over all three lists, as the counts it qualifies are (entries()).
-    floor = sorted({s for a in agents + frameworks + servers for i in a["identifiers"]
+    # Over every list, as the counts it qualifies are (entries()).
+    lists = {key: by_class[cls] for key, cls in classify_mod.LISTS.items()}
+    floor = sorted({s for a in entries(lists) for i in a["identifiers"]
                     if i["state"] in ("none", "tested-absent")
                     for s in i["asserted_by_ci"] if s in unrecorded})
 
@@ -711,7 +698,7 @@ def collect():
             "removed": catalog.get("removed", []),
             "classifications": [c["name"] for c in catalog["classifications"]],
             "definitions": {c["name"]: c["definition"] for c in catalog["classifications"]},
-            "agents": agents, "frameworks": frameworks, "servers": servers,
+            **lists,
             "limits": limits}
 
 
@@ -805,8 +792,8 @@ def markdown(data):  # noqa: C901
     file's diff is non-empty, the catalog or its coverage genuinely moved.
     """
     agents = data["agents"]
-    frameworks = data.get("frameworks") or []
-    servers = data.get("servers") or []
+    agent_frameworks = data.get("agent_frameworks") or []
+    mcp_servers = data.get("mcp_servers") or []
     # The counts are over every list: an identifier is proved the same way whichever list
     # holds it (SPEC.md 4.5). The sections below keep the two apart.
     n_ident = sum(len(a["identifiers"]) for a in entries(data))
@@ -827,10 +814,11 @@ def markdown(data):  # noqa: C901
         "and the CI test behind each one.",
         "",
         f"![agents](https://img.shields.io/badge/agents-{len(agents)}-1D4E89)",
-        *([f"![frameworks](https://img.shields.io/badge/frameworks-{len(frameworks)}-1D4E89)"]
-          if frameworks else []),
-        *([f"![MCP servers](https://img.shields.io/badge/MCP_servers-{len(servers)}-1D4E89)"]
-          if servers else []),
+        *([f"![agent frameworks](https://img.shields.io/badge/agent_frameworks-"
+           f"{len(agent_frameworks)}-1D4E89)"]
+          if agent_frameworks else []),
+        *([f"![MCP servers](https://img.shields.io/badge/MCP_servers-{len(mcp_servers)}-1D4E89)"]
+          if mcp_servers else []),
         f"![identifiers](https://img.shields.io/badge/identifiers-{n_ident}-1D4E89)",
         f"![covered](https://img.shields.io/badge/covered_by_a_CI_test-"
         f"{badge_for(data)[0]}%2F{badge_for(data)[1]}-{badge_for(data)[2]})",
@@ -947,27 +935,27 @@ def markdown(data):  # noqa: C901
                 out.append(table_row(a))
             out.append("")
 
-    # A SECOND TABLE, NEVER MORE ROWS IN THE FIRST. What a framework proves is the weaker
+    # A SECOND TABLE, NEVER MORE ROWS IN THE FIRST. What an agent framework proves is the weaker
     # claim, and a reader who scans the agents must not meet one among them (SPEC.md 3.1).
-    if frameworks:
-        out += [f"# Frameworks ({len(frameworks)})", "",
+    if agent_frameworks:
+        out += [f"# Agent frameworks ({len(agent_frameworks)})", "",
                 "Libraries an agent is built with, listed apart from the agents "
-                "([SPEC.md §3.1](../SPEC.md#31-frameworks)). One present on a machine says an "
-                "agent may be built or run there, never that one is. Each identifier is proved "
-                "the same way an agent's is.", "",
+                "([SPEC.md §3.1](../SPEC.md#31-agent-frameworks)). One present on a machine "
+                "says an agent may be built or run there, never that one is. Each identifier is "
+                "proved the same way an agent's is.", "",
                 "| name | platforms | identifiers | scenarios |", "|---|---|---|---|"]
-        for a in sorted(frameworks, key=lambda x: x["id"]):
+        for a in sorted(agent_frameworks, key=lambda x: x["id"]):
             out.append(table_row(a))
         out.append("")
     # A THIRD, for the same reason (SPEC.md 3.2).
-    if servers:
-        out += [f"# MCP servers ({len(servers)})", "",
+    if mcp_servers:
+        out += [f"# MCP servers ({len(mcp_servers)})", "",
                 "Model Context Protocol servers an agent can reach, listed apart from the "
-                "agents ([SPEC.md §3.2](../SPEC.md#32-servers)). A finding says the server is "
+                "agents ([SPEC.md §3.2](../SPEC.md#32-mcp-servers)). A finding says the server is "
                 "configured, running or fetched on a machine, and which; it never says an agent "
                 "is there. Each identifier is proved the same way an agent's is.", "",
                 "| name | platforms | identifiers | scenarios |", "|---|---|---|---|"]
-        for a in sorted(servers, key=lambda x: x["id"]):
+        for a in sorted(mcp_servers, key=lambda x: x["id"]):
             out.append(table_row(a))
         out.append("")
 
@@ -1161,7 +1149,7 @@ def _pending(data, argv):
       statically, at lint time   does SOME CI scenario commit to this identifier's agent?
                                  That promises the AGENT, not the identifier: assert.sh's
                                  must_find check passes when any route finds the agent,
-                                 and the note above its must_contain probe says so. The
+                                 and the note above its must_contain_text probe says so. The
                                  scenario fails on its own name only when the identifier
                                  is the sole witness there.
       after the matrix runs      did the identifier actually appear? Only observations can
@@ -1343,8 +1331,8 @@ def main():
         return
 
     agents = data["agents"]
-    frameworks = data.get("frameworks") or []
-    servers = data.get("servers") or []
+    agent_frameworks = data.get("agent_frameworks") or []
+    mcp_servers = data.get("mcp_servers") or []
     n_ident = sum(len(a["identifiers"]) for a in entries(data))
     n_scen = sum(1 for a in agents if a["scenarios"])
     by_class = collections.defaultdict(list)
@@ -1364,19 +1352,19 @@ def main():
             print(f"\n  {cls}")
             for a in sorted(by_class[cls], key=lambda x: x["id"]):
                 entry_lines(a)
-    if frameworks:
-        print(f"\n{'=' * 62}\nFRAMEWORKS -- an agent may be built with one; none is claimed"
+    if agent_frameworks:
+        print(f"\n{'=' * 62}\nAGENT FRAMEWORKS -- an agent may be built with one; none is claimed"
               f"\n{'=' * 62}\n")
-        for a in sorted(frameworks, key=lambda x: x["id"]):
+        for a in sorted(agent_frameworks, key=lambda x: x["id"]):
             entry_lines(a)
-    if servers:
+    if mcp_servers:
         print(f"\n{'=' * 62}\nMCP SERVERS -- what an agent can reach; none is an agent"
               f"\n{'=' * 62}\n")
-        for a in sorted(servers, key=lambda x: x["id"]):
+        for a in sorted(mcp_servers, key=lambda x: x["id"]):
             entry_lines(a)
 
-    print(f"\n{len(agents)} agents, {len(frameworks)} frameworks, {len(servers)} servers, "
-          f"{n_ident} identifiers.")
+    counts = ", ".join(f"{len(classify_mod.listed(data, k))} {k}" for k in classify_mod.LISTS)
+    print(f"\n{counts}, {n_ident} identifiers.")
     print("  every one backed by a real install, or validate_catalog would have failed")
     n = lambda s: sum(1 for a in entries(data) for i in a["identifiers"] if i["state"] == s)
     # The same numbers as every badge and the page, from badge_for.

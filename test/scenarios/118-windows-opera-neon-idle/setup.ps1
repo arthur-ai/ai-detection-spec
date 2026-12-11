@@ -5,8 +5,8 @@
 # running browser is found by its process path whatever the files say. Nothing is launched
 # here, so the launcher the installer wrote is the only witness. An installer that starts
 # the browser despite --launchopera=0 fails the run instead of passing on the wrong route:
-# setup stops with exit 1 on any process under the install directory, and expected.json
-# forbids the launcher's `proc` row.
+# setup stops with exit 1 on any process under the install directory, and expected.json's
+# must_not_contain_row holds the launcher's `proc` row absent.
 . (Join-Path $PSScriptRoot '..\..\lib\guest-windows.ps1')
 
 $exe = Join-Path $env:RUNNER_TEMP 'OperaNeonSetup.exe'

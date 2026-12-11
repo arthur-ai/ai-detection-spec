@@ -24,8 +24,8 @@
       "capy"
     ]
   },
-  "why": "Capy has two witnesses here, its package and its .desktop entry, so must_contain names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.capy is not written; 136 reads it on Windows. Nothing is forbidden: no catalogued agent shares a value with Capy.",
-  "must_contain": [
+  "why": "Capy has two witnesses here, its package and its .desktop entry, so must_contain_text names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.capy is not written; 136 reads it on Windows. It names no lookalikes: no catalogued agent shares a value with Capy.",
+  "must_contain_text": [
     "\"id\": \"capy\"",
     "capy.desktop"
   ]

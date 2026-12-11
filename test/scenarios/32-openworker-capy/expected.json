@@ -22,8 +22,8 @@
       "capy"
     ]
   },
-  "why": "Each agent also matches on the brew route, so must_find alone would pass with its bundle id broken; must_contain names both bundle ids for 13's reason. Nothing is forbidden: no catalogued agent shares a value or a namespace with either, and test_matcher holds their lookalikes apart.",
-  "must_contain": [
+  "why": "Each agent also matches on the brew route, so must_find alone would pass with its bundle id broken; must_contain_text names both bundle ids for 13's reason. It names no lookalikes: no catalogued agent shares a value or a namespace with either, and test_matcher holds their lookalikes apart.",
+  "must_contain_text": [
     "com.openworker.desktop",
     "ai.capy.desktop"
   ],

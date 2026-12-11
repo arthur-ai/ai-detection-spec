@@ -16,13 +16,13 @@
     "must_find": [
       "pinvou-agent"
     ],
-    "forbid": [
+    "lookalikes": [
       "codewhale",
       "codex-cli",
       "claude-code"
     ]
   },
-  "require_rows": [
+  "must_contain_row": [
     {
       "kind": "uninstall",
       "id": "pinvou3",
@@ -33,7 +33,7 @@
       "id": "C:\\Users\\runneradmin\\.pinvou3\\"
     }
   ],
-  "why": "Pinvou Agent has two witnesses here, the key its setup writes under HKLM and ~\\.pinvou3, which the app writes when it first starts, and require_rows holds both, so removing one value leaves the other to find it and the row's absence still fails the run. codewhale is forbidden because Pinvou's engine is a fork of it, and codex-cli and claude-code because the app bundles both as further engines.",
+  "why": "Pinvou Agent has two witnesses here, the key its setup writes under HKLM and ~\\.pinvou3, which the app writes when it first starts, and must_contain_row holds both, so removing one value leaves the other to find it and the row's absence still fails the run. codewhale is a lookalike because Pinvou's engine is a fork of it, and codex-cli and claude-code because the app bundles both as further engines.",
   "known_gaps": [
     "The install itself, under C:\\Program Files\\pinvou3, is outside every directory the Windows file branch reads; the key is per machine, so unlike a per-user key it is read whoever is signed in."
   ]

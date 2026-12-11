@@ -50,11 +50,12 @@ while nothing emitted it, and was removed. A reader computes staleness from a ma
 **The scope is agents**: [SPEC.md §3](SPEC.md#3-scope-what-counts-as-an-agent) is the test,
 and `removed:` in `catalog/agents.yaml` records what failed it, because the temptation to re-add
 each is obvious. Overstating what was found is the error this repo exists to avoid.
-**Frameworks are a second list, never a finding of an agent**: `frameworks:` holds libraries
-an agent is built with, under [SPEC.md §3.1](SPEC.md#31-frameworks)'s own test (it runs the
-loop in which a model chooses a tool), proved like an agent and reported apart by every tool.
-**MCP servers are a third** (`servers:`, [SPEC.md §3.2](SPEC.md#32-servers)), graded
-configured, running or fetched. A server row is compared with servers alone, and a package
+**Agent frameworks are a second list, never a finding of an agent**: `agent_frameworks:` holds
+libraries an agent is built with, under [SPEC.md §3.1](SPEC.md#31-agent-frameworks)'s own test
+(it runs the loop in which a model chooses a tool), proved like an agent and reported apart by
+every tool.
+**MCP servers are a third** (`mcp_servers:`, [SPEC.md §3.2](SPEC.md#32-mcp-servers)), graded
+configured, running or fetched. An MCP server row is compared with MCP servers alone, and a package
 value is proved by npx or uvx fetching it, never by a configuration that names it.
 
 - **A removed entry keeps its fixture rows**, with the assertion inverted to *must not match*,
@@ -89,7 +90,7 @@ the build if an agent identifier leaks into them. **One branch is the exception*
 its enumeration (`osquery/queries/projects.sql`) is still catalog-free, but the rows are every
 package in every venv and `node_modules` under a home, which cannot fit the payload, so
 `osquery/tools/render_match.py` composes it with the signature table into
-`osquery/dist/projects.sql` and only the matched rows ship. A new framework reaches it on
+`osquery/dist/projects.sql` and only the matched rows ship. A new agent framework reaches it on
 redeploy, as `--names` already does. Matching happens off the machine in
 `bin/classify`, or **on the machine as a peer, not a fallback**: the binding renders the catalog
 into SQL, kept in step with `bin/classify` by the rules in `osquery/CLAUDE.md`.
@@ -127,9 +128,9 @@ harnesses.
 - **Each scenario declares its `platform`**, and `tools/check_workflows.py` asserts a runner
   that can host it, or a misplaced scenario skips forever while looking scheduled.
 - **Read a scenario through `tools/scenarios.py`**, which refuses a key nothing reads: 93's
-  `forbid_evidence` sat where nothing looked, and the scenario stayed green. A scenario finds
-  exactly its `must_find`, and what the catalog already lists, such as extension ids, is
-  generated from it, never typed into a scenario.
+  `must_not_claim_text` sat where nothing looked, and the scenario stayed green. A scenario
+  finds exactly its `must_find`, and what the catalog already lists, such as extension ids,
+  is generated from it, never typed into a scenario.
 - **Be slow to conclude something cannot be tested.** A scenario that cannot run `exit 3`s to
   SKIP with the reason in `requires.json`. This repo once concluded the Claude extension needed
   MDM to install; Chrome had simply never been launched, so no profile existed.

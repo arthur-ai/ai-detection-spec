@@ -121,10 +121,10 @@ def main():
     sync = {"user": "sync", "user_id": "4", "source_path": "/bin"}
     dana = {"user": "dana", "user_id": "1001", "source_path": "/srv/users/dana"}
     root = {"user": "root", "user_id": "0", "source_path": "/var/root"}
-    server = {**mine, "client": "cursor", "source_path": "/Users/me/.cursor/mcp.json",
-              "server_name": "github", "transport": "stdio", "command_basename": "npx",
-              "package_manager": "npx", "package_name": "@modelcontextprotocol/server-github",
-              "scan_complete": 1}
+    mcp_server = {**mine, "client": "cursor", "source_path": "/Users/me/.cursor/mcp.json",
+                  "server_name": "github", "transport": "stdio", "command_basename": "npx",
+                  "package_manager": "npx", "package_name": "@modelcontextprotocol/server-github",
+                  "scan_complete": 1}
     nobody = {"user": "", "user_id": "", "source_path": "/Users" if sys.platform == "darwin"
               else "/home"}
     # A uid from 501 to 999 with its home outside the home roots: a Mac person whose home
@@ -134,88 +134,89 @@ def main():
                  "existing": EXISTING + ("/Volumes/ext/vol",)}
 
     cases = [
-        ("every row complete", [server], [], "ok"),
+        ("every row complete", [mcp_server], [], "ok"),
         ("no rows at all: every home read, nothing configured", [], [], "ok"),
         ("the roster could not be read: one row naming no account",
          [{**nobody, "warning": "the osquery users table could not be read, so no account "
                                 "could be confirmed or ruled out"}], [], "unhealthy:incomplete"),
         ("a recorded project outside the home is a boundary, not a loss",
-         [server, {**mine, "client": "claude_code",
-                   "warning": "recorded projects lie outside this account's home and were "
-                              "not inspected [count=3]"}], [], "ok"),
+         [mcp_server, {**mine, "client": "claude_code",
+                       "warning": "recorded projects lie outside this account's home and were "
+                                  "not inspected [count=3]"}], [], "ok"),
         ("a recorded project in cloud storage is a loss",
-         [server, {**mine, "client": "claude_code",
-                   "warning": "recorded projects are held by a cloud storage provider and "
-                              "were not inspected [count=1]"}], [], "unhealthy:incomplete"),
+         [mcp_server, {**mine, "client": "claude_code",
+                       "warning": "recorded projects are held by a cloud storage provider and "
+                                  "were not inspected [count=1]"}], [], "unhealthy:incomplete"),
         ("a file macOS refused, as a LaunchDaemon without Full Disk Access gets it",
-         [server, {**mine, "client": "unknown",
-                   "warning": "this configuration file could not be read, so any servers it "
-                              "declares are not listed [reason=denied]"}],
+         [mcp_server, {**mine, "client": "unknown",
+                       "warning": "this configuration file could not be read, so any servers it "
+                                  "declares are not listed [reason=denied]"}],
          [], "unhealthy:incomplete"),
         ("approval settings macOS refused: the state is unknown, nothing is missing",
-         [server, {**mine, "client": "claude_code",
-                   "warning": "a settings file recording which project servers are approved "
-                              "exists and could not be used, so the approval state of the "
-                              "servers it governs is reported as unknown rather than guessed "
-                              "[reason=denied; key=settings_json]"}], [], "ok"),
+         [mcp_server, {**mine, "client": "claude_code",
+                       "warning": "a settings file recording which project servers are approved "
+                                  "exists and could not be used, so the approval state of the "
+                                  "servers it governs is reported as unknown rather than guessed "
+                                  "[reason=denied; key=settings_json]"}], [], "ok"),
         ("a person's home that does not exist, as an offline network home",
-         [server, {**nobody, "warning": "accounts with no usable home directory were not "
-                                        "inspected; query a specific user to see which "
-                                        "[count=2]"}], [], "unhealthy:incomplete",
+         [mcp_server, {**nobody, "warning": "accounts with no usable home directory were not "
+                                            "inspected; query a specific user to see which "
+                                            "[count=2]"}], [], "unhealthy:incomplete",
          {"existing": ("/var/root", "/bin", "/Users/me")}),
         ("a person whose home is a file, not a directory",
-         [server], [], "unhealthy:incomplete",
+         [mcp_server], [], "unhealthy:incomplete",
          {"existing": ("/var/root", "/bin", "/Users/me"), "files": ("/srv/users/dana",)}),
         ("a person who declares no home at all",
-         [server], [], "unhealthy:incomplete", {"users": ((1002, "", "/bin/bash"),)}),
+         [mcp_server], [], "unhealthy:incomplete", {"users": ((1002, "", "/bin/bash"),)}),
         ("a service account who declares no home is not a person",
-         [server], [], "ok", {"users": ((300, "", "/bin/bash"),)}),
+         [mcp_server], [], "ok", {"users": ((300, "", "/bin/bash"),)}),
         ("login accounts with no home to read, as macOS's _mbsetupuser, in one row naming "
          "no account",
-         [server, {**nobody, "warning": "accounts with no usable home directory were not "
-                                        "inspected; query a specific user to see which "
-                                        "[count=1]"}], [], "ok"),
+         [mcp_server, {**nobody, "warning": "accounts with no usable home directory were not "
+                                            "inspected; query a specific user to see which "
+                                            "[count=1]"}], [], "ok"),
         ("a loss for a service account outside the home roots, as `sync` on Debian",
-         [server, {**sync, "warning": "this account's home directory is a symlink or "
-                                        "reparse point, which is not followed, so its "
-                                        "configuration is not listed"}], [], "ok"),
+         [mcp_server, {**sync, "warning": "this account's home directory is a symlink or "
+                                            "reparse point, which is not followed, so its "
+                                            "configuration is not listed"}], [], "ok"),
         ("a loss for a person whose home is outside the home roots, as /srv/users",
-         [server, {**dana, "warning": "this account's home directory could not be opened, so "
-                                      "none of its configuration is listed [reason=denied]"}],
+         [mcp_server, {**dana, "warning": "this account's home directory could not be opened, so "
+                                          "none of its configuration is listed [reason=denied]"}],
          [], "unhealthy:incomplete"),
         ("a loss for a Mac person whose home is on another volume, at macOS's uid 502",
-         [server, {**vol, "warning": "this account's home directory could not be opened, so "
-                                     "none of its configuration is listed [reason=denied]"}],
+         [mcp_server, {**vol, "warning": "this account's home directory could not be opened, so "
+                                         "none of its configuration is listed [reason=denied]"}],
          [], "unhealthy:incomplete", {**on_volume, "platform": "darwin"}),
         ("the same loss at uid 502 on Linux, where that uid is a system account's",
-         [server, {**vol, "warning": "this account's home directory could not be opened, so "
-                                     "none of its configuration is listed [reason=denied]"}],
+         [mcp_server, {**vol, "warning": "this account's home directory could not be opened, so "
+                                         "none of its configuration is listed [reason=denied]"}],
          [], "ok", on_volume),
         ("os_version answers nothing: the Mac bound, which counts more",
-         [server, {**vol, "warning": "this account's home directory could not be opened, so "
-                                     "none of its configuration is listed [reason=denied]"}],
+         [mcp_server, {**vol, "warning": "this account's home directory could not be opened, so "
+                                         "none of its configuration is listed [reason=denied]"}],
          [], "unhealthy:incomplete", {**on_volume, "platform": None}),
         ("a Mac person whose home is on a volume that is not mounted",
-         [server], [], "unhealthy:incomplete",
+         [mcp_server], [], "unhealthy:incomplete",
          {"users": on_volume["users"], "platform": "darwin"}),
         ("two accounts share a service account's uid and one is a person: the loss counts",
-         [server, {**sync, "warning": "this account's home directory could not be opened, so "
-                                      "none of its configuration is listed [reason=denied]"}],
+         [mcp_server, {**sync, "warning": "this account's home directory could not be opened, so "
+                                          "none of its configuration is listed [reason=denied]"}],
          [], "unhealthy:incomplete",
          {"users": ((4, "/home/alias", "/bin/bash"),), "existing": EXISTING + ("/home/alias",)}),
         ("a loss for root, wherever its home is",
-         [server, {**root, "warning": "this account's home directory could not be opened, so "
-                                      "none of its configuration is listed [reason=denied]"}],
+         [mcp_server, {**root, "warning": "this account's home directory could not be opened, so "
+                                          "none of its configuration is listed [reason=denied]"}],
          [], "unhealthy:incomplete"),
-        ("a server row the extension marks incomplete", [{**server, "scan_complete": 0}], [],
-         "unhealthy:incomplete"),
+        ("an MCP server row the extension marks incomplete",
+         [{**mcp_server, "scan_complete": 0}], [], "unhealthy:incomplete"),
         ("a sentence the list does not know, naming no account, fails safe",
-         [server, {**nobody, "warning": "something new went wrong"}], [],
+         [mcp_server, {**nobody, "warning": "something new went wrong"}], [],
          "unhealthy:incomplete"),
         ("a home under /home that no account declares, as an LDAP user's",
-         [server], ["/home/ghost-ldap-user/"], "unhealthy:incomplete"),
-        ("/home/lost+found is not a home", [server], ["/home/lost+found/"], "ok"),
-        ("/home/linuxbrew, Homebrew's prefix, is not a home", [server], ["/home/linuxbrew/"], "ok"),
+         [mcp_server], ["/home/ghost-ldap-user/"], "unhealthy:incomplete"),
+        ("/home/lost+found is not a home", [mcp_server], ["/home/lost+found/"], "ok"),
+        ("/home/linuxbrew, Homebrew's prefix, is not a home",
+         [mcp_server], ["/home/linuxbrew/"], "ok"),
     ]
     print("\nthe marker, case by case")
     for label, rows, dirs, want, *more in cases:
@@ -224,17 +225,17 @@ def main():
         check(f"{label}: {want}", got == [want], f"got {got}")
 
     print("\nthe rows")
-    disabled = {**server, "server_name": "off", "disabled": 1}
+    disabled = {**mcp_server, "server_name": "off", "disabled": 1}
     diag = {**mine, "warning": "this configuration file could not be read, so any servers "
                                "it declares are not listed [reason=denied]"}
-    out = run(osqi, substitute(sql, [server, disabled, diag], []))
+    out = run(osqi, substitute(sql, [mcp_server, disabled, diag], []))
     rows = [r for r in out if r["kind"] == "mcp"]
-    check("one row per server, and none for a diagnostic", [r["id"] for r in rows]
+    check("one row per MCP server, and none for a diagnostic", [r["id"] for r in rows]
           == ["github", "off"], f"got {[r['id'] for r in rows]}")
-    out2 = run(osqi, substitute(sql, [server, disabled, diag], [],
+    out2 = run(osqi, substitute(sql, [mcp_server, disabled, diag], [],
                                 users=((501, "/Users/alias", "/bin/zsh"),),
                                 existing=EXISTING + ("/Users/alias",)))
-    check("two accounts sharing a uid do not double its servers",
+    check("two accounts sharing a uid do not double its MCP servers",
           [r["id"] for r in out2 if r["kind"] == "mcp"] == ["github", "off"],
           f"got {[r['id'] for r in out2 if r['kind'] == 'mcp']}")
     check("six columns, in order", all(list(r) == ["kind", "id", "ver", "loc", "extra", "perms"]
@@ -242,9 +243,10 @@ def main():
                                        for r in out), f"got {[list(r) for r in out][:1]}")
     extra = [json.loads(r["extra"]) for r in rows]
     check("extra carries the package and the client",
-          extra[0].get("package") == server["package_name"] and extra[0].get("client") == "cursor",
-          str(extra[0]))
-    check("a server the file disables says so", extra[1].get("state") == "disabled", str(extra[1]))
+          extra[0].get("package") == mcp_server["package_name"]
+          and extra[0].get("client") == "cursor", str(extra[0]))
+    check("an MCP server the file disables says so", extra[1].get("state") == "disabled",
+          str(extra[1]))
     check("perms, the working column, never leaves the statement",
           all(r["perms"] == "" for r in out), str([r["perms"] for r in out]))
     check("no warning text reaches a row", "could not be read" not in json.dumps(out))

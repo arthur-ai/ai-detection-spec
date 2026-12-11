@@ -1,0 +1,36 @@
+{
+  "description": "Reasonix Studio from its release's .deb or .rpm, installed and not run.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=1",
+    "ext": ">=0",
+    "file": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "reasonix"
+    ],
+    "lookalikes": [
+      "deepseek-harness",
+      "codewhale"
+    ]
+  },
+  "why": "Reasonix Studio has two witnesses here, its package and its .desktop entry, so must_contain_text names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.reasonix is not written; 132 reads it on Windows. deepseek-harness and codewhale are lookalikes because Reasonix defaults to DeepSeek's models, as both do.",
+  "must_contain_text": [
+    "\"id\": \"reasonix-studio\"",
+    "reasonix-studio-electron.desktop"
+  ]
+}

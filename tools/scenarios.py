@@ -11,15 +11,22 @@ what the catalog derives. Every tool that reads a scenario reads it through this
     python3 tools/scenarios.py assert-classified <rows.json> <expected.json>
 
 ONE HOME PER KEY. The harnesses, the assertions and the tools each did `.get(key, default)`,
-and the default always meant "nothing to check": 93's forbid_evidence sat at the top level
+and the default always meant "nothing to check": 93's must_not_claim_text sat at the top level
 where nothing looked, and the scenario stayed green. So the vocabulary below is the only one, a value of the wrong shape is
 refused rather than read as empty, and the code that asserts each key is in this file too. A
 key joins the vocabulary in the change that teaches this file to read it.
 
+A KEY'S NAME SAYS WHAT IT CHECKS. Every check starts with must_ or must_not_. `contain` is
+checked against the rows the scanner produced, and `claim` against the rows a finding cites
+as evidence. `_text` is a string anywhere in a row, and `_row` the fields of one row. So
+must_not_contain_text holds something absent from the machine, and must_not_claim_text lets
+it be present while nothing counts it. `lookalikes` is not a check, so it does not start
+with must_.
+
 A SCENARIO FINDS EXACTLY ITS must_find. Every agent the classifier finds and must_find does
-not name fails the run, so `forbid` is no longer the over-matching guard: it names the
-agents whose rows this scenario holds lookalikes for, which tools/ci_scope.py reads to rerun
-it when one of them changes. A `control` finds nothing and reruns when any agent of its
+not name fails the run, so no key is needed to hold an agent unfound. `lookalikes` names the
+agents this scenario's rows could be mistaken for, which tools/ci_scope.py reads to rerun it
+when one of them changes. A `control` finds nothing and reruns when any agent of its
 platform changes; the list of every agent a control must not find was a hand-kept copy of
 the catalog, and it fell behind.
 
@@ -89,12 +96,12 @@ def _counts(v):
 
 
 def _probes(v):
-    # must_contain: a string, or a list meaning "any of these".
+    # must_contain_text: a string, or a list meaning "any of these".
     ok = isinstance(v, list) and v and all(_text(p) is None or _texts(p) is None for p in v)
     return None if ok else "a list of strings, or of lists of strings meaning any of them"
 
 
-def _require_value(v, columns):
+def _contain_row_value(v, columns):
     if isinstance(v, dict):
         return v.keys() == {"tail_of"} and v["tail_of"] in columns
     return _text(v) is None or _texts(v) is None
@@ -140,24 +147,27 @@ def _top(columns):
         # cache it writes.
         "scheduled": (False, _true),
         "control": (False, _true),
-        "must_contain": (False, _probes),
-        # must_not_contain: a string no row's JSON contains, such as a secret the setup
+        # must_contain_text: a string some row's JSON text contains, field names included, so
+        # `"id": "x"` pins a whole id.
+        "must_contain_text": (False, _probes),
+        # must_not_contain_text: a string no row's JSON contains, such as a secret the setup
         # planted. The setup must also prove the string is where it planted it, or this
         # passes on a scenario that planted nothing.
-        "must_not_contain": (False, _texts),
+        "must_not_contain_text": (False, _texts),
         # osquery_extension: the query step runs osquery/bin/discover --extension <this>,
         # whose --mcp branch is the only one an extension feeds, instead of the composed
         # artifact alone.
         "osquery_extension": (False, _extension),
-        # require_rows: some ONE row matches every field. A value is a substring, a list of
-        # substrings all in that field, or {"tail_of": <field>}, equal to that field's last
-        # path component on the same row.
-        "require_rows": (False, lambda v: _rows(
-            v, columns, _require_value,
+        # must_contain_row: some ONE row matches every field, BY SUBSTRING. A value is a
+        # substring, a list of substrings all in that field, or {"tail_of": <field>}, equal to
+        # that field's last path component on the same row.
+        "must_contain_row": (False, lambda v: _rows(
+            v, columns, _contain_row_value,
             "a substring, a list of substrings, or {\"tail_of\": <field>}")),
-        # forbid_rows: no row matches every field EXACTLY. A list or {"tail_of"} here would be
-        # compared as its own text, match no row, and pass whatever the payload held.
-        "forbid_rows": (False, lambda v: _rows(
+        # must_not_contain_row: no row matches every field, EXACTLY, where must_contain_row
+        # matches by substring: counts_verdict says why each. A list or {"tail_of"} here
+        # would be compared as its own text, match no row, and pass whatever the payload held.
+        "must_not_contain_row": (False, lambda v: _rows(
             v, columns, lambda x, _: _text(x) is None, "an exact non-empty string")),
         "known_gaps": (False, _texts),
         "demo_beat": (False, _text),
@@ -167,14 +177,17 @@ def _top(columns):
 
 CLASSIFIED = {
     "must_find": (True, lambda v: None if v == [] else _names(v)),
-    "forbid": (False, _names),
+    # NOT A CHECK: must_find already fails on any other agent found. The entries a scenario's
+    # rows could be mistaken for, so tools/ci_scope.py reruns it when one of them changes.
+    "lookalikes": (False, _names),
     # A string that must appear in no finding's evidence: rows a stock machine carries,
-    # like libxcursor1, that must not become evidence for Cursor.
-    "forbid_evidence": (False, _texts),
+    # like libxcursor1, that must not become evidence for Cursor. Matched against each
+    # field's value, where must_not_contain_text reads a row's whole JSON text.
+    "must_not_claim_text": (False, _texts),
     # A row, by its fields EXACTLY, that no finding may carry. The substring form above
     # cannot say `openai` without also saying `openai-agents`, and a scenario that installs
     # both needs the first declined and the second found.
-    "forbid_evidence_rows": (False, lambda v: _rows(
+    "must_not_claim_row": (False, lambda v: _rows(
         v, _columns(), lambda x, _: _text(x) is None, "an exact non-empty string")),
     "every_extension": (False, _true),
 }
@@ -229,10 +242,10 @@ def shape_errors(name, exp, req=None, columns=None):
                       f"discover mode")
     # A ROW KIND IS ONE THE SCENARIO COUNTS. A payload row of any other kind fails the run as
     # UNEXPECTED KIND, so a spec naming one can match nothing in a passing run: a misspelt
-    # kind under forbid_rows passes whatever the payload holds.
+    # kind under must_not_contain_row passes whatever the payload holds.
     if not _counts(exp.get("counts")):
         counted = {k for key in exp["counts"] for k in key.split("+")}
-        for key in ("forbid_rows", "require_rows"):
+        for key in ("must_not_contain_row", "must_contain_row"):
             for spec in exp.get(key) if isinstance(exp.get(key), list) else []:
                 kind = spec.get("kind") if isinstance(spec, dict) else None
                 if isinstance(kind, str) and kind not in counted:
@@ -300,13 +313,25 @@ def floor(name, where=SCENARIOS, _through=()):
     return best
 
 
+@functools.lru_cache(maxsize=None)
+def classify():
+    """bin/classify as a module, for the catalog's lists: the matcher's LISTS and entries()."""
+    import importlib.machinery
+    import importlib.util
+    loader = importlib.machinery.SourceFileLoader("classify", str(ROOT / "bin" / "classify"))
+    spec = importlib.util.spec_from_loader("classify", loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
 def catalog(root=ROOT):
     """(entries, platforms) from catalog/agents.yaml and catalog/routes.yaml. The entries
-    are the agents, the frameworks and the servers (SPEC.md 3.1, 3.2): a scenario names any by
-    id in must_find and forbid, and is held to every list alike."""
+    are every list's (SPEC.md 3.1, 3.2): a scenario names any by id in must_find and
+    lookalikes, and is held to every list alike."""
     import yaml
     doc = yaml.safe_load((root / "catalog" / "agents.yaml").read_text())
-    agents = doc["agents"] + (doc.get("frameworks") or []) + (doc.get("servers") or [])
+    agents = classify().entries(doc)
     platforms = yaml.safe_load((root / "catalog" / "routes.yaml").read_text())["platforms"]
     return agents, platforms
 
@@ -378,7 +403,7 @@ def catalog_errors(name, docs, agents, platforms, where=SCENARIOS):
     errors = []
     if plat not in platforms:
         errors.append(f"{name}: platform {plat!r} is not one of {platforms}")
-    for key in ("must_find", "forbid"):
+    for key in ("must_find", "lookalikes"):
         errors += [f"{name}: classified.{key} names {aid!r}, which is not an id in "
                    f"catalog/agents.yaml" for aid in cls.get(key) or [] if aid not in ids]
     sibling_errors = []
@@ -399,8 +424,8 @@ def catalog_errors(name, docs, agents, platforms, where=SCENARIOS):
                                or exp.get("composes")):
         errors.append(f"{name}: a control finds nothing, so it may not name or derive must_find")
     if not sibling_errors:
-        clash = must_find(name, docs.__getitem__, agents) & set(cls.get("forbid") or [])
-        errors += [f"{name}: {aid!r} is both found and forbidden" for aid in sorted(clash)]
+        clash = must_find(name, docs.__getitem__, agents) & set(cls.get("lookalikes") or [])
+        errors += [f"{name}: {aid!r} is both found and a lookalike" for aid in sorted(clash)]
     # THE LIST A SETUP INSTALLS FROM IS GENERATED, and an empty one would install nothing and
     # assert nothing, which is green.
     listed = pathlib.Path(where) / name / EXTENSIONS
@@ -476,7 +501,8 @@ def load(expected_path, root=ROOT):
 # --- what each key asserts ------------------------------------------------------------------
 
 def counts_verdict(rows, exp):
-    """(lines, ok) for counts, must_contain, must_not_contain, forbid_rows and require_rows.
+    """(lines, ok) for counts and the row checks: must_contain_text, must_not_contain_text,
+    must_contain_row and must_not_contain_row.
 
     Counts, not "did it parse": every defect found so far returned plausible output with the
     wrong number of rows. The query enumerates and holds no catalog, so a count proves only
@@ -500,35 +526,35 @@ def counts_verdict(rows, exp):
         lines.append(f"{kind:10} {str(w):>8} {g:>8}  {'ok' if ok else 'FAIL'}")
         ok_all &= ok
 
-    # must_contain: a string some row's JSON contains. A list means ANY OF THESE, because
-    # the same cask resolved to builds with different bundle ids on two macOS labels (run
-    # 33511815638), and the probe is the only thing that reads the raw row.
+    # must_contain_text: a string some row's JSON contains. A list means ANY OF THESE,
+    # because the same cask resolved to builds with different bundle ids on two macOS labels
+    # (run 33511815638), and the probe is the only thing that reads the raw row.
     blobs = [json.dumps(r) for r in rows]
-    for probe in exp.get("must_contain", []):
+    for probe in exp.get("must_contain_text", []):
         alts = probe if isinstance(probe, list) else [probe]
         hit = any(p in b for b in blobs for p in alts)
-        lines.append(f"  must_contain {' | '.join(alts)!r}: {'ok' if hit else 'FAIL'}")
+        lines.append(f"  must_contain_text {' | '.join(alts)!r}: {'ok' if hit else 'FAIL'}")
         ok_all &= hit
-    for probe in exp.get("must_not_contain", []):
+    for probe in exp.get("must_not_contain_text", []):
         hits = sum(1 for b in blobs if probe in b)
-        lines.append(f"  must_not_contain {probe!r}: {'FAIL' if hits else 'ok'}"
+        lines.append(f"  must_not_contain_text {probe!r}: {'FAIL' if hits else 'ok'}"
                      + (f"  in {hits} row(s)" if hits else ""))
         ok_all &= not hits
 
-    # forbid_rows: NO ROW MATCHES EVERY NAMED FIELD, exactly, because what is asserted is
-    # that a QUERY excluded something -- a removed-but-not-purged deb, which dpkg keeps as
-    # `deinstall ok config-files` with its version -- and a substring would be satisfied or
-    # defeated by whatever else was installed.
-    for spec in exp.get("forbid_rows", []):
+    # must_not_contain_row: NO ROW MATCHES EVERY NAMED FIELD, exactly, because what is
+    # asserted is that a QUERY excluded something -- a removed-but-not-purged deb, which dpkg
+    # keeps as `deinstall ok config-files` with its version -- and a substring would be
+    # satisfied or defeated by whatever else was installed.
+    for spec in exp.get("must_not_contain_row", []):
         hits = [r for r in rows if all(str(r.get(k, "")) == v for k, v in spec.items())]
         label = ", ".join(f"{k}={v}" for k, v in spec.items())
-        lines.append(f"  forbid_rows {label}: {'FAIL' if hits else 'ok'}"
+        lines.append(f"  must_not_contain_row {label}: {'FAIL' if hits else 'ok'}"
                      + (f"  found {len(hits)}" if hits else ""))
         ok_all &= not hits
 
-    # require_rows: SOME ONE ROW MATCHES EVERY NAMED FIELD, by substring, because a
-    # sideload hash and a permission list vary by run, and must_contain cannot say "on the
-    # same row". {"tail_of": f} must EQUAL the last path component of f on that row: a
+    # must_contain_row: SOME ONE ROW MATCHES EVERY NAMED FIELD, by substring, because a
+    # sideload hash and a permission list vary by run, and must_contain_text cannot say "on
+    # the same row". {"tail_of": f} must EQUAL the last path component of f on that row: a
     # release read off a path changes with every install, and the substring `.` that stood
     # in for it passed any dotted version.
     def field_ok(r, k, v):
@@ -536,10 +562,10 @@ def counts_verdict(rows, exp):
         if isinstance(v, dict):
             return have != "" and have == re.split(r"[\\/]", str(r.get(v["tail_of"], "")))[-1]
         return all(s in have for s in (v if isinstance(v, list) else [v]))
-    for spec in exp.get("require_rows", []):
+    for spec in exp.get("must_contain_row", []):
         ok = any(all(field_ok(r, k, v) for k, v in spec.items()) for r in rows)
         label = ", ".join(f"{k}~{v}" for k, v in spec.items())
-        lines.append(f"  require_rows {label}: {'ok' if ok else 'FAIL'}")
+        lines.append(f"  must_contain_row {label}: {'ok' if ok else 'FAIL'}")
         ok_all &= ok
     return lines, ok_all
 
@@ -547,11 +573,12 @@ def counts_verdict(rows, exp):
 def classified_verdict(result, exp, want, evidence=()):
     """(lines, ok) for what bin/classify concluded: every agent in `want` (must_find, as
     derived) is found, each (agent, id) in `evidence` is found through a row with that id,
-    nothing else is found, and no finding rests on forbid_evidence. A framework is reported
-    under `frameworks` and a server under `servers`, apart from the agents (SPEC.md 3.1, 3.2),
-    and each is asserted the same way, so a framework or a server claiming an agent's row is
-    caught too."""
-    findings = result["findings"] + result.get("frameworks", []) + result.get("servers", [])
+    nothing else is found, and no finding cites a row that must_not_claim_text or
+    must_not_claim_row names. An agent framework is reported under `agent_frameworks` and an
+    MCP server under `mcp_servers`, apart from the agents (SPEC.md 3.1, 3.2), and each is
+    asserted the same way, so either one claiming an agent's row is caught too."""
+    findings = (result["findings"] + result.get("agent_frameworks", [])
+                + result.get("mcp_servers", []))
     found = {f["id"] for f in findings}
     cls = exp["classified"]
     lines, ok_all = [], True
@@ -566,7 +593,7 @@ def classified_verdict(result, exp, want, evidence=()):
         lines.append(f"  classified {agent!r} through {value!r}: {'ok' if ok else 'FAIL'}")
         ok_all &= ok
     extra = sorted(found - want)
-    lookalike = set(cls.get("forbid") or [])
+    lookalike = set(cls.get("lookalikes") or [])
     lines.append("  classified nothing else: " + (
         "ok" if not extra else "FAIL - also found " + ", ".join(
             a + (" (a declared lookalike)" if a in lookalike else "") for a in extra)))
@@ -576,18 +603,18 @@ def classified_verdict(result, exp, want, evidence=()):
     # evidence for Cursor even while some other row correctly is.
     # Against each field's VALUE, never the evidence's JSON text, where a backslash is
     # doubled: a Windows path probe would match nothing there and pass.
-    for probe in cls.get("forbid_evidence", []):
+    for probe in cls.get("must_not_claim_text", []):
         claimed = sorted({f["id"] for f in findings for e in f.get("evidence", [])
                           if any(probe in str(v)
                                  for v in (e.values() if isinstance(e, dict) else [e]))})
-        lines.append(f"  forbid_evidence {probe!r}: "
+        lines.append(f"  must_not_claim_text {probe!r}: "
                      + ("ok" if not claimed else "FAIL - claimed by " + ", ".join(claimed)))
         ok_all &= not claimed
-    for probe in cls.get("forbid_evidence_rows", []):
+    for probe in cls.get("must_not_claim_row", []):
         claimed = sorted({f["id"] for f in findings for e in f.get("evidence", [])
                           if isinstance(e, dict)
                           and all(str(e.get(k, "")) == v for k, v in probe.items())})
-        lines.append(f"  forbid_evidence_rows {json.dumps(probe, sort_keys=True)}: "
+        lines.append(f"  must_not_claim_row {json.dumps(probe, sort_keys=True)}: "
                      + ("ok" if not claimed else "FAIL - claimed by " + ", ".join(claimed)))
         ok_all &= not claimed
     return lines, ok_all

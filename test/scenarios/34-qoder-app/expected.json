@@ -20,15 +20,15 @@
     "must_find": [
       "qoder"
     ],
-    "forbid": [
+    "lookalikes": [
       "trae",
       "cursor",
       "windsurf",
       "codebuddy"
     ]
   },
-  "why": "Four values name Qoder here, two bundle ids and two cask tokens, so must_find would pass with any three broken; must_contain names both bundle ids for 13's reason, and test_matcher resolves each value. The other VS Code-family coding IDEs are forbidden, Trae's com.trae.app and cn.trae.app editions above all, which share Qoder's shape of id.",
-  "must_contain": [
+  "why": "Four values name Qoder here, two bundle ids and two cask tokens, so must_find would pass with any three broken; must_contain_text names both bundle ids for 13's reason, and test_matcher resolves each value. The other VS Code-family coding IDEs are lookalikes, Trae's com.trae.app and cn.trae.app editions above all, which share Qoder's shape of id.",
+  "must_contain_text": [
     "com.qoder.app",
     "com.qodercn.app"
   ],

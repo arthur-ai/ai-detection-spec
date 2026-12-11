@@ -253,9 +253,11 @@ check("every property is one docs/telemetry.md declares",
 AGREED = {
     "catalog_sha", "catalog_schema_version", "catalog_agents",
     "classify_sha",
-    # `findings_frameworks` counts framework findings (SPEC.md 6.6), apart from the agents':
-    # a count, like every field here, and one number for both would hide which is common.
-    "rows_total", "findings_agents", "findings_frameworks", "findings_servers", "findings_rows",
+    # `findings_agent_frameworks` counts agent framework findings (SPEC.md 6.6), apart from
+    # the agents': a count, like every field here, and one number for both would hide which
+    # is common.
+    "rows_total", "findings_agents", "findings_agent_frameworks", "findings_mcp_servers",
+    "findings_rows",
     "unmatched_rows",
     "dropped_rows",
     "payload_bytes", "payload_packed_bytes",
@@ -402,7 +404,7 @@ gapful.write_text(json.dumps([
     # name stays on the endpoint, as the runtime's does.
     {"kind": "scan", "id": "mcp", "ver": str(now), "loc": "", "extra": "requires:mcp_servers",
      "perms": ""},
-    # A server row (SPEC.md 5.3). Its kind is a word of the spec's, so it travels by name;
+    # An MCP server row (SPEC.md 5.3). Its kind is a word of the spec's, so it travels by name;
     # its server name and file do not travel at all.
     {"kind": "mcp", "id": "github", "ver": "", "loc": "/Users/dana/.cursor/mcp.json",
      "extra": "{\"client\":\"cursor\"}", "perms": ""},
@@ -436,8 +438,12 @@ check("...with the unhealthy code and the timeout kept as numbers",
       f"code={gp.get('gap_unhealthy_code')} timeout={gp.get('gap_timeout_seconds')}")
 check("an unknown reason is reported as 'other', never forwarded verbatim",
       "exploded" not in cap_gap.read_text() and "/Users/dana" not in cap_gap.read_text())
+# The table's name is also the tail of one field's name, `findings_mcp_servers`, which is the
+# only place it may appear: the field is taken out, and the name must be nowhere else.
 check("...and a known reason's parameter does not travel either",
-      "podman" not in cap_gap.read_text() and "mcp_servers" not in cap_gap.read_text(),
+      "podman" not in cap_gap.read_text()
+      and "findings_mcp_servers" in cap_gap.read_text()
+      and "mcp_servers" not in cap_gap.read_text().replace("findings_mcp_servers", ""),
       "gap_reasons carries the head of the vocabulary, never the tail")
 check("a stale branch is counted", gp.get("stale_branches") == 1,
       f"{gp.get('stale_branches')}")
@@ -449,7 +455,7 @@ check("a row whose kind no route claims is counted as DROPPED",
       f"{gp.get('dropped_rows')} -- this number is the ext bug, made visible")
 check("...and its kind is reported as 'other' rather than by name",
       "other" in gp.get("kinds_seen", "") and "bogus" not in cap_gap.read_text())
-check("a server row is counted by its kind, neither dropped nor 'other'",
+check("an MCP server row is counted by its kind, neither dropped nor 'other'",
       "mcp" in gp.get("kinds_seen", "").split(",") and gp.get("dropped_rows") == 1,
       f"kinds_seen={gp.get('kinds_seen')!r} dropped={gp.get('dropped_rows')}")
 check("...and nothing of the server itself travels",

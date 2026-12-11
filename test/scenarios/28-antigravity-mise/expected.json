@@ -20,14 +20,14 @@
     "must_find": [
       "antigravity"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli",
       "gemini-cli"
     ]
   },
-  "why": "mise's tool directories are the only witnesses: the antigravity-cli cask is in 21-cli-agents-homebrew, not here, and ~/.local/bin gains mise alone, so removing both values turns must_find red, and must_contain names each directory so that removing either does. jq's directory is a tool that is not an agent, and must_contain holds it emitted, so the branch is seen to enumerate rather than match; test/test_matcher.py holds antigravity's values to the lookalikes. gemini-cli is forbidden because the Antigravity CLI succeeds it; claude-code and codex-cli because ~/.local and top-level home directories are their routes too.",
-  "must_contain": [
+  "why": "mise's tool directories are the only witnesses: the antigravity-cli cask is in 21-cli-agents-homebrew, not here, and ~/.local/bin gains mise alone, so removing both values turns must_find red, and must_contain_text names each directory so that removing either does. jq's directory is a tool that is not an agent, and must_contain_text holds it emitted, so the branch is seen to enumerate rather than match; test/test_matcher.py holds antigravity's values to the lookalikes. gemini-cli is a lookalike because the Antigravity CLI succeeds it; claude-code and codex-cli because ~/.local and top-level home directories are their routes too.",
+  "must_contain_text": [
     "/.local/share/mise/installs/antigravity-cli/",
     "/.local/share/mise/installs/agy/",
     "/.local/share/mise/installs/jq/"

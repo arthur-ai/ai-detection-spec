@@ -26,20 +26,20 @@
       "junie",
       "kimi-code"
     ],
-    "forbid": [
+    "lookalikes": [
       "claude-code",
       "codex-cli"
     ]
   },
-  "why": "The old names are what machines installed before each move still report. @sourcegraph/amp now installs @ampcode/cli as a nested dependency, and forbid_rows holds that nested copy absent as a global, so Amp here is found through the old name alone. Junie's postinstall also writes ~/.local/bin/junie, so must_contain pins the package row. kimi-cli's uv tool directory and the ~/.kimi its first run writes are Kimi Code's witnesses here, so must_contain names both, and @moonshot-ai/kimi-code is held absent so the old generation is what finds it.",
-  "must_contain": [
+  "why": "The old names are what machines installed before each move still report. @sourcegraph/amp now installs @ampcode/cli as a nested dependency, and must_not_contain_row holds that nested copy absent as a global, so Amp here is found through the old name alone. Junie's postinstall also writes ~/.local/bin/junie, so must_contain_text pins the package row. kimi-cli's uv tool directory and the ~/.kimi its first run writes are Kimi Code's witnesses here, so must_contain_text names both, and @moonshot-ai/kimi-code is held absent so the old generation is what finds it.",
+  "must_contain_text": [
     "@sourcegraph/amp",
     "\"id\": \"droid\", \"kind\": \"npm\"",
     "@jetbrains/junie-cli",
     "/uv/tools/kimi-cli/",
     "/.kimi/"
   ],
-  "forbid_rows": [
+  "must_not_contain_row": [
     {
       "kind": "npm",
       "id": "@ampcode/cli"

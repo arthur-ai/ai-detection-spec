@@ -292,10 +292,10 @@ def _edit(agent):
     return scenarios([ci_scope.CATALOG], head=_with_agent(agent, name="edited"))
 
 
-def _edit_framework(fw):
-    """The catalog with one framework's entry changed, and nothing else."""
+def _edit_agent_framework(fw):
+    """The catalog with one agent framework's entry changed, and nothing else."""
     doc = copy.deepcopy(_catdoc)
-    for f in doc.get("frameworks") or []:
+    for f in doc.get("agent_frameworks") or []:
         if f["id"] == fw:
             f["name"] = "edited"
     return scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: yaml.safe_dump(doc)})
@@ -334,7 +334,7 @@ check("a catalog with no base runs every scenario",
       scenarios([ci_scope.CATALOG], base={ci_scope.CATALOG: None}) == _LISTED)
 check("a catalog edit outside `agents:` runs every scenario",
       scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: _replaced(
-          _cat, "\nversion: 6\n", "\nversion: 7\n")}) == _LISTED)
+          _cat, "\nversion: 7\n", "\nversion: 8\n")}) == _LISTED)
 _out, _ = ci_scope.scenarios_outputs(None, _reader())
 check("and every scenario means every exclusion is empty, the direction that runs more",
       all(line.endswith("=[]") for line in _out if line.startswith("exclude_")), str(_out))
@@ -400,48 +400,53 @@ print()
 print("which scenarios -- a catalog edit runs every scenario that can see it")
 check("the scenarios that must find an agent run when it changes",
       {"87-linux-pi", "88-linux-pi-legacy"} <= _edit("pi"), str(sorted(_edit("pi"))))
-# A forbid names a lookalike the scenario holds, which a changed signature may now claim.
-check("a scenario that only FORBIDS an agent runs when it changes",
+# `lookalikes` names an agent the scenario's rows could be mistaken for, which a changed
+# signature may now claim.
+check("a scenario that names an agent only among its lookalikes runs when it changes",
       {"70-linux-baseline", "71-linux-cli-agents"} <= _edit("cursor"))
-# A framework is an entry like any other to the scope: the scenarios naming it run, and not
+# An agent framework is an entry like any other to the scope: the scenarios naming it run, and not
 # every one, which is what a change outside the two lists would cost.
-check("a framework edit runs the scenarios that name it, not every scenario",
-      "72-linux-python-agents" in _edit_framework("crewai")
-      and _edit_framework("crewai") != _LISTED)
+check("an agent framework edit runs the scenarios that name it, not every scenario",
+      "72-linux-python-agents" in _edit_agent_framework("crewai")
+      and _edit_agent_framework("crewai") != _LISTED)
 # An entry moved between lists, fields untouched, changes its class and the heading it is
 # reported under, so the scenarios naming it run.
 _moved_doc = copy.deepcopy(_catdoc)
-_pw = next(s for s in _moved_doc["servers"] if s["id"] == "playwright")
-_moved_doc["servers"].remove(_pw)
-_moved_doc["frameworks"].append(_pw)
+_pw = next(s for s in _moved_doc["mcp_servers"] if s["id"] == "playwright")
+_moved_doc["mcp_servers"].remove(_pw)
+_moved_doc["agent_frameworks"].append(_pw)
 _moved = scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: yaml.safe_dump(_moved_doc)})
-check("an entry moved from servers: to frameworks: unchanged runs the scenarios naming it",
+check("an entry moved from mcp_servers: to agent_frameworks: runs the scenarios naming it",
       {"61-mcp-servers", "128-linux-mcp-servers"} <= _moved and _moved != _LISTED,
       str(sorted(_moved)))
 _controls = {n for n in _LISTED if _expected(n).get("control")}
-_fe = {n for n in _LISTED if (_expected(n).get("classified") or {}).get("forbid_evidence")}
-check("forbid_evidence names no agent, so its scenarios run on any agent edit",
-      bool(_fe) and _fe <= _edit("pi"), f"{sorted(_fe)}")
-# The exact-row form names no entry either: `@langchain/core` is forbidden to every one. Off
-# macOS its scenarios run on any edit; a macOS one runs on its own entries' edits only, so
-# every row it forbids must be forbidden by one that runs on any edit.
-_fr = {n for n in _LISTED
-       if (_expected(n).get("classified") or {}).get("forbid_evidence_rows")}
-_fr_mac = {n for n in _fr if _expected(n).get("platform") == "darwin"}
+_claim_text = {n for n in _LISTED
+               if (_expected(n).get("classified") or {}).get("must_not_claim_text")}
+check("must_not_claim_text names no agent, so its scenarios run on any agent edit",
+      bool(_claim_text) and _claim_text <= _edit("pi"), f"{sorted(_claim_text)}")
+# The row form names no entry either: no entry may claim `@langchain/core`. Off macOS its
+# scenarios run on any edit; a macOS one runs on its own entries' edits only, so every row it
+# holds unclaimed must be held by one that runs on any edit.
+_claim_row = {n for n in _LISTED
+              if (_expected(n).get("classified") or {}).get("must_not_claim_row")}
+_claim_row_mac = {n for n in _claim_row if _expected(n).get("platform") == "darwin"}
 _rows_of = lambda names: {json.dumps(r, sort_keys=True) for n in names
-                          for r in _expected(n)["classified"]["forbid_evidence_rows"]}
-check("forbid_evidence_rows off macOS names no agent, so its scenarios run on any agent edit",
-      "129-linux-frameworks" in _fr - _fr_mac and _fr - _fr_mac <= _edit("pi"),
-      f"{sorted(_fr - _fr_mac)} vs {sorted(_edit('pi'))}")
-check("every row a macOS scenario forbids, a scenario that runs on any edit forbids too",
-      "25-python-agents" in _fr_mac and _rows_of(_fr_mac) <= _rows_of(_fr - _fr_mac),
-      f"held only on macOS: {sorted(_rows_of(_fr_mac) - _rows_of(_fr - _fr_mac))}")
-_fe |= _fr - _fr_mac
-# A scenario with forbid_evidence would run anyway, so it cannot show the observed link.
+                          for r in _expected(n)["classified"]["must_not_claim_row"]}
+check("must_not_claim_row off macOS names no agent, so its scenarios run on any agent edit",
+      "129-linux-agent-frameworks" in _claim_row - _claim_row_mac
+      and _claim_row - _claim_row_mac <= _edit("pi"),
+      f"{sorted(_claim_row - _claim_row_mac)} vs {sorted(_edit('pi'))}")
+check("every row a macOS scenario holds unclaimed, one that runs on any edit holds too",
+      "25-python-agents" in _claim_row_mac
+      and _rows_of(_claim_row_mac) <= _rows_of(_claim_row - _claim_row_mac),
+      f"held only on macOS: "
+      f"{sorted(_rows_of(_claim_row_mac) - _rows_of(_claim_row - _claim_row_mac))}")
+_any_edit = _claim_text | (_claim_row - _claim_row_mac)
+# A scenario that runs on any edit cannot show the observed link.
 _obs = []
-for _n in sorted(_LISTED - _fe):
+for _n in sorted(_LISTED - _any_edit):
     _c = _expected(_n).get("classified") or {}
-    _named = set(_c.get("must_find", [])) | set(_c.get("forbid", []))
+    _named = set(_c.get("must_find", [])) | set(_c.get("lookalikes", []))
     _obs += [(_n, r["agent"]) for r in _observed(_n).get("identifiers", [])
              if r["agent"] not in _named]
 check("an agent a scenario only OBSERVED runs that scenario",
@@ -451,7 +456,7 @@ _darwin_seen = set()
 for _n in DARWIN:
     _c, _o = _expected(_n).get("classified") or {}, _observed(_n)
     _darwin_seen |= scenarios_lib.must_find(_n, _expected, _catdoc["agents"])
-    _darwin_seen |= set(_c.get("forbid", []))
+    _darwin_seen |= set(_c.get("lookalikes", []))
     _darwin_seen |= {r["agent"] for r in _o.get("identifiers", []) + _o.get("archived", [])}
 _unseen = sorted(a["id"] for a in _catdoc["agents"] if a["id"] not in _darwin_seen)
 check("an edit to an agent no macOS scenario names or observed runs none of them but a control",
@@ -478,7 +483,7 @@ check("moving one agent past three others runs what editing all four would",
 check("and runs less than every scenario", _moved3 != _LISTED)
 check("an agent added mid-list reorders nobody", _order(
     _A[:5] + [{"id": "zz-new", "name": "New", "classification": "Coding agent",
-               "platforms": ["linux"]}] + _A[5:]) == _fe)
+               "platforms": ["linux"]}] + _A[5:]) == _any_edit)
 # must_find as tools/scenarios.py derives it. A new extension agent is named by no scenario
 # and observed by none, so only the derivation from every_extension can select 45.
 _ran_ext = _order(_A + [{"id": "zz-ext", "name": "Ext", "classification": "Browser agent",

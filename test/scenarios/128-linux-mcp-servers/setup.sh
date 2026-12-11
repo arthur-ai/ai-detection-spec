@@ -7,7 +7,7 @@
 #
 # EACH CARRIES A PLANTED SECRET where a configuration keeps one: an environment value, a
 # URL query, a header, a launcher flag, and a `-e` passed to docker. expected.json's
-# must_not_contain holds the payload to none of them, and the loop below proves every one
+# must_not_contain_text holds the payload to none of them, and the loop below proves every one
 # reached a file the extension reads, or that assertion would pass on nothing.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
@@ -24,12 +24,12 @@ as_user 'mkdir -p ~/proj && cd ~/proj && ~/.local/bin/claude mcp add --scope pro
 as_user 'cd ~/proj && ~/.local/bin/claude mcp add --scope local local-fake -- docker run -i --rm -e TOKEN=FAKE_SECRET_5555 ghcr.io/github/github-mcp-server </dev/null'
 for n in 1111 2222 3333 4444 5555; do
   sudo_maybe grep -q "FAKE_SECRET_$n" "$home/.claude.json" "$home/proj/.mcp.json" || {
-    echo "FAIL: FAKE_SECRET_$n reached no configuration file, so must_not_contain proves nothing"
+    echo "FAIL: FAKE_SECRET_$n reached no configuration file, so must_not_contain_text proves nothing"
     exit 1; }
 done
 
 # KNOWN SERVERS (SPEC.md 3.2), each identifier read off what this run does to the machine,
-# the way a client does it: npx and uvx fetch into their caches (osquery/queries/servers.sql),
+# the way a client does it: npx and uvx fetch into their caches (osquery/queries/mcp-servers.sql),
 # one server keeps running through the scan, and each remote host answers an MCP request
 # before it is configured. proj-fake's `uvx mcp-server-fetch` and local-fake's image above
 # are configured as well, so mcp-fetch and github-mcp are found that way too.
@@ -55,7 +55,7 @@ echo "--- the running server's process, as osquery reads it:"
 sudo_maybe osqueryi --json \
   "SELECT pid, parent, substr(cmdline, 1, 120) AS cmd FROM processes WHERE cmdline LIKE '%/_npx/%'" \
   | sed 's/^/      /'
-echo "--- npx's and uv's caches, as osquery/queries/servers.sql reads them:"
+echo "--- npx's and uv's caches, as osquery/queries/mcp-servers.sql reads them:"
 sudo_maybe osqueryi --csv --separator ' ' \
   "SELECT substr(path, length('$home') + 1), symlink_target_path FROM file WHERE path LIKE '$home/.npm/_npx/%/node_modules/.bin/%'" \
   | sed 's/^/      /' | head -40

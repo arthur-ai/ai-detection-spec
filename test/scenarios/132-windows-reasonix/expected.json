@@ -1,0 +1,43 @@
+{
+  "description": "Reasonix on Windows through npm `reasonix` and Reasonix Studio's NSIS setup, the app run once.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=1",
+    "nmh": ">=1",
+    "npm": ">=1",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=1",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "reasonix"
+    ],
+    "lookalikes": [
+      "deepseek-harness",
+      "codewhale"
+    ]
+  },
+  "must_contain_row": [
+    {
+      "kind": "uninstall",
+      "id": "21c8f645-6bff-5f13-9496-7c7b6ee3f3d9",
+      "extra": "Reasonix Studio"
+    },
+    {
+      "kind": "file",
+      "id": "C:\\Users\\runneradmin\\.reasonix\\"
+    },
+    {
+      "kind": "npm",
+      "id": "reasonix"
+    }
+  ],
+  "why": "Reasonix has three witnesses here, the npm package, the key Studio's setup writes under HKCU and ~\\.reasonix, which the app writes when it first starts, and must_contain_row holds all three, so removing one value leaves the others to find it and the row's absence still fails the run. deepseek-harness and codewhale are lookalikes because Reasonix defaults to DeepSeek's models, as both do.",
+  "known_gaps": [
+    "Studio's install, under %LOCALAPPDATA%\\Programs\\Reasonix Studio, is found through its per-user key, which is read only while its user is signed in (docs/blind-spots.yaml); ~\\.reasonix is read either way."
+  ]
+}

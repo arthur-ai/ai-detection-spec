@@ -1,5 +1,5 @@
 {
-  "scenario": "129-linux-frameworks",
+  "scenario": "129-linux-agent-frameworks",
   "identifiers": [
     {
       "agent": "autogen",
@@ -9,7 +9,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "autogen",
@@ -19,7 +19,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "autogen",
@@ -29,7 +29,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "autogen",
@@ -39,7 +39,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "autogen",
@@ -49,7 +49,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "autogen",
@@ -59,67 +59,67 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crewai",
       "route": "pypi",
       "value": "crewai",
-      "agent_version": "1.15.50",
+      "agent_version": "1.15.51",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crewai",
       "route": "pypi",
       "value": "crewai",
-      "agent_version": "1.15.50",
+      "agent_version": "1.15.51",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crewai",
       "route": "pypi",
       "value": "crewai",
-      "agent_version": "1.15.50",
+      "agent_version": "1.15.51",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crewai",
       "route": "pypi",
       "value": "crewai",
-      "agent_version": "1.15.50",
+      "agent_version": "1.15.51",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crewai",
       "route": "pypi",
       "value": "crewai",
-      "agent_version": "1.15.50",
+      "agent_version": "1.15.51",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crewai",
       "route": "pypi",
       "value": "crewai",
-      "agent_version": "1.15.50",
+      "agent_version": "1.15.51",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
@@ -129,7 +129,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
@@ -139,7 +139,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
@@ -149,7 +149,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
@@ -159,7 +159,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
@@ -169,7 +169,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
@@ -179,307 +179,307 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
       "route": "pypi",
       "value": "langchain",
-      "agent_version": "1.5.2",
+      "agent_version": "1.6.0",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
       "route": "pypi",
       "value": "langchain",
-      "agent_version": "1.5.2",
+      "agent_version": "1.6.0",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
       "route": "pypi",
       "value": "langchain",
-      "agent_version": "1.5.2",
+      "agent_version": "1.6.0",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
       "route": "pypi",
       "value": "langchain",
-      "agent_version": "1.5.2",
+      "agent_version": "1.6.0",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
       "route": "pypi",
       "value": "langchain",
-      "agent_version": "1.5.2",
+      "agent_version": "1.6.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langchain",
       "route": "pypi",
       "value": "langchain",
-      "agent_version": "1.5.2",
+      "agent_version": "1.6.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "npm",
       "value": "@langchain/langgraph",
-      "agent_version": "1.7.7",
+      "agent_version": "1.7.8",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "npm",
       "value": "@langchain/langgraph",
-      "agent_version": "1.7.7",
+      "agent_version": "1.7.8",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "npm",
       "value": "@langchain/langgraph",
-      "agent_version": "1.7.7",
+      "agent_version": "1.7.8",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "npm",
       "value": "@langchain/langgraph",
-      "agent_version": "1.7.7",
+      "agent_version": "1.7.8",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "npm",
       "value": "@langchain/langgraph",
-      "agent_version": "1.7.7",
+      "agent_version": "1.7.8",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "npm",
       "value": "@langchain/langgraph",
-      "agent_version": "1.7.7",
+      "agent_version": "1.7.8",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "pypi",
       "value": "langgraph",
-      "agent_version": "1.2.25",
+      "agent_version": "1.3.2",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "pypi",
       "value": "langgraph",
-      "agent_version": "1.2.25",
+      "agent_version": "1.3.2",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "pypi",
       "value": "langgraph",
-      "agent_version": "1.2.25",
+      "agent_version": "1.3.2",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "pypi",
       "value": "langgraph",
-      "agent_version": "1.2.25",
+      "agent_version": "1.3.2",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "pypi",
       "value": "langgraph",
-      "agent_version": "1.2.25",
+      "agent_version": "1.3.2",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "langgraph",
       "route": "pypi",
       "value": "langgraph",
-      "agent_version": "1.2.25",
+      "agent_version": "1.3.2",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "mastra",
       "route": "npm",
       "value": "@mastra/core",
-      "agent_version": "1.87.0",
+      "agent_version": "1.89.0",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "mastra",
       "route": "npm",
       "value": "@mastra/core",
-      "agent_version": "1.87.0",
+      "agent_version": "1.89.0",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "mastra",
       "route": "npm",
       "value": "@mastra/core",
-      "agent_version": "1.87.0",
+      "agent_version": "1.89.0",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "mastra",
       "route": "npm",
       "value": "@mastra/core",
-      "agent_version": "1.87.0",
+      "agent_version": "1.89.0",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "mastra",
       "route": "npm",
       "value": "@mastra/core",
-      "agent_version": "1.87.0",
+      "agent_version": "1.89.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "mastra",
       "route": "npm",
       "value": "@mastra/core",
-      "agent_version": "1.87.0",
+      "agent_version": "1.89.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
       "route": "npm",
       "value": "@openai/agents",
-      "agent_version": "0.23.1",
+      "agent_version": "0.23.2",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
       "route": "npm",
       "value": "@openai/agents",
-      "agent_version": "0.23.1",
+      "agent_version": "0.23.2",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
       "route": "npm",
       "value": "@openai/agents",
-      "agent_version": "0.23.1",
+      "agent_version": "0.23.2",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
       "route": "npm",
       "value": "@openai/agents",
-      "agent_version": "0.23.1",
+      "agent_version": "0.23.2",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
       "route": "npm",
       "value": "@openai/agents",
-      "agent_version": "0.23.1",
+      "agent_version": "0.23.2",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
       "route": "npm",
       "value": "@openai/agents",
-      "agent_version": "0.23.1",
+      "agent_version": "0.23.2",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
@@ -489,7 +489,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
@@ -499,7 +499,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
@@ -509,7 +509,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
@@ -519,7 +519,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
@@ -529,7 +529,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "openai-agents",
@@ -539,7 +539,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -549,7 +549,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -559,7 +559,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -569,7 +569,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -579,7 +579,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -589,7 +589,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -599,7 +599,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -609,7 +609,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -619,7 +619,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -629,7 +629,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -639,7 +639,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -649,7 +649,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "pydantic-ai",
@@ -659,7 +659,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "smolagents",
@@ -669,7 +669,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "smolagents",
@@ -679,7 +679,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "smolagents",
@@ -689,7 +689,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "smolagents",
@@ -699,7 +699,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "smolagents",
@@ -709,7 +709,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "smolagents",
@@ -719,67 +719,67 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "vercel-ai",
       "route": "npm",
       "value": "ai",
-      "agent_version": "7.1.2",
+      "agent_version": "7.1.4",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "vercel-ai",
       "route": "npm",
       "value": "ai",
-      "agent_version": "7.1.2",
+      "agent_version": "7.1.4",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "vercel-ai",
       "route": "npm",
       "value": "ai",
-      "agent_version": "7.1.2",
+      "agent_version": "7.1.4",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "vercel-ai",
       "route": "npm",
       "value": "ai",
-      "agent_version": "7.1.2",
+      "agent_version": "7.1.4",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "vercel-ai",
       "route": "npm",
       "value": "ai",
-      "agent_version": "7.1.2",
+      "agent_version": "7.1.4",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "vercel-ai",
       "route": "npm",
       "value": "ai",
-      "agent_version": "7.1.2",
+      "agent_version": "7.1.4",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     }
   ]
 }

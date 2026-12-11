@@ -5,19 +5,20 @@ description: Add an agent, an agent framework or an MCP server to catalog/agents
 
 # Adding to the catalog
 
-The catalog holds three lists — `agents:`, `frameworks:` and `servers:` — and one process
-serves all three. Steps 2 to 6 are the same for each; where a list differs, the step says so,
-and step 4 has a section per list.
+The catalog holds three lists — `agents:`, `agent_frameworks:` and `mcp_servers:` — and one
+process serves all three. Steps 2 to 6 are the same for each; where a list differs, the step
+says so, and step 4 has a section per list.
 
 The gates already refuse the mechanical mistakes: an entry no scenario installs, a value two
-entries claim, an agent's value on a server route, a stale `osquery/dist/` or
+entries claim, an agent's value on an MCP server route, a stale `osquery/dist/` or
 `docs/agents.md`, a scenario in no CI matrix. This skill is for what they cannot see — which
 list it belongs on, whether every route is covered, whether each value came off a real
 install, and whether the scenario can tell a match from a lookalike.
 
 The rules live in `CONTRIBUTING.md` (**Adding an agent or an identifier**), the headers in
-`catalog/agents.yaml` (the file's, and the ones above `frameworks:` and `servers:`), and the
-comment on each route in `catalog/routes.yaml`. Read those; this is the order to apply them in.
+`catalog/agents.yaml` (the file's, and the ones above `agent_frameworks:` and
+`mcp_servers:`), and the comment on each route in `catalog/routes.yaml`. Read those; this is
+the order to apply them in.
 
 ## 1. Decide which list, if any
 
@@ -28,10 +29,10 @@ comment on each route in `catalog/routes.yaml`. Read those; this is the order to
   - **Something bundled with an editor** reports the editor, not a fleet's choice of agent.
     Copilot in VS Code is in `docs/blind-spots.yaml` for that reason.
   - `classification` is deployment shape, from the `classifications:` list. Not risk.
-- **A framework runs the agent loop**, where a model chooses a tool and the library executes
-  it (`SPEC.md` §3.1). It is never an agent, and carries no `classification`. A model client
-  (`openai`), a protocol SDK (`mcp`) or a gateway (`litellm`) is neither, and each is in
-  `removed:` or a scenario's negative controls.
+- **An agent framework runs the agent loop**, where a model chooses a tool and the library
+  executes it (`SPEC.md` §3.1). It is never an agent, and carries no `classification`. A
+  model client (`openai`), a protocol SDK (`mcp`) or a gateway (`litellm`) is neither, and
+  each is in `removed:` or a scenario's negative controls.
 - **An MCP server is what an agent can reach** (`SPEC.md` §3.2), never an agent. It is listed
   by the package a client launches, the image it runs, or the host it connects to. A package
   that serves MCP as one of its commands (`sentry mcp`, `snyk mcp`) is not listed by its
@@ -39,8 +40,8 @@ comment on each route in `catalog/routes.yaml`. Read those; this is the order to
   host other services share (`api.githubcopilot.com`) is not listed, because the host would
   name the gateway rather than the server.
 - **Check it has not been decided already.** `removed:` and the `CONSIDERED AND NEVER ADDED`
-  blocks, the one beneath `removed:` and the one in the servers header, carry reasons. Do
-  not re-litigate either without new evidence.
+  blocks, the one beneath `removed:` and the one in the `mcp_servers:` header, carry
+  reasons. Do not re-litigate either without new evidence.
 - **Declined?** Add it to the considered block for its list, with the reason. `removed:` is
   only for entries the catalog once carried.
 
@@ -72,7 +73,7 @@ blind to a fleet that used another.
   Each route's `platform:` is there too, and the entry's `platforms:` must agree. Each
   platform listed needs a CI scenario on it that produces one of the entry's identifiers, or
   the coverage gate fails: list only the platforms a run proves. The projects walk and
-  `servers.sql` are posix, so frameworks and servers are `[darwin, linux]`.
+  `mcp-servers.sql` are posix, so agent frameworks and MCP servers are `[darwin, linux]`.
 - **Not identifiers**: a generic name (Cursor writes `~/.local/bin/agent`, Grok
   `~/.grok/bin/agent`), a listening port, a package a third party publishes for the vendor's
   tool (npm `hermes-agent`). Leave them out and say why in the entry's comment, as `hermes`
@@ -120,13 +121,20 @@ What makes the scenario prove the identifier rather than the entry, whichever li
 
 - **The new value should be the only witness on that host.** If another route also names the
   entry there, `must_find` passes with the new value wrong. 84's `why` says this outright.
+  Hold a second witness absent with `must_not_contain_text`, as 87 holds `~/.pi` after an npm
+  install that is not run. `must_not_claim_text` asserts only that nothing claims a row, which
+  a directory the catalog declines passes while present, and `tools/ci_scope.py` runs a
+  scenario carrying it on every catalog edit, because it names no entry.
 - **A scenario finds exactly its `must_find`**: anything else the classifier finds fails it.
-  So `classified.forbid` is not the guard. It names every entry the new rows could be
-  mistaken for, and the converse, so that a change to one reruns the scenario: 85 forbids
-  `cline` because `roo-cline` contains its id, and 78 forbids `claude-code` while installing
-  Cline. `tools/scenarios.py` holds every other key and what it asserts (`must_contain`,
-  `require_rows`, `forbid_rows`, `forbid_evidence`, `forbid_evidence_rows`), and refuses one
-  it does not read.
+  So `classified.lookalikes` is not a check. It names every entry the new rows could be
+  mistaken for, and the converse, so that a change to one reruns the scenario: 85 lists
+  `cline` because `roo-cline` contains its id, and 78 lists `claude-code` while installing
+  Cline. Every check starts with `must_` or `must_not_`: `contain` is checked against the
+  scanner's rows and `claim` against what a finding cites, `_text` is a string anywhere in a
+  row and `_row` the fields of one row. `tools/scenarios.py` holds each key and what it
+  asserts (`must_contain_text`, `must_not_contain_text`, `must_contain_row`,
+  `must_not_contain_row`, `must_not_claim_text`, `must_not_claim_row`), and refuses one it
+  does not read.
 - **Install a negative control where one exists, and prove it installed.** A control that
   never installed reads exactly as one declined. 129 fails its setup unless `langchain-core`,
   `openai`, `mcp` and `litellm` are present, and 61 and 128 fetch `mcp-remote` beside the
@@ -152,18 +160,18 @@ Extend an existing scenario when the route and platform fit; start a new one whe
 `every_extension`, `python3 tools/scenarios.py --write` lists the catalog's ids in its
 `extension-ids.txt`, its setup installs them, and each agent is in its `must_find`.
 
-### A framework
+### An agent framework
 
 Add it to the existing installs rather than a new scenario: the identifiers are read off the
 same two tables either way, and a scenario per framework is a CI job per framework.
 
-- **Linux**: `129-linux-frameworks`. A Python framework joins the `uv pip install` into
+- **Linux**: `129-linux-agent-frameworks`. A Python framework joins the `uv pip install` into
   `~/proj/agents/.venv`, an npm one the `npm install` in `~/proj/web`. It is `scheduled`,
   because only the projects walk that `bin/discover --write` runs reaches a project.
 - **macOS**: `25-python-agents` (the `venv_with "$HOME/proj/agent"` line) for Python,
-  `20-cli-agents` (`frameworks_once`) for npm.
+  `20-cli-agents` (`agent_frameworks_once`) for npm.
 - **The controls are the framework's own core packages.** Name each as an exact row under
-  129's `forbid_evidence_rows`, as `langchain-core` is, and add it to the setup's check that
+  129's `must_not_claim_row`, as `langchain-core` is, and add it to the setup's check that
   the controls installed. Exact rows, because `openai` is a prefix of `openai-agents`.
 - **If the resolver refuses the set**, split the venv and say which pair conflicts, rather
   than dropping one (129's header).
@@ -184,7 +192,7 @@ in both `must_find` lists.
 - **A host**: add `<id>=<url>` to the `for pair in …` loop. The loop runs
   `test/lib/mcp-initialize.sh` first, which passes only on a 401 naming OAuth resource
   metadata or a 200 carrying an `initialize` result, and fails the setup otherwise; then it
-  configures a client with the host, which yields the server row the host is compared with.
+  configures a client with the host, which yields the MCP server row the host is compared with.
 - **An image**: pull it in `79-linux-image` and add it to 79's `must_find`; it is Linux only.
   A `docker run` configuration in 61 or 128 is the configured grade, not the proof.
 - **Running** needs no scenario of its own: `running_npx` borrows the `npx` values, and
@@ -209,9 +217,9 @@ in both `must_find` lists.
 - **A Windows scenario is `setup.ps1`**, Windows PowerShell 5.1 and ASCII only, dot-sourcing
   `test/lib/guest-windows.ps1` (`Invoke-Retry`, `Invoke-Try`, `Get-Download`, `Install-Exe`,
   `Reset-NpmPrefix`, `Install-NpmGlobal`, `Install-VSCodeExtension`, `Exit-Skip`), and it ends
-  in an explicit `exit`. A Windows path in `expected.json` is asserted with `require_rows`,
-  whose values are substrings of one field: `must_contain` matches the JSON text, where every
-  `\` is doubled.
+  in an explicit `exit`. A Windows path in `expected.json` is asserted with
+  `must_contain_row`, whose values are substrings of one field: `must_contain_text` matches
+  the JSON text, where every `\` is doubled.
 - `exit 3` is SKIP, for an environment that cannot host the scenario — a missing package
   family or architecture, never a failed download. Be slow to conclude even that (`CLAUDE.md`,
   *Testing*).
@@ -247,8 +255,8 @@ $ tools/gates.sh
   `--pending-ok`. That is not a pass: once the scenario has run, the coverage job re-checks
   the gate against the run's observations, merged across scenarios and platforms, and a
   value none of them produced fails there. The scenario itself fails only if the value is the
-  sole witness or `must_contain` names it. `tools/gates.sh`'s strict check stays red on them
-  until main records the run.
+  sole witness or `must_contain_text` names it. `tools/gates.sh`'s strict check stays red on
+  them until main records the run.
 - `osquery/test/test_match_sql.py` needs `osqueryi` and SKIPs without it. CI runs it for real.
 
 ## 6. Commit

@@ -21,13 +21,13 @@
       "opera-neon"
     ]
   },
-  "require_rows": [
+  "must_contain_row": [
     {"kind": "app", "id": "com.operasoftware.OperaNeon", "loc": "/Applications/Opera Neon.app"}
   ],
-  "forbid_rows": [
+  "must_not_contain_row": [
     {"kind": "proc", "id": "com.operasoftware.OperaNeon"}
   ],
-  "why": "The bundle id is Opera Neon's only value on macOS, and it is read two ways: off the installed app, and off a running one. The installer starts the browser, so setup.sh stops it, and forbid_rows holds that no `proc` row carries the id: must_find then rests on the `app` row, which require_rows names. Nothing is forbidden: the install writes no catalogued agent's lookalike, and test/test_matcher.py declines Opera's other bundle ids.",
+  "why": "The bundle id is Opera Neon's only value on macOS, and it is read two ways: off the installed app, and off a running one. The installer starts the browser, so setup.sh stops it, and must_not_contain_row holds that no `proc` row carries the id: must_find then rests on the `app` row, which must_contain_row names. It names no lookalikes: the install writes no catalogued agent's lookalike, and test/test_matcher.py declines Opera's other bundle ids.",
   "known_gaps": [
     "A match says Opera Neon is installed, not that Neon Do ran or a subscription is active: no route reads either.",
     "Stopped before the query, so running_apps is not exercised for Opera Neon.",

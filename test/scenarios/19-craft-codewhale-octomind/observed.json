@@ -5,11 +5,11 @@
       "agent": "codewhale",
       "route": "homebrew",
       "value": "codewhale",
-      "agent_version": "0.10.4",
+      "agent_version": "0.10.5",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "codewhale",
@@ -25,11 +25,11 @@
       "agent": "codewhale",
       "route": "homebrew",
       "value": "codewhale",
-      "agent_version": "0.10.4",
+      "agent_version": "0.10.5",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "codewhale",
@@ -49,7 +49,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "craft-agents",
@@ -69,7 +69,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "craft-agents",
@@ -89,7 +89,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "craft-agents",
@@ -109,7 +109,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "craft-agents",
@@ -125,11 +125,11 @@
       "agent": "momentic-qa",
       "route": "npm",
       "value": "qa",
-      "agent_version": "0.42.1",
+      "agent_version": "0.43.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "momentic-qa",
@@ -145,11 +145,11 @@
       "agent": "momentic-qa",
       "route": "npm",
       "value": "qa",
-      "agent_version": "0.42.1",
+      "agent_version": "0.43.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "momentic-qa",
@@ -169,7 +169,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "octomind",
@@ -189,7 +189,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "octomind",

@@ -8,27 +8,27 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "codewhale",
       "route": "uninstall_keys",
       "value": "CodeWhale",
-      "agent_version": "0.10.4",
+      "agent_version": "0.10.5",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "codewhale",
       "route": "uninstall_keys",
       "value": "HunterBown.CodeWhale_Microsoft.Winget.Source_8wekyb3d8bbwe",
-      "agent_version": "0.10.4",
+      "agent_version": "0.10.5",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     }
   ]
 }

@@ -287,6 +287,8 @@ jobs:
           - 26-mistral-vibe-app
           - 27-pinvou-agent
           - 28-antigravity-mise
+          - 29-reasonix
+          - 31-minimax-code
           - 30-ide-agents
           - 32-openworker-capy
           - 33-dew
@@ -524,7 +526,11 @@ jobs:
           - 125-linux-pinvou-agent
           - 127-linux-antigravity-mise
           - 128-linux-mcp-servers
-          - 129-linux-frameworks
+          - 129-linux-agent-frameworks
+          - 130-linux-reasonix-npm
+          - 131-linux-reasonix-studio
+          - 133-linux-minimax-code-npm
+          - 134-linux-minimax-code-installer
           - 137-linux-capy
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
           # they are under the container job only. A scenario listed where it can never
@@ -678,6 +684,8 @@ jobs:
           - 123-windows-mistral-vibe
           - 124-windows-pinvou-agent
           - 126-windows-antigravity-cli
+          - 132-windows-reasonix
+          - 135-windows-minimax-code
           - 136-windows-openworker-capy
           - 138-windows-qoder-ide
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}

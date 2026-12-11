@@ -5,51 +5,51 @@
       "agent": "crush",
       "route": "deb_packages",
       "value": "crush",
-      "agent_version": "0.105.0",
+      "agent_version": "1.0.0",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crush",
       "route": "deb_packages",
       "value": "crush",
-      "agent_version": "0.105.0",
+      "agent_version": "1.0.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crush",
       "route": "deb_packages",
       "value": "crush",
-      "agent_version": "0.105.0",
+      "agent_version": "1.0.0",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crush",
       "route": "rpm_packages",
       "value": "crush",
-      "agent_version": "0.105.0",
+      "agent_version": "1.0.0",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crush",
       "route": "rpm_packages",
       "value": "crush",
-      "agent_version": "0.105.0",
+      "agent_version": "1.0.0",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     },
     {
       "agent": "crush",
@@ -65,11 +65,11 @@
       "agent": "crush",
       "route": "rpm_packages",
       "value": "crush",
-      "agent_version": "0.105.0",
+      "agent_version": "1.0.0",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "48149176496"
+      "run": "48663480276"
     }
   ]
 }

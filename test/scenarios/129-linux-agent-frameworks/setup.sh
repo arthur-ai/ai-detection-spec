@@ -5,7 +5,7 @@
 # scenario is `scheduled: true` and asserts on what bin/discover --write writes.
 #
 # EVERY FRAMEWORK IN ONE VENV AND ONE PROJECT, deliberately: a scenario per framework would be
-# eight Linux jobs installing the same resolver and the same node, and the identifiers are
+# a Linux job each, installing the same resolver and the same node, and the identifiers are
 # read off the same two tables either way. If the resolver ever refuses the set, split the
 # venv and say which pair conflicts rather than dropping one.
 #

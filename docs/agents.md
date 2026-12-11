@@ -9,19 +9,19 @@
 Every AI agent this repo finds, every identifier it is matched on,
 and the CI test behind each one.
 
-![agents](https://img.shields.io/badge/agents-75-1D4E89)
-![frameworks](https://img.shields.io/badge/frameworks-9-1D4E89)
+![agents](https://img.shields.io/badge/agents-77-1D4E89)
+![agent frameworks](https://img.shields.io/badge/agent_frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-286-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-268%2F285-A26A16)
-![real install](https://img.shields.io/badge/by_real_install-268-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-296-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-278%2F295-A26A16)
+![real install](https://img.shields.io/badge/by_real_install-278-2E7D57)
 
 </div>
 
 > **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**268 of 285 identifiers are proved by a real install in CI.** The other 17 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**278 of 295 identifiers are proved by a real install in CI.** The other 17 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -36,7 +36,7 @@ same agent is not covered by association.
 
 > **This number is a floor.** `136-windows-openworker-capy`, `137-linux-capy`, `138-windows-qoder-ide`, `32-openworker-capy`, `33-dew`, `34-qoder-app` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
 
-# Agents (75)
+# Agents (77)
 
 Software that acts on the user's behalf. This is what the catalog is for.
 
@@ -81,6 +81,7 @@ Operates on a codebase, usually with shell access.
 | **Letta** | macOS, Linux | **`letta-code`**, **`@letta-ai/letta-code`**, **`letta`**, **`letta/letta`**, **`https://github.com/letta-ai/letta-code`**, **`~/.letta`** | 21-cli-agents-homebrew, 72-linux-python-agents, 79-linux-image, 96-linux-cli-agents-npm |
 | **Maki** | macOS, Linux | **`maki`**, **`~/.local/bin/maki`** | 22-cli-agents-homebrew-more, 98-linux-installers-more |
 | **MastraCode** | Linux | **`mastracode`** | 97-linux-cli-agents-npm-more |
+| **MiniMax Code** | macOS, Linux, Windows | **`@minimax-ai/code`**, **`~/.minimax-code`** | 133-linux-minimax-code-npm, 134-linux-minimax-code-installer, 135-windows-minimax-code, 31-minimax-code |
 | **Mistral Vibe** | macOS, Linux, Windows | **`ai.mistral.lechat.desktop`**, **`mistral-vibe`**, **`mistral-vibe-app`**, **`mistral-vibe`**, **`~/.vibe`**, **`102a3a1f-fbe2-52e4-bb21-8e6b977cc08e`**, **`MistralAI.MistralVibe_Microsoft.Winget.Source_8wekyb3d8bbwe`**, **`MistralAI.MistralVibe.ACP_Microsoft.Winget.Source_8wekyb3d8bbwe`** | 123-windows-mistral-vibe, 21-cli-agents-homebrew, 26-mistral-vibe-app, 93-linux-cli-agents-more |
 | **Momentic Mo** | macOS, Linux, Windows | **`qa`** | 115-linux-npm-codewhale-qa, 120-windows-craft-octomind-npm, 19-craft-codewhale-octomind |
 | **Muse Code** | macOS, Linux | **`muse-code`**, **`~/.local/bin/muse`** | 14-meta-muse, 21-cli-agents-homebrew, 84-linux-installers |
@@ -92,6 +93,7 @@ Operates on a codebase, usually with shell access.
 | **Prime Agent** | Linux | **`~/.local/bin/prime-agent`** | 99-linux-prime-agent |
 | **Qoder** | macOS, Linux, Windows | com.qoder.app, com.qodercn.app, qoder, qoder-cn, **`@qoder-ai/qodercli`**, **`~/.qoder`**, ~/.qoder-cn ⚠, **`~/.local/bin/qodercli`**, {943D6004-554E-4B49-A1D5-52F999A1B3C9}_is1, {5D8EA147-6C69-472E-B958-C37C7EFE95A2}_is1 | 138-windows-qoder-ide, 34-qoder-app, 84-linux-installers, 96-linux-cli-agents-npm |
 | **Qwen Code** | macOS, Linux | **`qwen-code`**, **`@qwen-code/qwen-code`**, **`~/.qwen`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more |
+| **Reasonix** | macOS, Linux, Windows | **`io.reasonix.studio`**, **`reasonix`**, **`reasonix`**, **`~/.reasonix`**, **`reasonix-studio`**, **`reasonix-studio`**, **`reasonix-studio-electron.desktop`**, **`21c8f645-6bff-5f13-9496-7c7b6ee3f3d9`** | 130-linux-reasonix-npm, 131-linux-reasonix-studio, 132-windows-reasonix, 29-reasonix |
 | **Roo Code** | macOS, Linux, Windows | **`rooveterinaryinc.roo-cline`** | 103-windows-vscode-agents, 30-ide-agents, 85-linux-vscode-agents |
 | **SWE-agent** | Linux | **`sweagent/swe-agent`** | 79-linux-image |
 | **Trae** | macOS | **`com.trae.app`**, **`cn.trae.app`**, **`trae`**, **`trae-cn`** | 13-desktop-apps-more |
@@ -150,25 +152,25 @@ A chat client that can run tools on the machine, for example through MCP.
 | **Open WebUI** | macOS, Linux, Windows | **`com.openwebui.desktop`**, **`open-webui`**, **`open-webui`**, **`ghcr.io/open-webui/open-webui`**, **`https://github.com/open-webui/open-webui`**, **`open-webui`**, **`9ff447fd-c978-5e9a-bd5b-350e7a68afc0`** | 111-windows-warp-open-webui, 113-linux-open-webui-desktop, 24-warp-open-webui, 79-linux-image |
 | **Perplexity** | macOS | **`ai.perplexity.macv3`**, **`perplexity`** | 11-perplexity-desktop |
 
-# Frameworks (9)
+# Agent frameworks (9)
 
-Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](../SPEC.md#31-frameworks)). One present on a machine says an agent may be built or run there, never that one is. Each identifier is proved the same way an agent's is.
+Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](../SPEC.md#31-agent-frameworks)). One present on a machine says an agent may be built or run there, never that one is. Each identifier is proved the same way an agent's is.
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
-| **AutoGen** | macOS, Linux | **`autogen-agentchat`** | 129-linux-frameworks, 25-python-agents |
-| **CrewAI** | macOS, Linux | **`crewai`** | 129-linux-frameworks, 25-python-agents, 72-linux-python-agents |
-| **LangChain** | macOS, Linux | **`langchain`**, **`langchain`** | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
-| **LangGraph** | macOS, Linux | **`@langchain/langgraph`**, **`langgraph`** | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
-| **Mastra** | macOS, Linux | **`@mastra/core`** | 129-linux-frameworks, 20-cli-agents |
-| **OpenAI Agents SDK** | macOS, Linux | **`@openai/agents`**, **`openai-agents`** | 129-linux-frameworks, 20-cli-agents, 25-python-agents |
-| **Pydantic AI** | macOS, Linux | **`pydantic-ai`**, **`pydantic-ai-slim`** | 129-linux-frameworks, 25-python-agents |
-| **smolagents** | macOS, Linux | **`smolagents`** | 129-linux-frameworks, 25-python-agents |
-| **Vercel AI SDK** | macOS, Linux | **`ai`** | 129-linux-frameworks, 20-cli-agents |
+| **AutoGen** | macOS, Linux | **`autogen-agentchat`** | 129-linux-agent-frameworks, 25-python-agents |
+| **CrewAI** | macOS, Linux | **`crewai`** | 129-linux-agent-frameworks, 25-python-agents, 72-linux-python-agents |
+| **LangChain** | macOS, Linux | **`langchain`**, **`langchain`** | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| **LangGraph** | macOS, Linux | **`@langchain/langgraph`**, **`langgraph`** | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| **Mastra** | macOS, Linux | **`@mastra/core`** | 129-linux-agent-frameworks, 20-cli-agents |
+| **OpenAI Agents SDK** | macOS, Linux | **`@openai/agents`**, **`openai-agents`** | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| **Pydantic AI** | macOS, Linux | **`pydantic-ai`**, **`pydantic-ai-slim`** | 129-linux-agent-frameworks, 25-python-agents |
+| **smolagents** | macOS, Linux | **`smolagents`** | 129-linux-agent-frameworks, 25-python-agents |
+| **Vercel AI SDK** | macOS, Linux | **`ai`** | 129-linux-agent-frameworks, 20-cli-agents |
 
 # MCP servers (8)
 
-Model Context Protocol servers an agent can reach, listed apart from the agents ([SPEC.md §3.2](../SPEC.md#32-servers)). A finding says the server is configured, running or fetched on a machine, and which; it never says an agent is there. Each identifier is proved the same way an agent's is.
+Model Context Protocol servers an agent can reach, listed apart from the agents ([SPEC.md §3.2](../SPEC.md#32-mcp-servers)). A finding says the server is configured, running or fetched on a machine, and which; it never says an agent is there. Each identifier is proved the same way an agent's is.
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
@@ -217,7 +219,7 @@ Two easier questions are deliberately not the test: *is this AI software?* and *
 
 | removed | what it actually is |
 |---|---|
-| `mcp-sdk` | a protocol SDK, a library an agent is **built with**. Not a framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one |
+| `mcp-sdk` | a protocol SDK, a library an agent is **built with**. Not an agent framework either (SPEC.md 3.1), because it carries a tool call rather than choosing one |
 | `litellm` | a gateway an agent **calls through** |
 | `docker` | a runtime: **how we look**, not what we look for |
 | `ollama` | a model runner. It **serves** models; an agent drives one |

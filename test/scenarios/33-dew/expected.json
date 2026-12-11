@@ -20,15 +20,15 @@
     "must_find": [
       "dew"
     ],
-    "forbid": [
+    "lookalikes": [
       "dia",
       "perplexity-comet",
       "orion",
       "opera-neon"
     ]
   },
-  "why": "The bundle id is Dew's only witness here: no cask is installed and the app is not run. The other AI browsers are forbidden because Dew is one too, built on Chromium as Dia, Comet and Neon are, so none of them may be read off what it ships.",
-  "must_contain": [
+  "why": "The bundle id is Dew's only witness here: no cask is installed and the app is not run. The other AI browsers are lookalikes because Dew is one too, built on Chromium as Dia, Comet and Neon are, so none of them may be read off what it ships.",
+  "must_contain_text": [
     "com.dewbrowser.macos"
   ]
 }

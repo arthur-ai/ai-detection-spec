@@ -71,20 +71,20 @@ check("an MCP SDK install is NOT an agent finding",
       "the SDK is a library an agent is built with. Detecting it says a developer "
       "imported a protocol, not that anything is acting on a user's behalf")
 
-# --- a framework is reported apart, never as an agent (SPEC.md 3.1) ------------------
+# --- an agent framework is reported apart, never as an agent (SPEC.md 3.1) ----------
 # The fixture holds crewai in the same uv tool-dir shape as aider: one is an agent and one
 # is a library an agent is built with, and the output must keep them apart.
-_fw = {f["id"]: f for f in r["frameworks"]}
-check("a framework in a uv tool dir is NOT an agent finding", "crewai" not in found,
+_fw = {f["id"]: f for f in r["agent_frameworks"]}
+check("an agent framework in a uv tool dir is NOT an agent finding", "crewai" not in found,
       "a framework says an agent may be built here, never that one is")
-check("...and IS a framework finding, matched on the same tool-dir route",
+check("...and IS an agent framework finding, matched on the same tool-dir route",
       _fw.get("crewai", {}).get("matches") == [{"route": "pypi", "value": "crewai"}],
       str(_fw.get("crewai")))
-check("a framework finding carries no classification",
+check("an agent framework finding carries no classification",
       "crewai" in _fw and "classification" not in _fw["crewai"],
       "the classifications are the agents' vocabulary (SPEC.md 4.5)")
-check("the frameworks list is always present, so an empty one says none matched",
-      "frameworks" in run("no-agents.json") and run("no-agents.json")["frameworks"] == [])
+check("the agent_frameworks list is always present, so an empty one says none matched",
+      run("no-agents.json").get("agent_frameworks") == [])
 
 # --- PyPI agents installed through pipx or uv -----------------------------------
 # The endpoint cannot query python_packages (15.6s, no WHERE push-down), so it globs
@@ -414,10 +414,10 @@ _rp = json.loads(subprocess.run(
                        "ver": "", "loc": "/Users/x/proj/.venv/lib/python3.12/site-packages",
                        "extra": "", "perms": ""}]),
     capture_output=True, text=True, check=True).stdout)
-check("a framework in a venv is a framework finding, with the venv as its path",
-      [(f["id"], f.get("path")) for f in _rp["frameworks"]]
+check("an agent framework in a venv is an agent framework finding, with the venv as its path",
+      [(f["id"], f.get("path")) for f in _rp["agent_frameworks"]]
       == [("smolagents", "/Users/x/proj/.venv/lib/python3.12/site-packages")],
-      str(_rp["frameworks"]))
+      str(_rp["agent_frameworks"]))
 check("an agent in an interpreter's own site-packages is an agent finding, through "
       "the same borrowed values",
       {f["id"] for f in _rp["findings"]} == {"aider"}, str([f["id"] for f in _rp["findings"]]))
@@ -436,8 +436,8 @@ _gp = json.loads(subprocess.run(
                        "loc": "/usr/local/lib/node_modules/ai"}]),
     capture_output=True, text=True, check=True).stdout)
 check("a global install speaks for a finding before a project's newer copy",
-      [(f.get("version"), f.get("path")) for f in _gp["frameworks"]]
-      == [("4.0.0", "/usr/local/lib/node_modules/ai")], str(_gp["frameworks"]))
+      [(f.get("version"), f.get("path")) for f in _gp["agent_frameworks"]]
+      == [("4.0.0", "/usr/local/lib/node_modules/ai")], str(_gp["agent_frameworks"]))
 # ...OF WHATEVER KIND. A uv tool directory is a `file` row, which is not an install record,
 # and the project's `pip` row is; the project's copy still does not speak for the finding.
 _gt = json.loads(subprocess.run(
@@ -449,8 +449,8 @@ _gt = json.loads(subprocess.run(
                        "loc": "/home/dana/.local/share/uv/tools/crewai/"}]),
     capture_output=True, text=True, check=True).stdout)
 check("a global tool directory speaks before a project's package row",
-      [(f.get("version"), f.get("path")) for f in _gt["frameworks"]]
-      == [(None, "/home/dana/.local/share/uv/tools/crewai/")], str(_gt["frameworks"]))
+      [(f.get("version"), f.get("path")) for f in _gt["agent_frameworks"]]
+      == [(None, "/home/dana/.local/share/uv/tools/crewai/")], str(_gt["agent_frameworks"]))
 
 # `matches` NAMES THE IDENTIFIER BEHIND EACH EVIDENCE ROW, in evidence order and on the route
 # that holds it: a container row is credited to `images`, whose values container_images
@@ -840,8 +840,8 @@ check("recording credits the owning route for a row a values_from route matched"
       {(x["route"], x["value"]) for x in _rec_vf} == {("npm", "@openai/codex")},
       str(_rec_vf))
 
-# A SERVER ROW PROVES ONLY THE ENDPOINT HOST ITS OWN ROUTE OWNS (SPEC.md 3.2). A package a
-# configuration names is what a scenario typed, so a server row naming one proves nothing:
+# AN MCP SERVER ROW PROVES ONLY THE ENDPOINT HOST ITS OWN ROUTE OWNS (SPEC.md 3.2). A package a
+# configuration names is what a scenario typed, so an MCP server row naming one proves nothing:
 # npx or uvx fetching it is what does, and a `uv` row's dist-info spelling credits the value
 # as the catalog writes it.
 _rows_sv = [
@@ -858,7 +858,7 @@ with _tf2.NamedTemporaryFile("w", suffix=".json", delete=False) as _fh_sv:
 with _tf2.TemporaryDirectory() as _d:
     _st.record(_fh_sv.name, _d, out=pathlib.Path(_d) / "observed.json")
     _rec_sv = json.loads((pathlib.Path(_d) / "observed.json").read_text())["identifiers"]
-check("a server row credits its endpoint host, a configured package nothing, and a uv row "
+check("an MCP server row credits its endpoint host, a configured package nothing, and a uv row "
       "the catalog's spelling",
       {(x["route"], x["value"]) for x in _rec_sv}
       == {("mcp_endpoints", "mcp.vanta.com"), ("uv", "mcp-server-fetch")}, str(_rec_sv))
@@ -880,12 +880,13 @@ _short = {s for a in _st.entries(_data) for i in a["identifiers"]
           if i["state"] in ("none", "tested-absent") for s in i["asserted_by_ci"]}
 check("the floor note names no scenario that asserts no uncovered identifier",
       set(_data["floor_scenarios"]) <= _short, f"got {_data['floor_scenarios']}")
-# ...AND A FRAMEWORK HOLDS THE COUNT DOWN AS AN AGENT DOES, since the count is over both lists:
-# 129-linux-frameworks asserts only frameworks, and was left out while it had not recorded.
-_fw_short = {s for a in _data["frameworks"] for i in a["identifiers"]
+# ...AND AN AGENT FRAMEWORK HOLDS THE COUNT DOWN AS AN AGENT DOES, since the count is over
+# every list: 129-linux-agent-frameworks asserts only agent frameworks, and was left out
+# while it had not recorded.
+_fw_short = {s for a in _data["agent_frameworks"] for i in a["identifiers"]
              if i["state"] in ("none", "tested-absent") for s in i["asserted_by_ci"]
              if not (ROOT / "test" / "scenarios" / s / "observed.json").exists()}
-check("the floor note names an unrecorded scenario a framework holds down",
+check("the floor note names an unrecorded scenario an agent framework holds down",
       _fw_short <= set(_data["floor_scenarios"]),
       f"missing {sorted(_fw_short - set(_data['floor_scenarios']))}")
 _bare = [n for n in _st.ci_scenarios()
@@ -1593,29 +1594,29 @@ check("an unclaimed label row is UNMATCHED, not dropped",
       "https://github.com/BerriAI/litellm" in unmatched_ids(r),
       "a gateway is not an agent, and its source URL must be visibly declined")
 
-# A SERVER ROW IS NOT EVIDENCE, even when its name is an agent's identifier (SPEC.md 5.3).
+# AN MCP SERVER ROW IS NOT EVIDENCE, even when its name is an agent's identifier (SPEC.md 5.3).
 # The first row is a control: the same value on the npm route does find the agent, so the
-# server row below it is declined rather than never looked at.
-_server = {"kind": "mcp", "id": "@anthropic-ai/claude-code", "ver": "",
-           "loc": "/Users/u/.cursor/mcp.json", "extra": '{"client":"cursor"}', "perms": ""}
+# MCP server row below it is declined rather than never looked at.
+_mcp_server = {"kind": "mcp", "id": "@anthropic-ai/claude-code", "ver": "",
+               "loc": "/Users/u/.cursor/mcp.json", "extra": '{"client":"cursor"}', "perms": ""}
 r = classify_json([{"kind": "npm", "id": "@anthropic-ai/claude-code", "ver": "1.0.0",
                     "loc": "", "extra": "", "perms": ""}])
 check("the control: that value on the npm route is Claude Code",
       [f["id"] for f in r["findings"]] == ["claude-code"], f"got {r['findings']}")
-r = classify_json([_server])
-check("a server row named like an agent's identifier finds no agent",
+r = classify_json([_mcp_server])
+check("an MCP server row named like an agent's identifier finds no agent",
       not r["findings"], f"got {[f['id'] for f in r['findings']]}")
-check("a server row is reported as a server row, unchanged",
-      r.get("server_rows") == [_server] and r.get("servers") == [],
-      f"got {r.get('server_rows')}, {r.get('servers')}")
-check("a server row is neither unmatched nor dropped",
+check("an MCP server row is reported as an MCP server row, unchanged",
+      r.get("mcp_server_rows") == [_mcp_server] and r.get("mcp_servers") == [],
+      f"got {r.get('mcp_server_rows')}, {r.get('mcp_servers')}")
+check("an MCP server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
 # WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
 # found as well: a machine whose servers are all configured remote ones read, without it,
 # exactly as one with none.
 _unread = classify_rows([])
-check("no server found and no configuration read: the text says so",
+check("no MCP server found and no configuration read: the text says so",
       "MCP servers: no client's configuration was read" in _unread,
       f"got: {_unread.strip().splitlines()[-1:]}")
 _read = classify_rows([{"kind": "scan", "id": "mcp", "ver": str(int(_time.time())),
@@ -2034,6 +2035,50 @@ check("...and ~/.pinvou and Pinvou's Tauri data directory are evidence, not valu
       {"/home/dana/.pinvou/", "/home/dana/.local/share/com.pinvou.pinvou3/"} <= set(_u),
       f"got {_c}")
 
+# REASONIX AND MINIMAX CODE, the pass of 2026-12-07. Reasonix's Studio names itself three ways:
+# the package, the .desktop entry its Electron binary is named for, and the bare product name,
+# which only the first two claim. MiniMax Code ships as `mcode`, a name npm gives to someone
+# else's package, beside MiniMax's mmx-cli, a tool an agent calls.
+_c, _u = _claims(_kind("npm", "reasonix", "dsnix", "@reasonix/cli-linux-x64", "@minimax-ai/code",
+                       "mmx-cli", "mcode", "@hmbown/minimax-cli")
+                 + _kind("desktop", "reasonix-studio-electron.desktop", "reasonix.desktop",
+                         "reasonix-studio.desktop"))
+check("Reasonix's npm name, Studio's .desktop entry and MiniMax Code's npm name resolve",
+      _c == {"reasonix": "reasonix", "reasonix-studio-electron.desktop": "reasonix",
+             "@minimax-ai/code": "minimax-code"}, f"got {_c}")
+check("...and the alias, a nested platform binary, mmx-cli, npm's `mcode`, a third party's "
+      "MiniMax CLI, and the bare and package names as .desktop entries claim nothing",
+      {"dsnix", "@reasonix/cli-linux-x64", "mmx-cli", "mcode", "@hmbown/minimax-cli",
+       "reasonix.desktop", "reasonix-studio.desktop"} <= set(_u),
+      f"got {_c}, unmatched {_u}")
+# One call per package route: _claims keys by id, and npm, deb and rpm share these names, so
+# rows of two routes in one call would let a match on one stand in for the other.
+for _k in ("deb", "rpm"):
+    _c, _u = _claims(_kind(_k, "reasonix-studio", "reasonix", "reasonix-studio-electron"))
+    check(f"Studio's {_k} package resolves to Reasonix, and the bare and binary names do not",
+          _c == {"reasonix-studio": "reasonix"}
+          and {"reasonix", "reasonix-studio-electron"} <= set(_u),
+          f"got {_c}, unmatched {_u}")
+# C:\Users\dana\.minimax-code\ is what install.ps1 left when it failed while unpacking (135's
+# known_gaps).
+_c, _u = _claims(_kind("file", "/home/dana/.reasonix/", "C:\\Users\\dana\\.reasonix\\",
+                       "/home/dana/.minimax-code/", "C:\\Users\\dana\\.minimax-code\\",
+                       "/home/dana/.minimax-code-install-logs/",
+                       "/home/dana/.minimax/", "/home/dana/.reasonix-studio/"))
+check("~/.reasonix and ~/.minimax-code resolve to their agents on Linux and Windows",
+      _c == {"/home/dana/.reasonix/": "reasonix", "C:\\Users\\dana\\.reasonix\\": "reasonix",
+             "/home/dana/.minimax-code/": "minimax-code",
+             "C:\\Users\\dana\\.minimax-code\\": "minimax-code"}, f"got {_c}")
+check("...and the installer's log directory and MiniMax's unwritten data directory do not",
+      {"/home/dana/.minimax-code-install-logs/", "/home/dana/.minimax/",
+       "/home/dana/.reasonix-studio/"} <= set(_u), f"got {_c}")
+import uuid as _uuid_rx
+_rx = next(a for a in _cat["agents"] if a["id"] == "reasonix")
+check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reasonix.studio",
+      _rx["uninstall_keys"] == [str(_uuid_rx.uuid5(
+          _uuid_rx.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "io.reasonix.studio"))],
+      f"got {_rx['uninstall_keys']}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in agents.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.
@@ -2404,10 +2449,10 @@ def _se(exp, req=None):
 
 
 check("a scenario with every required key passes", _se(_exp()) == [], str(_se(_exp())))
-_top_fe = _exp()
-_top_fe["forbid_evidence"] = ["/home/dana/.dsh/"]
-check("forbid_evidence at the top level is refused, and told where it is read",
-      any("belongs under `classified`" in e for e in _se(_top_fe)), str(_se(_top_fe)))
+_top_claim = _exp()
+_top_claim["must_not_claim_text"] = ["/home/dana/.dsh/"]
+check("must_not_claim_text at the top level is refused, and told where it is read",
+      any("belongs under `classified`" in e for e in _se(_top_claim)), str(_se(_top_claim)))
 check("...and a misspelled key under `classified`", bool(_se(_exp({"must_finds": ["a"]}))))
 _nocls = _exp()
 del _nocls["classified"]
@@ -2423,18 +2468,20 @@ for _label, _rows in (("a field outside the six columns", [{"kind": "deb", "name
                       ("a tail_of form", [{"ver": {"tail_of": "loc"}}]),
                       ("a spec naming no field", [{}]),
                       ("an empty string", [{"id": ""}])):
-    check(f"forbid_rows refuses {_label}, which matches no row and passes",
-          bool(_se(_exp(counts=_kinds, forbid_rows=_rows))))
+    check(f"must_not_contain_row refuses {_label}, which matches no row and passes",
+          bool(_se(_exp(counts=_kinds, must_not_contain_row=_rows))))
 check("...and passes an exact field",
-      _se(_exp(counts={"deb": ">=0"}, forbid_rows=[{"kind": "deb", "id": "nano"}])) == [])
+      _se(_exp(counts={"deb": ">=0"},
+               must_not_contain_row=[{"kind": "deb", "id": "nano"}])) == [])
 for _label, _rows in (("an empty string, a substring of everything", [{"id": ""}]),
                       ("an empty list, all() of nothing", [{"perms": []}]),
                       ("a spec naming no field", [{}]),
                       ("a tail_of naming no column", [{"ver": {"tail_of": "path"}}])):
-    check(f"require_rows refuses {_label}", bool(_se(_exp(counts=_kinds, require_rows=_rows))))
+    check(f"must_contain_row refuses {_label}",
+          bool(_se(_exp(counts=_kinds, must_contain_row=_rows))))
 check("...and passes a substring, a list of them and a tail_of",
-      _se(_exp(counts={"ext": ">=0"}, require_rows=[{"kind": "ext", "perms": ["a", "b"],
-                                                     "ver": {"tail_of": "loc"}}])) == [])
+      _se(_exp(counts={"ext": ">=0"}, must_contain_row=[{"kind": "ext", "perms": ["a", "b"],
+                                                         "ver": {"tail_of": "loc"}}])) == [])
 check("a count that is neither exact nor a floor is refused",
       bool(_se(_exp(counts={"file": "5"}))) and bool(_se(_exp(counts={"file": True}))))
 check("...and both forms pass", _se(_exp(counts={"file": 3, "app": ">=1"})) == [])
@@ -2460,8 +2507,8 @@ def _ce(docs, name="s", where=None):
 
 
 check("a must_find naming no catalog id is refused", bool(_ce({"s": _exp({"must_find": ["x"]})})))
-check("...and an agent both found and forbidden",
-      bool(_ce({"s": _exp({"must_find": ["cli"], "forbid": ["cli"]})})))
+check("...and an agent both found and a lookalike",
+      bool(_ce({"s": _exp({"must_find": ["cli"], "lookalikes": ["cli"]})})))
 check("...and a passing scenario passes", _ce({"s": _exp({"must_find": ["cli"]})}) == [])
 check("every_extension derives the platform's extension agents and no other's",
       _sc.must_find("s", {"s": _exp({"every_extension": True}, platform="windows")}.__getitem__,
@@ -2507,15 +2554,15 @@ def _cv(**k):
 check("a `+` count sums its kinds", _cv(counts=_n))
 check("...a kind no count names fails", not _cv(counts={"deb+rpm": 2}))
 check("...and an exact count is exact", not _cv(counts={"deb+rpm": 3, "ext": 1}))
-check("must_contain's list means any of these",
-      _cv(counts=_n, must_contain=[["absent", "nano-tiny"]])
-      and not _cv(counts=_n, must_contain=["absent"]))
-check("forbid_rows is exact: a substring of a row's id does not trip it",
-      _cv(counts=_n, forbid_rows=[{"kind": "deb", "id": "nano"}])
-      and not _cv(counts=_n, forbid_rows=[{"kind": "deb", "id": "nano-tiny"}]))
-check("require_rows' tail_of equals the field's last path component, on the same row",
-      _cv(counts=_n, require_rows=[{"kind": "ext", "ver": {"tail_of": "loc"}}])
-      and not _cv(counts=_n, require_rows=[{"kind": "deb", "ver": {"tail_of": "loc"}}]))
+check("must_contain_text's list means any of these",
+      _cv(counts=_n, must_contain_text=[["absent", "nano-tiny"]])
+      and not _cv(counts=_n, must_contain_text=["absent"]))
+check("must_not_contain_row is exact: a substring of a row's id does not trip it",
+      _cv(counts=_n, must_not_contain_row=[{"kind": "deb", "id": "nano"}])
+      and not _cv(counts=_n, must_not_contain_row=[{"kind": "deb", "id": "nano-tiny"}]))
+check("must_contain_row's tail_of equals the field's last path component, on the same row",
+      _cv(counts=_n, must_contain_row=[{"kind": "ext", "ver": {"tail_of": "loc"}}])
+      and not _cv(counts=_n, must_contain_row=[{"kind": "deb", "ver": {"tail_of": "loc"}}]))
 
 _found = {"findings": [{"id": "cli", "evidence": [{"id": "libxcli1"}]}]}
 
@@ -2525,11 +2572,12 @@ def _vd(want, **cls):
 
 
 check("every must_find agent must be found", not _vd(["cli", "e1"])[1] and _vd(["cli"])[1])
-_extra = _vd([], forbid=["cli"])
+_extra = _vd([], lookalikes=["cli"])
 check("an agent found beyond must_find fails, named as the lookalike it was declared",
       not _extra[1] and any("cli (a declared lookalike)" in l for l in _extra[0]), str(_extra[0]))
-check("a forbid_evidence string in a finding's evidence fails, whichever agent claimed it",
-      not _vd(["cli"], forbid_evidence=["libxcli"])[1] and _vd(["cli"], forbid_evidence=["zz"])[1])
+check("a must_not_claim_text string in a finding's evidence fails, whichever agent claimed it",
+      not _vd(["cli"], must_not_claim_text=["libxcli"])[1]
+      and _vd(["cli"], must_not_claim_text=["zz"])[1])
 _two = {"findings": [{"id": "e1", "evidence": [{"kind": "ext", "id": "aaaa"}]}]}
 check("every_extension wants each id as evidence for its agent, not one id per agent",
       _sc.evidence_wanted(_exp({"every_extension": True}), _AG + [
@@ -2539,7 +2587,8 @@ check("every_extension wants each id as evidence for its agent, not one id per a
       and not _sc.classified_verdict(_two, _exp(), {"e1"}, [("e1", "aaaa"), ("e1", "zzzz")])[1])
 _win = {"findings": [{"id": "cli", "evidence": [{"kind": "npm", "loc": "C:\\Users\\dana\\npm"}]}]}
 check("...a Windows path among them, which the evidence's JSON text would have escaped",
-      not _sc.classified_verdict(_win, _exp({"forbid_evidence": ["C:\\Users\\dana"]}), {"cli"})[1])
+      not _sc.classified_verdict(_win, _exp({"must_not_claim_text": ["C:\\Users\\dana"]}),
+                                 {"cli"})[1])
 check("a harness reads a field's default where the scenario is silent, and its value where it says",
       _sc.field("00-baseline", "deep") is False and _sc.field("79-linux-image", "deep") is True)
 def _raises(exc, fn):
@@ -2554,9 +2603,9 @@ def _raises(exc, fn):
 
 
 check("a row spec's kind must be one the scenario counts: any other fails the run as unexpected",
-      bool(_se(_exp(forbid_rows=[{"kind": "debb", "id": "nano"}])))
-      and bool(_se(_exp(require_rows=[{"kind": "debb", "id": "nano"}])))
-      and _se(_exp(forbid_rows=[{"kind": "file", "id": "nano"}])) == [])
+      bool(_se(_exp(must_not_contain_row=[{"kind": "debb", "id": "nano"}])))
+      and bool(_se(_exp(must_contain_row=[{"kind": "debb", "id": "nano"}])))
+      and _se(_exp(must_not_contain_row=[{"kind": "file", "id": "nano"}])) == [])
 check("a scenario that composes itself is a ValueError, not a RecursionError past every gate",
       _raises(ValueError, lambda: _sc.must_find(
           "s", {"s": _exp(composes=["s"])}.__getitem__, _AG)))
