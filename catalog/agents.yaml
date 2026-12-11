@@ -1993,8 +1993,9 @@ agents:
     # npm -g. 142-linux-ruflo read both under /usr/local/lib/node_modules on Ubuntu 24.04,
     # each binary printing "ruflo v3.85.2", and again in CI run 48675013180 (3.85.6) on
     # Ubuntu x86_64 and arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux 2023, where
-    # claude-flow's native module needs the compiler 142 installs. 144-windows-ruflo installs
-    # both under %APPDATA%\npm: PENDING CI.
+    # claude-flow's native module needs the compiler 142 installs. On windows-2025, CI run
+    # 48882566220 found `ruflo` under %APPDATA%\npm, and claude-flow's native module did not
+    # build there; 144-windows-ruflo installs ruflo alone, and its header says why.
     npm: [ruflo, claude-flow]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;

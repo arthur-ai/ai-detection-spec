@@ -137,6 +137,7 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 141-windows-decepticon | %USERPROFILE%\.decepticon\bin\decepticon.exe is not read by any Windows branch. |
 | 141-windows-decepticon | The service images the installer pulls are skipped. |
 | 142-linux-ruflo | Ruflo's npm packages on macOS, its curl installer and its Claude Code plugin are not exercised. |
+| 144-windows-ruflo | claude-flow, Ruflo's former npm name, is not installed: its hnswlib-node native module did not build on windows-2025 (this scenario's header says why), so only 142-linux-ruflo reads it. |
 | 144-windows-ruflo | Ruflo's curl installer and its Claude Code plugin are not exercised on Windows. |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
 | 15-manus | Manus's Windows build is not installed anywhere. |
