@@ -2,8 +2,9 @@
 
 The first binding of [ai-detection-spec](../SPEC.md): osquery queries that collect agent
 evidence on macOS, Linux and Windows, and the scripts that run them on a machine. The
-repository's [catalog](../catalog/agents.yaml) says which of those things are agents. [The
-root README](../README.md) says what counts as an agent and how every identifier is proved.
+repository's [catalog](../catalog/agents.yaml) says which of those things are agents, and
+which are agent frameworks or MCP servers, each on a list of its own. [The root
+README](../README.md) says what counts as each and how every identifier is proved.
 
 - **It is SQL you can read.** `osquery/dist/discovery-darwin.sql`,
   `osquery/dist/discovery-linux.sql` and `osquery/dist/discovery-windows.sql` are everything
@@ -62,6 +63,10 @@ OpenClaw  [Personal agent]
     npm     openclaw  2026.8.1
 ```
 
+Agent frameworks and MCP servers follow the agents, each under its own heading and never
+counted as an agent. [The root README](../README.md#agent-frameworks-and-mcp-servers) shows
+that output and says what each scan finds.
+
 The inventory alone is the evidence rows ([SPEC.md §5.1](../SPEC.md#51-evidence-rows)):
 
 ```json
@@ -78,8 +83,9 @@ The inventory alone is the evidence rows ([SPEC.md §5.1](../SPEC.md#51-evidence
 - **Off the machine.** The endpoint runs the inventory, and `bin/classify` matches the JSON
   wherever you keep it. A new signature re-matches evidence you already have.
 - **On the machine.** osquery runs `agents-darwin.sql`, `agents-linux.sql` or
-  `agents-windows.sql` and returns one row per agent. Fleet loads `fleet-policies.yml`. A Jamf
-  Extension Attribute runs `osquery/bin/discover --names`, which prints one line. A new
+  `agents-windows.sql` and returns one row per agent, agent framework and MCP server found.
+  The `class` column says which of the three a row is. Fleet loads `fleet-policies.yml`. A
+  Jamf Extension Attribute runs `osquery/bin/discover --names`, which prints one line. A new
   signature reaches these files only when you redeploy them.
 
 Both ways read the same `catalog/agents.yaml`: `bin/classify` at run time, the on-machine
@@ -103,7 +109,7 @@ ones for the place you deploy to.
 |---|---|
 | `discovery-darwin.sql`<br>`discovery-linux.sql`<br>`discovery-windows.sql` | The query for each platform. `discover` picks between the first two by `uname -s`, so you can ship both. Nothing here runs the third: `discover.ps1` runs the pack, so run it with `osqueryi` ([quickstart](#quickstart)) |
 | `discovery-deep.sql` | The container query, a supplement rather than a superset. Only `container-scan` runs it, because the wall-clock bound lives there |
-| `discovery-mcp.sql` | The MCP server query, which needs the Mac Admins osquery extension. Only `discover --mcp` runs it, and the macOS and Linux bundles carry it ([docs/mcp.md](docs/mcp.md)) |
+| `discovery-mcp.sql` | The query for the MCP servers each client is configured to use, which needs the Mac Admins osquery extension. Only `discover --mcp` runs it, and the macOS and Linux bundles carry it ([docs/mcp.md](docs/mcp.md)). The known servers that npx or uvx fetched are read by the platform's own query, with no extension |
 | `ai-detection-spec.conf` | The osqueryd pack, every platform's queries with osqueryd's per-query `platform` field. Take it *instead of* the `.sql` files if you schedule through osqueryd |
 | `discover` | Runs the query for its platform and prints one JSON array |
 | `discover.ps1` | The scheduled writer on Windows: runs each Windows query of `ai-detection-spec.conf` on its own and writes one JSON file. It reads the pack from `dist/` beside its own `bin/` |
@@ -113,7 +119,7 @@ ones for the place you deploy to.
 
 | | |
 |---|---|
-| `classify` | The reference matcher: evidence in, agents out. Never runs on the endpoint |
+| `classify` | The reference matcher: evidence in, and agents, agent frameworks and MCP servers out. Never runs on the endpoint |
 | `agents.yaml`, `routes.yaml` | The catalog in this repository's authoring form, which `classify` reads by default. `routes.yaml` must sit beside `agents.yaml` |
 | `catalog.json` | The catalog as the spec defines it ([SPEC.md §4](../SPEC.md#4-catalog)), which any conforming matcher reads, `classify --catalog catalog.json` included: every identifier with its status, its package URL where one exists, and the CI runs that proved it |
 | `catalog.schema.json`, `evidence.schema.json` | The spec's schemas. `classify` validates `catalog.json` against the first before reading it, which needs `jsonschema` |
@@ -122,10 +128,10 @@ ones for the place you deploy to.
 
 | | |
 |---|---|
-| `agents-darwin.sql`<br>`agents-linux.sql`<br>`agents-windows.sql` | One row per agent found: `sudo osqueryi --json < agents-darwin.sql`. No container images, because those need `container-scan`'s bound |
+| `agents-darwin.sql`<br>`agents-linux.sql`<br>`agents-windows.sql` | One row per agent, agent framework and MCP server found, told apart by the `class` column: `sudo osqueryi --json < agents-darwin.sql`. No container images, because those need `container-scan`'s bound, no project's packages, because those need the walk, and no MCP server that only a client's configuration names |
 | `signatures.sql` | The catalog as SQL, for `discover --names`. Keep it in `dist/`, beside `discover`'s `bin/` |
 | `projects.sql` | The walk of every venv and `node_modules` under a home, matched on the machine because its rows cannot ship unfiltered. `discover --write` runs it as the `projects` branch; keep it in `dist/`, beside `discover`'s `bin/` |
-| `fleet-policies.yml` | One Fleet policy per agent per platform: `fleetctl apply -f fleet-policies.yml` |
+| `fleet-policies.yml` | One Fleet policy per agent, agent framework and MCP server, per platform: `fleetctl apply -f fleet-policies.yml` |
 
 **Or, instead of the endpoint files, one script**
 
@@ -143,6 +149,13 @@ The queries read **names, paths, versions and declared permissions**. They never
 contents, capture a secret or credential, touch browser history, cookies or saved passwords,
 or run a discovered binary. Nothing that runs on the endpoint changes the machine or makes a
 network call; `curl` talks only to the local Docker socket.
+
+The opt-in MCP branch reads more. The Mac Admins extension reads each client's MCP
+configuration file, and the query reports the columns
+[docs/mcp.md](docs/mcp.md#what-leaves-the-machine) lists, a server's name, package and host
+among them. It reports no environment variable, no header and no argument as written.
+`osquery/bin/install-extension` installs that extension. An operator runs it once by hand,
+and it is the one script here that downloads a file.
 
 `bin/classify` sends one anonymous usage event per run, counts only. `--telemetry-check`
 prints it and `AI_DETECTION_SPEC_TELEMETRY=0` turns it off
@@ -175,7 +188,7 @@ own pipeline, store the JSON and run `bin/classify` over it.
 bundle and what a deployment supplies.
 
 **On Windows the writer is `bin/discover.ps1`**, because `bin/discover` is bash. It takes
-`--write`, `--status` and `--cache`, and not `--names` or `--deep`.
+`--write`, `--status` and `--cache`, and not `--names`, `--deep` or `--mcp`.
 [docs/deployment.md](docs/deployment.md#windows) has what to schedule on a fleet and how to
 read what comes back; the [quickstart](#quickstart) has the one-machine command.
 
@@ -186,6 +199,10 @@ runners (x86_64 and arm64), in Debian, Rocky, Fedora and Amazon Linux containers
 Windows Server 2025 runners. Windows has the queries, the rendered match and the scheduled
 writer, `osquery/bin/discover.ps1`, which runs them through `osqueryi`; a native PowerShell
 binding, for fleets that run no osquery, is not built.
+
+**Agent frameworks and MCP servers are covered on macOS and Linux.** The projects walk and
+the query that reads npx's and uv's caches are `posix`, and so is the MCP branch
+([docs/limits.md](../docs/limits.md#what-osquery-cannot-see)).
 
 Each route's platform, and the osquery table and version floor behind it
 ([SPEC.md §8.1](../SPEC.md#81-osquery)), are declared in

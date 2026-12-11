@@ -1,4 +1,4 @@
-# MCP servers (beta)
+# MCP servers
 
 MCP servers are found two ways, and `bin/classify` reports both apart from the agents, never
 as one ([SPEC.md §3.2](../../SPEC.md#32-mcp-servers)):
@@ -16,8 +16,7 @@ as one ([SPEC.md §3.2](../../SPEC.md#32-mcp-servers)):
 A known server is one the catalog lists under `mcp_servers:`, and each is graded by how it was
 found: **configured**, **running**, or **fetched**. A fetched package outlives the
 configuration that caused it, so a server found only that way may no longer be in use.
-Without the extension, `bin/classify` says that no configuration was read. **The MCP branch is
-beta**: its rows and its marker may still change.
+Without the extension, `bin/classify` says that no configuration was read.
 
 ## Quickstart
 

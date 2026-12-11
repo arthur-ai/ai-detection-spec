@@ -140,6 +140,12 @@ as an agent: finding one says an agent may be built on the machine, not that one
 `contains "agent_framework:"` finds those machines. With no agent the line still starts with
 `none`, as `none, agent_framework:CrewAI`, so `begins with "none"` keeps meaning no agent.
 
+An MCP server the catalog knows follows the agent frameworks with an `mcp_server:` prefix, as
+`none, agent_framework:CrewAI, mcp_server:Playwright MCP`, and `contains "mcp_server:"` finds
+those machines. A known server that only a client's configuration names is on the line when
+the writer ran with `--extension` ([mcp.md](mcp.md)). A server the catalog does not know is
+in the JSON only.
+
 - If the writer has never run, it prints `none; degraded <time> rows=1 inventory=no-cache`
   and exits 1. If the summary itself fails, it prints nothing and exits 1.
 - The version is one of those seen, not necessarily the highest.
@@ -160,6 +166,14 @@ agent is absent**, so Fleet's failing-hosts list is the list of machines with th
 `NOT EXISTS` for `EXISTS` to invert it. Each policy reads only the branches its agent's
 routes need.
 
+An agent framework and an MCP server each get a policy too, named `Agent framework: CrewAI`
+or `MCP server: Playwright MCP` where an agent's is `AI agent: Claude Code`, so a
+failing-hosts list never reads a library as an agent. An agent framework's policy carries the
+projects walk, which osqueryd's watchdog may stop on a loaded host without saying so; the
+file's header has the caveat. An MCP server the catalog lists by its host alone has no
+policy: only a client's configuration names a host, and no policy carries the extension's
+query.
+
 A policy is named after the agent's catalog `name`, and `fleetctl apply` updates the policy of
 that name. So a renamed agent arrives as a new policy, and a name moving to another agent
 takes over its policy and history: `AI agent: Grok Build` was the Grok Build TUI's until
@@ -169,7 +183,8 @@ Policies report no versions; use the JSON for those. They never look at containe
 osqueryd cannot bound one query, so an agent that ships only as an image has no policy, and
 the file lists those at the top. `dist/agents-darwin.sql`, `dist/agents-linux.sql` and
 `dist/agents-windows.sql` do the same matching as one `osqueryi` query, one row per agent,
-with the same container limit.
+agent framework and MCP server with a `class` column that tells them apart, and with the same
+container limit.
 
 ## Linux
 
