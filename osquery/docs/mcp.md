@@ -86,10 +86,12 @@ must allow that Team ID or the file's hash.
   it into any `osqueryd` the machine runs, and into every `osqueryi`: a scan without `--mcp`
   then starts the extension and never queries it.
 
-Run it on the scheduled writer, with the bundle or a clone:
+Run it on the scheduled writer. A clone has everything. From a release, the default bundle
+does not carry this branch, so take the bundle whose name ends in `-mcp`, or add `mcp-scan`
+to `bin/` and `discovery-mcp.sql` to `dist/` beside the loose files:
 
 ```console
-$ ./ai-detection-spec-darwin.sh --write /var/lib/ai-detection-spec/inventory.json \
+$ ./ai-detection-spec-darwin-mcp.sh --write /var/lib/ai-detection-spec/inventory.json \
       --status /var/lib/ai-detection-spec/status.txt \
       --extension /usr/local/osquery-ext/macadmins_extension.ext
 ```
@@ -142,6 +144,7 @@ Every `--mcp` run emits a `kind=scan` row with `id=mcp`:
 | `ok` | the table was read, and it says every account's configuration was listed in full |
 | `unhealthy:incomplete` | the table was read, and some account's configuration was not listed in full |
 | `requires:mcp_servers` | `--mcp` was asked for, and osqueryi has no `mcp_servers` table. With `--extension`, `loc` is the path given, whose extension did not load |
+| `requires:mcp-scan` | `--mcp` was asked for where `bin/mcp-scan` is not installed, as from a default bundle. `loc` is the path looked at |
 | `timeout:30` | the read did not finish within 30s |
 | `error` | the read failed, with the table present |
 

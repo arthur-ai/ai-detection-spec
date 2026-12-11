@@ -14,7 +14,8 @@
 -- contents, measured on 5.24.0: `augeas` loads no lens for these paths, `curl` refuses
 -- `file://`, and `yara` returns offsets. So this is `cost: extension`: it never reaches a
 -- composed artifact or the pack, where one missing table fails the whole statement and
--- prints "[\n\n]". It ships as dist/discovery-mcp.sql, and only bin/discover --mcp runs it.
+-- prints "[\n\n]". It ships as dist/discovery-mcp.sql, and only bin/mcp-scan runs it, when
+-- bin/discover is given --mcp. Those two files are the opt-in MCP extension on an endpoint.
 --
 -- WHAT LEAVES THE MACHINE IS CHOSEN HERE, COLUMN BY COLUMN, on top of the extension's own
 -- redaction. `env_keys`, `requested_spec`, `args_count`, `source_context`, `warning` and
