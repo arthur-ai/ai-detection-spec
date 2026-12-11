@@ -26,7 +26,7 @@ and lead with the breaks either way.
 | a **route key** falls out of use | `validate_catalog.py` still accepts it with no entry carrying it, so the route never fires. `model_stores` is in that state; `ports` is `retired: true`, which is the visible case |
 | a **row kind** stops being emitted | a consumer reading that kind gets no rows, and nothing errors |
 | an identifier is **superseded** | it stays matched but leaves continuous testing, so the identifier count falls with nothing removed. Say which value, and that machines on the old build still report it |
-| a **file** leaves a bundle | `git diff <prev-tag>..HEAD -- :/osquery/tools/bundle.py` shows `payload_files`, and nothing else does: the bundles are never committed. The flag that used the file still parses and now writes a `requires:` marker, as `--mcp` does from a default bundle since the MCP extension's files moved to the `-mcp` bundles. Name the bundle to switch to |
+| a **file** leaves a bundle | `git diff <prev-tag>..HEAD -- :/osquery/tools/bundle.py` shows `payload_files`, and nothing else does: the bundles are never committed. The flag that used the file still parses and now writes a `requires:` marker, as `--mcp` and `--extension` do from a default bundle since the MCP extension's files moved to the `-mcp` bundles. Name the bundle to switch to |
 | a **flag, mode or environment variable** leaves a shipped script | nothing in `osquery/dist/` or `catalog/` moves, so every check above says patch. It is not: a script in `bin/` is an interface, and someone has the old invocation in a LaunchDaemon. Say which invocation to replace, and confirm the flag is refused by name rather than falling through to "unknown argument". A variable cannot be refused, only no longer read, so a renamed opt-out turns back on what it turned off |
 
 ```console
@@ -302,9 +302,9 @@ State the change, then its consequence for someone running this on a fleet. Cove
   was failing recovers on its own.
 - **The opt-in MCP extension**, if its query, its marker or its pin moved. Describe it apart
   from the default scan, whose claims stay whole (`osquery/CLAUDE.md`, *The opt-in MCP
-  extension*): a fleet that never passed `--mcp` has nothing to do. A moved pin in
-  `osquery/bin/install-extension` means a deployment that opted in must install that version
-  of the extension, because `osquery/bin/discover` checks neither hash nor version.
+  extension*): a fleet that never passed `--mcp` or `--extension` has nothing to do. A moved
+  pin in `osquery/bin/install-extension` means a deployment that opted in must install that
+  version of the extension, because `osquery/bin/discover` checks neither hash nor version.
 - **Telemetry**, if `docs/telemetry.md` moved: what `bin/classify` now sends or stopped
   sending.
 - **Detection changes** — new agents, corrected identifiers, routes now covered. **Name the
