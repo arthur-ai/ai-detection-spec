@@ -27,12 +27,12 @@ makes a network call; the one `curl` in a scan probes the local Docker socket. T
 agent to compromise and no endpoint to attack.
 
 One capability is an opt-in extension, outside that default: listing the MCP servers each
-client is configured to use ([osquery/docs/mcp.md](osquery/docs/mcp.md)). It needs the Mac
-Admins osquery extension, a third-party binary this project does not build. The spec names no
-extension and requires none, and no scan uses one unless an operator asks for it. An operator
-who opts in runs `osquery/bin/install-extension` once by hand. That script downloads the
-extension and installs it only when the download matches the SHA-256 it pins, and it is the
-only script here that reaches the network.
+client is configured to use. It needs the Mac Admins osquery extension, a third-party binary
+this project does not build, and the spec does not require it.
+`osquery/bin/install-extension` downloads that binary and checks it against a pinned SHA-256.
+It is the only endpoint script that reaches the network, and an operator runs it by hand.
+An extension you install or load another way is yours to verify
+([osquery/docs/mcp.md](osquery/docs/mcp.md#load-it)).
 
 One part does talk to the network, off the endpoint: `bin/classify` sends one anonymous usage
 event per run. [`docs/telemetry.md`](docs/telemetry.md) lists every field and how to turn it

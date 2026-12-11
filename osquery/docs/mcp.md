@@ -11,10 +11,8 @@ as one ([SPEC.md §3.2](../../SPEC.md#32-mcp-servers)):
   each server a client on the machine is configured to use: Claude Code, Claude Desktop,
   Cursor, VS Code and the other clients the extension below reads. The rows are MCP server rows
   ([SPEC.md §5.3](../../SPEC.md#53-mcp-server-rows)). Only a configuration names a remote server,
-  so only these rows find one. This half is an extension of the binding, off by default: no
-  scan queries the extension without `--mcp` or `--extension`, nothing but
-  `osquery/bin/install-extension` downloads it, and the spec names no extension and requires
-  none.
+  so only these rows find one. This half is off by default, and the spec does not require
+  it.
 
 A known server is one the catalog lists under `mcp_servers:`, and each is graded by how it was
 found: **configured**, **running**, or **fetched**. A fetched package outlives the
@@ -85,7 +83,8 @@ must allow that Team ID or the file's hash.
   loads the extension for that one run of `discover`.
 - Or osquery's autoload file: `/var/osquery/extensions.load` on macOS,
   `/etc/osquery/extensions.load` on Linux, listing the path, and `--mcp`. The same file loads
-  it into any `osqueryd` the machine runs.
+  it into any `osqueryd` the machine runs, and into every `osqueryi`: a scan without `--mcp`
+  then starts the extension and never queries it.
 
 Run it on the scheduled writer, with the bundle or a clone:
 

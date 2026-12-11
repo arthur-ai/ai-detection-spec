@@ -70,27 +70,19 @@ build still report it. When no installable build produces the old one, supersede
 
 ### An agent framework or an MCP server
 
-The steps above serve all three lists. An entry under `agent_frameworks:` or `mcp_servers:`
-has an agent's members except `classification`, and the header above each list in
-`catalog/agents.yaml` holds its rules. What differs:
+The same steps serve all three lists. An entry under `agent_frameworks:` or `mcp_servers:`
+carries no `classification`, and the header above each list in `catalog/agents.yaml` has its
+rules. In short:
 
 - **An agent framework** runs the loop in which a model chooses a tool
-  ([SPEC.md §3.1](SPEC.md#31-agent-frameworks)). List the top-level package only, under
-  `pypi` or `npm`: a core package such as `langchain-core` arrives as a dependency of
-  software that is not an agent. Prove it in the installs that hold the other frameworks,
-  `129-linux-agent-frameworks` on Linux and `25-python-agents` or `20-cli-agents` on macOS,
-  and name its core packages under `must_not_claim_row`.
-- **An MCP server** is listed by the package a client launches, the image it runs or the host
-  it connects to ([SPEC.md §3.2](SPEC.md#32-mcp-servers)). A package is a value only when
-  running it runs the server, so a command-line tool with an `mcp` subcommand is not listed
-  by its package. Prove the server in both `61-mcp-servers` and `128-linux-mcp-servers`. A
-  package is proved by npx or uvx fetching it, never by a configuration that names it, and an
-  image by `79-linux-image` pulling it.
-- **A remote MCP server's host is the one value not read off an install**, because nothing
-  installs a remote server. Take the host from the vendor's documentation and put that page's
-  URL above the entry. The two MCP scenarios run `test/lib/mcp-initialize.sh` against the
-  host, which fails the setup unless the host answers as an MCP server, and then configure a
-  client with it.
+  ([SPEC.md §3.1](SPEC.md#31-agent-frameworks)). List its top-level package only. Prove it in
+  `129-linux-agent-frameworks`, and on macOS in `25-python-agents` or `20-cli-agents`.
+- **An MCP server** is listed by its package, its image or its host
+  ([SPEC.md §3.2](SPEC.md#32-mcp-servers)). Prove a package or a host in both
+  `61-mcp-servers` and `128-linux-mcp-servers`, and an image in `79-linux-image`.
+- **A remote server's host** is the one value not read off an install. Take it from the
+  vendor's documentation and cite the page above the entry. The two MCP scenarios check that
+  the host answers as an MCP server.
 
 ### Recording the observation
 

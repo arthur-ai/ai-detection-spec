@@ -142,9 +142,7 @@ as an agent: finding one says an agent may be built on the machine, not that one
 
 An MCP server the catalog knows follows the agent frameworks with an `mcp_server:` prefix, as
 `none, agent_framework:CrewAI, mcp_server:Playwright MCP`, and `contains "mcp_server:"` finds
-those machines. A known server that only a client's configuration names is on the line when
-the writer ran with `--extension` ([mcp.md](mcp.md)). A server the catalog does not know is
-in the JSON only.
+those machines. A server the catalog does not know is in the JSON only.
 
 - If the writer has never run, it prints `none; degraded <time> rows=1 inventory=no-cache`
   and exits 1. If the summary itself fails, it prints nothing and exits 1.
@@ -167,12 +165,10 @@ agent is absent**, so Fleet's failing-hosts list is the list of machines with th
 routes need.
 
 An agent framework and an MCP server each get a policy too, named `Agent framework: CrewAI`
-or `MCP server: Playwright MCP` where an agent's is `AI agent: Claude Code`, so a
-failing-hosts list never reads a library as an agent. An agent framework's policy carries the
-projects walk, which osqueryd's watchdog may stop on a loaded host without saying so; the
-file's header has the caveat. An MCP server the catalog lists by its host alone has no
-policy: only a client's configuration names a host, and no policy carries the extension's
-query.
+or `MCP server: Playwright MCP`, so a failing-hosts list never reads a library as an agent.
+An MCP server the catalog lists by its host alone has none, because only the opt-in extension
+finds it. An agent framework's policy runs the projects walk, which osqueryd may stop on a
+loaded host; the file's header has the caveat.
 
 A policy is named after the agent's catalog `name`, and `fleetctl apply` updates the policy of
 that name. So a renamed agent arrives as a new policy, and a name moving to another agent

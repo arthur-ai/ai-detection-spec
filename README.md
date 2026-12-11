@@ -60,24 +60,20 @@ Jamf Extension Attribute or a Fleet policy, and running it across a fleet.
 
 ### Agent frameworks and MCP servers
 
-`bin/classify` prints two more lists after the agents, each under its own heading, and counts
-neither as an agent ([what each is](#what-counts-as-an-agent)). Both are found on macOS and
-Linux.
+After the agents, `bin/classify` prints two more lists, each under its own heading. Neither
+is counted as an agent ([why](#what-counts-as-an-agent)). Both are covered on macOS and Linux.
 
-**Agent frameworks.** Every scan finds a framework installed as a global npm package, or as a
-uv or pipx tool. A framework that a project depends on sits in that project's venv or
-`node_modules`. The scheduled scan, `osquery/bin/discover --write`, walks each home for those
-([Running it on a fleet](osquery/docs/deployment.md#schedule-the-scan-then-read-the-file));
-[the limits page](docs/limits.md) says what the walk does not reach.
+- **Agent frameworks** are libraries an agent is built with, such as CrewAI. Every scan finds
+  one installed as a global npm package or as a uv or pipx tool. The scheduled scan,
+  `osquery/bin/discover --write`, also looks in each project's venv and `node_modules`.
+- **MCP servers** are the tool servers an agent can reach, such as Playwright MCP. Every scan
+  finds the known servers that npx or uvx fetched, and the ones npx is running now.
 
-**MCP servers.** Every scan finds the catalog's known Model Context Protocol servers that npx
-or uvx fetched, and those npx launched that are running, with core osquery alone.
-
-Listing every MCP server that Claude Code, Claude Desktop, Cursor, VS Code and other clients
-are configured to use, remote ones included, is an opt-in extension of the osquery
-implementation, off by default. It needs a third-party binary, the Mac Admins osquery
-extension. The first line below downloads that extension and installs it only if it matches
-the SHA-256 this repo pins ([the MCP quickstart](osquery/docs/mcp.md#quickstart)):
+One more step is opt-in: listing the MCP servers that Claude Code, Claude Desktop, Cursor,
+VS Code and other clients name in their configuration files, remote servers included. It is
+off by default because it needs a third-party osquery extension, which the first line below
+downloads, checks against a pinned hash and installs. [The MCP page](osquery/docs/mcp.md) has
+the details.
 
 ```console
 $ sudo osquery/bin/install-extension
@@ -92,11 +88,7 @@ Agent frameworks (1): libraries an agent is built with. An agent may be built or
 CrewAI  [agent framework]
     file    /Users/dana/.local/share/uv/tools/crewai/
 
-MCP servers (2), which an agent can reach. These are not agents:
-
-Linear MCP server  [MCP server]  configured
-    mcp     linear
-            /Users/dana/.cursor/mcp.json
+MCP servers (1), which an agent can reach. These are not agents:
 
 Playwright MCP  [MCP server]  configured, fetched
     npx     @playwright/mcp
@@ -104,24 +96,18 @@ Playwright MCP  [MCP server]  configured, fetched
     mcp     playwright
             /Users/dana/.claude.json
 
-MCP servers configured (3), as each client names them:
+MCP servers configured (2), as each client names them:
     playwright
             /Users/dana/.claude.json
-    linear
-            /Users/dana/.cursor/mcp.json
     internal-wiki
             /Users/dana/.cursor/mcp.json
 ```
 
 A known server says how it was found: **configured**, **running** or **fetched**. The last
-list is every server a client's configuration names, whether the catalog knows it or not.
-Without the extension, `bin/classify` says that no client's configuration was read. The scan
+list holds every server the extension read, whether the catalog knows it or not. The scan
 never reports a server's environment variables, headers or arguments as written, where
 configurations keep their secrets
 ([what leaves the machine](osquery/docs/mcp.md#what-leaves-the-machine)).
-
-Matched on the machine, `osquery/bin/discover --names` prints both lists after the agents,
-prefixed `agent_framework:` and `mcp_server:`.
 
 ## Why this exists
 
@@ -176,18 +162,17 @@ with, a gateway it calls through, a model runner, a container runtime or a code-
 engine is not an agent, even when it is easy to detect. Listing one of those as an agent found
 on a machine would claim more than the scan saw.
 
-The catalog lists two kinds of software that fail that test, each on a list of its own and
-under a test of its own. A finding from either list is reported apart from the agents and is
-never counted as one.
+The catalog also lists two kinds of software that are not agents. Each has its own list and
+its own test, and a finding from either is reported apart and never counted as an agent.
 
-| List | The test | What a finding says |
+| List | What it is | What a finding says |
 |---|---|---|
-| **Agent frameworks** ([§3.1](SPEC.md#31-agent-frameworks)) | A library that runs the loop in which a model chooses a tool and the library executes it, such as CrewAI. A model client, a protocol SDK and a gateway are not agent frameworks | An agent may be built or run on the machine, never that one is |
-| **MCP servers** ([§3.2](SPEC.md#32-mcp-servers)) | A Model Context Protocol server: software that offers an agent tools to call, such as Playwright MCP. A command-line tool with an `mcp` subcommand is not listed by its package, because the package says only that the tool is installed | The server is configured, running or fetched on the machine, and which of the three |
+| **Agent frameworks** ([§3.1](SPEC.md#31-agent-frameworks)) | A library that runs the loop in which a model chooses a tool, such as CrewAI | An agent may be built or run on the machine, never that one is |
+| **MCP servers** ([§3.2](SPEC.md#32-mcp-servers)) | A server that offers an agent tools to call, such as Playwright MCP | The server is configured, running or fetched on the machine |
 
-Identifiers on both lists are proved as an agent's are, with one difference. Nothing installs a
-remote MCP server, so its host is taken from the vendor's documentation, and CI checks that
-the host answers as an MCP server before a scenario configures a client with it.
+Identifiers on both lists are proved the way an agent's are, with one exception. Nothing
+installs a remote MCP server, so its host comes from the vendor's documentation, and CI checks
+that the host answers as an MCP server.
 
 ## Adopting it
 

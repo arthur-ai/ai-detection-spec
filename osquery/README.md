@@ -63,9 +63,8 @@ OpenClaw  [Personal agent]
     npm     openclaw  2026.8.1
 ```
 
-Agent frameworks and MCP servers follow the agents, each under its own heading and never
-counted as an agent. [The root README](../README.md#agent-frameworks-and-mcp-servers) shows
-that output and says what each scan finds.
+Agent frameworks and MCP servers follow the agents, each under its own heading
+([the root README](../README.md#agent-frameworks-and-mcp-servers) shows that output).
 
 The inventory alone is the evidence rows ([SPEC.md §5.1](../SPEC.md#51-evidence-rows)):
 
@@ -109,7 +108,7 @@ ones for the place you deploy to.
 |---|---|
 | `discovery-darwin.sql`<br>`discovery-linux.sql`<br>`discovery-windows.sql` | The query for each platform. `discover` picks between the first two by `uname -s`, so you can ship both. Nothing here runs the third: `discover.ps1` runs the pack, so run it with `osqueryi` ([quickstart](#quickstart)) |
 | `discovery-deep.sql` | The container query, a supplement rather than a superset. Only `container-scan` runs it, because the wall-clock bound lives there |
-| `discovery-mcp.sql` | The query for the MCP servers each client is configured to use, which needs the Mac Admins osquery extension. Only `discover --mcp` runs it, and the macOS and Linux bundles carry it ([docs/mcp.md](docs/mcp.md)). The known servers that npx or uvx fetched are read by the platform's own query, with no extension |
+| `discovery-mcp.sql` | The opt-in query for the MCP servers each client is configured to use, which needs the Mac Admins osquery extension. Only `discover --mcp` runs it, and the macOS and Linux bundles carry it ([osquery/docs/mcp.md](docs/mcp.md)) |
 | `ai-detection-spec.conf` | The osqueryd pack, every platform's queries with osqueryd's per-query `platform` field. Take it *instead of* the `.sql` files if you schedule through osqueryd |
 | `discover` | Runs the query for its platform and prints one JSON array |
 | `discover.ps1` | The scheduled writer on Windows: runs each Windows query of `ai-detection-spec.conf` on its own and writes one JSON file. It reads the pack from `dist/` beside its own `bin/` |
@@ -128,10 +127,10 @@ ones for the place you deploy to.
 
 | | |
 |---|---|
-| `agents-darwin.sql`<br>`agents-linux.sql`<br>`agents-windows.sql` | One row per agent, agent framework and MCP server found, told apart by the `class` column: `sudo osqueryi --json < agents-darwin.sql`. No container images, because those need `container-scan`'s bound, no project's packages, because those need the walk, and no MCP server that only a client's configuration names |
+| `agents-darwin.sql`<br>`agents-linux.sql`<br>`agents-windows.sql` | One row per agent, agent framework and MCP server found, told apart by the `class` column: `sudo osqueryi --json < agents-darwin.sql`. No container images, because those need `container-scan`'s bound, and nothing that needs the projects walk or the MCP extension |
 | `signatures.sql` | The catalog as SQL, for `discover --names`. Keep it in `dist/`, beside `discover`'s `bin/` |
 | `projects.sql` | The walk of every venv and `node_modules` under a home, matched on the machine because its rows cannot ship unfiltered. `discover --write` runs it as the `projects` branch; keep it in `dist/`, beside `discover`'s `bin/` |
-| `fleet-policies.yml` | One Fleet policy per agent, agent framework and MCP server, per platform: `fleetctl apply -f fleet-policies.yml` |
+| `fleet-policies.yml` | One Fleet policy per agent, agent framework and MCP server, per platform: `fleetctl apply -f fleet-policies.yml`. [A few entries get none](docs/deployment.md#fleet-policies) |
 
 **Or, instead of the endpoint files, one script**
 
@@ -150,14 +149,12 @@ contents, capture a secret or credential, touch browser history, cookies or save
 or run a discovered binary. Nothing that runs on the endpoint changes the machine or makes a
 network call; `curl` talks only to the local Docker socket.
 
-All of that is true by default. One capability is an opt-in extension and goes further:
-listing the MCP servers each client is configured to use ([docs/mcp.md](docs/mcp.md)). It
-needs the Mac Admins osquery extension, a third-party binary, and no scan uses it unless you
-pass `--mcp` or `--extension`. The extension reads each client's MCP configuration file, and
-the query reports the columns [that page lists](docs/mcp.md#what-leaves-the-machine), a
-server's name, package and host among them. It reports no environment variable, no header and
-no argument as written. An operator who opts in runs `osquery/bin/install-extension` once by
-hand, and it is the only script here that downloads a file.
+All of that is true by default. Listing the MCP servers each client is configured to use is
+an opt-in extension, and it goes further: it loads a third-party binary, the Mac Admins
+osquery extension, which reads each client's MCP configuration file, and a script you run by
+hand downloads that binary. It still reports no environment variable, no header, and no
+argument but the package a client launches
+([osquery/docs/mcp.md](docs/mcp.md#what-leaves-the-machine)).
 
 `bin/classify` sends one anonymous usage event per run, counts only. `--telemetry-check`
 prints it and `AI_DETECTION_SPEC_TELEMETRY=0` turns it off
@@ -176,7 +173,7 @@ platform and of osquery's tables, not of the tests:
 An agent in a container leaves nothing on the host that another query reads, so one opt-in
 branch asks the Docker daemon, under a wall-clock bound, because `docker_images` never
 returns against a daemon that accepts the connection and does not answer.
-[docs/containers.md](docs/containers.md) has the bound, the exit codes and how image names
+[osquery/docs/containers.md](docs/containers.md) has the bound, the exit codes and how image names
 match.
 
 ## Running it on a fleet
@@ -186,12 +183,12 @@ hang. Schedule `osquery/bin/discover --write` and read the file. Its `status.txt
 that tells a clean machine from a branch that could not look. With Jamf, point an Extension
 Attribute at `osquery/bin/discover --names`; with Fleet, load `fleet-policies.yml`; with your
 own pipeline, store the JSON and run `bin/classify` over it.
-[docs/deployment.md](docs/deployment.md) has the schedule, the status line, the one-file
+[osquery/docs/deployment.md](docs/deployment.md) has the schedule, the status line, the one-file
 bundle and what a deployment supplies.
 
 **On Windows the writer is `bin/discover.ps1`**, because `bin/discover` is bash. It takes
 `--write`, `--status` and `--cache`, and not `--names`, `--deep` or `--mcp`.
-[docs/deployment.md](docs/deployment.md#windows) has what to schedule on a fleet and how to
+[osquery/docs/deployment.md](docs/deployment.md#windows) has what to schedule on a fleet and how to
 read what comes back; the [quickstart](#quickstart) has the one-machine command.
 
 ## Scope, so you know what you are getting
@@ -202,9 +199,9 @@ Windows Server 2025 runners. Windows has the queries, the rendered match and the
 writer, `osquery/bin/discover.ps1`, which runs them through `osqueryi`; a native PowerShell
 binding, for fleets that run no osquery, is not built.
 
-**Agent frameworks and MCP servers are covered on macOS and Linux.** The projects walk and
-the query that reads npx's and uv's caches are `posix`, and so is the opt-in MCP extension
-([docs/limits.md](../docs/limits.md#what-osquery-cannot-see)).
+**Agent frameworks and MCP servers are covered on macOS and Linux**, and so is the opt-in
+MCP extension. [docs/limits.md](../docs/limits.md#what-osquery-cannot-see) says what a
+Windows scan misses.
 
 Each route's platform, and the osquery table and version floor behind it
 ([SPEC.md §8.1](../SPEC.md#81-osquery)), are declared in

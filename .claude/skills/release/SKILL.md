@@ -21,7 +21,7 @@ and lead with the breaks either way.
 | removal | what breaks |
 |---|---|
 | an **entry** leaves | its findings stop appearing, and nothing errors |
-| a **platform** leaves an agent's `platforms` | matching is unchanged, since each route's own `platform:` decides where a value is read, but `fleet-policies.yml` holds one policy per agent per platform and drops that one. A deployer who loaded the old file still has it, so name it for deletion; a renamed entry leaves its old-named policy the same way. The coverage gate prompts this removal: an agent may list only the platforms a CI run proved |
+| a **platform** leaves an entry's `platforms` | matching is unchanged, since each route's own `platform:` decides where a value is read, but `fleet-policies.yml` holds one policy per entry per platform, an agent framework's and an MCP server's included, and drops that one. A deployer who loaded the old file still has it, so name it for deletion; a renamed entry leaves its old-named policy the same way. The coverage gate prompts this removal: an entry may list only the platforms a CI run proved |
 | a **classification** empties | a consumer mapping it to a UI loses a value |
 | a **route key** falls out of use | `validate_catalog.py` still accepts it with no entry carrying it, so the route never fires. `model_stores` is in that state; `ports` is `retired: true`, which is the visible case |
 | a **row kind** stops being emitted | a consumer reading that kind gets no rows, and nothing errors |
@@ -58,7 +58,7 @@ flat = b.flatten(sys.argv[2]) or sys.exit("art: nothing left after flatten")
 print(flat.replace(" UNION ALL ", "\nUNION ALL "))' \
       "$(git rev-parse --show-toplevel)/osquery/tools/build.py" "$sql"; }
 $ kinds() { printf '%s\n' "$1" | grep -oE "SELECT '[a-z]+'" | sort -u; }
-$ for p in darwin linux windows deep; do
+$ for p in darwin linux windows deep mcp; do
     o=$(art <prev-tag> $p) && n=$(art HEAD $p) && [ -n "$(kinds "$o")" ] && [ -n "$(kinds "$n")" ] \
       || { echo "$p: NOT COMPARED, see the error above"; continue; }
     diff <(kinds "$o") <(kinds "$n") && echo "$p: same kinds"
@@ -71,8 +71,11 @@ $ if o=$(envs <prev-tag>) && n=$(envs HEAD) && [ -n "$o" ] && [ -n "$n" ]; then
   else echo "envs: NOT COMPARED, see the error above"; fi
 ```
 
-**Diff all four artifacts**: three are per platform and name disjoint tables, and `deep` alone
-carries the container kinds, so diffing one hides the others. An artifact new since
+**Diff all five artifacts**: three are per platform and name disjoint tables, `deep` alone
+carries the container kinds, and `mcp` alone carries the opt-in extension's rows, so diffing
+one hides the others. **An MCP server row's `extra` is JSON, and its members are the
+interface**: `osquery/docs/mcp.md` no longer calls that branch beta, so a member renamed or
+dropped in `mcp`'s SQL diff is a break, and so is a changed `mcp` marker. An artifact new since
 `<prev-tag>` prints `NOT COMPARED` under git's `does not exist`, the one expected case: read it
 whole with `art HEAD <platform>`. `art` strips comments with
 `build.py`'s own `flatten`, which is quote-aware, so neither a comment nor a reindent reads as
@@ -296,9 +299,16 @@ State the change, then its consequence for someone running this on a fleet. Cove
   deployment-relevant as one that appears, and easier to omit because nothing breaks. Say what
   the endpoint runs on now, what a deployer can stop provisioning, and whether a machine that
   was failing recovers on its own.
+- **The opt-in MCP extension**, if its query, its marker or its pin moved. Describe it apart
+  from the default scan, whose claims stay whole (`osquery/CLAUDE.md`, *The opt-in MCP
+  extension*): a fleet that never passed `--mcp` has nothing to do. A moved pin in
+  `osquery/bin/install-extension` means a deployment that opted in must install that version
+  of the extension, because `osquery/bin/discover` checks neither hash nor version.
 - **Telemetry**, if `docs/telemetry.md` moved: what `bin/classify` now sends or stopped
   sending.
-- **Detection changes** — new agents, corrected identifiers, routes now covered. Say plainly
+- **Detection changes** — new agents, corrected identifiers, routes now covered. **Name the
+  list**: an agent framework or an MCP server is never a new agent, and the notes count the
+  three lists apart, as `tools/check_doc_numbers.py` does. Say plainly
   whether a Mac must rescan or whether reclassifying retained evidence repairs history. **A
   removal on scope grounds is a detection change**: the honest framing is that the last release
   overstated the finding, and `agents.yaml`'s `removed:` block already has the wording.
@@ -409,7 +419,9 @@ path: ship `bin/`, `dist/`, `catalog/` and `schema/` **side by side** — loose 
 `bin/discover` will not find its artifact — and `classify` needs both catalog files beside it,
 or `catalog.json` and `schema/catalog.schema.json`. The two
 `ai-detection-spec-*.sh` bundles are that layout packed into one file; they carry no catalog and no
-classifier. `ai-detection-spec-windows.ps1` packs less: `discover.ps1`, which is the writer on
+classifier. They carry the opt-in MCP query and never the extension it needs, and
+`install-extension` is not a release asset: it runs from a clone.
+`ai-detection-spec-windows.ps1` packs less: `discover.ps1`, which is the writer on
 Windows because `discover` is bash, and the pack it runs, and nothing else.
 `discovery-windows.sql` and `agents-windows.sql` are downloads of their own, run through
 `osqueryi`. `fleet-policies.yml` is another, loaded with `fleetctl apply -f`. Deployment glue
