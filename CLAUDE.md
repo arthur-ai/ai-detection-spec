@@ -152,3 +152,10 @@ the retelling, the second example, the restatement in capitals, and the history 
 has no users yet. **Each fact has one home**; elsewhere, link to it in a clause. A number in
 prose that `tools/check_doc_numbers.py` does not check is a liability: point to where it is
 counted.
+
+**A page a person reads stays out of the weeds.** `README.md`, `SECURITY.md`,
+`CONTRIBUTING.md` and the operator pages say what a reader needs to decide or to act, in
+plain sentences. The measurement, the edge case and the mechanism that a coding agent needs
+go in a `CLAUDE.md`, a skill or the comment beside the code, and nothing an agent needs may
+live only in a conversation. Example output in `README.md` comes from running `bin/classify`
+over rows shaped as the queries emit them, never from typing it.

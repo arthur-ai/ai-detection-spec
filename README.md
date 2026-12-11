@@ -58,22 +58,56 @@ Grok Build  [Coding agent]
 [The osquery README](osquery/README.md) has Linux and Windows, matching on the machine for a
 Jamf Extension Attribute or a Fleet policy, and running it across a fleet.
 
-### MCP servers (beta)
+### Agent frameworks and MCP servers
 
-Every scan on macOS and Linux finds the catalog's known Model Context Protocol servers that
-npx or uvx fetched, and those npx launched that are running, with core osquery alone. To also
-list every MCP server that Claude Code, Claude Desktop, Cursor, VS Code and other clients are
-configured to use, remote ones included, opt in to the MCP branch. It needs the Mac Admins
-osquery extension, which the first line installs, checked against the version this repo pins
-([the MCP quickstart](osquery/docs/mcp.md#quickstart)):
+After the agents, `bin/classify` prints two more lists, each under its own heading. Neither
+is counted as an agent ([why](#what-counts-as-an-agent)). Both are covered on macOS and Linux,
+and [what a scan cannot see](docs/limits.md#what-osquery-cannot-see) is written down.
+
+- **Agent frameworks** are libraries an agent is built with, such as CrewAI. Every scan finds
+  one installed as a global npm package or as a uv or pipx tool. The scheduled scan,
+  `osquery/bin/discover --write`, also looks in the venv and `node_modules` of each project
+  under a home directory.
+- **MCP servers** are the tool servers an agent can reach, such as Playwright MCP. Every scan
+  finds the known servers that npx or uvx fetched, and the ones npx is running now.
+
+One more step is opt-in: listing the MCP servers that Claude Code, Claude Desktop, Cursor,
+VS Code and other clients name in their configuration files, remote servers included. It is
+off by default because it needs a third-party osquery extension, which the first line below
+downloads, checks against a pinned hash and installs. [The MCP page](osquery/docs/mcp.md) has
+the details.
 
 ```console
 $ sudo osquery/bin/install-extension
 $ sudo osquery/bin/discover --extension /usr/local/osquery-ext/macadmins_extension.ext | bin/classify
 ```
 
-`bin/classify` lists the MCP servers after the agents, and never as agents. The scan never
-reports a server's environment variables, headers or arguments as written, where
+After the agents, the output of that run has this shape:
+
+```
+Agent frameworks (1): libraries an agent is built with. An agent may be built or run here; none is claimed by these rows.
+
+CrewAI  [agent framework]
+    file    /Users/dana/.local/share/uv/tools/crewai/
+
+MCP servers (1), which an agent can reach. These are not agents:
+
+Playwright MCP  [MCP server]  configured, fetched
+    npx     @playwright/mcp
+            /Users/dana/.npm/_npx
+    mcp     playwright
+            /Users/dana/.claude.json
+
+MCP servers configured (2), as each client names them:
+    playwright
+            /Users/dana/.claude.json
+    internal-wiki
+            /Users/dana/.cursor/mcp.json
+```
+
+A known server says how it was found: **configured**, **running** or **fetched**. The last
+list holds every server the extension read, whether the catalog knows it or not. The scan
+never reports a server's environment variables, headers or arguments as written, where
 configurations keep their secrets
 ([what leaves the machine](osquery/docs/mcp.md#what-leaves-the-machine)).
 
@@ -106,9 +140,9 @@ exchange, and one rule for each.
 
 | What is exchanged | Defined in | The rule attached to it |
 |---|---|---|
-| A **catalog document**: agents, the routes their identifiers sit on, each identifier's status, and the proof a catalog distributed for others to use must carry for every current identifier | [§4](SPEC.md#4-catalog), [`schema/catalog.schema.json`](schema/catalog.schema.json) | Only agents go in ([§3](SPEC.md#3-scope-what-counts-as-an-agent)), and only identifiers a real install has produced ([§7](SPEC.md#7-provenance)). No two agents may claim the same row |
+| A **catalog document**: agents, with agent frameworks and MCP servers on lists of their own, the routes their identifiers sit on, each identifier's status, and the proof a catalog distributed for others to use must carry for every current identifier | [§4](SPEC.md#4-catalog), [`schema/catalog.schema.json`](schema/catalog.schema.json) | Only agents go on the list of agents ([§3](SPEC.md#3-scope-what-counts-as-an-agent)), and only identifiers a real install has produced ([§7](SPEC.md#7-provenance)). No two entries may claim the same row |
 | **Evidence rows** from a collector, six defined members each and any a binding adds, plus scan markers with a closed vocabulary of outcomes | [§5](SPEC.md#5-evidence), [`schema/evidence.schema.json`](schema/evidence.schema.json) | A source the collector could not read is reported as such. *Could not look* never shares a word with *nothing there* |
-| **Findings** from a matcher, with the rows that prove each one, and the markers sorted into scans, absences and gaps | [§6](SPEC.md#6-matching) | Rows are compared by the named match modes in the named order. A row of an unregistered kind is counted, not lost. Findings are never presented as complete while a gap is open |
+| **Findings** from a matcher, with the rows that prove each one, and the markers sorted into scans, absences and gaps | [§6](SPEC.md#6-matching) | Rows are compared by the named match modes in the named order. A row of an unregistered kind is counted, not lost. An agent framework or an MCP server is reported apart from the agents and never counted as one. Findings are never presented as complete while a gap is open |
 
 The match modes, the home roots that let a `~/` value match a Windows profile path, and the
 evaluation order are what make *the same answer* literal, and
@@ -130,10 +164,17 @@ with, a gateway it calls through, a model runner, a container runtime or a code-
 engine is not an agent, even when it is easy to detect. Listing one of those as an agent found
 on a machine would claim more than the scan saw.
 
-One class of library is listed apart: an **agent framework**, which an agent is built with,
-such as CrewAI. It is reported under its own heading and never counted as an agent, because
-finding one says an agent may be built on that machine, not that one is
-([SPEC.md §3.1](SPEC.md#31-agent-frameworks)).
+The catalog also lists two kinds of software that are not agents. Each has its own list and
+its own test, and a finding from either is reported apart and never counted as an agent.
+
+| List | What it is | What a finding says |
+|---|---|---|
+| **Agent frameworks** ([§3.1](SPEC.md#31-agent-frameworks)) | A library that runs the loop in which a model chooses a tool, such as CrewAI | An agent may be built or run on the machine, never that one is |
+| **MCP servers** ([§3.2](SPEC.md#32-mcp-servers)) | A server that offers an agent tools to call, such as Playwright MCP | The server is configured, running or fetched on the machine |
+
+Identifiers on both lists are proved the way an agent's are, with one exception. Nothing
+installs a remote MCP server, so its host comes from the vendor's documentation, and CI checks
+that the host answers as an MCP server.
 
 ## Adopting it
 
