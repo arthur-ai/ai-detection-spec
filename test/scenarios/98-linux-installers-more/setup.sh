@@ -19,7 +19,12 @@ set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
 need_curl
 need_user
-need_pkgs tar gzip || true
+# openssl IS FOR OH MY PI'S INSTALLER, which verifies its release manifest's signature with it
+# and exits without it ("openssl is required to verify the release signature"). The fedora:41
+# and amazonlinux:2023 images ship none, so omp never installed on either: main run
+# 48585894418, 2026-12-10. Rejected: the installer's --source, which installs through bun, the
+# route 97-linux-cli-agents-npm-more already proves.
+need_pkgs tar gzip openssl || true
 
 # An attempt counts only if it left the file the installer should, and pipefail makes a
 # failed curl count as a failed attempt; 84 says why.
