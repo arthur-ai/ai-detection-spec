@@ -11,7 +11,10 @@ as one ([SPEC.md §3.2](../../SPEC.md#32-mcp-servers)):
   each server a client on the machine is configured to use: Claude Code, Claude Desktop,
   Cursor, VS Code and the other clients the extension below reads. The rows are MCP server rows
   ([SPEC.md §5.3](../../SPEC.md#53-mcp-server-rows)). Only a configuration names a remote server,
-  so only these rows find one.
+  so only these rows find one. This half is an extension of the binding, off by default: no
+  scan queries the extension without `--mcp` or `--extension`, nothing but
+  `osquery/bin/install-extension` downloads it, and the spec names no extension and requires
+  none.
 
 A known server is one the catalog lists under `mcp_servers:`, and each is graded by how it was
 found: **configured**, **running**, or **fetched**. A fetched package outlives the

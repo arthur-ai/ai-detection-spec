@@ -22,15 +22,17 @@ The distinction is between *"you missed this tool"* and *"here is how to hide an
 ## What this project is not
 
 It has **no runtime and no service**. What it puts on an endpoint is the osquery binding: SQL
-that osquery executes, and the bash and PowerShell scripts that run it. Nothing a schedule
-runs makes a network call; the one `curl` there probes the local Docker socket. There is no
+that osquery executes, and the bash and PowerShell scripts that run it. By default, none of it
+makes a network call; the one `curl` in a scan probes the local Docker socket. There is no
 agent to compromise and no endpoint to attack.
 
-The opt-in MCP branch adds two things ([osquery/docs/mcp.md](osquery/docs/mcp.md)).
-`osquery/bin/install-extension`, which an operator runs once by hand, downloads the Mac Admins
-osquery extension and installs it only when the download matches the SHA-256 the script pins.
-That extension is then a second binary on the endpoint, which this project does not build,
-and it reads each client's MCP configuration.
+One capability is an opt-in extension, outside that default: listing the MCP servers each
+client is configured to use ([osquery/docs/mcp.md](osquery/docs/mcp.md)). It needs the Mac
+Admins osquery extension, a third-party binary this project does not build. The spec names no
+extension and requires none, and no scan uses one unless an operator asks for it. An operator
+who opts in runs `osquery/bin/install-extension` once by hand. That script downloads the
+extension and installs it only when the download matches the SHA-256 it pins, and it is the
+only script here that reaches the network.
 
 One part does talk to the network, off the endpoint: `bin/classify` sends one anonymous usage
 event per run. [`docs/telemetry.md`](docs/telemetry.md) lists every field and how to turn it

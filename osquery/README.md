@@ -150,12 +150,14 @@ contents, capture a secret or credential, touch browser history, cookies or save
 or run a discovered binary. Nothing that runs on the endpoint changes the machine or makes a
 network call; `curl` talks only to the local Docker socket.
 
-The opt-in MCP branch reads more. The Mac Admins extension reads each client's MCP
-configuration file, and the query reports the columns
-[docs/mcp.md](docs/mcp.md#what-leaves-the-machine) lists, a server's name, package and host
-among them. It reports no environment variable, no header and no argument as written.
-`osquery/bin/install-extension` installs that extension. An operator runs it once by hand,
-and it is the one script here that downloads a file.
+All of that is true by default. One capability is an opt-in extension and goes further:
+listing the MCP servers each client is configured to use ([docs/mcp.md](docs/mcp.md)). It
+needs the Mac Admins osquery extension, a third-party binary, and no scan uses it unless you
+pass `--mcp` or `--extension`. The extension reads each client's MCP configuration file, and
+the query reports the columns [that page lists](docs/mcp.md#what-leaves-the-machine), a
+server's name, package and host among them. It reports no environment variable, no header and
+no argument as written. An operator who opts in runs `osquery/bin/install-extension` once by
+hand, and it is the only script here that downloads a file.
 
 `bin/classify` sends one anonymous usage event per run, counts only. `--telemetry-check`
 prints it and `AI_DETECTION_SPEC_TELEMETRY=0` turns it off
@@ -201,7 +203,7 @@ writer, `osquery/bin/discover.ps1`, which runs them through `osqueryi`; a native
 binding, for fleets that run no osquery, is not built.
 
 **Agent frameworks and MCP servers are covered on macOS and Linux.** The projects walk and
-the query that reads npx's and uv's caches are `posix`, and so is the MCP branch
+the query that reads npx's and uv's caches are `posix`, and so is the opt-in MCP extension
 ([docs/limits.md](../docs/limits.md#what-osquery-cannot-see)).
 
 Each route's platform, and the osquery table and version floor behind it

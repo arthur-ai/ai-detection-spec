@@ -71,11 +71,13 @@ uv or pipx tool. A framework that a project depends on sits in that project's ve
 [the limits page](docs/limits.md) says what the walk does not reach.
 
 **MCP servers.** Every scan finds the catalog's known Model Context Protocol servers that npx
-or uvx fetched, and those npx launched that are running, with core osquery alone. To also
-list every MCP server that Claude Code, Claude Desktop, Cursor, VS Code and other clients are
-configured to use, remote ones included, opt in to the MCP branch. It needs the Mac Admins
-osquery extension, which the first line installs, checked against the version this repo pins
-([the MCP quickstart](osquery/docs/mcp.md#quickstart)):
+or uvx fetched, and those npx launched that are running, with core osquery alone.
+
+Listing every MCP server that Claude Code, Claude Desktop, Cursor, VS Code and other clients
+are configured to use, remote ones included, is an opt-in extension of the osquery
+implementation, off by default. It needs a third-party binary, the Mac Admins osquery
+extension. The first line below downloads that extension and installs it only if it matches
+the SHA-256 this repo pins ([the MCP quickstart](osquery/docs/mcp.md#quickstart)):
 
 ```console
 $ sudo osquery/bin/install-extension
@@ -151,7 +153,7 @@ exchange, and one rule for each.
 | What is exchanged | Defined in | The rule attached to it |
 |---|---|---|
 | A **catalog document**: agents, with agent frameworks and MCP servers on lists of their own, the routes their identifiers sit on, each identifier's status, and the proof a catalog distributed for others to use must carry for every current identifier | [§4](SPEC.md#4-catalog), [`schema/catalog.schema.json`](schema/catalog.schema.json) | Only agents go on the list of agents ([§3](SPEC.md#3-scope-what-counts-as-an-agent)), and only identifiers a real install has produced ([§7](SPEC.md#7-provenance)). No two entries may claim the same row |
-| **Evidence rows** from a collector, six defined members each and any a binding adds, plus scan markers with a closed vocabulary of outcomes | [§5](SPEC.md#5-evidence), [`schema/evidence.schema.json`](schema/evidence.schema.json) | A source the collector could not read is reported as such. *Could not look* never shares a word with *nothing there*. A row for an MCP server that a client is configured to use carries no credential ([§5.3](SPEC.md#53-mcp-server-rows)) |
+| **Evidence rows** from a collector, six defined members each and any a binding adds, plus scan markers with a closed vocabulary of outcomes | [§5](SPEC.md#5-evidence), [`schema/evidence.schema.json`](schema/evidence.schema.json) | A source the collector could not read is reported as such. *Could not look* never shares a word with *nothing there* |
 | **Findings** from a matcher, with the rows that prove each one, and the markers sorted into scans, absences and gaps | [§6](SPEC.md#6-matching) | Rows are compared by the named match modes in the named order. A row of an unregistered kind is counted, not lost. An agent framework or an MCP server is reported apart from the agents and never counted as one. Findings are never presented as complete while a gap is open |
 
 The match modes, the home roots that let a `~/` value match a Windows profile path, and the
