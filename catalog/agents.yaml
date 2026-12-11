@@ -1374,20 +1374,38 @@ agents:
     # on Ubuntu 24.04 x86_64 and arm64. The IDE's data folder is the same; see above.
     state_dirs: ["~/.codebuddy"]
 
-  # Alibaba's Qoder CLI. One entry for Qoder, as Antigravity is one entry for its editions:
-  # the Qoder IDE, Homebrew's `qoder` cask, is not installed anywhere here, and its bundle id
-  # would join this entry.
+  # Alibaba's Qoder: the Qoder CLI and the Qoder IDE, in its global and China editions. One
+  # entry, as Antigravity is one entry for its editions, and because the global IDE's first
+  # launch writes ~/.qoder, the CLI's directory (probe run 48376146950 on Windows).
+  #
+  # NOT HERE: QoderWork, QoderWake and Qoder CN (winget's Alibaba.QoderWork, Alibaba.QoderWake,
+  # Alibaba.Qoder.CN), further Alibaba apps under the name that no run has installed; the
+  # QoderWork setup the download page links failed silently in that probe.
   - id: qoder
     name: Qoder
     classification: Coding agent
-    platforms: [linux]
-    # The same install's npm_packages row: @qoder-ai/qodercli 1.1.81. 96-linux-cli-agents-npm.
+    platforms: [darwin, linux, windows]
+    # The IDE's casks, `qoder` and `qoder-cn` (0.6.6): Qoder.app and Qoder CN.app, each id and
+    # each cask's homebrew_packages row read by osquery in probe run 48375103651 on macOS 26.6.2
+    # and 15.7.7. No homebrew-core formula has either name. 34-qoder-app.
+    bundle_ids: [com.qoder.app, com.qodercn.app]
+    homebrew: [qoder, qoder-cn]
+    # The IDE's Inno Setup user installers, the ones winget's Alibaba.QoderIDE and
+    # Alibaba.QoderIDE.CN manifests name, silent: per-user keys under HKCU, DisplayName "Qoder
+    # IDE (User)" and "Qoder CN IDE (User)", both 1.106.3. Probe run 48376146950 on
+    # windows-2025. 138-windows-qoder-ide.
+    uninstall_keys: ["{943D6004-554E-4B49-A1D5-52F999A1B3C9}_is1", "{5D8EA147-6C69-472E-B958-C37C7EFE95A2}_is1"]
+    # The CLI's npm package, @qoder-ai/qodercli 1.1.81: 96-linux-cli-agents-npm.
     npm: ["@qoder-ai/qodercli"]
     # Written at install time by both routes. The npm postinstall wrote /root/.qoder/ (entry/,
     # logs/, .auth/), read off that host by osquery's `file` table. qoder.com/install wrote
     # ~/.qoder/bin/qodercli/qodercli-1.1.81 and ~/.qoder/entry/, read off the CI probe run
     # 40914014884.
-    state_dirs: ["~/.qoder"]
+    #
+    # ~/.qoder-cn is the China edition's: Qoder CN IDE wrote it on its first launch, and the
+    # global IDE ~/.qoder, in probe run 48376146950 on windows-2025. 138-windows-qoder-ide
+    # launches the China edition and holds it.
+    state_dirs: ["~/.qoder", "~/.qoder-cn"]
     # qoder.com/install links this to ~/.qoder/bin/qodercli/qodercli-<version>. Same probe run.
     # Proved in 84-linux-installers.
     binaries: ["~/.local/bin/qodercli"]
@@ -1931,6 +1949,79 @@ agents:
     # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, where probe run
     # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
+
+  # ---------------------------------------------------------------------------------------
+  # FROM HERE, the discovery pass of 2026-12-09, read off probe runs 48375103651, 48376146950
+  # and 48377178296 on that date: macOS 26.6.2 and 15.7.7 on arm64, Windows Server 2025 and
+  # Ubuntu 24.04 on x86_64 and arm64, osquery 5.23.1.
+  # ---------------------------------------------------------------------------------------
+
+  # OpenWorker (andrewyng/openworker), a desktop "AI coworker": a Tauri shell over a local
+  # agent server that researches, writes, reviews code and automates tasks with the user's
+  # provider key or a local model. A Personal agent by deployment shape, as Craft Agents is.
+  #
+  # NOT HERE: its Linux release, a PyInstaller tarball that leaves no package record and no
+  # .desktop entry (docs/blind-spots.yaml, AppImage and tarball installs); the directories its
+  # first launch wrote on Windows, ~\OpenWorker, %APPDATA%\coworker and
+  # %LOCALAPPDATA%\com.openworker.desktop, which no route reads as a value; and npm's
+  # @openworkerai/harness-sdk, a library no run has installed.
+  - id: openworker
+    name: OpenWorker
+    classification: Personal agent
+    platforms: [darwin, windows]
+    # The cask `openworker` (0.3.1): its OpenWorker.app's Tauri identifier and its
+    # homebrew_packages row, read by osquery in probe run 48375103651 on macOS 26.6.2 and
+    # 15.7.7. No homebrew-core formula has the name. 32-openworker-capy.
+    bundle_ids: [com.openworker.desktop]
+    homebrew: [openworker]
+    # The release's OpenWorker-windows-setup.exe, an unsigned NSIS setup, silent: a per-user
+    # key under HKCU (DisplayName and publisher "OpenWorker", 0.3.1) installing to
+    # %LOCALAPPDATA%\OpenWorker. Same probe run, windows-2025. 136-windows-openworker-capy.
+    uninstall_keys: [OpenWorker]
+
+  # Capy (capy.ai, Scrapybara), a desktop app for Capy's own coding agents, a planner
+  # ("Captain") and build agents, which work on a repository in Capy's cloud VMs. An agent, and
+  # not a host of other vendors' agents as herdr is: its package.json reads "Capy runs your
+  # coding agents in the cloud", its renderer names Captain and the agents' tool calls, and it
+  # bundles no other vendor's agent package (the 0.11.1 .deb's app.asar, probe run
+  # 48377178296). A Coding agent, as Jules CLI is for Jules's cloud VMs.
+  - id: capy
+    name: Capy
+    classification: Coding agent
+    platforms: [darwin, linux, windows]
+    # The cask `capy` (0.11.1): Capy.app's id, electron-builder's appId, and its
+    # homebrew_packages row, read by osquery in probe run 48375103651 on macOS 26.6.2 and
+    # 15.7.7. No homebrew-core formula has the name. 32-openworker-capy.
+    bundle_ids: [ai.capy.desktop]
+    homebrew: [capy]
+    # Capy-<version>-x64.exe from its electron-builder feed, latest.yml, silent: the per-user
+    # NSIS key, UUIDv5 of the bundle id above, which test_matcher derives (DisplayName "Capy
+    # 0.11.1", publisher "Scrapybara, Inc."). Its first start wrote ~\.capy before any sign-in.
+    # Probe run 48375103651 on windows-2025; 136-windows-openworker-capy launches the app and
+    # holds both.
+    uninstall_keys: [d89e4b24-4483-56ca-99a8-66fce4abd5aa]
+    state_dirs: ["~/.capy"]
+    # The feed's .deb for amd64 and arm64, package `capy`, which writes /opt/Capy and
+    # capy.desktop: probe run 48376146950 on Ubuntu 24.04, whose archive has no package of
+    # the name. The feed lists an AppImage and the .deb, no .rpm. 137-linux-capy.
+    deb_packages: [capy]
+    desktop_ids: [capy.desktop]
+
+  # Dew (Computer Agent Labs), a Chromium browser built for agents: its own research agent
+  # browses for the user, and a CLI inside the app lets coding agents drive its tabs. An AI
+  # browser, as Comet and Dia are. macOS 15 or later, Apple silicon only.
+  #
+  # NOT HERE: the cask computer-agent-labs/tap/dew, from a third-party tap that Homebrew
+  # refused to load untrusted in probe run 48375103651; and the CLI, Dew.app/Contents/Helpers/
+  # dew, a generic name no route reads.
+  - id: dew
+    name: Dew
+    classification: AI browser
+    platforms: [darwin]
+    # Dew.app from the newest zip its Sparkle appcast (updates.dewbrowser.com/stable) serves,
+    # 0.0.243 build 283, read by osquery in probe run 48375103651 on macOS 26.6.2 and 15.7.7.
+    # 33-dew.
+    bundle_ids: [com.dewbrowser.macos]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;
 # bin/classify reports them under their own heading and never among the agents, and the

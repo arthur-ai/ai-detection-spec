@@ -2184,12 +2184,56 @@ check("...while the TUI's grok-build cask is not, and homebrew-core's grok claim
 # key moves only when the bundle id does. Each key against ANY bundle id listed, because a
 # superseded bundle id stays on its route beside the new one.
 import uuid as _uuid
-for _eb in ("grok-bot", "craft-agents"):
+for _eb in ("grok-bot", "craft-agents", "capy"):
     _gb = next(a for a in _cat["agents"] if a["id"] == _eb)
     check(f"{_eb}'s Uninstall key is electron-builder's UUIDv5 of a bundle id it lists",
           set(_gb["uninstall_keys"]) <= {
               str(_uuid.uuid5(_uuid.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), b))
               for b in _gb["bundle_ids"]}, f"got {_gb['uninstall_keys']}")
+
+# THE 2026-12-09 PASS: OpenWorker, Capy, Dew and the Qoder IDE, read off probe runs
+# 48375103651 and 48376146950. Each value resolves to its entry; an id it prefixes, another
+# vendor's id of the same shape, a display name and the tap cask left out claim nothing.
+_c, _u = _claims(_kind("app", "com.openworker.desktop", "ai.capy.desktop",
+                       "com.dewbrowser.macos", "com.qoder.app", "com.qodercn.app",
+                       "ai.capy.desktop.helper", "com.qoder.app.helper", "com.openworker",
+                       "com.dewbrowser"))
+check("OpenWorker's, Capy's, Dew's and both Qoder editions' bundle ids resolve to them",
+      _c == {"com.openworker.desktop": "openworker", "ai.capy.desktop": "capy",
+             "com.dewbrowser.macos": "dew", "com.qoder.app": "qoder",
+             "com.qodercn.app": "qoder"}, f"got {_c}")
+check("...and an id one of them prefixes, or that prefixes one, claims nothing",
+      {"ai.capy.desktop.helper", "com.qoder.app.helper", "com.openworker",
+       "com.dewbrowser"} <= set(_u), f"got {_c}")
+_c, _u = _claims(_kind("brew", "openworker", "capy", "qoder", "qoder-cn", "dew", "capybara"))
+check("the casks openworker, capy, qoder and qoder-cn resolve; the tap's dew is not a value",
+      _c == {"openworker": "openworker", "capy": "capy", "qoder": "qoder",
+             "qoder-cn": "qoder"} and {"dew", "capybara"} <= set(_u), f"got {_c}")
+_c, _u = _claims(_kind("uninstall", "OpenWorker", "d89e4b24-4483-56ca-99a8-66fce4abd5aa",
+                       "{943D6004-554E-4B49-A1D5-52F999A1B3C9}_is1",
+                       "{5D8EA147-6C69-472E-B958-C37C7EFE95A2}_is1",
+                       "Capy 0.11.1", "Qoder IDE (User)", "Scrapybara.Capy",
+                       "AndrewNg.OpenWorker"))
+check("OpenWorker's, Capy's and both Qoder IDE keys resolve to them",
+      _c == {"OpenWorker": "openworker", "d89e4b24-4483-56ca-99a8-66fce4abd5aa": "capy",
+             "{943D6004-554E-4B49-A1D5-52F999A1B3C9}_is1": "qoder",
+             "{5D8EA147-6C69-472E-B958-C37C7EFE95A2}_is1": "qoder"}, f"got {_c}")
+check("...and a display name or a bare winget id claims nothing",
+      {"Capy 0.11.1", "Qoder IDE (User)", "Scrapybara.Capy", "AndrewNg.OpenWorker"}
+      <= set(_u), f"got {_c}")
+_c, _u = _claims(_kind("deb", "capy", "capybara")
+                 + _kind("desktop", "capy.desktop", "capybara.desktop"))
+check("Capy's package and .desktop entry resolve to it, and capybara's claim nothing",
+      _c == {"capy": "capy", "capy.desktop": "capy"}
+      and {"capybara", "capybara.desktop"} <= set(_u), f"got {_c}")
+_c, _u = _claims(_kind("file", "/home/dana/.capy/", "C:\\Users\\dana\\.capy\\",
+                       "C:\\Users\\dana\\.qoder-cn\\", "/home/dana/.capybara/",
+                       "C:\\Users\\dana\\OpenWorker\\"))
+check("~/.capy and ~/.qoder-cn resolve to Capy and Qoder",
+      _c == {"/home/dana/.capy/": "capy", "C:\\Users\\dana\\.capy\\": "capy",
+             "C:\\Users\\dana\\.qoder-cn\\": "qoder"}, f"got {_c}")
+check("...and ~/.capybara and OpenWorker's workspace folder are evidence, not values",
+      {"/home/dana/.capybara/", "C:\\Users\\dana\\OpenWorker\\"} <= set(_u), f"got {_c}")
 
 # META'S TWO MUSE PRODUCTS, read off real installs on 2026-10-19 and told apart by route: a
 # bundle id for the desktop agent, a ~/.local/bin launcher for the coding agent. The launcher

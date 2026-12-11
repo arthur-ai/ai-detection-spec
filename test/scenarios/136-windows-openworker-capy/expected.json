@@ -1,0 +1,40 @@
+{
+  "description": "OpenWorker and Capy through their NSIS setups on Windows; Capy run once.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=1",
+    "nmh": ">=1",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=2",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "openworker",
+      "capy"
+    ]
+  },
+  "must_contain_row": [
+    {
+      "kind": "uninstall",
+      "id": "OpenWorker",
+      "extra": "OpenWorker"
+    },
+    {
+      "kind": "uninstall",
+      "id": "d89e4b24-4483-56ca-99a8-66fce4abd5aa"
+    },
+    {
+      "kind": "file",
+      "id": "C:\\Users\\runneradmin\\.capy\\"
+    }
+  ],
+  "why": "OpenWorker's only witness is its key. Capy has two, the key its setup writes under HKCU and ~\\.capy, which the app writes when it first starts, and must_contain_row holds both, so removing one value leaves the other to find it and the row's absence still fails the run. It names no lookalikes: no catalogued agent shares a value with either.",
+  "known_gaps": [
+    "Both installs are under %LOCALAPPDATA%, outside every directory the Windows file branch reads, and both keys are per user, so each is read only while its user is signed in."
+  ]
+}
