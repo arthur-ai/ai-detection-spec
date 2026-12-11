@@ -21,16 +21,14 @@ if (-not $url) {
   [void](Invoke-Bounded 'the Hark installer' 10 $exe @('/S'))
 }
 
-# The executable's name was not read by the probe, so it is found rather than typed: any
-# .exe in the install directory but the uninstaller.
-$dir = Join-Path $env:LOCALAPPDATA 'Hark'
-$app = Get-ChildItem -Path $dir -Filter '*.exe' -ErrorAction SilentlyContinue |
-  Where-Object { $_.Name -ne 'uninstall.exe' } | Select-Object -First 1
-if ($app) {
-  Write-Host "launching $($app.FullName)"
-  Start-Process $app.FullName
+# TYPED, as run 48675072156 found it, not searched for: any process under the install
+# directory satisfies process_paths, so launching the uninstaller instead would pass with
+# Hark never run, and that file's name is whatever the NSIS script chose.
+$app = Join-Path $env:LOCALAPPDATA 'Hark\hark-desktop.exe'
+if (Test-Path $app) {
+  Start-Process $app
   Start-Sleep -Seconds 20
 } else {
-  Write-Host "WARN: the installer left no app executable in $dir"
+  Write-Host "WARN: the installer left no $app"
 }
 exit 0

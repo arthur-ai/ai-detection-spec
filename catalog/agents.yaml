@@ -1513,17 +1513,19 @@ agents:
     # a value.
     process_paths: ["~/AppData/Local/Programs/Grok Bot/"]
 
-  # HARK, from Hark Labs (hark.com): a personal assistant that does tasks on websites from its
-  # own cloud computer and connects to Google Workspace and Microsoft 365. The desktop app is
-  # the client that starts and steers it, so this is grok-bot's case: a match says the app is
-  # installed, never that a task ran or that the account is in use. No route reads either.
+  # HARK, from Hark Labs (hark.com, read 2026-12-11): "Hark's computer use agent, Handoff, can
+  # use the internet just like you would", "from its own secure computer with a full browser
+  # that's individual to you". The desktop app is the client that starts and steers it, so
+  # this is grok-bot's case: a match says the app is installed, never that a task ran or that
+  # the account is in use. No route reads either.
   #
   # Probe run 48349117558 (2026-12-09) followed hark.com/mac and hark.com/windows: each is a
   # page that links one fixed download, assets.hark.com/desktop/stable/Hark.dmg and
   # .../stable/windows/Hark-Setup.exe. No cask named `hark` exists, and `winget search hark`
   # found no Hark Labs package. NOT THIS ENTRY: npm `hark` (browser speech events) and PyPI
-  # `hark` (a VM tool) are other people's, read off both registries on 2026-12-09. The iOS
-  # and Android apps run on no route this catalog reads.
+  # `hark` (a VM tool) are other people's, read off both registries on 2026-12-09;
+  # test_matcher asserts neither is claimed. The iOS and Android apps run on no route this
+  # catalog reads.
   - id: hark
     name: Hark
     classification: Personal agent
@@ -1531,18 +1533,19 @@ agents:
     # Read off /Applications/Hark.app/Contents/Info.plist from that Hark.dmg on macos-26
     # (26.7.2 arm64): CFBundleIdentifier com.harklabs.hark.mac, 0.1.27, LSMinimumSystemVersion
     # 14.0, executable hark-desktop, signed "Developer ID Application: Hark Labs Inc
-    # (QRQ2SYQCTN)". No Sparkle feed in the plist. osquery's apps row read the same id.
-    # Launched, it wrote ~/Library/Application Support/com.harklabs.hark.mac, which no route
-    # reads. 35-hark installs it.
+    # (QRQ2SYQCTN)". No Sparkle feed in the plist. Launched, it wrote ~/Library/Application
+    # Support/com.harklabs.hark.mac, which no route reads. 35-hark read the same id, 0.1.27,
+    # off osquery's apps table in run 48675072156 on macos-26 (26.6.2 arm64).
     bundle_ids: [com.harklabs.hark.mac]
     # WINDOWS, Hark-Setup.exe /S on windows-2025: an NSIS per-user install signed "Hark Labs
     # Inc", 0.1.12, which wrote HKCU Uninstall key `Hark` (DisplayName "Hark", publisher
     # "Hark Labs Inc", InstallLocation ~\AppData\Local\Hark). A key named for the product, as
     # codewhale's `CodeWhale` is, so another NSIS app named Hark would write the same one; the
-    # row's `extra` is the DisplayName, "Hark", which cannot tell them apart. 143-windows-hark.
+    # row's `extra` is the DisplayName, "Hark", which cannot tell them apart. 143-windows-hark
+    # read 0.1.12 under the same key, in HKEY_USERS, in run 48675072156.
     uninstall_keys: [Hark]
-    # RUNNING, from where that installer puts it. PENDING CI: the probe did not launch the
-    # app, so 143-windows-hark launches it and asserts a process under this directory.
+    # RUNNING, from where that installer puts it: 143-windows-hark launched
+    # ~\AppData\Local\Hark\hark-desktop.exe in run 48675072156 and read it in `processes`.
     process_paths: ["~/AppData/Local/Hark/"]
 
   # ---------------------------------------------------------------------------------------

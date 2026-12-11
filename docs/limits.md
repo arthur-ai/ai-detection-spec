@@ -133,8 +133,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 14-meta-muse | `~/.local/bin/muse` claims the launcher only. muse-bin-<version> beside it is read as unmatched evidence, not as a value: the launcher is always written with it, so the agent is found anyway, and claiming every `muse-<something>` would claim other vendors' tools. |
 | 14-meta-muse | Sign-in gated once installed, like 10: Muse for Mac is never launched, so its first-run permission prompts and whatever it writes under ~/Library go unobserved, and Muse Code is never run, so ~/.muse -- which the binary names for projects and worktrees -- is not produced here. |
 | 14-meta-muse | The DMG is whatever the production Sparkle channel serves on the day. A build that changes its bundle id shows up as a missing com.meta.endo, which is the point; a build that only bumps the version is recorded as that version. |
-| 143-windows-hark, 35-hark | A match says the Hark app is installed, not that a task ran on Hark's cloud computer or that the account is in use. |
-| 143-windows-hark | The key is per user, under HKEY_USERS, so it is read while that user is signed in. |
+| 143-windows-hark, 35-hark | A match says the Hark app is installed, not that Handoff, Hark's agent, ran a task or that the account is in use. |
+| 143-windows-hark | Hark's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml). |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
 | 15-manus | Manus's Windows build is not installed anywhere. |
 | 16-hermes-desktop | Not launched, so running_apps is not exercised for Hermes, and what the app writes on first run is read only on the probe run the catalog cites. |

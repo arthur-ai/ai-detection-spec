@@ -21,12 +21,12 @@
       "hark"
     ]
   },
-  "why": "The bundle id is Hark's only witness on this host, so removing it turns must_find red. must_contain_text closes the quote so that a longer id, such as an iOS build's, does not satisfy the probe.",
+  "why": "The bundle id is Hark's only witness on this host, so removing it turns must_find red. must_contain_text closes the quote so that a longer id does not satisfy it.",
   "must_contain_text": [
     "\"id\": \"com.harklabs.hark.mac\""
   ],
   "known_gaps": [
-    "A match says the Hark app is installed, not that a task ran on Hark's cloud computer or that the account is in use.",
+    "A match says the Hark app is installed, not that Handoff, Hark's agent, ran a task or that the account is in use.",
     "Hark is never launched on macOS, so no running-app value is read there."
   ]
 }

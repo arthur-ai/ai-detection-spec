@@ -2191,21 +2191,25 @@ for _eb in ("grok-bot", "craft-agents"):
               str(_uuid.uuid5(_uuid.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), b))
               for b in _gb["bundle_ids"]}, f"got {_gb['uninstall_keys']}")
 
-# HARK, read off probe run 48349117558. The macOS id carries a `.mac` suffix, so a bare
-# com.harklabs.hark (an iOS build's id on a Mac would be that shape) is not it. The Windows
-# key is the product's name, matched exactly; the install directory is not Programs\Hark.
+# HARK, read off probe run 48349117558. The macOS id carries a `.mac` suffix, so the bare
+# com.harklabs.hark is not it. The Windows key is the product's name, matched exactly; the
+# install directory is not Programs\Hark. npm's and PyPI's `hark` are other people's.
 _c, _u = _claims(_kind("app", "com.harklabs.hark.mac", "com.harklabs.hark")
                  + _kind("uninstall", "Hark", "Hark 0.1.12", "Harken")
                  + _kind("proc", "C:\\Users\\dana\\AppData\\Local\\Hark\\hark-desktop.exe",
                          "C:\\Users\\dana\\AppData\\Local\\Programs\\Hark\\Hark.exe",
-                         "C:\\Users\\dana\\AppData\\Local\\Harken\\harken.exe"))
+                         "C:\\Users\\dana\\AppData\\Local\\Harken\\harken.exe")
+                 + _kind("npm", "hark") + _kind("pip", "hark"))
 check("Hark is its bundle id, its Uninstall key and a process under ~\\AppData\\Local\\Hark",
       _c == {"com.harklabs.hark.mac": "hark", "Hark": "hark",
              "C:\\Users\\dana\\AppData\\Local\\Hark\\hark-desktop.exe": "hark"}, f"got {_c}")
-check("...while the bare id, a versioned or longer key and a neighbouring directory claim nothing",
-      {"com.harklabs.hark", "Hark 0.1.12", "Harken",
+check("...while the bare id, a versioned or longer key, a neighbouring directory and npm's and "
+      "PyPI's `hark` claim nothing",
+      {"com.harklabs.hark", "Hark 0.1.12", "Harken", "hark",
        "C:\\Users\\dana\\AppData\\Local\\Programs\\Hark\\Hark.exe",
-       "C:\\Users\\dana\\AppData\\Local\\Harken\\harken.exe"} <= set(_u), f"got {_c}, unmatched {_u}")
+       "C:\\Users\\dana\\AppData\\Local\\Harken\\harken.exe"} <= set(_u)
+      and "hark" not in _c,  # both registry rows are id `hark`, so one unmatched hides the other
+      f"got {_c}, unmatched {_u}")
 
 # META'S TWO MUSE PRODUCTS, read off real installs on 2026-10-19 and told apart by route: a
 # bundle id for the desktop agent, a ~/.local/bin launcher for the coding agent. The launcher
