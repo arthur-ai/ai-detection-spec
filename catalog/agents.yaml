@@ -1946,7 +1946,9 @@ agents:
   # ---------------------------------------------------------------------------------------
   # FROM HERE, the discovery pass of 2026-12-09, read off probe run 48375541853 on that date:
   # Ubuntu 24.04 on x86_64 and arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux 2023,
-  # macOS 15 on arm64 and Windows Server 2025, osquery 5.23.1. The macOS 26 job did not start.
+  # macOS 15 on arm64 and Windows Server 2025, osquery 5.23.1. The macOS 26 job did not start;
+  # this PR's CI run 48675013180 (2026-12-10) read each value again, and 36-decepticon's on
+  # macOS 26.6.2 arm64.
   # ---------------------------------------------------------------------------------------
 
   # Decepticon (BitterSecurity/Decepticon), an autonomous red-team agent: it plans and runs
@@ -1956,7 +1958,8 @@ agents:
   # files and pull the service images; the scenarios skip the pull and stand in for the
   # container runtime the installers require, which no value depends on (36's header).
   #
-  # NOT HERE: npm's `decepticon`, another publisher's package from 2022. Its service images,
+  # NOT HERE: npm's `decepticon`, another publisher's 0.0.1 of 2015 (the registry, read
+  # 2026-12-11); test_matcher asserts it is not claimed. Its service images,
   # which an install pulls by the gigabyte, are not read yet. `decepticon mcp serve` is one
   # of its commands, so it is no server entry (SPEC.md 3.2).
   - id: decepticon
@@ -1986,10 +1989,12 @@ agents:
   - id: ruflo
     name: Ruflo
     classification: Coding agent
-    platforms: [linux]
-    # 142-linux-ruflo, npm -g: both under /usr/local/lib/node_modules on Ubuntu 24.04, and
-    # each binary printed "ruflo v3.85.2". claude-flow builds a native module, so the
-    # container images needed a compiler; that rerun is pending CI.
+    platforms: [linux, windows]
+    # npm -g. 142-linux-ruflo read both under /usr/local/lib/node_modules on Ubuntu 24.04,
+    # each binary printing "ruflo v3.85.2", and again in CI run 48675013180 (3.85.6) on
+    # Ubuntu x86_64 and arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux 2023, where
+    # claude-flow's native module needs the compiler 142 installs. 144-windows-ruflo installs
+    # both under %APPDATA%\npm: PENDING CI.
     npm: [ruflo, claude-flow]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;

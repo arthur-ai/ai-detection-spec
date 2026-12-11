@@ -136,7 +136,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 140-linux-decepticon | The service images the installer pulls are skipped (36-decepticon's header says why), so no image value is read. |
 | 141-windows-decepticon | %USERPROFILE%\.decepticon\bin\decepticon.exe is not read by any Windows branch. |
 | 141-windows-decepticon | The service images the installer pulls are skipped. |
-| 142-linux-ruflo | Ruflo's npm packages on macOS and Windows, its curl installer and its Claude Code plugin are not exercised. |
+| 142-linux-ruflo | Ruflo's npm packages on macOS, its curl installer and its Claude Code plugin are not exercised. |
+| 144-windows-ruflo | Ruflo's curl installer and its Claude Code plugin are not exercised on Windows. |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
 | 15-manus | Manus's Windows build is not installed anywhere. |
 | 16-hermes-desktop | Not launched, so running_apps is not exercised for Hermes, and what the app writes on first run is read only on the probe run the catalog cites. |

@@ -1,0 +1,32 @@
+{
+  "description": "Ruflo on Windows through both its npm names, ruflo and claude-flow, by npm -g, installed and not run.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=0",
+    "msix": ">=0",
+    "nmh": ">=0",
+    "npm": ">=2",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "ruflo"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "Ruflo's two npm packages are its only witnesses here, and must_contain_text names each, so neither stands in for the other; test/test_matcher.py holds each value alone. claude-code and codex-cli are lookalikes because Ruflo is a harness around both, and nothing it installs may be read as either.",
+  "must_contain_text": [
+    "\"id\": \"ruflo\"",
+    "\"id\": \"claude-flow\""
+  ],
+  "known_gaps": [
+    "Ruflo's curl installer and its Claude Code plugin are not exercised on Windows."
+  ]
+}

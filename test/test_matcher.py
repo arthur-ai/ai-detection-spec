@@ -2079,7 +2079,7 @@ check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reaso
           _uuid_rx.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "io.reasonix.studio"))],
       f"got {_rx['uninstall_keys']}")
 
-# DECEPTICON AND RUFLO, added 2026-12-09. npm's `decepticon` is another publisher's 2022
+# DECEPTICON AND RUFLO, added 2026-12-09. npm's `decepticon` is another publisher's 2015
 # package; the PyPI package's own commands sit beside the installer's launcher in
 # ~/.local/bin and must not be read as it; Ruflo's dependency @claude-flow/cli is not
 # its package.

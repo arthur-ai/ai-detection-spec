@@ -34,7 +34,7 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-> **This number is a floor.** `140-linux-decepticon`, `141-windows-decepticon`, `142-linux-ruflo`, `36-decepticon` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
+> **This number is a floor.** `140-linux-decepticon`, `141-windows-decepticon`, `142-linux-ruflo`, `144-windows-ruflo`, `36-decepticon` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
 
 # Agents (76)
 
@@ -95,7 +95,7 @@ Operates on a codebase, usually with shell access.
 | **Qwen Code** | macOS, Linux | **`qwen-code`**, **`@qwen-code/qwen-code`**, **`~/.qwen`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more |
 | **Reasonix** | macOS, Linux, Windows | **`io.reasonix.studio`**, **`reasonix`**, **`reasonix`**, **`~/.reasonix`**, **`reasonix-studio`**, **`reasonix-studio`**, **`reasonix-studio-electron.desktop`**, **`21c8f645-6bff-5f13-9496-7c7b6ee3f3d9`** | 130-linux-reasonix-npm, 131-linux-reasonix-studio, 132-windows-reasonix, 29-reasonix |
 | **Roo Code** | macOS, Linux, Windows | **`rooveterinaryinc.roo-cline`** | 103-windows-vscode-agents, 30-ide-agents, 85-linux-vscode-agents |
-| **Ruflo** | Linux | ruflo, claude-flow | 142-linux-ruflo |
+| **Ruflo** | Linux, Windows | ruflo, claude-flow | 142-linux-ruflo, 144-windows-ruflo |
 | **SWE-agent** | Linux | **`sweagent/swe-agent`** | 79-linux-image |
 | **Trae** | macOS | **`com.trae.app`**, **`cn.trae.app`**, **`trae`**, **`trae-cn`** | 13-desktop-apps-more |
 | **Warp** | macOS, Linux, Windows | **`dev.warp.Warp-Stable`**, **`warp`**, **`warp-agent-cli`**, **`~/.local/bin/warp`**, **`~/AppData/Local/Warp/bin/warp.cmd`**, **`~/AppData/Local/warp/bin/warp.cmd`**, **`warp-terminal`**, **`warp-terminal`**, **`warp-agent-cli-stable_is1`**, **`warp-terminal-stable_is1`** | 110-windows-installers-more, 111-windows-warp-open-webui, 112-linux-warp-app, 22-cli-agents-homebrew-more, 24-warp-open-webui, 98-linux-installers-more |

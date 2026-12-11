@@ -34,6 +34,6 @@
     "\"id\": \"claude-flow\""
   ],
   "known_gaps": [
-    "Ruflo's npm packages on macOS and Windows, its curl installer and its Claude Code plugin are not exercised."
+    "Ruflo's npm packages on macOS, its curl installer and its Claude Code plugin are not exercised."
   ]
 }

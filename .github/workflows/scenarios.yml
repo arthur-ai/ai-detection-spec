@@ -686,6 +686,7 @@ jobs:
           - 132-windows-reasonix
           - 135-windows-minimax-code
           - 141-windows-decepticon
+          - 144-windows-ruflo
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}
     steps:
       - uses: actions/checkout@v4
