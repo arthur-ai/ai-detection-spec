@@ -5,6 +5,7 @@
     tools/bundle.py --platform linux --out /tmp/ai-detection-spec.sh
     tools/bundle.py --platform windows
     tools/bundle.py --platform darwin --driver my-driver.sh
+    tools/bundle.py --platform darwin --mcp      # with the opt-in MCP extension's files
     tools/bundle.py --platform darwin --check artifacts/ai-detection-spec-darwin.sh
 
 WHAT PROBLEM THIS SOLVES. A release ships bin/ and dist/ as loose files, and the release
@@ -73,11 +74,16 @@ UNAME = {"darwin": "Darwin", "linux": "Linux"}
 OTHER = {"darwin": "linux", "linux": "darwin"}
 
 # WHAT THE RUNNER ACTUALLY OPENS, and no more. bin/discover reads the composed artifact for
-# its platform, the deep artifact through bin/container-scan, the pack (DISCOVER_PACK) to get
-# one named query per branch on the --write path, and the MCP artifact under --mcp. The
-# extension that artifact needs is not in the payload: it is a third party's signed binary,
-# which an MDM installs once, where this file is fetched on every run. Everything else in the repo is for
+# its platform, the deep artifact through bin/container-scan, and the pack (DISCOVER_PACK)
+# to get one named query per branch on the --write path. Everything else in the repo is for
 # a reader, a maintainer or a test.
+#
+# THE OPT-IN MCP EXTENSION IS NOT IN A DEFAULT BUNDLE. Its script and its query are
+# MCP_FILES, and --mcp builds the bundle that carries them, under a name that says so. A
+# default bundle holds nothing that loads or queries a third party's binary, and
+# `discover --mcp` run from one says `mcp=requires:mcp-scan`. Neither bundle carries the
+# extension itself: an MDM installs that signed binary once, where this file is fetched on
+# every run. POSIX only, as the extension's query is.
 #
 # ONE PLATFORM PER BUNDLE. The composed artifacts name disjoint sets of tables and
 # bin/discover picks by `uname -s`, so a bundle carrying both would be a file that claims
@@ -86,13 +92,16 @@ OTHER = {"darwin": "linux", "linux": "darwin"}
 #
 # WINDOWS CARRIES TWO FILES. bin/discover.ps1 has no composed mode and no --names, so the
 # pack is all it opens.
-def payload_files(platform):
+MCP_FILES = ("bin/mcp-scan", "dist/discovery-mcp.sql")
+
+
+def payload_files(platform, mcp=False):
     if platform == "windows":
         return ("bin/discover.ps1", "dist/ai-detection-spec.conf")
     return ("bin/discover", "bin/container-scan",
             f"dist/discovery-{platform}.sql", "dist/discovery-deep.sql",
-            "dist/discovery-mcp.sql", "dist/ai-detection-spec.conf", "dist/signatures.sql",
-            "dist/projects.sql")
+            "dist/ai-detection-spec.conf", "dist/signatures.sql",
+            "dist/projects.sql") + (MCP_FILES if mcp else ())
 
 FORBIDDEN = ("catalog/", "agents.yaml", "routes.yaml", "catalog.json", "bin/classify")
 
@@ -298,9 +307,9 @@ RUN_DRIVER_PS = ("        $env:AI_DETECTION_SPEC_ROOT = $work\n"
                  "        & (Join-Path $work 'driver.ps1') @args")
 
 
-def _member_paths(root, platform, driver=None):
+def _member_paths(root, platform, driver=None, mcp=False):
     """(name in the payload, file on disk) for every member, sorted by name."""
-    members = [(rel, root / rel) for rel in payload_files(platform)]
+    members = [(rel, root / rel) for rel in payload_files(platform, mcp)]
     if driver:
         members.append(("driver", pathlib.Path(driver)))
     for _, path in sorted(members):
@@ -311,14 +320,14 @@ def _member_paths(root, platform, driver=None):
     return sorted(members)
 
 
-def payload_tar(root, platform, driver=None):
+def payload_tar(root, platform, driver=None, mcp=False):
     """The payload, as tar bytes. BYTE-REPRODUCIBLE ACROSS MACHINES, which the compressed
     form is not: tar records mtimes, uids, modes and entry order, and every one of them is
     pinned here. A release attaches a bundle and a consumer may commit one; both want the
     same input to keep producing the same file."""
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w") as tar:
-        for arcname, path in _member_paths(root, platform, driver):
+        for arcname, path in _member_paths(root, platform, driver, mcp):
             info = tar.gettarinfo(str(path), arcname=arcname)
             info.mtime, info.uid, info.gid = 0, 0, 0
             info.uname = info.gname = ""
@@ -378,16 +387,17 @@ def payload_lines(root, platform, driver=None):
     return "\n".join(out) + "\n"
 
 
-def build(root, platform, driver=None, label=""):
+def build(root, platform, driver=None, label="", mcp=False):
     """One file: the wrapper, with the payload inside it. base64 of a gzipped tar in the
     shell wrapper, comment lines in the PowerShell one."""
     if platform == "windows":
         return (wrapper(platform, list(payload_files(platform)), driver, label)
                 .replace("@PAYLOAD@", payload_lines(root, platform, driver)))
-    blob = base64.b64encode(gzip.compress(payload_tar(root, platform, driver), 9, mtime=0))
+    blob = base64.b64encode(gzip.compress(payload_tar(root, platform, driver, mcp), 9,
+                                          mtime=0))
     b64 = blob.decode()
     wrapped = "\n".join(b64[i:i + 76] for i in range(0, len(b64), 76))
-    files = list(payload_files(platform))
+    files = list(payload_files(platform, mcp))
     return wrapper(platform, files, driver, label).replace("@PAYLOAD@", wrapped)
 
 
@@ -523,7 +533,7 @@ def read_member(text, name):
     return member.read()
 
 
-def matches(text, root, platform, driver=None, label=""):
+def matches(text, root, platform, driver=None, label="", mcp=False):
     """Does an existing bundle carry this tree?
 
     COMPARED BY MEANING, NOT BY BYTES. zlib's output is not identical across zlib versions,
@@ -547,7 +557,7 @@ def matches(text, root, platform, driver=None, label=""):
                            for name, path in _member_paths(root, platform, driver)}
     try:
         head, _, tail = _split(text)
-        want = wrapper(platform, list(payload_files(platform)), driver, label)
+        want = wrapper(platform, list(payload_files(platform, mcp)), driver, label)
         want_head, _, want_tail = _split(want)
     except ValueError:
         return False
@@ -564,7 +574,7 @@ def matches(text, root, platform, driver=None, label=""):
         return False
     # OUTSIDE the catch on purpose: a missing vendored file is this repo's problem, not a
     # corrupt bundle, and it should not be able to read as "does not match".
-    return payload == payload_tar(root, platform, driver)
+    return payload == payload_tar(root, platform, driver, mcp)
 
 
 def main():
@@ -576,6 +586,9 @@ def main():
     ap.add_argument("--driver", help="run this instead of bin/discover, with "
                                      "AI_DETECTION_SPEC_ROOT pointing at the extracted tree")
     ap.add_argument("--label", default="", help="a release name, recorded in the banner")
+    ap.add_argument("--mcp", action="store_true",
+                    help="also carry the opt-in MCP extension's script and query; the "
+                         "default output is then ai-detection-spec-<platform>-mcp.sh")
     ap.add_argument("--check", metavar="PATH",
                     help="fail unless PATH already carries this tree; writes nothing")
     ap.add_argument("--member", nargs=2, metavar=("NAME", "PATH"),
@@ -603,7 +616,13 @@ def main():
     # THE CATALOG MUST NOT REACH AN ENDPOINT. One line here, and the failure it prevents --
     # a machine carrying the signatures it is supposed to enumerate past -- would be
     # invisible in a base64 blob.
-    listed = list(payload_files(args.platform)) + ([args.driver] if args.driver else [])
+    # Refused rather than ignored: a Windows bundle named `-mcp` that carried no MCP file
+    # would look like the opt-in one.
+    if args.mcp and args.platform == "windows":
+        sys.exit("bundle: --mcp is for darwin and linux. The MCP extension's query is posix, "
+                 "and bin/discover.ps1 takes no --mcp.")
+    listed = (list(payload_files(args.platform, args.mcp))
+              + ([args.driver] if args.driver else []))
     for f in listed:
         if any(bad in f for bad in FORBIDDEN):
             sys.exit(f"bundle: {f} is not endpoint material. The endpoint enumerates and "
@@ -614,17 +633,19 @@ def main():
         if not path.exists():
             sys.exit(f"bundle: {path} does not exist. Run osquery/tools/bundle.py --platform "
                      f"{args.platform}.")
-        if not matches(path.read_text(), ROOT, args.platform, args.driver, args.label):
+        if not matches(path.read_text(), ROOT, args.platform, args.driver, args.label,
+                       args.mcp):
             sys.exit(f"bundle: {path} does not carry this tree. Rebuild it.")
         print(f"{path} is up to date ({args.platform})")
         return
 
     ext = "ps1" if args.platform == "windows" else "sh"
     out = pathlib.Path(args.out) if args.out else \
-        ROOT.parent / "artifacts" / f"ai-detection-spec-{args.platform}.{ext}"
+        ROOT.parent / "artifacts" / (f"ai-detection-spec-{args.platform}"
+                                     f"{'-mcp' if args.mcp else ''}.{ext}")
     out.parent.mkdir(parents=True, exist_ok=True)
     # As bytes: text mode on Windows writes every newline as CRLF.
-    out.write_bytes(build(ROOT, args.platform, args.driver, args.label).encode())
+    out.write_bytes(build(ROOT, args.platform, args.driver, args.label, args.mcp).encode())
     out.chmod(0o755)
     print(f"wrote {out} ({out.stat().st_size // 1024} KB, {len(listed)} files, "
           f"{args.platform})")

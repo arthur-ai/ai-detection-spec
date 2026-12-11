@@ -21,10 +21,22 @@ for a `.mcp.json` in ~/Documents, measured in a macOS 26.6.2 VM with SIP on.
 It also runs bin/discover: --mcp on a machine without the extension must say
 `requires:mcp_servers` and keep the base rows, so must --extension at a missing file, naming
 it in `loc`, and --cache with --mcp is refused.
+
+And it holds the seam. The MCP branch is bin/mcp-scan's, an opt-in extension of bin/discover
+that a default bundle does not carry. So bin/mcp-scan alone must print one array with its
+marker, bin/discover without that file must say `requires:mcp-scan` and keep the base
+rows, and the two bundles must differ in exactly that: the default one says
+`requires:mcp-scan`, and the one built with --mcp reaches the file.
+
+Every osqueryi of one scan must run in one TMPDIR. Run as a child, bin/mcp-scan worked one
+directory deeper, osqueryi's extension socket path passed what macOS allows, and the
+extension never loaded: `requires:mcp_servers` on a machine that had it. No runner loads the
+extension outside the MCP scenarios, and those run under sudo, where TMPDIR is short.
 """
 import json
 import os
 import pathlib
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -289,6 +301,111 @@ def main():
         check("--cache with --mcp is refused, with nothing on stdout",
               proc.returncode == 1 and not proc.stdout and "--mcp" in proc.stderr,
               f"exit {proc.returncode}: {proc.stderr.strip()}")
+
+    def mcp_markers(stdout):
+        """(every row, the (extra, loc) of each mcp marker) in one JSON array on stdout."""
+        try:
+            rows = json.loads(stdout or "[]")
+        except ValueError:
+            return [], [("not JSON", stdout[:80])]
+        return rows, [(r["extra"], r["loc"]) for r in rows
+                      if r.get("kind") == "scan" and r.get("id") == "mcp"]
+
+    print("\nthe seam: bin/mcp-scan is an opt-in extension of bin/discover")
+    env = {**os.environ, "OSQI": osqi}
+    with tempfile.TemporaryDirectory() as tmp:
+        # The script alone. An extension at a missing file never loads, whatever this
+        # machine autoloads, so the answer is the same on every runner.
+        missing = os.path.join(tmp, "macadmins_extension.ext")
+        autoloaded = os.path.exists(autoload)
+        proc = subprocess.run([str(ROOT / "bin" / "mcp-scan"), "--extension", missing],
+                              capture_output=True, text=True, env=env)
+        rows, marker = mcp_markers(proc.stdout)
+        if autoloaded:
+            print(f"  (skipped bin/mcp-scan's requires case: {autoload} exists here)")
+        else:
+            check("bin/mcp-scan alone prints its marker and nothing else, and exits 3 for "
+                  "requires", proc.returncode == 3 and len(rows) == 1
+                  and marker == [("requires:mcp_servers", missing)],
+                  f"exit {proc.returncode}, {len(rows)} rows, marker {marker}: "
+                  f"{proc.stderr.strip()[-200:]}")
+        check("bin/mcp-scan never prints an array without an mcp marker",
+              len(marker) == 1, f"exit {proc.returncode}, marker {marker}")
+        proc = subprocess.run([str(ROOT / "bin" / "mcp-scan"), "--deep"],
+                              capture_output=True, text=True, env=env)
+        check("bin/mcp-scan refuses an argument it does not know, with nothing on stdout",
+              proc.returncode == 1 and not proc.stdout and "unknown argument" in proc.stderr,
+              f"exit {proc.returncode}: {proc.stderr.strip()[-200:]}")
+
+        # bin/discover where the script is not installed, which is a default deployment
+        # that was handed --mcp. Not `[]`, and not the base rows with no marker.
+        absent = os.path.join(tmp, "bin", "mcp-scan")
+        proc = subprocess.run([str(discover), "--mcp"], capture_output=True, text=True,
+                              env={**env, "DISCOVER_MCP_SCAN": absent})
+        rows, marker = mcp_markers(proc.stdout if proc.returncode == 0 else "")
+        check("--mcp without bin/mcp-scan: the base rows and requires:mcp-scan at its path",
+              proc.returncode == 0 and marker == [("requires:mcp-scan", absent)]
+              and any(r.get("kind") != "scan" for r in rows),
+              f"exit {proc.returncode}, marker {marker}: {proc.stderr.strip()[-200:]}")
+        check("--mcp without bin/mcp-scan: stderr names the path it looked at",
+              absent in proc.stderr, proc.stderr.strip()[-300:])
+        proc = subprocess.run([str(discover)], capture_output=True, text=True,
+                              env={**env, "DISCOVER_MCP_SCAN": absent})
+        rows, marker = mcp_markers(proc.stdout if proc.returncode == 0 else "")
+        check("without --mcp the missing script is not a gap: no mcp marker at all",
+              proc.returncode == 0 and marker == [] and len(rows) > 0,
+              f"exit {proc.returncode}, marker {marker}")
+
+        # ONE TMPDIR FOR EVERY osqueryi OF ONE SCAN, the MCP branch's two included. A
+        # stand-in osqueryi records the TMPDIR and arguments of each call, then runs the
+        # real one. The directory must be one level under the TMPDIR the scan was given:
+        # each level adds to osqueryi's extension socket path, which macOS caps at 103
+        # characters.
+        base = os.path.realpath(os.path.join(tmp, "t"))
+        os.mkdir(base)
+        log, logged = os.path.join(tmp, "calls.log"), os.path.join(tmp, "osqueryi")
+        with open(logged, "w") as fh:
+            fh.write("#!/bin/bash\n"
+                     f"printf '%s\\t%s\\n' \"${{TMPDIR:-}}\" \"$*\" >> {shlex.quote(log)}\n"
+                     f"exec {shlex.quote(osqi)} \"$@\"\n")
+        os.chmod(logged, 0o755)
+        proc = subprocess.run([str(discover), "--extension", missing], capture_output=True,
+                              text=True, env={**os.environ, "OSQI": logged, "TMPDIR": base})
+        calls = [line.split("\t", 1) for line in open(log).read().splitlines()] \
+            if os.path.exists(log) else []
+        dirs = {os.path.normpath(d) for d, _ in calls}
+        of_mcp = [d for d, argv in calls if "--extensions_require" in argv]
+        check("every osqueryi of one scan runs in one TMPDIR, the MCP branch's included",
+              proc.returncode == 0 and len(of_mcp) == 2 and len(dirs) == 1,
+              f"exit {proc.returncode}, {len(calls)} calls, {len(of_mcp)} of them the MCP "
+              f"branch's, in {sorted(dirs)}")
+        check("...one level under the TMPDIR the scan was given, and no deeper",
+              len(dirs) == 1 and os.path.dirname(next(iter(dirs))) == base,
+              f"given {base}, ran in {sorted(dirs)}")
+
+        # THE BUNDLES, RUN AS THEY SHIP. lint reads what each carries; this runs them.
+        plat = "darwin" if sys.platform == "darwin" else "linux"
+        got = {}
+        for name, flags in (("default", []), ("mcp", ["--mcp"])):
+            out = os.path.join(tmp, f"{name}.sh")
+            built = subprocess.run([sys.executable, str(ROOT / "tools" / "bundle.py"),
+                                    "--platform", plat, "--out", out, *flags],
+                                   capture_output=True, text=True)
+            proc = subprocess.run(["bash", out, "--extension", missing], capture_output=True,
+                                  text=True, env=env, cwd=tmp)
+            rows, marker = mcp_markers(proc.stdout if proc.returncode == 0 else "")
+            got[name] = (built.returncode, proc.returncode,
+                         [m[0] for m in marker], any(r.get("kind") != "scan" for r in rows))
+        check("the default bundle, handed --extension: the base rows and requires:mcp-scan",
+              got["default"] == (0, 0, ["requires:mcp-scan"], True), str(got["default"]))
+        # Reaching the script is the claim. Which marker the script then writes depends on
+        # whether this machine autoloads an extension, so only a machine without one pins it.
+        check("the bundle built with --mcp reaches the script, whose marker is not that one",
+              got["mcp"][:2] == (0, 0) and len(got["mcp"][2]) == 1
+              and got["mcp"][2] != ["requires:mcp-scan"] and got["mcp"][3], str(got["mcp"]))
+        if not autoloaded:
+            check("...and with no extension loaded, that marker is requires:mcp_servers",
+                  got["mcp"][2] == ["requires:mcp_servers"], str(got["mcp"]))
 
     print(f"\nmcp sql: {'FAIL (' + str(len(failures)) + ')' if failures else 'PASS'}")
     sys.exit(1 if failures else 0)

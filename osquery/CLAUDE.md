@@ -65,8 +65,9 @@ side by side. What keeps the rendered files honest:
 
 ## What the endpoint scripts may call
 
-`osquery/bin/discover` and `osquery/bin/container-scan` run as root on machines whose owners
-did not choose this tool, so **they may not add a dependency**. The list is closed:
+`osquery/bin/discover`, `osquery/bin/container-scan` and `osquery/bin/mcp-scan` run as root
+on machines whose owners did not choose this tool, so **they may not add a dependency**. The
+list is closed:
 
 | allowed | why |
 |---|---|
@@ -108,7 +109,7 @@ runners and fails on a difference. Change one in `osquery/bin/container-scan` or
 
 `osquery/tools/bundle.py` alone widens the POSIX list, by `base64` and `tar`, which its
 extraction preamble needs; `osquery/docs/deployment.md` tells deployers. `osquery/test/lint.sh` greps
-both scripts and the bundle wrapper for `python`, `jq`, `perl`, `ruby`, `node`, `deno` and
+the three scripts and the bundle wrapper for `python`, `jq`, `perl`, `ruby`, `node`, `deno` and
 `php`, outside comments. That gate is narrower than the rule, so a reviewer enforces the rest.
 
 ## The opt-in MCP extension
@@ -121,10 +122,31 @@ queries never read a file's contents*) and describes the extension after them, a
 spec names no extension and requires none: an MCP server row is something a binding MAY
 report ([SPEC.md §5.3](../SPEC.md#53-mcp-server-rows)).
 
-- **Its files**: `osquery/bin/install-extension`, `osquery/queries/mcp.sql` (the one
-  `cost: extension` query, built alone into `osquery/dist/discovery-mcp.sql`), `mcp_scan` in
-  `osquery/bin/discover`, `osquery/test/test_mcp_sql.py`, and the scenarios that declare
-  `osquery_extension`. `osquery/docs/mcp.md` is the operator's page.
+- **Its files**: `osquery/bin/mcp-scan`, which runs the branch; `osquery/queries/mcp.sql`,
+  the one `cost: extension` query, built alone into `osquery/dist/discovery-mcp.sql`;
+  `osquery/bin/install-extension`; `osquery/test/test_mcp_sql.py`; and the scenarios that
+  declare `osquery_extension`. `osquery/docs/mcp.md` is the operator's page. The files stay
+  where their kind lives, because six tools glob `osquery/queries/` and the release layout is
+  `bin/` beside `dist/`.
+- **`osquery/bin/discover` holds the flags and nothing else.** Under `--mcp`, which
+  `--extension PATH` implies, it sources `osquery/bin/mcp-scan`, calls `mcp_scan` and joins
+  what that prints. The path is passed through unread. Where the file is missing,
+  `discover` writes the one marker that is its own, `requires:mcp-scan`, because a missing
+  branch must still say why it has no rows.
+- **Sourced, never run as a child.** osqueryi puts its extension socket at
+  `$TMPDIR/osquery-<pid>/shell.em`, and macOS refuses a socket path over 103 characters.
+  Each script works in a directory of its own under `TMPDIR`, so a child of `discover`
+  added a level: measured on macOS 26 with osqueryi 5.24.0 and a user's 49-character
+  `TMPDIR`, the path came to 104, the extension never loaded, and the marker read
+  `requires:mcp_servers` on a machine that had it. CI passed, because under `sudo` `TMPDIR`
+  is short. `osquery/test/test_mcp_sql.py` holds every osqueryi of one scan to one `TMPDIR`.
+  The same limit bounds any deployment: the path is `TMPDIR` plus 39 characters, with a
+  five-digit pid.
+- **A default bundle carries neither file**, `MCP_FILES` in `osquery/tools/bundle.py`, and
+  `bundle.py --mcp` builds the bundle that does. `osquery/test/lint.sh` reads each default
+  payload and fails on a line that names the extension, comments included: `Mac Admins`,
+  osqueryi's `--extensions_*` flags, `osquery_registry`, or a table only the extension's
+  query declares. So what names the extension goes in `mcp-scan` or `mcp.sql`.
 - **Querying and loading differ.** No scan queries the extension without `--mcp` or
   `--extension`. An extension in osquery's autoload file is still started by every
   `osqueryi`: measured on 5.24.0, a plain query logged `Created and monitoring extension
@@ -155,7 +177,7 @@ is present and says so when it is not; `render_match.py --check` is its own gate
 | `osquery/dist/discovery-linux.sql` | the same for Linux: a different set of tables, not a superset |
 | `osquery/dist/discovery-windows.sql` | the same for Windows, which no script here runs: `osquery/bin/discover` is bash, and `osquery/bin/discover.ps1` runs the pack |
 | `osquery/dist/discovery-deep.sql` | the `expensive` queries, a supplement. One file because every expensive query is `posix`; `build.py` fails if one stops being |
-| `osquery/dist/discovery-mcp.sql` | the one `extension` query, alone, because its table is not core osquery's. Only `osquery/bin/discover` runs it, under `--mcp` or `--extension PATH`, and `build.py` fails on a second `extension` query |
+| `osquery/dist/discovery-mcp.sql` | the one `extension` query, alone, because its table is not core osquery's. Only `osquery/bin/mcp-scan` runs it, which `osquery/bin/discover` sources under `--mcp` or `--extension PATH`, and `build.py` fails on a second `extension` query |
 | `osquery/dist/ai-detection-spec.conf` | the osqueryd pack, every platform's queries with osqueryd's per-query `platform` field. `--write` runs it, on every platform |
 | `osquery/dist/signatures.sql` | **rendered from the catalog**: the signature table and the match, as a fragment over an `ev` CTE the caller supplies |
 | `osquery/dist/agents-<platform>.sql` | the enumeration wrapped in that match, one row per agent, agent framework and MCP server, for each platform. They never see image-only agents, because the container branch needs a bound, nor what only the projects walk or the MCP extension finds |

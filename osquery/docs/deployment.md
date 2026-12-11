@@ -95,6 +95,9 @@ $ ./artifacts/ai-detection-spec-darwin.sh --write /var/lib/ai-detection-spec/inv
 - **It carries `dist/signatures.sql`, and on macOS and Linux `dist/projects.sql`, and not
   the catalog or `bin/classify`**, so `--names` and the `projects` branch work and
   everything else is raw evidence, matched off the machine.
+- **It carries nothing of the opt-in MCP extension.** Build with `--mcp`, or take
+  `ai-detection-spec-darwin-mcp.sh` from the release, if you opt in
+  ([osquery/docs/mcp.md](mcp.md#load-it)).
 
 ### Wrapping it
 

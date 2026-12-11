@@ -26,6 +26,7 @@ and lead with the breaks either way.
 | a **route key** falls out of use | `validate_catalog.py` still accepts it with no entry carrying it, so the route never fires. `model_stores` is in that state; `ports` is `retired: true`, which is the visible case |
 | a **row kind** stops being emitted | a consumer reading that kind gets no rows, and nothing errors |
 | an identifier is **superseded** | it stays matched but leaves continuous testing, so the identifier count falls with nothing removed. Say which value, and that machines on the old build still report it |
+| a **file** leaves a bundle | `git diff <prev-tag>..HEAD -- :/osquery/tools/bundle.py` shows `payload_files`, and nothing else does: the bundles are never committed. The flag that used the file still parses and now writes a `requires:` marker, as `--mcp` and `--extension` do from a default bundle since the MCP extension's files moved to the `-mcp` bundles. Name the bundle to switch to |
 | a **flag, mode or environment variable** leaves a shipped script | nothing in `osquery/dist/` or `catalog/` moves, so every check above says patch. It is not: a script in `bin/` is an interface, and someone has the old invocation in a LaunchDaemon. Say which invocation to replace, and confirm the flag is refused by name rather than falling through to "unknown argument". A variable cannot be refused, only no longer read, so a renamed opt-out turns back on what it turned off |
 
 ```console
@@ -404,13 +405,14 @@ $ gh run list --workflow=release.yml --limit=1
 $ gh release view v<X.Y.Z> --json assets --jq '[.assets[].name]'
 ```
 
-**24 assets**, and a missing one is a broken release: `discovery-darwin.sql`,
+**27 assets**, and a missing one is a broken release: `discovery-darwin.sql`,
 `discovery-linux.sql`, `discovery-windows.sql`, `discovery-deep.sql`, `discovery-mcp.sql`,
 `ai-detection-spec.conf`,
 `signatures.sql`, `agents-darwin.sql`, `agents-linux.sql`, `agents-windows.sql`,
 `projects.sql`, `fleet-policies.yml`, `discover`, `discover.ps1`, `container-scan`,
-`classify`, `agents.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,
+`mcp-scan`, `classify`, `agents.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,
 `evidence.schema.json`, `ai-detection-spec-darwin.sh`, `ai-detection-spec-linux.sh`,
+`ai-detection-spec-darwin-mcp.sh`, `ai-detection-spec-linux-mcp.sh`,
 `ai-detection-spec-windows.ps1`.
 `tools/check_workflows.py` holds this list to `release.yml`'s upload step.
 
@@ -419,8 +421,10 @@ path: ship `bin/`, `dist/`, `catalog/` and `schema/` **side by side** — loose 
 `bin/discover` will not find its artifact — and `classify` needs both catalog files beside it,
 or `catalog.json` and `schema/catalog.schema.json`. The two
 `ai-detection-spec-*.sh` bundles are that layout packed into one file; they carry no catalog and no
-classifier. They carry the opt-in MCP query and never the extension it needs, and
-`install-extension` is not a release asset: it runs from a clone.
+classifier. **They carry nothing of the opt-in MCP extension**: its script and query are
+`mcp-scan` and `discovery-mcp.sql`, which go in `bin/` and `dist/`, and the two `-mcp.sh`
+bundles are the default bundles with those files added. No bundle carries the osquery
+extension itself, and `install-extension` is not a release asset: it runs from a clone.
 `ai-detection-spec-windows.ps1` packs less: `discover.ps1`, which is the writer on
 Windows because `discover` is bash, and the pack it runs, and nothing else.
 `discovery-windows.sql` and `agents-windows.sql` are downloads of their own, run through
