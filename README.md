@@ -61,11 +61,13 @@ Jamf Extension Attribute or a Fleet policy, and running it across a fleet.
 ### Agent frameworks and MCP servers
 
 After the agents, `bin/classify` prints two more lists, each under its own heading. Neither
-is counted as an agent ([why](#what-counts-as-an-agent)). Both are covered on macOS and Linux.
+is counted as an agent ([why](#what-counts-as-an-agent)). Both are covered on macOS and Linux,
+and [what a scan cannot see](docs/limits.md#what-osquery-cannot-see) is written down.
 
 - **Agent frameworks** are libraries an agent is built with, such as CrewAI. Every scan finds
   one installed as a global npm package or as a uv or pipx tool. The scheduled scan,
-  `osquery/bin/discover --write`, also looks in each project's venv and `node_modules`.
+  `osquery/bin/discover --write`, also looks in the venv and `node_modules` of each project
+  under a home directory.
 - **MCP servers** are the tool servers an agent can reach, such as Playwright MCP. Every scan
   finds the known servers that npx or uvx fetched, and the ones npx is running now.
 

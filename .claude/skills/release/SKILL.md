@@ -301,9 +301,9 @@ State the change, then its consequence for someone running this on a fleet. Cove
   was failing recovers on its own.
 - **The opt-in MCP extension**, if its query, its marker or its pin moved. Describe it apart
   from the default scan, whose claims stay whole (`osquery/CLAUDE.md`, *The opt-in MCP
-  extension*): a fleet that never passed `--mcp` has nothing to do. A moved pin in
-  `osquery/bin/install-extension` means a deployment that opted in must install that version
-  of the extension, because `osquery/bin/discover` checks neither hash nor version.
+  extension*): a fleet that never passed `--mcp` or `--extension` has nothing to do. A moved
+  pin in `osquery/bin/install-extension` means a deployment that opted in must install that
+  version of the extension, because `osquery/bin/discover` checks neither hash nor version.
 - **Telemetry**, if `docs/telemetry.md` moved: what `bin/classify` now sends or stopped
   sending.
 - **Detection changes** — new agents, corrected identifiers, routes now covered. **Name the

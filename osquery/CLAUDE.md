@@ -155,12 +155,12 @@ is present and says so when it is not; `render_match.py --check` is its own gate
 | `osquery/dist/discovery-linux.sql` | the same for Linux: a different set of tables, not a superset |
 | `osquery/dist/discovery-windows.sql` | the same for Windows, which no script here runs: `osquery/bin/discover` is bash, and `osquery/bin/discover.ps1` runs the pack |
 | `osquery/dist/discovery-deep.sql` | the `expensive` queries, a supplement. One file because every expensive query is `posix`; `build.py` fails if one stops being |
-| `osquery/dist/discovery-mcp.sql` | the one `extension` query, alone, because its table is not core osquery's. Only `osquery/bin/discover --mcp` runs it, and `build.py` fails on a second `extension` query |
+| `osquery/dist/discovery-mcp.sql` | the one `extension` query, alone, because its table is not core osquery's. Only `osquery/bin/discover` runs it, under `--mcp` or `--extension PATH`, and `build.py` fails on a second `extension` query |
 | `osquery/dist/ai-detection-spec.conf` | the osqueryd pack, every platform's queries with osqueryd's per-query `platform` field. `--write` runs it, on every platform |
 | `osquery/dist/signatures.sql` | **rendered from the catalog**: the signature table and the match, as a fragment over an `ev` CTE the caller supplies |
 | `osquery/dist/agents-<platform>.sql` | the enumeration wrapped in that match, one row per agent, agent framework and MCP server, for each platform. They never see image-only agents, because the container branch needs a bound, nor what only the projects walk or the MCP extension finds |
 | `osquery/dist/projects.sql` | **rendered and matched on the endpoint**: the `scheduled` queries wrapped in the match, returning the six-column rows a signature matched plus one row per environment. `osquery/bin/discover --write` runs it as the `projects` branch under `PROJECTS_SCAN_TIMEOUT`; one shared file because every scheduled query is `posix`, as the deep artifact is |
-| `osquery/dist/fleet-policies.yml` | one Fleet policy per agent, agent framework and MCP server, per platform, passing when absent, each wrapping only the branches its agent's routes need; an entry only the walk finds carries the walk, with the watchdog caveat in its header |
+| `osquery/dist/fleet-policies.yml` | one Fleet policy per agent, agent framework and MCP server, per platform, passing when absent, each wrapping only the branches its agent's routes need; an entry only the walk finds carries the walk, with the watchdog caveat in its header. Two kinds of entry have no policy: an agent that only ships as a container image, and an MCP server the catalog lists by its host alone |
 
 **There is no unqualified `discovery.sql`.** Fed to the wrong platform's `osqueryi`, an
 artifact prints `[\n\n]`, valid empty JSON, and exits 1. `osquery/bin/discover` picks by
