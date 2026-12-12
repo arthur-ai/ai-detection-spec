@@ -30,4 +30,48 @@ try {
 $exe = Join-Path $env:LOCALAPPDATA 'Programs\cursor\Cursor.exe'
 if (Test-Path $exe) { Start-Process $exe }
 Start-Sleep -Seconds 15
-exit 0
+
+# PROBE, NOT FOR MAIN: print what each installer wrote, then exit 3 so nothing is asserted.
+# The registry first, because it needs nothing else to work.
+$roots = @(
+  'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+  'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall',
+  'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'
+)
+foreach ($root in $roots) {
+  Get-ChildItem $root -ErrorAction SilentlyContinue | ForEach-Object {
+    $p = Get-ItemProperty $_.PSPath
+    $hay = "$($_.PSChildName) $($p.DisplayName) $($p.Publisher) $($p.InstallLocation)"
+    if ($_.PSChildName -like '*_is1' -or $hay -match 'grok|cursor|x\.ai|xai|anysphere') {
+      $line = "root=$root key=$($_.PSChildName) DisplayName=[$($p.DisplayName)] " +
+              "DisplayVersion=[$($p.DisplayVersion)] Publisher=[$($p.Publisher)] " +
+              "InstallLocation=[$($p.InstallLocation)]"
+      Write-Host "PROBE registry $line"
+      Write-Host "::notice title=registry::$line"
+    }
+  }
+}
+Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs') -ErrorAction SilentlyContinue |
+  ForEach-Object { Write-Host "PROBE dir $($_.FullName)" }
+Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs\cursor') -Filter '*.exe' -ErrorAction SilentlyContinue |
+  ForEach-Object { Write-Host "PROBE exe $($_.Name) ProductName=[$($_.VersionInfo.ProductName)] ProductVersion=[$($_.VersionInfo.ProductVersion)]" }
+
+# Then the rows as the query emits them.
+try {
+  $sql = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\osquery\dist\discovery-windows.sql')).Path
+  $out = Join-Path $env:RUNNER_TEMP 'probe.json'
+  $q = Start-Process -FilePath $env:OSQI -ArgumentList '--json' -RedirectStandardInput $sql `
+         -RedirectStandardOutput $out -NoNewWindow -Wait -PassThru
+  Write-Host "PROBE osqueryi exit $($q.ExitCode)"
+  $rows = Get-Content -Raw -Encoding UTF8 $out | ConvertFrom-Json
+  Write-Host "PROBE rows $($rows.Count)"
+  foreach ($r in $rows) {
+    $hay = "$($r.id) $($r.loc) $($r.extra)"
+    $want = ($r.kind -eq 'uninstall' -and ($r.id -like '*_is1' -or $hay -match 'grok|cursor|x\.ai|xai|anysphere')) -or
+            ($r.kind -ne 'uninstall' -and $hay -match 'grok|cursor')
+    if ($want) {
+      Write-Host "PROBE row kind=$($r.kind) id=[$($r.id)] ver=[$($r.ver)] loc=[$($r.loc)] extra=[$($r.extra)]"
+    }
+  }
+} catch { Write-Host "PROBE osquery read failed: $_" }
+exit 3
