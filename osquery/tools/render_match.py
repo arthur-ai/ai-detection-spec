@@ -63,10 +63,13 @@ OUTPUTS = ("signatures.sql", "agents-darwin.sql", "agents-linux.sql", "agents-wi
 
 # A VALUES list this long is a catalog that has outgrown a literal table, and the day
 # that happens the fragment should become something a reader can still open. The ceiling
-# is a prompt, not a budget; `render_match.py --check` prints the current count. It was
-# 400 until 2026-12-11, when three open catalog PRs reached 421 rows (main 387): raised so
-# they could merge, with the new shape tracked in issue #209.
-MAX_SIGS = 500
+# is a prompt, not a budget; `tools/render_match.py --check` prints the current count. It
+# was 400 until 2026-12-11, when three open catalog PRs reached 421 rows (main 387), and
+# went to 1000, not 500, so that discovery passes do not meet it again soon; issue #209
+# tracks the new shape. It guards no SQLite limit, because a multi-row VALUES is exempt
+# from the 500-term compound-SELECT cap. What grows with it is the endpoint's match cost,
+# and tools/measure.py times only the match inside projects.sql, not the one --names runs.
+MAX_SIGS = 1000
 
 PLATFORM_LABEL = {"darwin": "macOS", "linux": "Linux", "windows": "Windows"}
 
