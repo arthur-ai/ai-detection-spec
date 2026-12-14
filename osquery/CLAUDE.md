@@ -126,22 +126,20 @@ report ([SPEC.md §5.3](../SPEC.md#53-mcp-server-rows)).
   the one `cost: extension` query, built alone into `osquery/dist/discovery-mcp.sql`;
   `osquery/bin/install-extension`; `osquery/test/test_mcp_sql.py`; and the scenarios that
   declare `osquery_extension`. `osquery/docs/mcp.md` is the operator's page. The files stay
-  where their kind lives, because the build and lint tools glob `osquery/queries/` and the release layout is
-  `bin/` beside `dist/`.
+  where their kind lives, because the build and lint tools glob `osquery/queries/` and the
+  release layout is `bin/` beside `dist/`.
 - **`osquery/bin/discover` holds the flags and nothing else.** Under `--mcp`, which
   `--extension PATH` implies, it sources `osquery/bin/mcp-scan`, calls `mcp_scan` and joins
   what that prints. The path is passed through unread. Where the file is missing,
   `discover` writes the one marker that is its own, `requires:mcp-scan`, because a missing
   branch must still say why it has no rows.
-- **Sourced, never run as a child.** osqueryi puts its extension socket at
-  `$TMPDIR/osquery-<pid>/shell.em`, and macOS refuses a socket path over 103 characters.
-  Each script works in a directory of its own under `TMPDIR`, so a child of `discover`
-  added a level: measured on macOS 26 with osqueryi 5.24.0 and a user's 49-character
-  `TMPDIR`, the path came to 104, the extension never loaded, and the marker read
-  `requires:mcp_servers` on a machine that had it. CI passed, because under `sudo` `TMPDIR`
-  is short. `osquery/test/test_mcp_sql.py` holds every osqueryi of one scan to one `TMPDIR`.
-  The same limit bounds any deployment: the path is `TMPDIR` plus 39 characters, with a
-  five-digit pid.
+- **Sourced, never run as a child.** A child works one directory deeper under `TMPDIR`,
+  which takes osqueryi's extension socket path past the 103 characters macOS allows: the
+  extension never loads, and the marker reads `requires:mcp_servers` on a machine that has
+  it. `osquery/bin/mcp-scan` has the measurement, and `osquery/test/test_mcp_sql.py` holds
+  one scan to one `TMPDIR`, because CI runs under `sudo`, where `TMPDIR` is short. The same
+  limit bounds any deployment: the path is `TMPDIR` plus 39 characters, with a five-digit
+  pid.
 - **A default bundle carries neither file**, `MCP_FILES` in `osquery/tools/bundle.py`, and
   `bundle.py --mcp` builds the bundle that does. `osquery/test/lint.sh` reads each default
   payload and fails on a line that names the extension, comments included: `Mac Admins`,

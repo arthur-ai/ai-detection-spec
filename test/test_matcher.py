@@ -1619,8 +1619,7 @@ _unread = classify_rows([])
 check("no MCP server found and no configuration read: the text says so",
       "MCP servers: no client's configuration was read" in _unread,
       f"got: {_unread.strip().splitlines()[-1:]}")
-# The matcher reads rows from any collector, so the line says what the evidence lacks and
-# names no binding. It once sent every reader to the osquery binding's extension.
+# The matcher reads rows from any collector, so the line names no binding.
 check("...in the spec's words, naming no binding",
       "SPEC.md 5.3" in _unread and "osquery" not in _unread,
       f"got: {_unread.strip().splitlines()[-1:]}")

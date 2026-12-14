@@ -1013,11 +1013,11 @@ if not EXT_TABLES:
 EXT_WORDS = re.compile(r"mac\s*admins|extensions_(?:require|timeout|autoload)|osquery_registry|\b(?:%s)\b"
                        % "|".join(sorted(map(re.escape, EXT_TABLES)) or ["(?!)"]), re.I)
 
-for plat, mcp in ((p, m) for p in ("darwin", "linux") for m in (False, True)):
-    path = tmp / (f"{plat}-mcp.sh" if mcp else f"{plat}.sh")
-    plat_label = f"{plat} with --mcp" if mcp else plat
+for platform, mcp in ((p, m) for p in ("darwin", "linux") for m in (False, True)):
+    path = tmp / (f"{platform}-mcp.sh" if mcp else f"{platform}.sh")
+    plat = f"{platform} with --mcp" if mcp else platform   # what a failure calls this bundle
     if not path.exists():
-        bad.append(f"{plat_label}: not built"); continue
+        bad.append(f"{plat}: not built"); continue
     text = path.read_text()
     head, body, tail = B._split(text)
 
@@ -1026,32 +1026,30 @@ for plat, mcp in ((p, m) for p in ("darwin", "linux") for m in (False, True)):
     # base64 the difference between them is not something a reviewer can see.
     payload = tarfile.open(fileobj=io.BytesIO(gzip.decompress(base64.b64decode(body))), mode="r")
     names = sorted(payload.getnames())
-    want = sorted(B.payload_files(plat, mcp))
+    want = sorted(B.payload_files(platform, mcp))
     if names != want:
-        bad.append(f"{plat_label}: payload is {names}, declared {want}")
+        bad.append(f"{plat}: payload is {names}, declared {want}")
 
     # A DEFAULT BUNDLE HOLDS NOTHING OF THE OPT-IN MCP EXTENSION: not its files, and not a
-    # line that names the extension, comments included, because a comment is how the
-    # second copy of a fact starts. SECURITY.md's default claims rest on this. The
-    # payload is read, not the tree, since the payload is what reaches a machine. The MCP
+    # line that names it, comments included. SECURITY.md's default claims rest on this. The
+    # payload is read, not the tree, because the payload is what reaches a machine. The MCP
     # bundle is the default one plus MCP_FILES and nothing else.
     if mcp:
-        if names != sorted(B.payload_files(plat) + B.MCP_FILES):
-            bad.append(f"{plat_label}: payload is not the default bundle plus {B.MCP_FILES}")
+        if names != sorted(B.payload_files(platform) + B.MCP_FILES):
+            bad.append(f"{plat}: payload is not the default bundle plus {B.MCP_FILES}")
         if not all(EXT_WORDS.search(payload.extractfile(n).read().decode())
                    for n in B.MCP_FILES):
-            bad.append(f"{plat_label}: a file of {B.MCP_FILES} names nothing of the extension, "
+            bad.append(f"{plat}: a file of {B.MCP_FILES} names nothing of the extension, "
                        f"so the default bundle's check below matches nothing real")
     else:
         for n in names:
             if n in B.MCP_FILES:
-                bad.append(f"{plat_label}: the default bundle carries {n}")
+                bad.append(f"{plat}: the default bundle carries {n}")
             for i, line in enumerate(payload.extractfile(n).read().decode().splitlines(), 1):
                 hit = EXT_WORDS.search(line)
                 if hit:
-                    bad.append(f"{plat_label}: {n}:{i} names {hit.group(0)!r}, which belongs to "
+                    bad.append(f"{plat}: {n}:{i} names {hit.group(0)!r}, which belongs to "
                                f"the opt-in MCP extension ({', '.join(B.MCP_FILES)})")
-    plat = plat_label
 
     # THE ENDPOINT HOLDS NO CATALOG FILE AND NO CLASSIFIER, and this is the check that
     # survives someone adding one to the list for a good-sounding reason. It DOES carry

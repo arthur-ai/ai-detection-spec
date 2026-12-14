@@ -35,12 +35,11 @@
 # a kill is per process: composed into one file, bounding the container branch would discard
 # the rows every other branch had already produced.
 #
-# --mcp is an opt-in extension of this script, and its code is not here. bin/mcp-scan holds
-# the branch, a default bundle does not carry that file, and this script sources it only
-# under --mcp and passes --extension PATH through to it. Asked for where bin/mcp-scan is
-# missing, it says `mcp=requires:mcp-scan`, a gap. Not asked for, it says nothing, because
-# a fleet that never opted in has not failed to look. It composes with every mode but
-# --cache, whose file already holds the answer, and is refused there.
+# --mcp is the opt-in MCP extension, and its code is in bin/mcp-scan, which this script
+# sources only under --mcp or --extension PATH. A default bundle does not carry that file:
+# asked for without it, the scan says `mcp=requires:mcp-scan`, a gap. Not asked for, it
+# says nothing, because a fleet that never opted in has not failed to look. It composes
+# with every mode but --cache, whose file already holds the answer, and is refused there.
 #
 # --deep is opt-in because it talks to a daemon. A deep failure never costs the base rows:
 # they print, with a kind=scan marker saying why the container half is missing, and the exit
@@ -288,15 +287,12 @@ names_line() {
   printf '%s; %s\n' "$SUMMARY_NAMES" "$SUMMARY_STATUS"
 }
 
-# The opt-in MCP branch, as one JSON array. bin/mcp-scan owns it: the query, the bound and
-# every marker but one. ALWAYS A MARKER, NEVER NOTHING, and that one is here: where the
-# file is missing, `[]` would read as a machine whose clients have no MCP servers
-# configured. `requires:mcp-scan` names what to install (SPEC.md 5.2), with the path this
-# looked at in `loc`. mcp_scan's status is not read: its marker is the answer.
-#
-# SOURCED HERE, on the one path that needs it, and not run as a child: a child works in a
-# directory of its own, one level deeper, and that level made osqueryi's extension socket
-# path too long to create (bin/mcp-scan has the measurement).
+# The opt-in MCP branch, as one JSON array. bin/mcp-scan owns the query, the bound and every
+# marker but one: where that file is missing, `requires:mcp-scan` names what to install
+# (SPEC.md 5.2), with the path looked at in `loc`, because `[]` would read as a machine
+# with no MCP server configured. mcp_scan's status is not read: its marker is the answer.
+# Sourced, never run as a child, which would make osqueryi's extension socket path too long
+# to create (bin/mcp-scan has the measurement).
 mcp_branch() {
   if [ -r "$MCP_MODULE" ]; then
     # shellcheck source=mcp-scan

@@ -22,20 +22,12 @@ It also runs bin/discover: --mcp on a machine without the extension must say
 `requires:mcp_servers` and keep the base rows, so must --extension at a missing file, naming
 it in `loc`, and --cache with --mcp is refused.
 
-And it holds the seam. The MCP branch is bin/mcp-scan's, an opt-in extension of bin/discover
-that a default bundle does not carry. So bin/mcp-scan alone must print one array with its
-marker, bin/discover without that file must say `requires:mcp-scan` and keep the base
-rows, and the two bundles must differ in exactly that: the default one says
-`requires:mcp-scan`, and the one built with --mcp reaches the file.
-
-Every osqueryi of one scan must run in one TMPDIR. Run as a child, bin/mcp-scan worked one
-directory deeper, osqueryi's extension socket path passed what macOS allows, and the
-extension never loaded: `requires:mcp_servers` on a machine that had it. No runner loads the
-extension outside the MCP scenarios, and those run under sudo, where TMPDIR is short.
-
-The seam's cases run against a stand-in osqueryi and a one-row base query, so they finish in
-seconds and no runner's load decides them. One case, under bin/discover, asks the real
-osqueryi what a missing extension file does.
+And it holds the seam between bin/discover and bin/mcp-scan, the opt-in MCP extension's
+script, which a default bundle does not carry. bin/mcp-scan alone prints one array with its
+marker. bin/discover without that file says `requires:mcp-scan` and keeps the base rows, and
+so does the default bundle. The bundle built with --mcp reaches the file. Every osqueryi of
+one scan runs in one TMPDIR (bin/mcp-scan has the reason). These cases run against a
+stand-in osqueryi and a one-row base query, so no runner's load decides them.
 """
 import json
 import os
@@ -319,12 +311,11 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         # A STAND-IN osqueryi AND A ONE-ROW BASE QUERY, because what is held here is the
         # shell: which file runs, which marker says it is missing, where each osqueryi works.
-        # The stand-in records every call. It answers the MCP branch's two itself, with what
-        # osqueryi was measured to answer when it cannot launch the extension (bin/mcp-scan):
-        # no such table, then a count of 0 and exit 78. Every other call is the real one.
-        # The real answer is the case above, once. Each such start waits 10s, and on a loaded
-        # runner one has passed the branch's 30s bound (CI run 49328467791), so three more of
-        # them here were decided by the runner's load. Five whole scans added five minutes.
+        # The stand-in records every call and answers the MCP branch's two as osqueryi was
+        # measured to when it cannot launch the extension (bin/mcp-scan): no such table, then
+        # a count of 0 and exit 78. Every other call is the real one. The real osqueryi waits
+        # 10s on each such start and has passed the 30s bound on a loaded runner (CI run
+        # 49328467791), so only the case above asks it.
         log, standin = os.path.join(tmp, "calls.log"), os.path.join(tmp, "osqueryi")
         with open(standin, "w") as fh:
             fh.write("#!/bin/bash\n"

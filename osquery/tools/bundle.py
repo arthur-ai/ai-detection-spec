@@ -79,11 +79,10 @@ OTHER = {"darwin": "linux", "linux": "darwin"}
 # a reader, a maintainer or a test.
 #
 # THE OPT-IN MCP EXTENSION IS NOT IN A DEFAULT BUNDLE. Its script and its query are
-# MCP_FILES, and --mcp builds the bundle that carries them, under a name that says so. A
-# default bundle holds nothing that loads or queries a third party's binary, and
-# `discover --mcp` run from one says `mcp=requires:mcp-scan`. Neither bundle carries the
-# extension itself: an MDM installs that signed binary once, where this file is fetched on
-# every run. POSIX only, as the extension's query is.
+# MCP_FILES, and --mcp builds the bundle that carries them, under a name that says so.
+# `discover --mcp` from a default bundle says `mcp=requires:mcp-scan`. Neither bundle
+# carries the extension itself: an MDM installs that signed binary once, where this file is
+# fetched on every run. POSIX only, as the extension's query is.
 #
 # ONE PLATFORM PER BUNDLE. The composed artifacts name disjoint sets of tables and
 # bin/discover picks by `uname -s`, so a bundle carrying both would be a file that claims

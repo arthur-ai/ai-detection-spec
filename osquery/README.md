@@ -140,8 +140,8 @@ ones for the place you deploy to.
 | `ai-detection-spec-windows.ps1` | `discover.ps1` and the pack, in one PowerShell script that takes `discover.ps1`'s arguments and installs nothing. It needs nothing `discover.ps1` does not |
 
 **The opt-in MCP extension**, which lists the MCP servers that clients name in their
-configuration files
-([osquery/docs/mcp.md](docs/mcp.md)). Nothing above carries it or needs it
+configuration files ([osquery/docs/mcp.md](docs/mcp.md)). Nothing above carries it or needs
+it.
 
 | | |
 |---|---|
