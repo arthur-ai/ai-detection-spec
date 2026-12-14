@@ -1,0 +1,46 @@
+{
+  "description": "Vibe Desktop, Mistral's app for its Vibe agent, on Linux x86_64: the .deb its update feed names, installed and not run, and the AppImage, started once as the user.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=1",
+    "ext": ">=0",
+    "file": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "mistral-vibe"
+    ]
+  },
+  "why": "Vibe Desktop has three witnesses here, so each is pinned, for 13's reason: must_find alone would pass with any two broken. must_contain_text pins the .deb's package and must_contain_row its .desktop entry under /usr/share and the AppImage's under the user's ~/.local/share, which is the AppImage's only trace. All three keep Le Chat's name. The .deb's app is not started, and the CLI is not installed, so ~/.vibe and the uv tool directory are not on this host.",
+  "must_contain_text": [
+    "\"id\": \"le-chat-desktop\""
+  ],
+  "must_contain_row": [
+    {
+      "kind": "desktop",
+      "id": "ai.mistral.lechat.desktop.desktop",
+      "loc": "/usr/share/applications/"
+    },
+    {
+      "kind": "desktop",
+      "id": "ai.mistral.lechat.desktop.desktop",
+      "loc": "/home/dana/.local/share/applications/"
+    }
+  ],
+  "known_gaps": [
+    "An AppImage that was downloaded and never started leaves no package record and no .desktop entry, so nothing a query reads names it; it is found from its first start."
+  ]
+}
