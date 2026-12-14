@@ -2211,6 +2211,19 @@ check("...while the bare id, a versioned or longer key, a neighbouring directory
       and "hark" not in _c,  # both registry rows are id `hark`, so one unmatched hides the other
       f"got {_c}, unmatched {_u}")
 
+# PICKLE, read off probe run 49361001141. Its cask is `pickle-app`; homebrew-core's `pickle`
+# formula is FriendsOfPHP's PHP extension installer. The MSIX family is matched whole, so
+# another publisher's `Pickle.Desktop` package, with another hash, is not it.
+_c, _u = _claims(_kind("app", "com.pickle.desktop", "com.pickle")
+                 + _kind("brew", "pickle-app", "pickle")
+                 + _kind("msix", "Pickle.Desktop_kjx22g8qze1fg", "Pickle.Desktop_0000000000000"))
+check("Pickle is its bundle id, its cask and its MSIX family",
+      _c == {"com.pickle.desktop": "pickle", "pickle-app": "pickle",
+             "Pickle.Desktop_kjx22g8qze1fg": "pickle"}, f"got {_c}")
+check("...while a shorter id, homebrew-core's `pickle` and another family hash claim nothing",
+      {"com.pickle", "pickle", "Pickle.Desktop_0000000000000"} <= set(_u),
+      f"got {_c}, unmatched {_u}")
+
 # META'S TWO MUSE PRODUCTS, read off real installs on 2026-10-19 and told apart by route: a
 # bundle id for the desktop agent, a ~/.local/bin launcher for the coding agent. The launcher
 # fetches the binary beside it under a versioned name, and the launcher alone finds it.
