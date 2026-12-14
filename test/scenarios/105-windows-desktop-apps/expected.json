@@ -25,13 +25,18 @@
       "continue"
     ]
   },
+  "must_contain_text": [
+    [
+      "\"extra\": \"Cursor (User)\"",
+      "\"extra\": \"Grok Build (User)\""
+    ]
+  ],
   "must_contain_row": [
     {"kind": "msix", "id": "Claude_", "extra": "Anthropic"},
-    {"kind": "uninstall", "id": "_is1", "extra": "Grok Build"},
     {"kind": "uninstall", "id": "_is1", "extra": "Devin"},
     {"kind": "proc", "id": "\\AppData\\Local\\Programs\\cursor\\"}
   ],
-  "why": "The two Windows-only routes against real installs, beside a portable one. Claude Desktop's identity is its package family name, not its display name; Grok Build's and Windsurf's are the Uninstall keys their installers choose, and the DisplayName in `extra` is what tells a reader which is which. Grok Build's installer wrote \"Cursor (User)\" until the rename and \"Grok Build (User)\" from 3.32.25 (probe run 46948893256), under the same key. `lookalikes` names Claude Code and the Claude extension, which Claude Desktop's rows must not be read as, and the editor extensions, which the editors' rows must not be read as.",
+  "why": "The two Windows-only routes against real installs, beside a portable one. Claude Desktop's identity is its package family name, not its display name; Grok Build's and Windsurf's are the Uninstall keys their installers choose, and the DisplayName in `extra` is what tells a reader which is which. Grok Build's installer has written two DisplayNames under its one key: \"Cursor (User)\" until the rename, \"Grok Build (User)\" from 3.32.25 (probe run 46948893256), and \"Cursor (User)\" again at 3.34.8 and 3.34.14 (probe runs 48903300314 and 49326220230). The name is not the identifier and the vendor has changed it twice, so `must_contain_text` takes either, whole. `lookalikes` names Claude Code and the Claude extension, which Claude Desktop's rows must not be read as, and the editor extensions, which the editors' rows must not be read as.",
   "known_gaps": [
     "Each per-user install is read while its user is signed in: HKEY_USERS holds loaded hives only, so the same install by a user who is signed out leaves no Uninstall or MSIX row (docs/blind-spots.yaml).",
     "Windsurf is not launched, so its liveness is unproven.",
