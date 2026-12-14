@@ -1966,6 +1966,45 @@ agents:
     # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, where probe run
     # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
+
+  # HKUDS's nanobot (github.com/HKUDS/nanobot), a personal agent in OpenClaw's shape: a
+  # gateway fronting chat channels, memory, scheduled tasks, and tools it runs on the machine.
+  # It calls itself an "assistant framework" and exports a Python API, but what it ships is the
+  # agent, `nanobot agent` and `nanobot gateway`, so it is listed here and not under
+  # `agent_frameworks:`, where one value could not be claimed twice anyway.
+  #
+  # THREE ROUTES, read off scripts/install.sh and install.ps1 at 90829f0 and pyproject.toml:
+  # PyPI `nanobot-ai`, whose command is `nanobot`; the curl installer on
+  # raw.githubusercontent.com, which pip-installs that package into a venv at
+  # ~/.nanobot/venv (unless uv or pipx already holds it) and writes a launcher to
+  # ~/.local/bin/nanobot; and install.ps1, the same into ~\.nanobot\venv and
+  # ~\.local\bin\nanobot.cmd. No published image: docker-compose.yml builds one locally.
+  #
+  # TWO OTHER PROJECTS ARE CALLED NANOBOT, and they set which values are left out. PyPI's
+  # unhyphenated `nanobot` is a robot-navigation library (0.4.1). obot-platform/nanobot is a Go
+  # MCP host, Homebrew `obot-platform/tap/nanobot`, a binary also named `nanobot`. So the
+  # launcher ~/.local/bin/nanobot is not a value, nor any brew token: both names are shared.
+  # test_matcher holds those rows unclaimed.
+  - id: nanobot
+    name: nanobot
+    classification: Personal agent
+    platforms: [darwin, linux, windows]
+    # The uv tool directory named for the package: 41-nanobot's `uv tool install`, never run,
+    # read /Users/admin/.local/share/uv/tools/nanobot-ai/ (0.5.0) on macos-15 in probe run
+    # 49363681212, 2026-12-14. uv also wrote ~/.local/bin/nanobot-desktop-tui, a distinct name
+    # left out because it adds no install the tool directory misses.
+    pypi: [nanobot-ai]
+    # HOME, created at install time by both installers, whose venv lives inside it. Under uv
+    # or pip it appears on first run: nanobot/config/home.py makes it the home, and nothing
+    # here has read that route. Read in probe run 49363681212, 2026-12-14, nanobot 0.5.0, after
+    # `nanobot onboard`, holding config.json, updates/, venv/ and workspace/: by
+    # 150-linux-nanobot-installer on Fedora 41 (Python 3.13), and by
+    # 151-windows-nanobot-installer as C:\Users\runneradmin\.nanobot\ (Python 3.12).
+    #
+    # A GUESS AS WELL AS A VALUE: obot-platform's nanobot keeps its config in `.nanobot/` under
+    # the directory it runs in (pkg/config/load.go), so one run from a home directory makes
+    # this directory too, and would be reported as this agent. Nothing here has run it.
+    state_dirs: ["~/.nanobot"]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;
 # bin/classify reports them under their own heading and never among the agents, and the

@@ -1,0 +1,33 @@
+{
+  "description": "nanobot through its PowerShell installer on Windows, then `nanobot onboard`.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=2",
+    "msix": ">=1",
+    "nmh": ">=1",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=1",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "nanobot"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli",
+      "hermes"
+    ]
+  },
+  "must_contain_row": [
+    {"kind": "file", "id": "\\.nanobot\\"},
+    {"kind": "file", "id": "\\.local\\bin\\nanobot.cmd"}
+  ],
+  "must_not_contain_text": [
+    "nanobot-ai"
+  ],
+  "why": "install.ps1 keeps its venv inside ~\\.nanobot, which no Windows query walks into, so that directory is nanobot's only witness here and removing it from the catalog turns must_find red; must_not_contain_text holds the uv and pipx tool directories, each named nanobot-ai, absent, and setup.ps1 exits 1 when the install fails, because a failed run leaves the directory too. The launcher ~\\.local\\bin\\nanobot.cmd must be present and claims nothing, which test/test_matcher.py holds. claude-code and codex-cli are lookalikes because ~\\ directories are their route too, and hermes because ~\\.local\\bin launchers are."
+}
