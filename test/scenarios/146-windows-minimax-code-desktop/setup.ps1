@@ -29,7 +29,7 @@ $state = @{}
 function Snap { $state.uninst = @(Get-Keys); $state.dirs = @(Get-Dirs); $state.lnk = @(Get-Shortcuts)
   $state.appx = @(Get-AppxPackage | ForEach-Object { $_.PackageFullName }); $state.proc = @(Get-Process | ForEach-Object { $_.Id })
   $state.path = [Environment]::GetEnvironmentVariable('Path', 'User') }
-function Diff([string]$what) {
+function Show-Added([string]$what) {
   Say ('== what ' + $what + ' added')
   foreach ($k in (Get-Keys | Where-Object { $state.uninst -notcontains $_ })) {
     $p = Get-ItemProperty $k
@@ -46,10 +46,10 @@ function Diff([string]$what) {
 try {
   Say ('runner: ' + [Environment]::OSVersion.VersionString)
   try {
-    $w = & winget search MiniMax --accept-source-agreements 2>&1 | Select-Object -Last 8
-    Say ('winget search: ' + (($w | ForEach-Object { "$_".Trim() }) -join ' | '))
+    & winget search MiniMax --accept-source-agreements 2>&1 | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match 'MiniMax' } | ForEach-Object { Say ('  winget search ' + $_) }
+    & winget show --id MiniMax.MiniMaxCode.CN --exact 2>&1 | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match 'Installer|Product|Version|Found|No package' } | ForEach-Object { Say ('  winget show CN ' + $_) }
     $s = & winget show --id MiniMax.MiniMaxCode --exact --accept-source-agreements 2>&1
-    Say ('winget show: ' + (($s | ForEach-Object { "$_".Trim() } | Where-Object { $_ }) -join ' | '))
+    $s | ForEach-Object { "$_".Trim() } | Where-Object { $_ } | ForEach-Object { Say ('  winget show ' + $_) }
   } catch { Say ('winget: ' + $_) }
 
   foreach ($feed in @('latest.yml', 'latest-mac.yml')) {
@@ -67,7 +67,7 @@ try {
   $setup = Join-Path $work 'minimax-setup.exe'
   $got = $false
   foreach ($u in $urls) {
-    if ($u -notmatch '\.exe$') { continue }
+    if ($u -notmatch '-x64\.exe$') { continue }
     $full = $u; if ($u -notmatch '^https?://') { $full = $base + '/' + ($u -replace ' ', '%20') }
     $r = & curl.exe -sSL -A $ua --retry 2 --max-time 900 -o $setup -w '%{http_code} %{size_download}' $full 2>&1
     Say ('GET ' + $full + ' -> ' + $r)
@@ -81,7 +81,7 @@ try {
     Snap
     Say ('setup /S: ' + (Invoke-Bounded 'the MiniMax Code setup' 10 $setup @('/S')))
     Start-Sleep -Seconds 10
-    Diff 'the setup'
+    Show-Added 'the setup'
     $exe = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs'), $env:ProgramFiles -Recurse -Depth 2 -Filter '*.exe' -ErrorAction SilentlyContinue |
       Where-Object { $_.FullName -match 'mini' -and $_.Name -notmatch '^Uninstall' } | Select-Object -First 1
     if ($exe) {
@@ -89,7 +89,7 @@ try {
       Snap
       Start-Process $exe.FullName
       Start-Sleep -Seconds 45
-      Diff 'the first launch'
+      Show-Added 'the first launch'
       Get-ChildItem $HOME -Force -Filter '.minimax*' -ErrorAction SilentlyContinue | ForEach-Object {
         Say ('  ' + $_.FullName + ' holds ' + ((Get-ChildItem -Force $_.FullName -ErrorAction SilentlyContinue | Select-Object -First 15 | ForEach-Object Name) -join ' '))
       }
@@ -108,7 +108,7 @@ try {
     Say ('tar is ' + (Get-Command tar.exe).Source)
     $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ('$env:Path = ''' + (Join-Path $env:SystemRoot 'System32') + ';'' + $env:Path; irm https://filecdn.minimax.chat/public/install.ps1 | iex') *>&1 | Out-String
     Say ('irm|iex exit ' + $LASTEXITCODE + '; tail ' + ((($out -split "`r?`n") | Where-Object { $_.Trim() } | Select-Object -Last 12) -join ' | '))
-    Diff 'install.ps1'
+    Show-Added 'install.ps1'
     Say ('tree ' + ((Get-ChildItem (Join-Path $HOME '.minimax-code') -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object -First 30 | ForEach-Object FullName) -join ' ; '))
   } else { Say 'install.ps1 did not download' }
 } catch {
