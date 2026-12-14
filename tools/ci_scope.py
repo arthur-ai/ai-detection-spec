@@ -75,7 +75,8 @@ selected by every rule that would have consulted them. The rules, and what each 
   projects composite,    the `scheduled: true` scenarios, the only ones that run
   scheduled queries      osquery/bin/discover --write.
   MCP artifact,          the scenarios naming an `osquery_extension`: only they run the MCP
-  install-extension      branch, and they install the extension with that script.
+  mcp-scan,              branch, which is that script and that artifact, and they install
+  install-extension      the extension with the installer.
   scenarios.yml          compared parsed, job by job: a scenario job that changed runs its
                          list; a job that needs every scenario job, which only consumes
                          their uploads, one scenario per job; a job the scenario jobs need,
@@ -239,9 +240,10 @@ DEEP_ONLY = {"osquery/dist/discovery-deep.sql", "osquery/dist/ai-detection-spec.
 # Rendered from the catalog like RENDERED, and read only by osquery/bin/discover --write,
 # which only a `scheduled: true` scenario runs.
 SCHEDULED_ONLY = {"osquery/dist/projects.sql"}
-# Run or read only by a scenario naming an `osquery_extension`: the MCP branch's query, which
-# only --extension runs, and the installer its setup.sh runs.
-EXTENSION_ONLY = {"osquery/dist/discovery-mcp.sql", "osquery/bin/install-extension"}
+# Run or read only by a scenario naming an `osquery_extension`: the MCP branch's script and
+# its query, which only --extension runs, and the installer its setup.sh runs.
+EXTENSION_ONLY = {"osquery/bin/mcp-scan", "osquery/dist/discovery-mcp.sql",
+                  "osquery/bin/install-extension"}
 
 EVERY = None  # a selection of every scenario, which an empty set must never be mistaken for
 
