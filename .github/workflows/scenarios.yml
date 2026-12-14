@@ -289,6 +289,7 @@ jobs:
           - 28-antigravity-mise
           - 29-reasonix
           - 31-minimax-code
+          - 35-hark
           - 30-ide-agents
           - 36-decepticon
           - 40-browser
@@ -686,6 +687,7 @@ jobs:
           - 132-windows-reasonix
           - 135-windows-minimax-code
           - 141-windows-decepticon
+          - 143-windows-hark
           - 144-windows-ruflo
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}
     steps:
