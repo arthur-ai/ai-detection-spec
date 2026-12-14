@@ -11,7 +11,9 @@ scenario, not only reading the diff. Contributions are accepted under the
 ## Adding an agent or an identifier
 
 1. **Check it is an agent.** [SPEC.md §3](SPEC.md#3-scope-what-counts-as-an-agent) is the test,
-   and `removed:` in `catalog/agents.yaml` lists what failed it.
+   and `removed:` in `catalog/agents.yaml` lists what failed it. A library an agent is built
+   with, or an MCP server, goes on a list of its own:
+   [below](#an-agent-framework-or-an-mcp-server).
 2. **Install the real thing**, on the platform it ships for, and read the identifier off the
    install, never off vendor documentation:
    ```console
@@ -49,16 +51,15 @@ scenario, not only reading the diff. Contributions are accepted under the
    $ python3 tools/agent_status.py --write   # docs/agents.md, docs/limits.md, the README badge
    $ tools/gates.sh
    ```
-   Lint fails while a generated page is stale, so regenerate in the same commit. If the agent
-   or identifier totals in README's prose changed, edit them; `tools/check_doc_numbers.py`
-   names the line.
+   Lint fails while a generated page is stale, so regenerate in the same commit. If a total
+   in README's prose changed, edit it; `tools/check_doc_numbers.py` names the line.
 6. **Open a pull request.** CI runs the scenarios the diff can move.
 
-`tools/validate_catalog.py` refuses an agent no scenario installs, with no way to record an
-exception. If no scenario can install yours, it is not an identifier yet: say so in
-[`docs/blind-spots.yaml`](docs/blind-spots.yaml). It is equally strict about the mistakes that
-fail silently: a duplicate id, an unknown classification, an entry with no route, and one value
-claimed by two agents.
+`tools/validate_catalog.py` refuses an entry no scenario finds, on any of the three lists,
+with no way to record an exception. If no scenario can install yours, it is not an identifier
+yet: say so in [`docs/blind-spots.yaml`](docs/blind-spots.yaml). It is equally strict about
+the mistakes that fail silently: a duplicate id, an unknown classification, an entry with no
+route, and one value claimed by two entries.
 
 **Removing an entry?** Leave its rows in the fixtures and assert they are declined, so *correctly
 not an agent* stays distinguishable from *route quietly broken*.
@@ -66,6 +67,22 @@ not an agent* stays distinguishable from *route quietly broken*.
 **A vendor changed an identifier?** Keep the old one and add the new one; machines on the old
 build still report it. When no installable build produces the old one, supersede it:
 [the lifecycle](docs/signature-lifecycle.md#superseding).
+
+### An agent framework or an MCP server
+
+The same steps serve all three lists. An entry under `agent_frameworks:` or `mcp_servers:`
+carries no `classification`, and the header above each list in `catalog/agents.yaml` has its
+rules. In short:
+
+- **An agent framework** runs the loop in which a model chooses a tool
+  ([SPEC.md §3.1](SPEC.md#31-agent-frameworks)). List its top-level package only. Prove it in
+  `129-linux-agent-frameworks`, and on macOS in `25-python-agents` or `20-cli-agents`.
+- **An MCP server** is listed by its package, its image or its host
+  ([SPEC.md §3.2](SPEC.md#32-mcp-servers)). Prove a package or a host in both
+  `61-mcp-servers` and `128-linux-mcp-servers`, and an image in `79-linux-image`.
+- **A remote server's host** is the one value not read off an install. Take it from the
+  vendor's documentation and cite the page above the entry. The two MCP scenarios check that
+  the host answers as an MCP server.
 
 ### Recording the observation
 

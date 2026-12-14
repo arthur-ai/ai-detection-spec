@@ -111,6 +111,37 @@ extraction preamble needs; `osquery/docs/deployment.md` tells deployers. `osquer
 both scripts and the bundle wrapper for `python`, `jq`, `perl`, `ruby`, `node`, `deno` and
 `php`, outside comments. That gate is narrower than the rule, so a reviewer enforces the rest.
 
+## The opt-in MCP extension
+
+Listing the MCP servers a client is configured to use is the one capability that needs a
+second binary on the endpoint, the Mac Admins osquery extension. **It is opt-in, and docs
+treat it as an extension of this binding, never as part of the default scan or of the spec.**
+A page states its default claims whole (*by default, none of it makes a network call*; *the
+queries never read a file's contents*) and describes the extension after them, apart. The
+spec names no extension and requires none: an MCP server row is something a binding MAY
+report ([SPEC.md §5.3](../SPEC.md#53-mcp-server-rows)).
+
+- **Its files**: `osquery/bin/install-extension`, `osquery/queries/mcp.sql` (the one
+  `cost: extension` query, built alone into `osquery/dist/discovery-mcp.sql`), `mcp_scan` in
+  `osquery/bin/discover`, `osquery/test/test_mcp_sql.py`, and the scenarios that declare
+  `osquery_extension`. `osquery/docs/mcp.md` is the operator's page.
+- **Querying and loading differ.** No scan queries the extension without `--mcp` or
+  `--extension`. An extension in osquery's autoload file is still started by every
+  `osqueryi`: measured on 5.24.0, a plain query logged `Created and monitoring extension
+  child`, and `--disable_extensions` stopped it. No script passes that flag today, so do not
+  write that a default scan never loads an extension.
+- **Only the installer checks the pin.** `osquery/bin/discover` loads the extension it is
+  pointed at and checks neither its hash nor its version, so one installed another way, such
+  as in an MDM package, is unverified by this repo. The installer is also the only endpoint
+  script that reaches the network.
+- **The extension does not read every configuration.** `osquery/docs/mcp.md` lists what it
+  misses under *Not built*, so write *the servers clients name in their configuration files*,
+  never *every MCP server*.
+- **What only the extension finds is missing from the on-machine files.** An MCP server the
+  catalog lists by its host alone (`config_only_mcp_servers()` in
+  `osquery/tools/render_match.py`) has no Fleet policy and no row from
+  `agents-<platform>.sql`. `--names` prints one only from a payload whose scan ran `--mcp`.
+
 ## The artifacts
 
 `osquery/dist/` is **generated**: edit `osquery/queries/`, then run
@@ -124,11 +155,12 @@ is present and says so when it is not; `render_match.py --check` is its own gate
 | `osquery/dist/discovery-linux.sql` | the same for Linux: a different set of tables, not a superset |
 | `osquery/dist/discovery-windows.sql` | the same for Windows, which no script here runs: `osquery/bin/discover` is bash, and `osquery/bin/discover.ps1` runs the pack |
 | `osquery/dist/discovery-deep.sql` | the `expensive` queries, a supplement. One file because every expensive query is `posix`; `build.py` fails if one stops being |
+| `osquery/dist/discovery-mcp.sql` | the one `extension` query, alone, because its table is not core osquery's. Only `osquery/bin/discover` runs it, under `--mcp` or `--extension PATH`, and `build.py` fails on a second `extension` query |
 | `osquery/dist/ai-detection-spec.conf` | the osqueryd pack, every platform's queries with osqueryd's per-query `platform` field. `--write` runs it, on every platform |
 | `osquery/dist/signatures.sql` | **rendered from the catalog**: the signature table and the match, as a fragment over an `ev` CTE the caller supplies |
-| `osquery/dist/agents-<platform>.sql` | the enumeration wrapped in that match, one row per agent, for each platform. They never see image-only agents, because the container branch needs a bound, nor what only the projects walk finds |
+| `osquery/dist/agents-<platform>.sql` | the enumeration wrapped in that match, one row per agent, agent framework and MCP server, for each platform. They never see image-only agents, because the container branch needs a bound, nor what only the projects walk or the MCP extension finds |
 | `osquery/dist/projects.sql` | **rendered and matched on the endpoint**: the `scheduled` queries wrapped in the match, returning the six-column rows a signature matched plus one row per environment. `osquery/bin/discover --write` runs it as the `projects` branch under `PROJECTS_SCAN_TIMEOUT`; one shared file because every scheduled query is `posix`, as the deep artifact is |
-| `osquery/dist/fleet-policies.yml` | one Fleet policy per agent per platform, passing when absent, each wrapping only the branches its agent's routes need; an entry only the walk finds carries the walk, with the watchdog caveat in its header |
+| `osquery/dist/fleet-policies.yml` | one Fleet policy per agent, agent framework and MCP server, per platform, passing when absent, each wrapping only the branches its agent's routes need; an entry only the walk finds carries the walk, with the watchdog caveat in its header. Two kinds of entry have no policy: an agent that only ships as a container image, and an MCP server the catalog lists by its host alone |
 
 **There is no unqualified `discovery.sql`.** Fed to the wrong platform's `osqueryi`, an
 artifact prints `[\n\n]`, valid empty JSON, and exits 1. `osquery/bin/discover` picks by
