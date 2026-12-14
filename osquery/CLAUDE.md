@@ -109,7 +109,7 @@ runners and fails on a difference. Change one in `osquery/bin/container-scan` or
 
 `osquery/tools/bundle.py` alone widens the POSIX list, by `base64` and `tar`, which its
 extraction preamble needs; `osquery/docs/deployment.md` tells deployers. `osquery/test/lint.sh` greps
-the three scripts and the bundle wrapper for `python`, `jq`, `perl`, `ruby`, `node`, `deno` and
+those scripts and the bundle wrapper for `python`, `jq`, `perl`, `ruby`, `node`, `deno` and
 `php`, outside comments. That gate is narrower than the rule, so a reviewer enforces the rest.
 
 ## The opt-in MCP extension
@@ -126,7 +126,7 @@ report ([SPEC.md §5.3](../SPEC.md#53-mcp-server-rows)).
   the one `cost: extension` query, built alone into `osquery/dist/discovery-mcp.sql`;
   `osquery/bin/install-extension`; `osquery/test/test_mcp_sql.py`; and the scenarios that
   declare `osquery_extension`. `osquery/docs/mcp.md` is the operator's page. The files stay
-  where their kind lives, because six tools glob `osquery/queries/` and the release layout is
+  where their kind lives, because the build and lint tools glob `osquery/queries/` and the release layout is
   `bin/` beside `dist/`.
 - **`osquery/bin/discover` holds the flags and nothing else.** Under `--mcp`, which
   `--extension PATH` implies, it sources `osquery/bin/mcp-scan`, calls `mcp_scan` and joins
@@ -146,7 +146,8 @@ report ([SPEC.md §5.3](../SPEC.md#53-mcp-server-rows)).
   `bundle.py --mcp` builds the bundle that does. `osquery/test/lint.sh` reads each default
   payload and fails on a line that names the extension, comments included: `Mac Admins`,
   osqueryi's `--extensions_*` flags, `osquery_registry`, or a table only the extension's
-  query declares. So what names the extension goes in `mcp-scan` or `mcp.sql`.
+  query declares. So what names the extension goes in `osquery/bin/mcp-scan` or
+  `osquery/queries/mcp.sql`.
 - **Querying and loading differ.** No scan queries the extension without `--mcp` or
   `--extension`. An extension in osquery's autoload file is still started by every
   `osqueryi`: measured on 5.24.0, a plain query logged `Created and monitoring extension
