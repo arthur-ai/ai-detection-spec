@@ -117,9 +117,16 @@ for repo in ghcr.io/codewhale-hq/codewhale:latest ghcr.io/hmbown/codewhale:lates
             ghcr.io/muvon/octomind:latest; do
   retry "pull $repo" try "pull $repo" docker pull "$repo" || true
 done
+# SHANNON'S WORKER IMAGE, which its npm CLI pulls as keygraph/shannon:<its version> for each
+# scan (getWorkerImage in the 3.7.0 bundle); 0.88GB compressed on amd64, read off Docker
+# Hub's tag list on 2026-12-14. The CLI's version is pinned, as the CLI pins it. Its labels
+# are printed so the next change can see whether it carries an OCI `source`.
+retry "pull keygraph/shannon:3.7.0" try "pull keygraph/shannon:3.7.0" \
+  docker pull keygraph/shannon:3.7.0 || true
+docker image inspect keygraph/shannon:3.7.0 --format '  shannon labels: {{json .Config.Labels}}' 2>&1 || true
 echo "--- pulled agent images:"
 docker images --format '  {{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}' \
-  | grep -Ei 'openhands|goose|swe-agent|aider|letta|hermes|open-webui|codewhale|octomind' || true
+  | grep -Ei 'openhands|goose|swe-agent|aider|letta|hermes|open-webui|codewhale|octomind|shannon' || true
 
 # --- A RUNNING CONTAINER, which is a different row and a different claim ---------------
 #
