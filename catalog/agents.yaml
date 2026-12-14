@@ -1985,16 +1985,18 @@ agents:
     name: Shannon
     classification: Coding agent
     platforms: [darwin, linux]
-    # npm -g: 148-linux-shannon and 39-shannon, each printing "shannon 3.7.0". Pending this
-    # PR's CI run.
+    # npm -g: 148-linux-shannon on ubuntu-24.04 x86_64 and arm64 in run 49363233950, printing
+    # "shannon 3.7.0"; 39-shannon on macOS and 148 on the container images are pending.
     npm: ["@keygraph/shannon"]
     # Written by the first `shannon start`, which makes ~/.shannon/workspaces before it
     # checks for credentials and then fails on none; `--version` and `--help` write nothing.
-    # Read locally on 2026-12-14 from 3.7.0 as a non-root user (it refuses root), and by
-    # 148 and 39, pending this PR's CI run.
+    # Read locally on 2026-12-14 from 3.7.0 as a non-root user (it refuses root), and by 148
+    # as /home/dana/.shannon/ in run 49363233950, on the same two Ubuntu runners.
     state_dirs: ["~/.shannon"]
     # The worker image the npm CLI pulls, keygraph/shannon:<its version> (getWorkerImage in
-    # the 3.7.0 bundle). 79-linux-image pulls 3.7.0, pending this PR's CI run.
+    # the 3.7.0 bundle). 79-linux-image pulled 3.7.0 on ubuntu-24.04 x86_64 and arm64 in run
+    # 49363233950. Its OCI `source` label is its base image's, chainguard-images' wolfi-base,
+    # so no image_labels value names Shannon.
     images: [keygraph/shannon]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;

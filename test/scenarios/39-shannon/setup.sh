@@ -6,8 +6,11 @@
 # Two witnesses, the npm package and ~/.shannon; must_contain_text names each.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest.sh"
-# 18 because the package declares node >=18.
-need_node 18 || echo "WARN: Node 18 did not install"
+# 22, the vendor README's floor, not the package's declared node >=18, which is wrong: its
+# dependency @clack/core imports styleText from node:util, which Node 20.12 added, and on
+# Node 18.20.8 every command died with a SyntaxError saying so (fedora-41, run 49363233950,
+# and reproduced locally).
+need_node 22 || echo "WARN: Node 22 did not install"
 
 retry "npm install -g @keygraph/shannon" \
   npm install -g --no-fund --no-audit @keygraph/shannon@3.7.0 || echo "WARN: @keygraph/shannon did not install"
