@@ -1,0 +1,1 @@
+{ "min_macos": 14, "why": "Hark.app declares LSMinimumSystemVersion 14.0, read off the 0.1.27 build's Info.plist in probe run 48349117558." }

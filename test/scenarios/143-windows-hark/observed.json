@@ -1,0 +1,24 @@
+{
+  "scenario": "143-windows-hark",
+  "identifiers": [
+    {
+      "agent": "hark",
+      "route": "process_paths",
+      "value": "~/AppData/Local/Hark/",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "49311266748"
+    },
+    {
+      "agent": "hark",
+      "route": "uninstall_keys",
+      "value": "Hark",
+      "agent_version": "0.1.13",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "49311266748"
+    }
+  ]
+}
