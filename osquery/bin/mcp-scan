@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The opt-in MCP extension's scan: the MCP servers each client on this machine is configured
-# to use, as one JSON array of MCP server rows (SPEC.md 5.3) and their kind=scan marker.
+# The opt-in MCP extension's scan: the MCP servers that clients on this machine name in their
+# configuration files, as one JSON array of MCP server rows (SPEC.md 5.3) and their kind=scan
+# marker.
 #
 #     bin/discover --mcp               # how a scan runs it: sourced, and only then
 #     bin/mcp-scan --extension PATH    # this branch alone, to check an extension install

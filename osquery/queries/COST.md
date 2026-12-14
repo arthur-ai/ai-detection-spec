@@ -16,7 +16,7 @@ into nothing: `osquery/tools/render_match.py` wraps it with the signature table 
 
 `extension` is not a band. It marks a query whose table core osquery does not have, composed
 alone into `osquery/dist/discovery-mcp.sql` and run only by `osquery/bin/mcp-scan`, which
-`osquery/bin/discover --mcp` runs.
+`osquery/bin/discover` sources under `--mcp` or `--extension`.
 `measure.py` skips it by name, because no CI runner loads the extension. Measured on a Mac
 (macOS 26.6.2, osquery 5.24.0, the Mac Admins extension v1.5.5, eight servers configured):
 the artifact took **4.38s and 4.46s**, and `SELECT 1` with the extension loaded took 3.7s, so

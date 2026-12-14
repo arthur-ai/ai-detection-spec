@@ -139,12 +139,13 @@ ones for the place you deploy to.
 | `ai-detection-spec-darwin.sh`<br>`ai-detection-spec-linux.sh` | The endpoint files, `signatures.sql` and `projects.sql` for one platform, in one self-extracting script that takes `discover`'s arguments and installs nothing. It needs `base64` and `tar` |
 | `ai-detection-spec-windows.ps1` | `discover.ps1` and the pack, in one PowerShell script that takes `discover.ps1`'s arguments and installs nothing. It needs nothing `discover.ps1` does not |
 
-**The opt-in MCP extension**, which lists the MCP servers each client is configured to use
+**The opt-in MCP extension**, which lists the MCP servers that clients name in their
+configuration files
 ([osquery/docs/mcp.md](docs/mcp.md)). Nothing above carries it or needs it
 
 | | |
 |---|---|
-| `mcp-scan`<br>`discovery-mcp.sql` | The extension's script and its query, which `discover --mcp` uses. The script goes in `bin/` beside `discover`, and the query goes in `dist/` |
+| `mcp-scan`<br>`discovery-mcp.sql` | The extension's script and its query, which `discover` uses under `--mcp` or `--extension`. The script goes in `bin/` beside `discover`, and the query goes in `dist/` |
 | `ai-detection-spec-darwin-mcp.sh`<br>`ai-detection-spec-linux-mcp.sh` | The one-file script above with those two files added. Take it instead of the default one if you opt in |
 
 Loose files go **side by side**, as `bin/`, `dist/`, `catalog/` and `schema/`, because
@@ -157,11 +158,12 @@ contents, capture a secret or credential, touch browser history, cookies or save
 or run a discovered binary. Nothing that runs on the endpoint changes the machine or makes a
 network call; `curl` talks only to the local Docker socket.
 
-All of that is true by default. Listing the MCP servers each client is configured to use is
-an opt-in extension, and it goes further: it loads a third-party binary, the Mac Admins
-osquery extension, which reads each client's MCP configuration file, and a script you run by
-hand downloads that binary. It still reports no environment variable, no header, and no
-argument but the package a client launches
+All of that is true by default. Listing the MCP servers that clients name in their
+configuration files is an opt-in extension, and it goes further: it loads a third-party
+binary, the Mac Admins osquery extension, which reads those files, and a script you run by
+hand downloads that binary. If osquery's autoload file lists the binary, it starts on every
+scan, including one that never asks for the list ([load it](docs/mcp.md#load-it)). It still
+reports no environment variable, no header, and no argument but the package a client launches
 ([osquery/docs/mcp.md](docs/mcp.md#what-leaves-the-machine)).
 
 `bin/classify` sends one anonymous usage event per run, counts only. `--telemetry-check`
