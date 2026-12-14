@@ -39,32 +39,31 @@ show_app() {
 
 before=$(mktemp); home_snapshot > "$before"
 # Each file the feed names, dmgs first. The feed's url values are relative to BASE.
-urls=$(grep -E '^\s*-?\s*url:' "$WORK/latest-mac.yml" 2>/dev/null | sed -E 's/^.*url:[[:space:]]*//' | tr -d "'\"" | sort -u)
-say "feed files: $(echo $urls)"
+# The feed's url values are file names with spaces, relative to BASE. The arm64 dmg only:
+# the runners are arm64, and the bundle id is the dmg's either way.
+u=$(grep -E 'url:.*arm64\.dmg' "$WORK/latest-mac.yml" 2>/dev/null | head -1 | sed -E 's/^.*url:[[:space:]]*//' | tr -d "'\"")
+say "feed dmg: $u"
 installed=""
-for u in $urls; do
-  case "$u" in http*) full="$u" ;; *) full="$BASE/$(echo "$u" | sed 's/ /%20/g')" ;; esac
-  f="$WORK/$(basename "$u" | tr ' ' '_')"
+if [ -n "$u" ]; then
+  full="$BASE/$(echo "$u" | sed 's/ /%20/g')"
+  f="$WORK/minimax.dmg"
   r=$(curl -sSL -A "$UA" --retry 2 --max-time 900 -o "$f" -w '%{http_code} %{size_download}' "$full" 2>&1)
   say "GET $full -> $r; $(file -b "$f" | cut -c1-80)"
-  case "$u" in
-    *.dmg)
-      mnt=$(mktemp -d /tmp/dmg.XXXXXX)
-      if hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$f" >/dev/null 2>&1; then
-        say "dmg contents: $(ls "$mnt" | tr '\n' ' ')"
-        for app in "$mnt"/*.app; do
-          [ -d "$app" ] || continue
-          show_app "$app"
-          if [ -z "$installed" ]; then
-            ditto "$app" "/Applications/$(basename "$app")" && installed="/Applications/$(basename "$app")"
-          fi
-        done
-        hdiutil detach "$mnt" >/dev/null 2>&1
-      else
-        say "dmg did not mount"
-      fi ;;
-  esac
-done
+  mnt=$(mktemp -d /tmp/dmg.XXXXXX)
+  if hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$f" >/dev/null 2>&1; then
+    say "dmg contents: $(ls "$mnt" | tr '\n' ' ')"
+    for app in "$mnt"/*.app; do
+      [ -d "$app" ] || continue
+      show_app "$app"
+      if [ -z "$installed" ]; then
+        ditto "$app" "/Applications/$(basename "$app")" && installed="/Applications/$(basename "$app")"
+      fi
+    done
+    hdiutil detach "$mnt" >/dev/null 2>&1
+  else
+    say "dmg did not mount"
+  fi
+fi
 after=$(mktemp); home_snapshot > "$after"
 say "new after install: $(comm -13 "$before" "$after" | tr '\n' ' ')"
 if [ -n "$installed" ]; then
