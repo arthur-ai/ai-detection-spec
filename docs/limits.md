@@ -135,6 +135,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 14-meta-muse | The DMG is whatever the production Sparkle channel serves on the day. A build that changes its bundle id shows up as a missing com.meta.endo, which is the point; a build that only bumps the version is recorded as that version. |
 | 143-windows-hark, 35-hark | A match says the Hark app is installed, not that Handoff, Hark's agent, ran a task or that the account is in use. |
 | 143-windows-hark | Hark's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml). |
+| 146-windows-minimax-code-desktop | The install is found through its per-user key, which is read only while its user is signed in (docs/blind-spots.yaml). |
+| 146-windows-minimax-code-desktop | The app is never launched here, so the ~\.minimax and ~\.mavis directories its first launch writes are not read, and neither is catalogued. |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
 | 15-manus | Manus's Windows build is not installed anywhere. |
 | 16-hermes-desktop | Not launched, so running_apps is not exercised for Hermes, and what the app writes on first run is read only on the probe run the catalog cites. |
@@ -150,6 +152,7 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 26-mistral-vibe-app | The bundle id is the one Mistral's desktop app has carried since Le Chat 0.0.23-alpha (2026-01-28), the earliest build in its update bucket, and every build below 0.7.0 (2026-07-22) was a chat window with no local agent. The route compares the id alone, so an install that has not updated since is reported as Mistral Vibe; the row's `ver` is what tells it from 0.7.0 and later. |
 | 26-mistral-vibe-app | The cask declares Apple silicon only, so an Intel Mac has no Homebrew route to the app; whether Mistral ships an Intel build was not established. |
 | 35-hark | Hark is never launched on macOS, so no running-app value is read there. |
+| 38-minimax-code-desktop | The app is never launched here, so the ~/.minimax and ~/.mavis directories its first launch writes are not read, and neither is catalogued. |
 | 40-browser | The planted extension is unreferenced by construction, so the sideloaded token is exercised only by 45-claude-extension. |
 | 45-claude-extension | Chrome for Testing registers the extension, because branded Chrome 137 and later refuse --load-extension. Branded Chrome's own install, update and ExtensionInstallForcelist paths are untested, and whether the policy needs an MDM-delivered profile on macOS is UNVERIFIED. |
 | 55-openclaw-npm | The gateway runs with --allow-unconfigured --auth none, which is not how a real deployment runs it: enough to open the listener and keep the process this scenario asserts running, with no channel connected and no model reachable. |

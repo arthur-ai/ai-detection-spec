@@ -1,0 +1,36 @@
+{
+  "description": "MiniMax Code's desktop app on Windows through the NSIS setup its update feed names, installed and not launched.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=0",
+    "msix": ">=1",
+    "nmh": ">=1",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=1",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "minimax-code"
+    ]
+  },
+  "must_contain_row": [
+    {
+      "kind": "uninstall",
+      "id": "c3ad25b6-f8e2-5011-aa9b-70457ab9e042",
+      "loc": "HKEY_USERS\\",
+      "extra": "MiniMax Code"
+    }
+  ],
+  "why": "The setup's Uninstall key is MiniMax Code's only witness here, so removing it from the catalog turns must_find red, and must_contain_row fails if the key is not read at all. The app is not launched, and ~\\.minimax-code, the CLI's directory, is held absent, so the CLI's value cannot stand in for the app's.",
+  "must_not_contain_text": [
+    ".minimax-code"
+  ],
+  "known_gaps": [
+    "The install is found through its per-user key, which is read only while its user is signed in (docs/blind-spots.yaml).",
+    "The app is never launched here, so the ~\\.minimax and ~\\.mavis directories its first launch writes are not read, and neither is catalogued."
+  ]
+}
