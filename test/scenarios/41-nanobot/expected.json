@@ -1,0 +1,37 @@
+{
+  "description": "nanobot from PyPI `nanobot-ai` through uv on macOS, installed and never run.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=0",
+    "app": ">=0",
+    "npm": ">=0",
+    "file": ">=1",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0",
+    "npx": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "nanobot"
+    ],
+    "lookalikes": [
+      "aider",
+      "hermes",
+      "letta"
+    ]
+  },
+  "must_contain_text": [
+    "/uv/tools/nanobot-ai/",
+    "/.local/bin/nanobot"
+  ],
+  "must_not_contain_text": [
+    "/.nanobot/"
+  ],
+  "why": "Installed and never run, so the uv tool directory named for the package is nanobot's only witness here and removing `nanobot-ai` from the catalog turns must_find red; setup.sh fails if ~/.nanobot exists, and must_not_contain_text holds it absent from the rows. The `nanobot` command uv writes into ~/.local/bin is a row the catalog declines, because obot-platform's nanobot and PyPI's unrelated `nanobot` share the name; it must be present, and test/test_matcher.py holds it unclaimed. aider, hermes and letta are lookalikes because uv tool directories are their route too."
+}
