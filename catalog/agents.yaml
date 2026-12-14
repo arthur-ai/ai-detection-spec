@@ -1302,6 +1302,16 @@ agents:
     # apart. 26 and 123 carry it as a known gap.
     homebrew: [mistral-vibe, mistral-vibe-app]
     bundle_ids: [ai.mistral.lechat.desktop]
+    # LINUX, from 1.9.0 (2026-12-09), whose notes add "Vibe Desktop for Linux x64: AppImage and
+    # Debian package". The .deb from the app's feed, latest-linux.yml, is still named for Le
+    # Chat: package `le-chat-desktop`, the app at /opt/Vibe/le-chat-desktop, and
+    # ai.mistral.lechat.desktop.desktop, the bundle id with the suffix. The bucket's first
+    # Linux build is 1.6.1-preview (2026-11-27), so no Linux install predates 0.7.0's agent.
+    # x86_64 only, and no .rpm: 145-linux-vibe-desktop, on Ubuntu 24.04 and Debian 12; read
+    # off probe run PENDING. The AppImage writes no .desktop entry and no package record, so
+    # it is the blind spot docs/blind-spots.yaml names for every AppImage.
+    deb_packages: [le-chat-desktop]
+    desktop_ids: [ai.mistral.lechat.desktop.desktop]
     # WINDOWS, per user, read off probe runs 46485669897 and 46487616191 on windows-2025 and
     # installed by 123-windows-mistral-vibe. The first is the key Vibe Desktop's
     # electron-builder installer writes (vibe-1.6.0-setup.exe from the app's own update feed,
