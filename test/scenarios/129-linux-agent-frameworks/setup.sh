@@ -15,6 +15,8 @@
 # and expected.json names them as exact rows, because `openai` is a substring of
 # openai-agents. The composite ships only matched rows, so a control that never installed
 # would read exactly as one declined: the check below the installs fails the setup instead.
+# The OpenWorker harness SDK brings its native harness as a per-architecture package, held
+# unclaimed and checked installed the same way.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
 # THE RUNNER'S OWN IMAGES GO FIRST. GitHub's ubuntu-24.04 image pulls six at build time
@@ -45,12 +47,12 @@ retry "uv pip install of every Python framework" \
 need_node 22
 retry "an npm project with every npm framework" \
   try_user "an npm project with every npm framework" \
-  "mkdir -p \$HOME/proj/web && cd \$HOME/proj/web && npm init -y >/dev/null && npm install --no-audit --no-fund langchain @langchain/langgraph @mastra/core @openai/agents ai" || true
+  "mkdir -p \$HOME/proj/web && cd \$HOME/proj/web && npm init -y >/dev/null && npm install --no-audit --no-fund langchain @langchain/langgraph @mastra/core @openai/agents ai @openworkerai/harness-sdk" || true
 retry "a second npm project with only @langchain/openai" \
   try_user "a second project with only @langchain/openai, so @langchain/core arrives alone" \
   "mkdir -p \$HOME/proj/web2 && cd \$HOME/proj/web2 && npm init -y >/dev/null && npm install --no-audit --no-fund @langchain/openai" || true
 try_user "the negative controls are installed" \
-  "\$HOME/.local/bin/uv pip show -p \$HOME/proj/agents/.venv/bin/python langchain-core openai mcp litellm >/dev/null && test -f \$HOME/proj/web2/node_modules/@langchain/core/package.json" \
+  "\$HOME/.local/bin/uv pip show -p \$HOME/proj/agents/.venv/bin/python langchain-core openai mcp litellm >/dev/null && test -f \$HOME/proj/web2/node_modules/@langchain/core/package.json && ls \$HOME/proj/web/node_modules/@openworkerai/harness-runtime-linux-*/bin/openworker-harness" \
   || { echo "FAIL: a negative control did not install, so declining it would prove nothing" >&2; exit 1; }
 # What landed, as osquery reads it, so a value is read off this log and never typed.
 HOMEDIR="$(getent passwd "$SCENARIO_USER" | cut -d: -f6)"

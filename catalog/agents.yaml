@@ -2039,6 +2039,23 @@ agent_frameworks:
     name: smolagents
     platforms: [darwin, linux]
     pypi: [smolagents]  # 1.26.0
+  # The OpenWorker harness SDK (andrewyng/openworker, harness/typescript-sdk): an app
+  # registers an agent and its tools, and the harness runs the loop, the model choosing a
+  # tool and the harness calling the app's callback. Its npm description, "Node.js client for
+  # the OpenWorker Rust harness", names the transport: npm installs that harness with it, as
+  # @openworkerai/harness-runtime-<platform>-<arch>, a binary bin/openworker-harness the SDK
+  # starts over stdio. That package is NOT a value: it is what the SDK runs, never installed
+  # alone, and 129 holds it unclaimed. Every release is a prerelease (`latest` is a beta), as
+  # deepseek-harness's rc was; engines.node >=20. Not the desktop app `openworker`, an agent
+  # built on the same project.
+  #
+  # PENDING CI: read off a local `npm install` on 2026-12-14 (0.1.0-beta.6 and
+  # harness-runtime-linux-x64 0.1.0-beta.6, the only two packages it added), not yet off a
+  # run; 129-linux-agent-frameworks and 20-cli-agents install it.
+  - id: openworker-harness-sdk
+    name: OpenWorker harness SDK
+    platforms: [darwin, linux]
+    npm: ["@openworkerai/harness-sdk"]
 
 # MCP SERVERS (SPEC.md 3.2): what an agent can reach, never an agent, reported apart and
 # graded by how each was found: configured (an MCP server row, from the opt-in extension), running

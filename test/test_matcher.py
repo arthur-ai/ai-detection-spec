@@ -438,6 +438,20 @@ _gp = json.loads(subprocess.run(
 check("a global install speaks for a finding before a project's newer copy",
       [(f.get("version"), f.get("path")) for f in _gp["agent_frameworks"]]
       == [("4.0.0", "/usr/local/lib/node_modules/ai")], str(_gp["agent_frameworks"]))
+# The OpenWorker harness SDK's native runtime arrives beside it under the same scope, as
+# @openworkerai/harness-runtime-<platform>-<arch>: the SDK is the value, its runtime is not.
+_ow = json.loads(subprocess.run(
+    [sys.executable, str(ROOT / "bin" / "classify"), "--json", "--show-unmatched"],
+    input=json.dumps([{"kind": "npm", "id": n, "ver": "0.1.0-beta.6", "extra": "project",
+                       "perms": "", "loc": f"/Users/x/proj/web/node_modules/{n}/package.json"}
+                      for n in ("@openworkerai/harness-sdk",
+                                "@openworkerai/harness-runtime-darwin-arm64")]),
+    capture_output=True, text=True, check=True).stdout)
+check("the OpenWorker harness SDK is a framework finding, and its runtime package is declined",
+      [f["id"] for f in _ow["agent_frameworks"]] == ["openworker-harness-sdk"]
+      and not _ow["findings"]
+      and "@openworkerai/harness-runtime-darwin-arm64" in unmatched_ids(_ow),
+      f"frameworks={_ow['agent_frameworks']} unmatched={sorted(unmatched_ids(_ow))}")
 # ...OF WHATEVER KIND. A uv tool directory is a `file` row, which is not an install record,
 # and the project's `pip` row is; the project's copy still does not speak for the finding.
 _gt = json.loads(subprocess.run(
