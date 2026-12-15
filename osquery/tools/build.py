@@ -21,7 +21,7 @@ sourced by bin/discover under --mcp, and asks osquery_registry only when it fail
 a missing table (`requires:mcp_servers`) from a failed read (`error`).
 
 `scheduled` queries are composed into nothing here. tools/render_match.py wraps them with
-the signature table into dist/projects.sql, the one branch matched on the endpoint, because
+the identifier table into dist/projects.sql, the one branch matched on the endpoint, because
 their rows cannot ship unfiltered (queries/projects.sql says why). bin/discover --write runs
 that composite alone, under its own bound.
 
@@ -507,7 +507,7 @@ def main():
     try:
         import yaml  # noqa: F401  -- the probe, not a use
     except ImportError:
-        print("  NOT regenerated: dist/signatures.sql and the other rendered files need "
+        print("  NOT regenerated: dist/identifiers.sql and the other rendered files need "
               "PyYAML. Run osquery/tools/render_match.py where it is installed.")
         return
     render_match.write()

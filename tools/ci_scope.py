@@ -52,7 +52,7 @@ selected by every rule that would have consulted them. The rules, and what each 
                          run records, never what it finds.
   SCOPER                 nothing. This file decides what runs and runs in no scenario;
                          test/test_ci_scope.py proves it under lint, and a matrix cannot.
-  catalog/agents.yaml    the scenarios that must find a changed agent or framework
+  catalog/catalog.yaml   the scenarios that must find a changed agent or framework
                          (must_find, as tools/scenarios.py derives it), name it among
                          their lookalikes, or observed it (observed.json); those carrying
                          must_not_claim_text, or must_not_claim_row off macOS, which name
@@ -102,7 +102,7 @@ the job skips, green, a scenario its runner cannot host. The org's
 plan allows five macOS jobs at once, and on 2026-11-03 a catalog pull request's two
 macOS jobs waited 35 minutes behind full matrices for about a minute of work each.
 
-WHAT THIS FORM CANNOT SEE, and the one thing it gives up: a changed signature that matches
+WHAT THIS FORM CANNOT SEE, and the one thing it gives up: a changed identifier that matches
 rows -- in the classifier or in the rendered SQL its parity check compares against -- in a
 scenario with no link to its agent. Nothing on a pull request asserts on that scenario, so
 nothing there could fail. scenarios.yml runs every scenario weekly without calling this
@@ -135,7 +135,7 @@ DOC_PATHS = ("LICENSE", "NOTICE")
 
 SCENARIOS_WORKFLOW = ".github/workflows/scenarios.yml"
 CI_WORKFLOW = ".github/workflows/ci.yml"
-CATALOG = "catalog/agents.yaml"
+CATALOG = "catalog/catalog.yaml"
 
 # Read by no job in scenarios.yml, directly or through anything those jobs run. A NEW
 # check belongs here only once test/test_ci_scope.py agrees; until then a change to it
@@ -222,7 +222,7 @@ RUNTIME_INERT = frozenset({
 })
 
 # Rendered from the catalog by osquery/tools/render_match.py. `None` is every platform.
-RENDERED = {"osquery/dist/signatures.sql": None,
+RENDERED = {"osquery/dist/identifiers.sql": None,
             "osquery/dist/agents-darwin.sql": "darwin", "osquery/dist/agents-linux.sql": "linux",
             "osquery/dist/agents-windows.sql": "windows"}
 # Which platform's jobs run a composed artifact.

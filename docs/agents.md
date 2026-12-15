@@ -18,7 +18,7 @@ and the CI test behind each one.
 
 </div>
 
-> **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
+> **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
 **281 of 283 identifiers are proved by a real install in CI.** The other 2 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
@@ -27,7 +27,7 @@ and the CI test behind each one.
 
 `bot.molt.mac` came off OpenClaw's own Homebrew metadata and matched nothing on any
 Mac. `aider` installs as `aider-chat` under `uv` and `pipx` while its state directory
-is `~/.aider`, so evidence and signature never met. Both were silent and both survived
+is `~/.aider`, so evidence and identifier never met. Both were silent and both survived
 review.
 
 Proof is counted **per identifier**, not per agent. Installing an agent vouches
@@ -210,6 +210,6 @@ Two easier questions are deliberately not the test: *is this AI software?* and *
 | `jan` | a model runner |
 | `llama-cpp` | a model runner, and the engine several others embed |
 
-Each keeps its fixture rows, with the assertion inverted to *must not match*. Deleting the evidence with the signature would leave nothing to tell *correctly not an agent* from *route quietly broken*.
+Each keeps its fixture rows, with the assertion inverted to *must not match*. Deleting the evidence with the identifier would leave nothing to tell *correctly not an agent* from *route quietly broken*.
 
 One boundary is contested rather than settled. **Desktop assistant** is counted as an agent: the old definition read *no autonomous execution*, which stopped being true when these clients gained MCP and began running tools locally. Overstating an agent is the safer error for an inventory than missing one, but it is a judgement, not a fact.
