@@ -4,8 +4,9 @@
 --
 -- SUPPLEMENT, NOT A SUPERSET, AND IT NEEDS AN EXTENSION. This file holds the `extension`
 -- queries and nothing else, and their tables are not in core osquery. Without the
--- extension loaded, osqueryi prints "[\n\n]" and exits 1. `bin/discover --mcp` then
--- asks osquery_registry why, and reports `requires:mcp_servers` for a missing table.
+-- extension loaded, osqueryi prints "[\n\n]" and exits 1. bin/mcp-scan, which
+-- `bin/discover --mcp` runs, then asks osquery_registry why, and reports
+-- `requires:mcp_servers` for a missing table.
 
 -- from mcp.sql
 WITH descriptive(words) AS (VALUES
