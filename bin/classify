@@ -1354,9 +1354,9 @@ def _run(state, started):
     # agents, `agent_frameworks` as what an agent may be built with (SPEC.md 3.1) and
     # `mcp_servers` as what an agent can reach (SPEC.md 3.2).
     findings, agent_frameworks, mcp_servers = split(findings)
-    # WHETHER ANY CLIENT'S CONFIGURATION WAS READ, which only the opt-in extension does
-    # (osquery/docs/mcp.md). Its marker says so whatever it found. Without one, a server
-    # found here was found on disk or running, and a configured one could not have been.
+    # WHETHER ANY CLIENT'S CONFIGURATION WAS READ. A binding that reads one emits a marker
+    # for that source whatever it found (SPEC.md 5.3). Without one, a server found here was
+    # found on disk or running, and a configured one could not have been.
     configs_read = any(r.get("id") == MCP_SERVER_KIND for r in (*scans, *absences, *gaps))
     # ONE clock reading for the whole report. time.time() used to be called three times
     # per scan row inside a comprehension, so two rows in one payload could straddle a
@@ -1610,10 +1610,13 @@ def _run(state, started):
     # SAID WITH NO MCP SERVER FOUND TOO, which is when it matters most: a machine whose servers
     # are all configured remote ones, scanned without the extension, otherwise ended with no
     # MCP line at all, exactly as a machine with no server does.
+    #
+    # IT NAMES NO BINDING. This tool reads rows from any collector, so the line says what the
+    # evidence lacks, in the spec's words, and the collector's own page says how to add it.
     if not configs_read:
         print(("\n  No" if mcp_servers else "\nMCP servers: no") + " client's configuration was "
-              "read, so a server configured and not yet run is not here. That needs the "
-              "opt-in osquery extension: osquery/docs/mcp.md.")
+              "read, so a server configured and not yet run is not here. The scan sent no MCP "
+              "server rows and no marker for them (SPEC.md 5.3).")
 
     # THE ROWS AS THE CLIENTS' FILES NAME THEM, matched or not: a server the catalog does not
     # know is still one a client will launch.

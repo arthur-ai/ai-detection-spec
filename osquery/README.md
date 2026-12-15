@@ -92,12 +92,13 @@ files when they are rendered. CI holds the two to the same answer on the same ev
 
 ## What a release attaches
 
-**24 assets**: `discovery-darwin.sql`, `discovery-linux.sql`, `discovery-windows.sql`,
+**27 assets**: `discovery-darwin.sql`, `discovery-linux.sql`, `discovery-windows.sql`,
 `discovery-deep.sql`, `discovery-mcp.sql`, `ai-detection-spec.conf`, `signatures.sql`, `agents-darwin.sql`,
 `agents-linux.sql`, `agents-windows.sql`, `projects.sql`, `fleet-policies.yml`, `discover`,
-`discover.ps1`, `container-scan`, `classify`, `agents.yaml`, `routes.yaml`, `catalog.json`,
-`catalog.schema.json`, `evidence.schema.json`, `ai-detection-spec-darwin.sh`,
-`ai-detection-spec-linux.sh`, `ai-detection-spec-windows.ps1`.
+`discover.ps1`, `container-scan`, `mcp-scan`, `classify`, `agents.yaml`, `routes.yaml`,
+`catalog.json`, `catalog.schema.json`, `evidence.schema.json`, `ai-detection-spec-darwin.sh`,
+`ai-detection-spec-linux.sh`, `ai-detection-spec-darwin-mcp.sh`,
+`ai-detection-spec-linux-mcp.sh`, `ai-detection-spec-windows.ps1`.
 
 Each asset runs on the endpoint or off it. The tables below group them that way, so take the
 ones for the place you deploy to.
@@ -108,7 +109,6 @@ ones for the place you deploy to.
 |---|---|
 | `discovery-darwin.sql`<br>`discovery-linux.sql`<br>`discovery-windows.sql` | The query for each platform. `discover` picks between the first two by `uname -s`, so you can ship both. Nothing here runs the third: `discover.ps1` runs the pack, so run it with `osqueryi` ([quickstart](#quickstart)) |
 | `discovery-deep.sql` | The container query, a supplement rather than a superset. Only `container-scan` runs it, because the wall-clock bound lives there |
-| `discovery-mcp.sql` | The opt-in query for the MCP servers each client is configured to use, which needs the Mac Admins osquery extension. Only `discover --mcp` runs it, and the macOS and Linux bundles carry it ([osquery/docs/mcp.md](docs/mcp.md)) |
 | `ai-detection-spec.conf` | The osqueryd pack, every platform's queries with osqueryd's per-query `platform` field. Take it *instead of* the `.sql` files if you schedule through osqueryd |
 | `discover` | Runs the query for its platform and prints one JSON array |
 | `discover.ps1` | The scheduled writer on Windows: runs each Windows query of `ai-detection-spec.conf` on its own and writes one JSON file. It reads the pack from `dist/` beside its own `bin/` |
@@ -139,6 +139,15 @@ ones for the place you deploy to.
 | `ai-detection-spec-darwin.sh`<br>`ai-detection-spec-linux.sh` | The endpoint files, `signatures.sql` and `projects.sql` for one platform, in one self-extracting script that takes `discover`'s arguments and installs nothing. It needs `base64` and `tar` |
 | `ai-detection-spec-windows.ps1` | `discover.ps1` and the pack, in one PowerShell script that takes `discover.ps1`'s arguments and installs nothing. It needs nothing `discover.ps1` does not |
 
+**The opt-in MCP extension**, which lists the MCP servers that clients name in their
+configuration files ([osquery/docs/mcp.md](docs/mcp.md)). Nothing above carries it or needs
+it.
+
+| | |
+|---|---|
+| `mcp-scan`<br>`discovery-mcp.sql` | The extension's script and its query, which `discover` uses under `--mcp` or `--extension`. The script goes in `bin/` beside `discover`, and the query goes in `dist/` |
+| `ai-detection-spec-darwin-mcp.sh`<br>`ai-detection-spec-linux-mcp.sh` | The one-file script above with those two files added. Take it instead of the default one if you opt in |
+
 Loose files go **side by side**, as `bin/`, `dist/`, `catalog/` and `schema/`, because
 `discover` and `classify` each resolve what they need from their own parent directory.
 
@@ -149,11 +158,12 @@ contents, capture a secret or credential, touch browser history, cookies or save
 or run a discovered binary. Nothing that runs on the endpoint changes the machine or makes a
 network call; `curl` talks only to the local Docker socket.
 
-All of that is true by default. Listing the MCP servers each client is configured to use is
-an opt-in extension, and it goes further: it loads a third-party binary, the Mac Admins
-osquery extension, which reads each client's MCP configuration file, and a script you run by
-hand downloads that binary. It still reports no environment variable, no header, and no
-argument but the package a client launches
+All of that is true by default. Listing the MCP servers that clients name in their
+configuration files is an opt-in extension, and it goes further: it loads a third-party
+binary, the Mac Admins osquery extension, which reads those files, and a script you run by
+hand downloads that binary. If osquery's autoload file lists the binary, it starts on every
+scan, including one that never asks for the list ([load it](docs/mcp.md#load-it)). It still
+reports no environment variable, no header, and no argument but the package a client launches
 ([osquery/docs/mcp.md](docs/mcp.md#what-leaves-the-machine)).
 
 `bin/classify` sends one anonymous usage event per run, counts only. `--telemetry-check`
