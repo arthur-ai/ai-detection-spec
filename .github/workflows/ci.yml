@@ -415,7 +415,7 @@ jobs:
             --write /tmp/bundle-inv.json --status /tmp/bundle.status > /dev/null
           cat /tmp/bundle.status
           # --names THROUGH THE BUNDLE, which is how an Extension Attribute calls it. The
-          # bundle carries osquery/dist/signatures.sql for this and nothing else checks that it
+          # bundle carries osquery/dist/identifiers.sql for this and nothing else checks that it
           # does: lint compares the payload to the same tuple that lists it, so dropping
           # the file passes lint. Here it prints nothing and exits 1.
           sudo -n env OSQI=/usr/local/bin/osqueryi /tmp/bundle/ai-detection-spec.sh \

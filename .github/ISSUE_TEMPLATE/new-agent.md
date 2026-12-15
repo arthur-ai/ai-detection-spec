@@ -1,7 +1,7 @@
 ---
 name: New AI agent
 about: A tool this should detect but does not know about
-labels: signature
+labels: identifier
 ---
 
 **Tool**

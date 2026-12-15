@@ -48,7 +48,7 @@ while nothing emitted it, and was removed. A reader computes staleness from a ma
 [README](README.md#contributing--genuinely-please-do) has the story that set the rule.
 
 **The scope is agents**: [SPEC.md §3](SPEC.md#3-scope-what-counts-as-an-agent) is the test,
-and `removed:` in `catalog/agents.yaml` records what failed it, because the temptation to re-add
+and `removed:` in `catalog/catalog.yaml` records what failed it, because the temptation to re-add
 each is obvious. Overstating what was found is the error this repo exists to avoid.
 **Agent frameworks are a second list, never a finding of an agent**: `agent_frameworks:` holds
 libraries an agent is built with, under [SPEC.md §3.1](SPEC.md#31-agent-frameworks)'s own test
@@ -70,7 +70,7 @@ refuses an agent no scenario installs, and `tools/agent_status.py --gate` fails 
 identifier no CI scenario produced. A fixture proves the matcher, never the identifier. There is
 no exception register, and `retired:`, `untested:` and `unverified:` fail the build, as does any
 unknown agent field. When an identifier stops appearing, the triage and the `superseded:`
-workflow are in [`docs/signature-lifecycle.md`](docs/signature-lifecycle.md). Its rules
+workflow are in [`docs/identifier-lifecycle.md`](docs/identifier-lifecycle.md). Its rules
 in brief: a superseded value **stays on its route**, which keeps old machines matching;
 `--supersede` stays a deliberate mode, because a week-long outage and a rename look identical;
 and the record's provenance is checked against an archived observation, so it cannot be typed.
@@ -89,7 +89,7 @@ new identifier re-matches evidence already collected. `osquery/tools/check_no_ca
 the build if an agent identifier leaks into them. **One branch is the exception**, `projects`:
 its enumeration (`osquery/queries/projects.sql`) is still catalog-free, but the rows are every
 package in every venv and `node_modules` under a home, which cannot fit the payload, so
-`osquery/tools/render_match.py` composes it with the signature table into
+`osquery/tools/render_match.py` composes it with the identifier table into
 `osquery/dist/projects.sql` and only the matched rows ship. A new agent framework reaches it on
 redeploy, as `--names` already does. Matching happens off the machine in
 `bin/classify`, or **on the machine as a peer, not a fallback**: the binding renders the catalog

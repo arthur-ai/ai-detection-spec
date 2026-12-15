@@ -27,12 +27,12 @@ assert_counts() {
 # Run the reference classifier over enumerated evidence and check what it concludes: every
 # agent must_find names, and nothing else. The query returns everything, so "did we find
 # OpenClaw" is answered by the matcher, not by a row count, and an agent found beyond
-# must_find is a signature too broad -- `mcp` as a substring also matches libxdmcp.
+# must_find is an identifier too broad -- `mcp` as a substring also matches libxdmcp.
 assert_classified() {
   python3 "$SCENARIOS_PY" assert-classified "$1" "$2"
 }
 
-# The rendered match SQL -- osquery/dist/signatures.sql and osquery/dist/agents-<platform>.sql -- against
+# The rendered match SQL -- osquery/dist/identifiers.sql and osquery/dist/agents-<platform>.sql -- against
 # the same real install, held to the classifier.
 #
 # The rendered SQL is derived from the classifier's own index, which makes agreement likely

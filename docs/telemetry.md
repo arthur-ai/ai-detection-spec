@@ -63,7 +63,7 @@ is omitted rather than sent as zero.
 
 | field | what it is |
 |---|---|
-| `catalog_sha` | first 12 hex of `sha256(catalog/agents.yaml)`, mapped to a release on the receiving side |
+| `catalog_sha` | first 12 hex of `sha256(catalog/catalog.yaml)`, mapped to a release on the receiving side |
 | `catalog_schema_version` | the authoring form's `version:` key; null for a catalog document, which states its version in `format` |
 | `catalog_agents` | how many agents the catalog carries |
 | `classify_sha` | first 12 hex of `sha256` of `bin/classify` itself |
