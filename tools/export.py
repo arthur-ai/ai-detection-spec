@@ -3,7 +3,7 @@
 
     tools/export.py [--strict] [--commit SHA] [--out PATH]
 
-catalog/agents.yaml and catalog/routes.yaml are this repository's authoring form. A tool
+catalog/catalog.yaml and catalog/routes.yaml are this repository's authoring form. A tool
 elsewhere reads this document instead: every route with its bindings, every agent, and every
 identifier with its status, its package URL where one exists, and the observations that proved
 it -- the part no other catalog of agents carries.
@@ -190,7 +190,7 @@ def main():
     ap.add_argument("--out", help="write here instead of stdout")
     args = ap.parse_args()
 
-    catalog_path, routes_path = ROOT / "catalog" / "agents.yaml", ROOT / "catalog" / "routes.yaml"
+    catalog_path, routes_path = ROOT / "catalog" / "catalog.yaml", ROOT / "catalog" / "routes.yaml"
     catalog = yaml.safe_load(catalog_path.read_text())
     routes = yaml.safe_load(routes_path.read_text())
     live, archived = agent_status.observations()

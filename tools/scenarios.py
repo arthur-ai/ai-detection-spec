@@ -326,11 +326,11 @@ def classify():
 
 
 def catalog(root=ROOT):
-    """(entries, platforms) from catalog/agents.yaml and catalog/routes.yaml. The entries
+    """(entries, platforms) from catalog/catalog.yaml and catalog/routes.yaml. The entries
     are every list's (SPEC.md 3.1, 3.2): a scenario names any by id in must_find and
     lookalikes, and is held to every list alike."""
     import yaml
-    doc = yaml.safe_load((root / "catalog" / "agents.yaml").read_text())
+    doc = yaml.safe_load((root / "catalog" / "catalog.yaml").read_text())
     agents = classify().entries(doc)
     platforms = yaml.safe_load((root / "catalog" / "routes.yaml").read_text())["platforms"]
     return agents, platforms
@@ -350,7 +350,7 @@ def store_routes(root=ROOT):
 def extension_ids(agents, platform):
     """[(id, agent)] for every Web Store id the catalog matches on `platform`. Not a
     superseded one: it stays on its route for old machines, and the store no longer serves
-    it, so a setup that fetched it would fail every run (docs/signature-lifecycle.md)."""
+    it, so a setup that fetched it would fail every run (docs/identifier-lifecycle.md)."""
     out = []
     for a in agents:
         if platform not in (a.get("platforms") or []):
@@ -362,7 +362,7 @@ def extension_ids(agents, platform):
 
 
 def extensions_text(agents, platform):
-    lines = [f"# Generated from catalog/agents.yaml by `python3 tools/scenarios.py --write`; do",
+    lines = [f"# Generated from catalog/catalog.yaml by `python3 tools/scenarios.py --write`; do",
              f"# not edit. Every extension id the catalog matches on {platform}, and its agent."]
     return "\n".join(lines + [f"{i} {aid}" for i, aid in extension_ids(agents, platform)]) + "\n"
 
@@ -405,7 +405,7 @@ def catalog_errors(name, docs, agents, platforms, where=SCENARIOS):
         errors.append(f"{name}: platform {plat!r} is not one of {platforms}")
     for key in ("must_find", "lookalikes"):
         errors += [f"{name}: classified.{key} names {aid!r}, which is not an id in "
-                   f"catalog/agents.yaml" for aid in cls.get(key) or [] if aid not in ids]
+                   f"catalog/catalog.yaml" for aid in cls.get(key) or [] if aid not in ids]
     sibling_errors = []
     for sibling in exp.get("composes") or []:
         sib = docs.get(sibling)

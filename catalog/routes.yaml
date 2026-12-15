@@ -11,7 +11,7 @@
 # `bindings.osquery` (SPEC.md 8.1); a second binding would be a second key beside it.
 #
 # EVERY FIELD IS READ. A field no code checks can disagree with reality without anything
-# failing, as agents.yaml's unread `version: 1` once did.
+# failing, as catalog.yaml's unread `version: 1` once did.
 #
 # FIELDS
 #   platform      darwin | linux | windows | posix (darwin and linux) | all (every platform)
@@ -77,7 +77,7 @@ routes:
     # LIVENESS, built as that and named as that, which is what the catalog said it would
     # take when `ports` was retired. A `proc` row says the agent is RUNNING. The value is the
     # bundle id read from the running bundle's own Info.plist, so this reads `bundle_ids`
-    # and a running app needs no second signature.
+    # and a running app needs no second identifier.
     platform: darwin
     kind: proc
     live: true
@@ -158,7 +158,7 @@ routes:
     # ENVIRONMENTS, NOT PACKAGES, and retired from the start: a site-packages root
     # identifies nothing. The kind is registered so bin/classify reports the rows unmatched
     # rather than dropped (the `ports` precedent). They exist because dist/projects.sql
-    # ships only the package rows a signature matched (osquery/queries/projects.sql): without
+    # ships only the package rows an identifier matched (osquery/queries/projects.sql): without
     # one row per environment, no venvs and no matching venvs would read the same.
     platform: posix
     kind: pysite
@@ -342,9 +342,9 @@ routes:
     match: home-prefix
     osquery: {table: file, min_osquery: 5.10.0}
   ports:
-    # RETIRED AS A SIGNATURE, AND IT MUST STAY REGISTERED ANYWAY. A port only ever
+    # RETIRED AS AN IDENTIFIER, AND IT MUST STAY REGISTERED ANYWAY. A port only ever
     # matched when the process holding it already named the agent, so it added no
-    # identifying power -- a second opinion from the same witness. catalog/agents.yaml's
+    # identifying power -- a second opinion from the same witness. catalog/catalog.yaml's
     # header has the measurement.
     #
     # But osquery/queries/ports.sql still emits kind='port' rows as raw evidence, and a kind
@@ -406,7 +406,7 @@ routes:
     # rows, and a kind absent from this registry is DROPPED by bin/classify rather than
     # reported unmatched -- invisible even under --show-unmatched. That is the `ext` bug,
     # and it is why `ports` is still here too. Registering the kind is what keeps a
-    # systemd unit visible as EVIDENCE while nothing pretends it is a signature.
+    # systemd unit visible as EVIDENCE while nothing pretends it is an identifier.
     #
     # IT IS NOT RETIRED, and the difference from `ports` matters. A port cannot identify
     # anything in principle -- it only ever matched once something else had already named

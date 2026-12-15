@@ -9,7 +9,7 @@ $ sudo osquery/bin/discover --deep | bin/classify    # base inventory plus conta
 $ sudo osquery/bin/container-scan | bin/classify     # containers alone
 ```
 
-It is worth enabling on fleets that run agents in containers; `catalog/agents.yaml`'s
+It is worth enabling on fleets that run agents in containers; `catalog/catalog.yaml`'s
 `images:` and `image_labels:` routes list which agents ship one. Docker is never required: a
 machine without it reports `absent`, or `unreadable:<runtime>` when another runtime is
 installed, and both are stated outcomes rather than failures.

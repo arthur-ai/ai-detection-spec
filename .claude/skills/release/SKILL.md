@@ -34,9 +34,13 @@ $ python3 - <<'EOF'
 import subprocess, yaml
 ents = lambda d: [e for k in ("agents", "agent_frameworks", "mcp_servers")   # every list
                   for e in d.get(k, [])]
-o = ents(yaml.safe_load(subprocess.run(["git","show","<prev-tag>:catalog/agents.yaml"],
-                                       capture_output=True, text=True).stdout))
-n = ents(yaml.safe_load(open("catalog/agents.yaml")))
+old = lambda path: subprocess.run(["git","show",f"<prev-tag>:{path}"],
+                                  capture_output=True, text=True)
+r = old("catalog/catalog.yaml")       # a tag before the rename holds catalog/agents.yaml
+r = r if r.returncode == 0 else old("catalog/agents.yaml")
+r.check_returncode()                  # neither path at the tag: stop, never diff against nothing
+o = ents(yaml.safe_load(r.stdout))
+n = ents(yaml.safe_load(open("catalog/catalog.yaml")))
 f = lambda a, g: sorted(set().union(*(g(e) for e in a)))
 print("entries   ", len(o), "->", len(n))
 for label, g in (("ids", lambda e: {e["id"]}), ("keys", set),
@@ -95,7 +99,7 @@ guarded expansion, and it takes every guard form. `SUDO_USER` is read only as `:
 `:-`-only pattern missed. It also lists a few of the scripts' own guarded variables, which
 cancel in a diff.
 
-`agents.yaml`'s `version:` is the authoring form's, not the release's, and `bin/classify`
+`catalog.yaml`'s `version:` is the authoring form's, not the release's, and `bin/classify`
 refuses any other, so a move is a break: a classifier from one release will not read the
 other's catalog. Diff the keys for the rest.
 
@@ -206,7 +210,7 @@ top, and the next paragraph is how to tag past that.
 
 It also catches what scoping cannot. A catalog change reruns only the scenarios
 `tools/ci_scope.py` links to it, and a scenario fails on any agent its `must_find` does not
-name (`tools/scenarios.py`), so a signature that claims rows in an unlinked scenario passed its
+name (`tools/scenarios.py`), so an identifier that claims rows in an unlinked scenario passed its
 pull request and fails on the next full run: the weekly one, or this.
 
 **The `collect` commit can never have a run of its own.** A push made with the default
@@ -271,9 +275,9 @@ before rerunning anything:
 
 | line | what it means |
 |---|---|
-| `classified nothing else: FAIL - also found <agent>` | a signature claims rows in a scenario that does not name its agent. If the scenario does not install that agent, a fleet would report the same false finding: fix the signature. If it does, name the agent in `must_find`. `(a declared lookalike)` beside the name means the scenario's `lookalikes` predicted it |
+| `classified nothing else: FAIL - also found <agent>` | an identifier claims rows in a scenario that does not name its agent. If the scenario does not install that agent, a fleet would report the same false finding: fix the identifier. If it does, name the agent in `must_find`. `(a declared lookalike)` beside the name means the scenario's `lookalikes` predicted it |
 | `FAIL  dist/agents-<platform>.sql claims nothing beyond must_find` | the same, in the rendered SQL the endpoint runs. Beside the line above it has the same cause; alone, the SQL and `bin/classify` disagree, and the parity line before it (`match SQL agrees with the classifier on N evidence rows`) says whether on the collected rows |
-| `classified '<agent>' through '<id>': FAIL` | an extension id `every_extension` installs is not evidence for its agent: the Web Store stopped serving it, or the id is wrong. `docs/signature-lifecycle.md` has the triage |
+| `classified '<agent>' through '<id>': FAIL` | an extension id `every_extension` installs is not evidence for its agent: the Web Store stopped serving it, or the id is wrong. `docs/identifier-lifecycle.md` has the triage |
 
 ## 3. Write the notes
 
@@ -312,7 +316,7 @@ State the change, then its consequence for someone running this on a fleet. Cove
   three lists apart, as `tools/check_doc_numbers.py` does. Say plainly
   whether a Mac must rescan or whether reclassifying retained evidence repairs history. **A
   removal on scope grounds is a detection change**: the honest framing is that the last release
-  overstated the finding, and `agents.yaml`'s `removed:` block already has the wording.
+  overstated the finding, and `catalog.yaml`'s `removed:` block already has the wording.
 - **Payload and cost** if either moved, with the measured number and the machine. `osquery/queries/COST.md`
   must say so too, and if enumeration is pushing the payload toward the 30KB budget, that number
   belongs in the notes.
@@ -408,9 +412,9 @@ $ gh release view v<X.Y.Z> --json assets --jq '[.assets[].name]'
 **27 assets**, and a missing one is a broken release: `discovery-darwin.sql`,
 `discovery-linux.sql`, `discovery-windows.sql`, `discovery-deep.sql`, `discovery-mcp.sql`,
 `ai-detection-spec.conf`,
-`signatures.sql`, `agents-darwin.sql`, `agents-linux.sql`, `agents-windows.sql`,
+`identifiers.sql`, `agents-darwin.sql`, `agents-linux.sql`, `agents-windows.sql`,
 `projects.sql`, `fleet-policies.yml`, `discover`, `discover.ps1`, `container-scan`,
-`mcp-scan`, `classify`, `agents.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,
+`mcp-scan`, `classify`, `catalog.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,
 `evidence.schema.json`, `ai-detection-spec-darwin.sh`, `ai-detection-spec-linux.sh`,
 `ai-detection-spec-darwin-mcp.sh`, `ai-detection-spec-linux-mcp.sh`,
 `ai-detection-spec-windows.ps1`.

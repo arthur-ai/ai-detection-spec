@@ -2,7 +2,7 @@
 """Regression tests for bin/classify.
 
 Assertions are on which agents are found and which rows are deliberately NOT claimed.
-The second half matters as much: a signature that over-matches produces confident
+The second half matters as much: an identifier that over-matches produces confident
 wrong findings across a fleet, and nothing errors.
 """
 import json
@@ -105,11 +105,11 @@ check("carries the display name", found.get("openclaw", {}).get("name") == "Open
 check("carries the classification",
       found.get("openclaw", {}).get("classification") == "Personal agent")
 
-# The one that matters most. `mcp` is a real npm signature; `libxdmcp` is an X11
+# The one that matters most. `mcp` is a real npm identifier; `libxdmcp` is an X11
 # library. A substring match would claim it, which is exactly the false positive
 # that a real probe hit during design.
 unmatched = {row["id"] for row in r["unmatched"]}
-check("libxdmcp is NOT claimed by the 'mcp' signature", "libxdmcp" in unmatched)
+check("libxdmcp is NOT claimed by the 'mcp' identifier", "libxdmcp" in unmatched)
 # npm's `aider` is a static-site component by an unrelated maintainer, not the AI pair
 # programmer -- which ships on PyPI as aider-chat and has no npm distribution. It was
 # catalogued anyway, with a comment explaining the discrepancy rather than questioning it.
@@ -136,9 +136,9 @@ check("the Homebrew row is the formula token, not the command it installs",
 # npm's is an "Unofficial npm bridge" from a third-party maintainer, catalogued nowhere here,
 # while the PyPI package's own wheel metadata reads Author: Nous Research. If the pypi route
 # were reachable from a kind='npm' row -- as it was when npm's `mcp` was reported as the MCP
-# SDK -- this row would be claimed on the strength of a signature written for another
+# SDK -- this row would be claimed on the strength of an identifier written for another
 # registry. It must arrive and be DECLINED, which is a different fact from never appearing.
-check("npm's `hermes-agent` is NOT claimed by the PyPI signature of the same name",
+check("npm's `hermes-agent` is NOT claimed by the PyPI identifier of the same name",
       "hermes-agent" in unmatched
       and not any(e["kind"] == "npm" and e["id"] == "hermes-agent" for e in hermes_ev),
       "same token, two registries, two publishers -- exactly the npm `mcp` failure")
@@ -150,14 +150,14 @@ check("npm's `hermes-engine` is NOT claimed as the agent", "hermes-engine" in un
 
 # --- agent tooling is not an agent ------------------------------------------------
 # `mcp` was catalogued and is not any more, and the fixture rows STAY. Deleting them would
-# have removed the evidence along with the signature, leaving nothing to distinguish "we
+# have removed the evidence along with the identifier, leaving nothing to distinguish "we
 # correctly decided this is not an agent" from "the npm route silently stopped working".
 #
 # Two things were also learned while checking it, and both are recorded here because they
 # outlived the entry. npm's `mcp` is Mintlify's package -- no repository, unrelated to the
 # protocol SDK -- while PyPI's `mcp` is the official one from "Model Context Protocol a
 # Series of LF Projects". Same token, different software, different registries. And
-# kind='npm' was mapped to the pypi route as well, so a PyPI signature claimed npm rows
+# kind='npm' was mapped to the pypi route as well, so a PyPI identifier claimed npm rows
 # regardless of what the npm route said; a kind='npm' row comes from npm_packages and is a
 # node package by construction, so that mapping had nothing to legitimately match.
 u = unmatched_ids(r)
@@ -203,7 +203,7 @@ check("an ordinary developer machine yields zero findings", r["findings"] == [],
 
 check("port 8080 held by java is not claimed as llama.cpp",
       not any(f["id"] == "llama-cpp" for f in r["findings"]),
-      "a port alone is not a signature")
+      "a port alone is not an identifier")
 
 # --- container images -----------------------------------------------------------
 # Rows captured from a real daemon (Docker 28.4.0, 27 images, five registries), plus the
@@ -683,7 +683,7 @@ check("...but no systemd at all is an absence, and does not hedge the report",
       and "No AI agents found in the parts that could be read." not in _txt,
       "hedging here withholds the clean answer from every machine without systemd")
 
-# A systemd unit is EVIDENCE AND NOT A SIGNATURE, and this assertion is why.
+# A systemd unit is EVIDENCE AND NOT AN IDENTIFIER, and this assertion is why.
 #
 # The obvious catalog entry is `systemd_prefixes: [ai.openclaw.]`, mirroring the macOS
 # launchd prefix. It would be a guess: those launchd labels were read off a live install
@@ -738,7 +738,7 @@ check("...and neither claims the other's identifier",
 
 # --- running: a proc row resolves through another route's values ---------------------
 # running_apps and running_npm carry no values of their own. They read bundle_ids and npm,
-# so a running agent needs no second signature, and a finding with a proc row says the
+# so a running agent needs no second identifier, and a finding with a proc row says the
 # agent is running rather than only installed.
 _proc = [
     {"kind": "proc", "id": "ai.openclaw.mac", "ver": "", "loc": "/Applications/OpenClaw.app",
@@ -774,7 +774,7 @@ check("an unclaimed process is unmatched, not dropped",
 # clean machine; a partial match is not.
 import tempfile as _tf3, yaml as _yaml3
 
-_cat = _yaml3.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+_cat = _yaml3.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
 _cat["version"] = 99
 with _tf3.NamedTemporaryFile("w", suffix=".yaml", delete=False) as _fh:
     _yaml3.safe_dump(_cat, _fh)
@@ -983,7 +983,7 @@ check("a superseded record citing the WRONG run is refused", not _wrong_run,
 # catalog carries only keys a tool reads, and `unverified:` at the top level is refused.
 _tle = _vc.top_level_errors
 check("the live catalog's top-level keys are all ones a tool reads",
-      _tle(_yaml3.safe_load((ROOT / "catalog" / "agents.yaml").read_text())) == [],
+      _tle(_yaml3.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())) == [],
       "add the key to TOP_LEVEL only if a tool reads it")
 check("a top-level unverified: block is refused",
       any("['unverified']" in e for e in _tle({"agents": [], "unverified": [{"value": "x"}]})),
@@ -1003,7 +1003,7 @@ check("an EMPTY untested: is refused too, once, by its own message",
 # The assertion that matters is the first: the agent is STILL FOUND. A superseded
 # identifier exists for the machines nothing else will match, so a label that filtered
 # would produce an empty result on exactly the fleet the record was kept for.
-_sup_cat = _yaml3.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+_sup_cat = _yaml3.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
 for _a in _sup_cat["agents"]:
     if _a["id"] == "openclaw":
         _a["superseded"] = [{"route": "npm", "value": "moltbot", "last_version": "0.1.0",
@@ -2084,7 +2084,7 @@ check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reaso
       f"got {_rx['uninstall_keys']}")
 
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
-# in agents.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
+# in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.
 _c, _u = _claims(_kind("app", "com.openai.atlas", "com.openai.chat", "com.openai.codex",
                        "com.openai.atlas.update-helper", "im.manus.desktop",
@@ -2242,7 +2242,7 @@ check("the updater bundled inside it claims nothing",
 
 # WARP, KILO AND OPEN WEBUI, from uber/ADR's catalog. Warp is one entry for its app and its
 # Agent CLI; the lookalikes are a longer name beside each path value and ~/.warp, which is not
-# one (catalog/agents.yaml says why). Arc is declined, and Dia, from Arc's vendor, is not.
+# one (catalog/catalog.yaml says why). Arc is declined, and Dia, from Arc's vendor, is not.
 _c, _u = _claims(_kind("file", "/home/dana/.local/bin/warp", "/Users/dana/.local/bin/warp",
                        "C:\\Users\\dana\\AppData\\Local\\Warp\\bin\\warp.cmd",
                        "C:\\Users\\dana\\AppData\\Local\\warp\\bin\\warp.cmd",
@@ -2403,7 +2403,7 @@ check("...and one declared twice",
       bool(_ce({"classifications": [{"name": "A", "definition": "x"},
                                      {"name": "A", "definition": "y"}]})))
 check("...and the real catalog's pass", _ce(_yaml3.safe_load(
-      (ROOT / "catalog" / "agents.yaml").read_text())) == [])
+      (ROOT / "catalog" / "catalog.yaml").read_text())) == [])
 check("a trailing `*` is refused: an exact route matches exactly",
       any("`*`" in e for e in _rve("probe", {"npm": ["@modelcontextprotocol/*"]}, _reg)))
 

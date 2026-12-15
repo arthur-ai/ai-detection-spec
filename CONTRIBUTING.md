@@ -11,7 +11,7 @@ scenario, not only reading the diff. Contributions are accepted under the
 ## Adding an agent or an identifier
 
 1. **Check it is an agent.** [SPEC.md §3](SPEC.md#3-scope-what-counts-as-an-agent) is the test,
-   and `removed:` in `catalog/agents.yaml` lists what failed it. A library an agent is built
+   and `removed:` in `catalog/catalog.yaml` lists what failed it. A library an agent is built
    with, or an MCP server, goes on a list of its own:
    [below](#an-agent-framework-or-an-mcp-server).
 2. **Install the real thing**, on the platform it ships for, and read the identifier off the
@@ -22,7 +22,7 @@ scenario, not only reading the diff. Contributions are accepted under the
    ```
    [The *New AI agent* issue template](.github/ISSUE_TEMPLATE/new-agent.md) has a query per
    route.
-3. **Add it to `catalog/agents.yaml`**, one entry per agent carrying every route it ships
+3. **Add it to `catalog/catalog.yaml`**, one entry per agent carrying every route it ships
    through. A single agent often ships as a Homebrew cask, an npm global and a curl installer,
    and each lands somewhere different. `catalog/routes.yaml` declares each route's kind, match
    mode and platform.
@@ -66,12 +66,12 @@ not an agent* stays distinguishable from *route quietly broken*.
 
 **A vendor changed an identifier?** Keep the old one and add the new one; machines on the old
 build still report it. When no installable build produces the old one, supersede it:
-[the lifecycle](docs/signature-lifecycle.md#superseding).
+[the lifecycle](docs/identifier-lifecycle.md#superseding).
 
 ### An agent framework or an MCP server
 
 The same steps serve all three lists. An entry under `agent_frameworks:` or `mcp_servers:`
-carries no `classification`, and the header above each list in `catalog/agents.yaml` has its
+carries no `classification`, and the header above each list in `catalog/catalog.yaml` has its
 rules. In short:
 
 - **An agent framework** runs the loop in which a model chooses a tool
@@ -101,7 +101,7 @@ architecture is refused, because that is also what a broken query looks like. Tw
 `--allow-shrink` drops them, for an identifier genuinely removed, and `--supersede` moves them
 to `archived`. Each takes the refused run's `--platform`, `--os` and `--arch`, because the
 guard compares on those. When an identifier stops appearing,
-[the triage](docs/signature-lifecycle.md#triage-why-did-it-stop-appearing) tells a wrong
+[the triage](docs/identifier-lifecycle.md#triage-why-did-it-stop-appearing) tells a wrong
 identifier from one that is no longer installable.
 
 ### The `images` route
@@ -258,7 +258,7 @@ as `bin/classify` and the rendered SQL are.
 
 Releases are [semantic](https://semver.org):
 
-- **major**: the six-column contract or the authoring form (`catalog/agents.yaml`,
+- **major**: the six-column contract or the authoring form (`catalog/catalog.yaml`,
   `catalog/routes.yaml`) changes incompatibly, or the spec's major version moves. Consumers
   must change code.
 - **minor**: a new query, agent or identifier, or a spec addition that leaves every existing
