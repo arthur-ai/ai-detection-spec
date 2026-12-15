@@ -28,7 +28,7 @@ stateDiagram-v2
     state "current" as CUR
     state "superseded" as SUP
     state "refused" as REF
-    [*] --> C: added to catalog/agents.yaml
+    [*] --> C: added to catalog/catalog.yaml
     C --> CUR: a scenario installs it and the matcher finds it
     C --> REF: nothing has ever produced it
     CUR --> SUP: the shrink guard fires and the release stopped producing it
@@ -79,7 +79,7 @@ An older generation is an ordinary catalog value, matched like the current one.
 
 | layer | how it holds several generations | in |
 |---|---|---|
-| catalog | each generation is a value on its route; `superseded:` marks the ones a run stopped producing | `catalog/agents.yaml` |
+| catalog | each generation is a value on its route; `superseded:` marks the ones a run stopped producing | `catalog/catalog.yaml` |
 | assertion | a `must_contain_text` entry may be a **list**: any of these satisfies the probe | `tools/scenarios.py` |
 | coverage | credit keyed `(route, value)`, recorded per `(platform, os, arch)` with its version | `tools/agent_status.py` |
 

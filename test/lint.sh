@@ -285,10 +285,10 @@ PYEOF
 # --pending-ok ON BOTH, AND IT IS NOT A WEAKENING. This file is static: it reads the
 # observations committed to the tree, and those are written by scenarios.yml's `collect`
 # job, which is main-only so that a pull request cannot move recorded coverage. On the PR
-# that ADDS a signature the observations therefore predate it, and a correctly covered
+# that ADDS an identifier the observations therefore predate it, and a correctly covered
 # identifier is indistinguishable here from one a scenario ran and failed to produce.
 #
-# Left strict, that made every signature PR red by construction, and the only available
+# Left strict, that made every identifier PR red by construction, and the only available
 # fix was to merge it anyway -- which teaches people that this red means nothing, and the
 # next red is read the same way.
 #
