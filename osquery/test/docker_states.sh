@@ -446,7 +446,7 @@ echo "  the real image fixture classifies to the right agents"
 # The LiteLLM image is the interesting one. It WAS catalogued and deliberately is not any
 # more -- a gateway an agent calls through is not an agent -- and its row stays in the
 # fixture precisely so this suite asserts it is DECLINED rather than absent. Deleting the row
-# with the signature would have left nothing to tell "correctly not an agent" from "the image
+# with the identifier would have left nothing to tell "correctly not an agent" from "the image
 # route silently stopped working".
 start_fake healthy
 scan_out=$("$ROOT/bin/container-scan" --socket "$SOCK" 2>/dev/null)

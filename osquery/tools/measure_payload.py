@@ -5,7 +5,7 @@
     tools/measure_payload.py /tmp/out.json --cap-kb 30
 
 Enumeration trades payload for not being wrong about the catalog: the queries hold no
-identifiers, so adding a signature costs zero bytes, but every machine reports its whole
+identifiers, so adding an identifier costs zero bytes, but every machine reports its whole
 inventory whether or not anything AI is on it. That trade only holds if the payload fits
 whatever channel carries it, so the number is printed on every Scenarios run rather than
 measured once on a developer machine and hoped about.

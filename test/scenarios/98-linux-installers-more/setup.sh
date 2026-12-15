@@ -10,7 +10,7 @@
 #                                        ~/.local/bin/warp
 #   Kilo CLI    kilo.ai/cli/install      ~/.kilo/bin/kilo, so ~/.kilo
 #
-# ~/.local/bin/omp is evidence, not a value; catalog/agents.yaml says why. So ~/.omp is Oh My
+# ~/.local/bin/omp is evidence, not a value; catalog/catalog.yaml says why. So ~/.omp is Oh My
 # Pi's only witness here, and omp is run to write it.
 #
 # SEPARATE from 97-linux-cli-agents-npm-more, which installs Devin CLI from npm and Oh My Pi
