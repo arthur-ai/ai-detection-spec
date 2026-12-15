@@ -109,12 +109,14 @@ run_scenario() {
   # --write writes: every branch, the projects walk included, which no composed artifact
   # carries. Either way the guest gets the darwin bundle, which carries discover and every
   # file it reads, rather than a hand-picked copy of the tree: the artifact a management
-  # platform would run, exercised the way it ships.
+  # platform would run, exercised the way it ships. An extension scenario gets the bundle
+  # built with --mcp: the default one holds none of the opt-in MCP extension's files, and
+  # --extension run from it says `requires:mcp-scan`.
   local ext sched start
   ext=$(python3 "$SCENARIOS_PY" field "$s" osquery_extension) || return 1
   sched=$(python3 "$SCENARIOS_PY" field "$s" scheduled) || return 1
   if [ -n "$ext" ] || [ "$sched" = true ]; then
-    python3 "$HERE/../osquery/tools/bundle.py" --platform darwin \
+    python3 "$HERE/../osquery/tools/bundle.py" --platform darwin ${ext:+--mcp} \
       --out "$ART/bundle-darwin.sh" >/dev/null \
       || { echo "FAIL: osquery/tools/bundle.py could not build the darwin bundle" >&2; return 1; }
     vm_put "$vm" "$ART/bundle-darwin.sh" /tmp/bundle-darwin.sh
