@@ -34,9 +34,9 @@ $ python3 - <<'EOF'
 import subprocess, yaml
 ents = lambda d: [e for k in ("agents", "agent_frameworks", "mcp_servers")   # every list
                   for e in d.get(k, [])]
-o = ents(yaml.safe_load(subprocess.run(["git","show","<prev-tag>:catalog/agents.yaml"],
+o = ents(yaml.safe_load(subprocess.run(["git","show","<prev-tag>:catalog/catalog.yaml"],
                                        capture_output=True, text=True).stdout))
-n = ents(yaml.safe_load(open("catalog/agents.yaml")))
+n = ents(yaml.safe_load(open("catalog/catalog.yaml")))
 f = lambda a, g: sorted(set().union(*(g(e) for e in a)))
 print("entries   ", len(o), "->", len(n))
 for label, g in (("ids", lambda e: {e["id"]}), ("keys", set),
@@ -95,7 +95,7 @@ guarded expansion, and it takes every guard form. `SUDO_USER` is read only as `:
 `:-`-only pattern missed. It also lists a few of the scripts' own guarded variables, which
 cancel in a diff.
 
-`agents.yaml`'s `version:` is the authoring form's, not the release's, and `bin/classify`
+`catalog.yaml`'s `version:` is the authoring form's, not the release's, and `bin/classify`
 refuses any other, so a move is a break: a classifier from one release will not read the
 other's catalog. Diff the keys for the rest.
 
@@ -312,7 +312,7 @@ State the change, then its consequence for someone running this on a fleet. Cove
   three lists apart, as `tools/check_doc_numbers.py` does. Say plainly
   whether a Mac must rescan or whether reclassifying retained evidence repairs history. **A
   removal on scope grounds is a detection change**: the honest framing is that the last release
-  overstated the finding, and `agents.yaml`'s `removed:` block already has the wording.
+  overstated the finding, and `catalog.yaml`'s `removed:` block already has the wording.
 - **Payload and cost** if either moved, with the measured number and the machine. `osquery/queries/COST.md`
   must say so too, and if enumeration is pushing the payload toward the 30KB budget, that number
   belongs in the notes.
@@ -410,7 +410,7 @@ $ gh release view v<X.Y.Z> --json assets --jq '[.assets[].name]'
 `ai-detection-spec.conf`,
 `signatures.sql`, `agents-darwin.sql`, `agents-linux.sql`, `agents-windows.sql`,
 `projects.sql`, `fleet-policies.yml`, `discover`, `discover.ps1`, `container-scan`,
-`mcp-scan`, `classify`, `agents.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,
+`mcp-scan`, `classify`, `catalog.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,
 `evidence.schema.json`, `ai-detection-spec-darwin.sh`, `ai-detection-spec-linux.sh`,
 `ai-detection-spec-darwin-mcp.sh`, `ai-detection-spec-linux-mcp.sh`,
 `ai-detection-spec-windows.ps1`.

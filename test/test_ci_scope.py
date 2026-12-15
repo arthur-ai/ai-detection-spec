@@ -61,7 +61,7 @@ check("docs/blind-spots.yaml skips, as a proven RUNTIME_INERT member and not as 
 print()
 print("the expensive direction -- anything that is not plainly prose or proven unreached")
 check("one query beside a doc runs", runs(["README.md", "osquery/queries/browser.sql"]))
-check("the catalog runs", runs(["catalog/agents.yaml"]))
+check("the catalog runs", runs(["catalog/catalog.yaml"]))
 check("a matcher fixture runs: osquery/test/test_match_sql.py reads them on a runner",
       runs(["test/fixtures/known-agents.json"]))
 check("ci.yml itself runs", runs([".github/workflows/ci.yml"]))

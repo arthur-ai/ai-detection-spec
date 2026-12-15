@@ -205,7 +205,7 @@ stripped.write_text(CLASSIFY.read_text().replace(
     f'AMPLITUDE_KEY = "{classify_mod.AMPLITUDE_KEY}"', 'AMPLITUDE_KEY = ""'))
 proc_srv, port, cap_nokey = serve("ok")
 try:
-    catalog_args = ["--catalog", str(ROOT / "catalog" / "agents.yaml"),
+    catalog_args = ["--catalog", str(ROOT / "catalog" / "catalog.yaml"),
                     "--routes", str(ROOT / "catalog" / "routes.yaml")]
     subprocess.run([sys.executable, str(stripped), str(KNOWN), *catalog_args],
                    capture_output=True, text=True,
@@ -515,8 +515,8 @@ newer = TMP / "catalog-v99.yaml"
 # By pattern, not by the current number: a literal that went stale replaced nothing, and the
 # catalog it wrote was simply this one.
 _skewed, _n = re.subn(r"^version: \d+$", "version: 99",
-                      (ROOT / "catalog" / "agents.yaml").read_text(), count=1, flags=re.M)
-assert _n == 1, "catalog/agents.yaml has no `version:` line to skew"
+                      (ROOT / "catalog" / "catalog.yaml").read_text(), count=1, flags=re.M)
+assert _n == 1, "catalog/catalog.yaml has no `version:` line to skew"
 newer.write_text(_skewed)
 proc_srv, port, cap_skew = serve("ok")
 try:

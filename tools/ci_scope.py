@@ -52,7 +52,7 @@ selected by every rule that would have consulted them. The rules, and what each 
                          run records, never what it finds.
   SCOPER                 nothing. This file decides what runs and runs in no scenario;
                          test/test_ci_scope.py proves it under lint, and a matrix cannot.
-  catalog/agents.yaml    the scenarios that must find a changed agent or framework
+  catalog/catalog.yaml   the scenarios that must find a changed agent or framework
                          (must_find, as tools/scenarios.py derives it), name it among
                          their lookalikes, or observed it (observed.json); those carrying
                          must_not_claim_text, or must_not_claim_row off macOS, which name
@@ -135,7 +135,7 @@ DOC_PATHS = ("LICENSE", "NOTICE")
 
 SCENARIOS_WORKFLOW = ".github/workflows/scenarios.yml"
 CI_WORKFLOW = ".github/workflows/ci.yml"
-CATALOG = "catalog/agents.yaml"
+CATALOG = "catalog/catalog.yaml"
 
 # Read by no job in scenarios.yml, directly or through anything those jobs run. A NEW
 # check belongs here only once test/test_ci_scope.py agrees; until then a change to it

@@ -11,7 +11,7 @@
 # `bindings.osquery` (SPEC.md 8.1); a second binding would be a second key beside it.
 #
 # EVERY FIELD IS READ. A field no code checks can disagree with reality without anything
-# failing, as agents.yaml's unread `version: 1` once did.
+# failing, as catalog.yaml's unread `version: 1` once did.
 #
 # FIELDS
 #   platform      darwin | linux | windows | posix (darwin and linux) | all (every platform)
@@ -344,7 +344,7 @@ routes:
   ports:
     # RETIRED AS A SIGNATURE, AND IT MUST STAY REGISTERED ANYWAY. A port only ever
     # matched when the process holding it already named the agent, so it added no
-    # identifying power -- a second opinion from the same witness. catalog/agents.yaml's
+    # identifying power -- a second opinion from the same witness. catalog/catalog.yaml's
     # header has the measurement.
     #
     # But osquery/queries/ports.sql still emits kind='port' rows as raw evidence, and a kind

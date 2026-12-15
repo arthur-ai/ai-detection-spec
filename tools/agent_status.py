@@ -4,7 +4,7 @@
 GENERATED, NEVER HAND-MAINTAINED. A hand-written coverage table is a second copy of
 the catalog that drifts from the first, and this repo's whole argument is that a
 plausible-looking wrong answer is the expensive kind. Everything here is read off
-catalog/agents.yaml, test/fixtures/ and test/scenarios/ at the moment it runs.
+catalog/catalog.yaml, test/fixtures/ and test/scenarios/ at the moment it runs.
 
 COVERAGE MEANS ONE THING: a CI scenario installed the real software and the classifier
 found it. That is the only evidence that survives an identifier taken from a vendor's
@@ -258,7 +258,7 @@ def record(artifact, scenario_dir, os_version="", arch="", platform="", run_id="
     if out is not None and SCENARIOS.resolve() in pathlib.Path(out).resolve().parents:
         sys.exit(f"refusing --out {out}: test/scenarios/ holds the committed record, which "
                  f"only the collect job adds to")
-    catalog = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+    catalog = yaml.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
     values, routes, seen_ver = replay([pathlib.Path(artifact)], catalog)
     idents = []
     for agent in entries(catalog):
@@ -339,7 +339,7 @@ def record(artifact, scenario_dir, os_version="", arch="", platform="", run_id="
                   f"everything the record holds.")
         elif supersede:
             print(f"superseding {len(lost)} identifier(s) this run no longer produces.")
-            print("Paste into catalog/agents.yaml, under the agent that owns each value:\n")
+            print("Paste into catalog/catalog.yaml, under the agent that owns each value:\n")
             dates = {r.get("run"): _run_date(r.get("run")) for r in lost}
             for r in sorted(lost, key=lambda x: (x["agent"], x["route"], x["value"])):
                 # DUMPED, NOT FORMATTED. A cask version carries a comma (`3.32.10,0d3b96e4`),
@@ -517,7 +517,7 @@ def observations(scenarios=None):
 
 
 def collect():
-    catalog = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+    catalog = yaml.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
 
     # must_find as tools/scenarios.py derives it, and only from the scenarios CI runs:
     # 90-demo-fleet composes the others for a demo, and backs nothing they do not.
@@ -557,7 +557,7 @@ def collect():
     in_ci_platforms = ci_platforms()
     # Route -> the platforms it can fire on, from the registry. An identifier's platform
     # is its route's platform: there is nowhere else it could come from, which is why this
-    # needed no new field in catalog/agents.yaml.
+    # needed no new field in catalog/catalog.yaml.
     route_platforms = {n: set(REGISTRY.expand(r["platform"]))
                        for n, r in REGISTRY.routes.items()}
     # Which agents each CI scenario claims to install, from its own expectations. An
@@ -827,7 +827,7 @@ def markdown(data):  # noqa: C901
         "",
         "</div>",
         "",
-        "> **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and",
+        "> **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and",
         "> what each CI scenario actually matched. Lint fails when it drifts.",
         "",
         # ONE INDICATOR, AND IT IS A GATE RATHER THAN A PROGRESS BAR.

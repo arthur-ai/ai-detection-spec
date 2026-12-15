@@ -369,7 +369,7 @@ payload: macOS and the runner image are most of it.
 
 ### Where the cap binds
 
-**Catalog growth is free**: 21 agents to 221 in `catalog/agents.yaml` left the <!--fixed-number-->
+**Catalog growth is free**: 21 agents to 221 in `catalog/catalog.yaml` left the <!--fixed-number-->
 composed artifact byte-identical and the payload unchanged.
 
 **Inventory growth is not.** Extending the loaded Mac with application rows:

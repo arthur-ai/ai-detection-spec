@@ -2,7 +2,7 @@
 
 The first binding of [ai-detection-spec](../SPEC.md): osquery queries that collect agent
 evidence on macOS, Linux and Windows, and the scripts that run them on a machine. The
-repository's [catalog](../catalog/agents.yaml) says which of those things are agents, and
+repository's [catalog](../catalog/catalog.yaml) says which of those things are agents, and
 which are agent frameworks or MCP servers, each on a list of its own. [The root
 README](../README.md) says what counts as each and how every identifier is proved.
 
@@ -87,7 +87,7 @@ The inventory alone is the evidence rows ([SPEC.md §5.1](../SPEC.md#51-evidence
   Jamf Extension Attribute runs `osquery/bin/discover --names`, which prints one line. A new
   signature reaches these files only when you redeploy them.
 
-Both ways read the same `catalog/agents.yaml`: `bin/classify` at run time, the on-machine
+Both ways read the same `catalog/catalog.yaml`: `bin/classify` at run time, the on-machine
 files when they are rendered. CI holds the two to the same answer on the same evidence.
 
 ## What a release attaches
@@ -95,7 +95,7 @@ files when they are rendered. CI holds the two to the same answer on the same ev
 **27 assets**: `discovery-darwin.sql`, `discovery-linux.sql`, `discovery-windows.sql`,
 `discovery-deep.sql`, `discovery-mcp.sql`, `ai-detection-spec.conf`, `signatures.sql`, `agents-darwin.sql`,
 `agents-linux.sql`, `agents-windows.sql`, `projects.sql`, `fleet-policies.yml`, `discover`,
-`discover.ps1`, `container-scan`, `mcp-scan`, `classify`, `agents.yaml`, `routes.yaml`,
+`discover.ps1`, `container-scan`, `mcp-scan`, `classify`, `catalog.yaml`, `routes.yaml`,
 `catalog.json`, `catalog.schema.json`, `evidence.schema.json`, `ai-detection-spec-darwin.sh`,
 `ai-detection-spec-linux.sh`, `ai-detection-spec-darwin-mcp.sh`,
 `ai-detection-spec-linux-mcp.sh`, `ai-detection-spec-windows.ps1`.
@@ -119,11 +119,11 @@ ones for the place you deploy to.
 | | |
 |---|---|
 | `classify` | The reference matcher: evidence in, and agents, agent frameworks and MCP servers out. Never runs on the endpoint |
-| `agents.yaml`, `routes.yaml` | The catalog in this repository's authoring form, which `classify` reads by default. `routes.yaml` must sit beside `agents.yaml` |
+| `catalog.yaml`, `routes.yaml` | The catalog in this repository's authoring form, which `classify` reads by default. `routes.yaml` must sit beside `catalog.yaml` |
 | `catalog.json` | The catalog as the spec defines it ([SPEC.md §4](../SPEC.md#4-catalog)), which any conforming matcher reads, `classify --catalog catalog.json` included: every identifier with its status, its package URL where one exists, and the CI runs that proved it |
 | `catalog.schema.json`, `evidence.schema.json` | The spec's schemas. `classify` validates `catalog.json` against the first before reading it, which needs `jsonschema` |
 
-**On the endpoint: the match**, generated from `agents.yaml`; redeploy them when it changes
+**On the endpoint: the match**, generated from `catalog.yaml`; redeploy them when it changes
 
 | | |
 |---|---|

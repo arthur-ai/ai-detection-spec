@@ -1,6 +1,6 @@
 ---
 name: add-to-catalog
-description: Add an agent, an agent framework or an MCP server to catalog/agents.yaml, or a missing install route or identifier to an existing entry — decide which list it belongs on, if any, read every value off a real install, prove it in a scenario that can tell it from a lookalike, record the observation, and regenerate osquery/dist/ and the docs. Use when asked to add, catalog or detect a new AI agent, tool, extension or app, a framework an agent is built with (LangChain, CrewAI), or an MCP server, by its package, image or remote host, or to cover another way an existing one installs.
+description: Add an agent, an agent framework or an MCP server to catalog/catalog.yaml, or a missing install route or identifier to an existing entry — decide which list it belongs on, if any, read every value off a real install, prove it in a scenario that can tell it from a lookalike, record the observation, and regenerate osquery/dist/ and the docs. Use when asked to add, catalog or detect a new AI agent, tool, extension or app, a framework an agent is built with (LangChain, CrewAI), or an MCP server, by its package, image or remote host, or to cover another way an existing one installs.
 ---
 
 # Adding to the catalog
@@ -16,7 +16,7 @@ list it belongs on, whether every route is covered, whether each value came off 
 install, and whether the scenario can tell a match from a lookalike.
 
 The rules live in `CONTRIBUTING.md` (**Adding an agent or an identifier**), the headers in
-`catalog/agents.yaml` (the file's, and the ones above `agent_frameworks:` and
+`catalog/catalog.yaml` (the file's, and the ones above `agent_frameworks:` and
 `mcp_servers:`), and the comment on each route in `catalog/routes.yaml`. Read those; this is
 the order to apply them in.
 
@@ -63,7 +63,7 @@ blind to a fleet that used another.
     `configured_images` borrow those values (`values_from`), so a server lists nothing on
     them, and an agent or framework lists nothing on any route of kind `mcp`.
 - **Check whether the entry already exists**, by product name rather than id:
-  `grep -n -i "<name>" catalog/agents.yaml`. A renamed product sits under its new id — Amazon
+  `grep -n -i "<name>" catalog/catalog.yaml`. A renamed product sits under its new id — Amazon
   Q Developer's CLI is `kiro-cli`, while `amazon-q` is its editor extension. A missing route
   on an existing entry is a common change, and a second entry for one tool is a duplicate.
 - **Map each route to `catalog/routes.yaml`** and read that route's comment: it says which

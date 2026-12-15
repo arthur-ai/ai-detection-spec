@@ -774,7 +774,7 @@ check("an unclaimed process is unmatched, not dropped",
 # clean machine; a partial match is not.
 import tempfile as _tf3, yaml as _yaml3
 
-_cat = _yaml3.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+_cat = _yaml3.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
 _cat["version"] = 99
 with _tf3.NamedTemporaryFile("w", suffix=".yaml", delete=False) as _fh:
     _yaml3.safe_dump(_cat, _fh)
@@ -983,7 +983,7 @@ check("a superseded record citing the WRONG run is refused", not _wrong_run,
 # catalog carries only keys a tool reads, and `unverified:` at the top level is refused.
 _tle = _vc.top_level_errors
 check("the live catalog's top-level keys are all ones a tool reads",
-      _tle(_yaml3.safe_load((ROOT / "catalog" / "agents.yaml").read_text())) == [],
+      _tle(_yaml3.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())) == [],
       "add the key to TOP_LEVEL only if a tool reads it")
 check("a top-level unverified: block is refused",
       any("['unverified']" in e for e in _tle({"agents": [], "unverified": [{"value": "x"}]})),
@@ -1003,7 +1003,7 @@ check("an EMPTY untested: is refused too, once, by its own message",
 # The assertion that matters is the first: the agent is STILL FOUND. A superseded
 # identifier exists for the machines nothing else will match, so a label that filtered
 # would produce an empty result on exactly the fleet the record was kept for.
-_sup_cat = _yaml3.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+_sup_cat = _yaml3.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
 for _a in _sup_cat["agents"]:
     if _a["id"] == "openclaw":
         _a["superseded"] = [{"route": "npm", "value": "moltbot", "last_version": "0.1.0",
@@ -2084,7 +2084,7 @@ check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reaso
       f"got {_rx['uninstall_keys']}")
 
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
-# in agents.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
+# in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.
 _c, _u = _claims(_kind("app", "com.openai.atlas", "com.openai.chat", "com.openai.codex",
                        "com.openai.atlas.update-helper", "im.manus.desktop",
@@ -2242,7 +2242,7 @@ check("the updater bundled inside it claims nothing",
 
 # WARP, KILO AND OPEN WEBUI, from uber/ADR's catalog. Warp is one entry for its app and its
 # Agent CLI; the lookalikes are a longer name beside each path value and ~/.warp, which is not
-# one (catalog/agents.yaml says why). Arc is declined, and Dia, from Arc's vendor, is not.
+# one (catalog/catalog.yaml says why). Arc is declined, and Dia, from Arc's vendor, is not.
 _c, _u = _claims(_kind("file", "/home/dana/.local/bin/warp", "/Users/dana/.local/bin/warp",
                        "C:\\Users\\dana\\AppData\\Local\\Warp\\bin\\warp.cmd",
                        "C:\\Users\\dana\\AppData\\Local\\warp\\bin\\warp.cmd",
@@ -2403,7 +2403,7 @@ check("...and one declared twice",
       bool(_ce({"classifications": [{"name": "A", "definition": "x"},
                                      {"name": "A", "definition": "y"}]})))
 check("...and the real catalog's pass", _ce(_yaml3.safe_load(
-      (ROOT / "catalog" / "agents.yaml").read_text())) == [])
+      (ROOT / "catalog" / "catalog.yaml").read_text())) == [])
 check("a trailing `*` is refused: an exact route matches exactly",
       any("`*`" in e for e in _rve("probe", {"npm": ["@modelcontextprotocol/*"]}, _reg)))
 

@@ -7,7 +7,7 @@
 
 The reference matcher for ai-detection-spec. It reads evidence rows from any binding, and a
 catalog in either form: a catalog document (SPEC.md 4), such as the catalog.json a release
-attaches, or this repository's authoring form, catalog/agents.yaml beside
+attaches, or this repository's authoring form, catalog/catalog.yaml beside
 catalog/routes.yaml. It is small so that it can be read, and it is not the definition of
 matching: where it disagrees with conformance/vectors.json, it is wrong.
 
@@ -24,7 +24,7 @@ import time
 from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DEFAULT_CATALOG = ROOT / "catalog" / "agents.yaml"
+DEFAULT_CATALOG = ROOT / "catalog" / "catalog.yaml"
 DEFAULT_ROUTES = ROOT / "catalog" / "routes.yaml"
 CATALOG_SCHEMA = ROOT / "schema" / "catalog.schema.json"
 
@@ -194,7 +194,7 @@ def schema_errors(doc, schema):
 
 
 def load_catalog(path, doc=None):
-    """The authoring form, catalog/agents.yaml. A catalog document goes through
+    """The authoring form, catalog/catalog.yaml. A catalog document goes through
     read_catalog(), and is refused here rather than read as a catalog with no agents."""
     doc = _yaml(path) if doc is None else doc
     if isinstance(doc, dict) and "format" in doc:
@@ -288,7 +288,7 @@ class Registry:
         # THE ALTERNATIVE WAS DUPLICATION, and it would have rotted: two lists of the same
         # names, no check that they agree, and a container route silently one name behind
         # the image route the day somebody edited only one. Catalogued once is the whole
-        # point -- catalog/agents.yaml's header says an agent carries EVERY route it ships
+        # point -- catalog/catalog.yaml's header says an agent carries EVERY route it ships
         # through, and an image reached two ways is still one image.
         #
         # tools/agent_status.py credits a row reached through an alias to the route that
@@ -1127,7 +1127,7 @@ def _install_id(create=True):
 def _sha(path):
     """The first 12 hex of sha256, or "" if the file cannot be read.
 
-    A CONTENT HASH RATHER THAN A VERSION FIELD. catalog/agents.yaml carries a schema
+    A CONTENT HASH RATHER THAN A VERSION FIELD. catalog/catalog.yaml carries a schema
     `version` and nothing that says which release it came from, and a hand-bumped revision
     field is one more number that can be wrong -- catalog/routes.yaml's header states the
     rule that no field may exist unless code reads it. A hash is true by construction and
@@ -1321,7 +1321,7 @@ def _run(state, started):
     ap.add_argument("input", nargs="?",
                     help="a JSON array of evidence rows (SPEC.md 5); omit to read stdin")
     ap.add_argument("--catalog", default=DEFAULT_CATALOG,
-                    help="a catalog document, or the authoring form (catalog/agents.yaml)")
+                    help="a catalog document, or the authoring form (catalog/catalog.yaml)")
     ap.add_argument("--routes", default=DEFAULT_ROUTES,
                     help="the authoring form's route registry (catalog/routes.yaml); a "
                          "catalog document carries its own")

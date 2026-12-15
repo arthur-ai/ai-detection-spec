@@ -5,7 +5,7 @@
 -- cost: fast
 -- platform: posix
 --
--- RAW EVIDENCE, NOT A SIGNATURE. The `ports` route is retired (catalog/agents.yaml's header
+-- RAW EVIDENCE, NOT A SIGNATURE. The `ports` route is retired (catalog/catalog.yaml's header
 -- says why), so these rows produce no findings. They still ship, because an unrecognised
 -- process listening unattended is worth a reader's time, and the kind stays registered in
 -- catalog/routes.yaml so they arrive unmatched rather than dropped.

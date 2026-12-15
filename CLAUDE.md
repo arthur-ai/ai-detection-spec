@@ -48,7 +48,7 @@ while nothing emitted it, and was removed. A reader computes staleness from a ma
 [README](README.md#contributing--genuinely-please-do) has the story that set the rule.
 
 **The scope is agents**: [SPEC.md §3](SPEC.md#3-scope-what-counts-as-an-agent) is the test,
-and `removed:` in `catalog/agents.yaml` records what failed it, because the temptation to re-add
+and `removed:` in `catalog/catalog.yaml` records what failed it, because the temptation to re-add
 each is obvious. Overstating what was found is the error this repo exists to avoid.
 **Agent frameworks are a second list, never a finding of an agent**: `agent_frameworks:` holds
 libraries an agent is built with, under [SPEC.md §3.1](SPEC.md#31-agent-frameworks)'s own test

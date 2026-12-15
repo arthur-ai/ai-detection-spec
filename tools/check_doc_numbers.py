@@ -33,7 +33,7 @@ EXEMPT = "<!--fixed-number-->"
 
 
 def truth():
-    cat = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+    cat = yaml.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
     # A broken agent_status is a finding, not a traceback to re-raise: this gate runs in
     # lint, and a stack trace from a subprocess names the wrong tool as the failure.
     proc = subprocess.run([sys.executable, str(ROOT / "tools" / "agent_status.py"), "--json"],
@@ -197,7 +197,7 @@ def main():
     # matches on, months after ollama stopped being detected -- which reads to a newcomer as
     # though it still were. Other documents may name a removed entry, because explaining the
     # removal is their job; the front page's job is to describe what the catalog has.
-    cat = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+    cat = yaml.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
     # Both front pages: the repository's, and the osquery binding's, where the usage is.
     for name in ("README.md", "osquery/README.md"):
         readme = ROOT / name

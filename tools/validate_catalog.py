@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate catalog/agents.yaml.
+"""Validate catalog/catalog.yaml.
 
 Runs in CI so a malformed contribution fails in seconds rather than in review.
 Deliberately strict about the things that fail *silently* if wrong: a duplicate
@@ -372,7 +372,7 @@ def version_errors(doc, catalog_version):
 
 
 def main():
-    doc = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+    doc = yaml.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
     reg = load_routes()
     ROUTES = set(reg["routes"])
     PLATFORMS = set(reg["platforms"])

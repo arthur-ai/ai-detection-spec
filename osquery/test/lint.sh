@@ -736,7 +736,7 @@ PY
 # later on someone's machine instead of here. Removing `litellm` did exactly that. It lived in
 # tools/validate_catalog.py, which made a catalog tool read an osquery test, and it skipped
 # itself when the file or the pattern was missing; both are failures now.
-python3 - "$HERE/docker_states.sh" "$REPO/catalog/agents.yaml" <<'SUITE' || fail=1
+python3 - "$HERE/docker_states.sh" "$REPO/catalog/catalog.yaml" <<'SUITE' || fail=1
 import re, sys
 text = open(sys.argv[1]).read()
 m = re.search(r"sorted\(f\['id'\] for f in d\['findings'\]\) == \['([a-z0-9,'-]+)'\] else 0", text)
@@ -750,7 +750,7 @@ named = [x.strip("'") for x in m.group(1).split("','")]
 missing = [a for a in named if a not in known]
 if missing:
     print(f"FAIL: docker_states.sh expects findings {named}, but {missing} are not ids in "
-          f"catalog/agents.yaml. That suite needs sudo and does not run in the fast loop.")
+          f"catalog/catalog.yaml. That suite needs sudo and does not run in the fast loop.")
     sys.exit(1)
 print(f"docker_states: ok, the findings it expects ({', '.join(named)}) are catalog ids")
 SUITE

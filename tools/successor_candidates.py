@@ -48,7 +48,7 @@ def _rows(path):
 def unmatched(rows, catalog=None, routes=None):
     """Rows of a known kind that no signature claimed."""
     catalog = catalog if catalog is not None else classify_mod.load_catalog(
-        ROOT / "catalog" / "agents.yaml")
+        ROOT / "catalog" / "catalog.yaml")
     routes = routes if routes is not None else classify_mod.load_routes()
     return classify_mod.classify(rows, catalog, routes)[1]
 

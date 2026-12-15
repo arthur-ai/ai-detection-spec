@@ -28,7 +28,7 @@ import sys
 #     column name `bundle_identifier`. queries/apps.sql selects that column without naming
 #     a single bundle; queries/containers.sql selects this label without naming a single
 #     agent. The OCI publishes no AI product and this namespace cannot come to hold one.
-#   * IT CHANGES NO MATCHING DECISION. The agents are still in catalog/agents.yaml, under
+#   * IT CHANGES NO MATCHING DECISION. The agents are still in catalog/catalog.yaml, under
 #     `image_labels:`, and the endpoint still enumerates every image's source label whether
 #     or not anything claims it -- the unmatched ones reach the reader as unmatched. A
 #     wrong catalog entry is still fixed off the machine, which is the whole point of enumerating.
@@ -110,7 +110,7 @@ def main():
         print()
         print("The queries enumerate; the matcher classifies. Matching on a product")
         print("identifier here means a wrong entry stays wrong on every Mac until it rescans.")
-        print("Move the identifier to catalog/agents.yaml, which the matcher reads.")
+        print("Move the identifier to catalog/catalog.yaml, which the matcher reads.")
         return 1
     # THE INVERSE, for the rendered files: each must carry identifiers, because one that
     # carries none is a signature table nobody rendered -- the same silence as a route

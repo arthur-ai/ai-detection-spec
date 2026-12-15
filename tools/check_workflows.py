@@ -434,7 +434,7 @@ if _docs.exists():
             continue
         # Compare on the LITERAL prefix of each trigger path -- everything up to its
         # first glob -- so `test/scenarios/*/expected.json` is understood to cover
-        # `test/scenarios`, and `catalog/**` to cover `catalog/agents.yaml`. Either
+        # `test/scenarios`, and `catalog/**` to cover `catalog/catalog.yaml`. Either
         # direction counts: the trigger may be broader than the input or narrower.
         _covered = False
         for pth in _paths:

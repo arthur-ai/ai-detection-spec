@@ -102,7 +102,7 @@ def payload_files(platform, mcp=False):
             "dist/ai-detection-spec.conf", "dist/signatures.sql",
             "dist/projects.sql") + (MCP_FILES if mcp else ())
 
-FORBIDDEN = ("catalog/", "agents.yaml", "routes.yaml", "catalog.json", "bin/classify")
+FORBIDDEN = ("catalog/", "catalog.yaml", "routes.yaml", "catalog.json", "bin/classify")
 
 MARKER = "AI_DETECTION_SPEC_PAYLOAD_EOF"
 

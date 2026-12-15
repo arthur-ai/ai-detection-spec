@@ -18,7 +18,7 @@ and the CI test behind each one.
 
 </div>
 
-> **Generated** from `catalog/agents.yaml`, `catalog/routes.yaml`, the fixtures and
+> **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
 **Every identifier is proved by a real install in CI** — 281 of 281. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
