@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate catalog/agents.yaml.
+"""Validate catalog/catalog.yaml.
 
 Runs in CI so a malformed contribution fails in seconds rather than in review.
 Deliberately strict about the things that fail *silently* if wrong: a duplicate
@@ -74,9 +74,9 @@ def archived_match(aid, rec):
 #
 # The gate below is unconditional now. `untested:`, the identifier-level version of the
 # same idea, went with it and was equally empty. What replaces them is a stricter question,
-# not another register -- see docs/signature-lifecycle.md: an identifier that WAS proved
-# and can no longer be is superseded and carries the observation that proved it; one that
-# was never proved is not a signature.
+# not another register -- see docs/identifier-lifecycle.md: an identifier that WAS proved
+# and can no longer be is superseded and carries the observation that proved it; a value
+# that was never proved is not an identifier.
 
 
 # A BINDING IS HOW ONE WAY OF COLLECTING EVIDENCE FEEDS A ROUTE, and each one's fields are
@@ -235,7 +235,7 @@ def route_value_errors(aid, agent, reg):
 
     A bare string is iterated a character at a time -- `npm: openclaw` would index `o`,
     `p`, `e`... -- and an empty list declares a route that claims nothing. A retired route
-    identifies nothing by definition; a value under it is a signature that cannot fire."""
+    identifies nothing by definition; a value under it is an identifier that cannot fire."""
     errors = []
     for route in sorted(set(agent) & set(reg["routes"])):
         values = agent[route]
@@ -372,7 +372,7 @@ def version_errors(doc, catalog_version):
 
 
 def main():
-    doc = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+    doc = yaml.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
     reg = load_routes()
     ROUTES = set(reg["routes"])
     PLATFORMS = set(reg["platforms"])
@@ -573,7 +573,7 @@ def main():
             errors.append(
                 f"{aid}: NOT backed by a real install. A real install is the standard and "
                 f"the only one -- add it to a VM scenario's classified.must_find. If no "
-                f"scenario can install it, it is not a signature yet; say so in "
+                f"scenario can install it, it is not an identifier yet; say so in "
                 f"docs/blind-spots.yaml rather than shipping it.")
 
     # EVERY SCENARIO, THROUGH tools/scenarios.py: its vocabulary, the shape of each value,

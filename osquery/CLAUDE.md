@@ -23,12 +23,12 @@ the endpoint enumerates and where telemetry may live.
 ## Matching on the endpoint
 
 The second way to match is a **peer, not a fallback**. `osquery/tools/render_match.py`
-renders the catalog into `osquery/dist/signatures.sql`, `osquery/dist/agents-<platform>.sql`
+renders the catalog into `osquery/dist/identifiers.sql`, `osquery/dist/agents-<platform>.sql`
 and `osquery/dist/fleet-policies.yml`, for a Jamf Extension Attribute
 (`osquery/bin/discover --names`), a Fleet policy or `osqueryi`. Docs present the two ways
 side by side. What keeps the rendered files honest:
 
-- The signature rows come from `bin/classify`'s own `build_index`, and the SQL matches the
+- The identifier rows come from `bin/classify`'s own `build_index`, and the SQL matches the
   same six-column rows, so agreement is structural. Where the classifier uses a regex, the
   SQL uses `regex_match` with the classifier's pattern.
 - `osquery/test/test_match_sql.py` holds the two to the same rows, per row: on every
@@ -49,13 +49,13 @@ side by side. What keeps the rendered files honest:
   as `instr(x, regex_match(x, p, 0)) = 1`: the leftmost match begins at the start exactly when
   instr() finds it there. The conformance vectors' line-break rows hold both, on every
   platform's osqueryi.
-- A new signature reaches the rendered files only when they are redeployed. The payload
+- A new identifier reaches the rendered files only when they are redeployed. The payload
   re-matches without that, except for the `projects` branch: `osquery/dist/projects.sql` is
   rendered and **matched on the endpoint**, because a developer machine's package rows run to
   tens of thousands and cannot ship unfiltered. Its enumeration, `osquery/queries/projects.sql`,
-  still holds no catalog. The bundle carries `signatures.sql` for `--names`, `projects.sql` for
+  still holds no catalog. The bundle carries `identifiers.sql` for `--names`, `projects.sql` for
   `--write`, and nothing else that names an agent.
-- An agent framework ([SPEC.md §3.1](../SPEC.md#31-agent-frameworks)) is a signature row whose
+- An agent framework ([SPEC.md §3.1](../SPEC.md#31-agent-frameworks)) is an identifier row whose
   `class` is `agent_framework`. `agents-<platform>.sql` returns it after the agents with that
   column, and `--names` prints it after them with an `agent_framework:` prefix, so neither
   reads it as an agent. An MCP server is the same with `mcp_server`
@@ -178,9 +178,9 @@ is present and says so when it is not; `render_match.py --check` is its own gate
 | `osquery/dist/discovery-deep.sql` | the `expensive` queries, a supplement. One file because every expensive query is `posix`; `build.py` fails if one stops being |
 | `osquery/dist/discovery-mcp.sql` | the one `extension` query, alone, because its table is not core osquery's. Only `osquery/bin/mcp-scan` runs it, which `osquery/bin/discover` sources under `--mcp` or `--extension PATH`, and `build.py` fails on a second `extension` query |
 | `osquery/dist/ai-detection-spec.conf` | the osqueryd pack, every platform's queries with osqueryd's per-query `platform` field. `--write` runs it, on every platform |
-| `osquery/dist/signatures.sql` | **rendered from the catalog**: the signature table and the match, as a fragment over an `ev` CTE the caller supplies |
+| `osquery/dist/identifiers.sql` | **rendered from the catalog**: the identifier table and the match, as a fragment over an `ev` CTE the caller supplies |
 | `osquery/dist/agents-<platform>.sql` | the enumeration wrapped in that match, one row per agent, agent framework and MCP server, for each platform. They never see image-only agents, because the container branch needs a bound, nor what only the projects walk or the MCP extension finds |
-| `osquery/dist/projects.sql` | **rendered and matched on the endpoint**: the `scheduled` queries wrapped in the match, returning the six-column rows a signature matched plus one row per environment. `osquery/bin/discover --write` runs it as the `projects` branch under `PROJECTS_SCAN_TIMEOUT`; one shared file because every scheduled query is `posix`, as the deep artifact is |
+| `osquery/dist/projects.sql` | **rendered and matched on the endpoint**: the `scheduled` queries wrapped in the match, returning the six-column rows an identifier matched plus one row per environment. `osquery/bin/discover --write` runs it as the `projects` branch under `PROJECTS_SCAN_TIMEOUT`; one shared file because every scheduled query is `posix`, as the deep artifact is |
 | `osquery/dist/fleet-policies.yml` | one Fleet policy per agent, agent framework and MCP server, per platform, passing when absent, each wrapping only the branches its agent's routes need; an entry only the walk finds carries the walk, with the watchdog caveat in its header. Two kinds of entry have no policy: an agent that only ships as a container image, and an MCP server the catalog lists by its host alone |
 
 **There is no unqualified `discovery.sql`.** Fed to the wrong platform's `osqueryi`, an

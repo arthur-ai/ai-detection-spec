@@ -92,7 +92,7 @@ $ ./artifacts/ai-detection-spec-darwin.sh --write /var/lib/ai-detection-spec/inv
 - **The Windows bundle is PowerShell**, built with `--platform windows`. It carries
   `bin\discover.ps1` and the pack as plain text, takes that script's arguments, and adds no
   prerequisite. It reads its payload out of its own file, so run it with `powershell -File`.
-- **It carries `dist/signatures.sql`, and on macOS and Linux `dist/projects.sql`, and not
+- **It carries `dist/identifiers.sql`, and on macOS and Linux `dist/projects.sql`, and not
   the catalog or `bin/classify`**, so `--names` and the `projects` branch work and
   everything else is raw evidence, matched off the machine.
 - **It carries nothing of the opt-in MCP extension.** Build with `--mcp`, or take
@@ -152,7 +152,7 @@ those machines. A server the catalog does not know is in the JSON only.
 - The version is one of those seen, not necessarily the highest.
 - `--names` also works with `--deep`, with `--write PATH --status TXT`, and in the bundle.
 
-The names come from `dist/signatures.sql`, the catalog rendered into SQL. **Redeploy it when
+The names come from `dist/identifiers.sql`, the catalog rendered into SQL. **Redeploy it when
 the catalog changes.** The JSON inventory needs no redeploy, because it is matched off the
 machine.
 
@@ -275,7 +275,7 @@ that belong to your management stack differ per consumer and are not here:
   this repo keeps to is a self-imposed Extension Attribute convention, not a platform limit.
 - **Where to match.** On the machine, with `agents-<platform>.sql`, `fleet-policies.yml` or
   `bin/discover --names`, redeployed when the catalog changes. Or off it, with
-  `bin/classify` over the stored JSON, where a new signature re-matches evidence you already
+  `bin/classify` over the stored JSON, where a new identifier re-matches evidence you already
   hold.
 
 Two things are deliberately not prerequisites. **`curl`** is used once, for the Docker health

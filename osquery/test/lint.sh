@@ -236,7 +236,7 @@ for q in QUERIES:
 
 # EVERY ROUTE'S KIND MUST HAVE A PRODUCER, on every platform the route claims. This is
 # the direction that fails silently: a route in the registry whose kind no query emits is
-# a signature nothing can ever feed, and it reads as coverage on the generated page.
+# an identifier nothing can ever feed, and it reads as coverage on the generated page.
 for r, k in sorted(ROUTE_KIND.items()):
     for plat in ROUTE_PLAT[r]:
         if plat not in EMITTED:            # no queries for that platform at all yet
@@ -736,7 +736,7 @@ PY
 # later on someone's machine instead of here. Removing `litellm` did exactly that. It lived in
 # tools/validate_catalog.py, which made a catalog tool read an osquery test, and it skipped
 # itself when the file or the pattern was missing; both are failures now.
-python3 - "$HERE/docker_states.sh" "$REPO/catalog/agents.yaml" <<'SUITE' || fail=1
+python3 - "$HERE/docker_states.sh" "$REPO/catalog/catalog.yaml" <<'SUITE' || fail=1
 import re, sys
 text = open(sys.argv[1]).read()
 m = re.search(r"sorted\(f\['id'\] for f in d\['findings'\]\) == \['([a-z0-9,'-]+)'\] else 0", text)
@@ -750,7 +750,7 @@ named = [x.strip("'") for x in m.group(1).split("','")]
 missing = [a for a in named if a not in known]
 if missing:
     print(f"FAIL: docker_states.sh expects findings {named}, but {missing} are not ids in "
-          f"catalog/agents.yaml. That suite needs sudo and does not run in the fast loop.")
+          f"catalog/catalog.yaml. That suite needs sudo and does not run in the fast loop.")
     sys.exit(1)
 print(f"docker_states: ok, the findings it expects ({', '.join(named)}) are catalog ids")
 SUITE
@@ -1053,7 +1053,7 @@ for platform, mcp in ((p, m) for p in ("darwin", "linux") for m in (False, True)
 
     # THE ENDPOINT HOLDS NO CATALOG FILE AND NO CLASSIFIER, and this is the check that
     # survives someone adding one to the list for a good-sounding reason. It DOES carry
-    # dist/signatures.sql, the catalog rendered into SQL for `--names` -- a deliberate
+    # dist/identifiers.sql, the catalog rendered into SQL for `--names` -- a deliberate
     # exception tools/bundle.py's header argues, and one this check cannot see: the
     # payload-vs-declared comparison above reads the same payload_files tuple, so
     # dropping that file from the tuple passes here. ci.yml running `--names` through the
