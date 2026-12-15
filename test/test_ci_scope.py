@@ -544,8 +544,10 @@ check("discover and the scanner it sources run every scenario that runs discover
       scenarios(["osquery/bin/discover", "osquery/bin/container-scan"])
       == DEEP | SCHEDULED | EXT,
       str(sorted(scenarios(["osquery/bin/discover"]) ^ (DEEP | SCHEDULED | EXT))))
-check("the MCP artifact and the extension installer run the extension scenarios alone",
-      scenarios(["osquery/dist/discovery-mcp.sql"]) == EXT
+check("the MCP script, its artifact and the extension installer run the extension "
+      "scenarios alone",
+      scenarios(["osquery/bin/mcp-scan"]) == EXT
+      and scenarios(["osquery/dist/discovery-mcp.sql"]) == EXT
       and scenarios(["osquery/bin/install-extension"]) == EXT, str(sorted(EXT)))
 check("the projects composite runs the scheduled scenarios, the only ones that run --write",
       scenarios(["osquery/dist/projects.sql"]) == SCHEDULED, str(sorted(SCHEDULED)))

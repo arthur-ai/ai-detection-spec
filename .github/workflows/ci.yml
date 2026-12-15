@@ -517,7 +517,8 @@ jobs:
 
       # THE MCP ARTIFACT'S COMPLETENESS RULE, against fixture extension rows: no runner loads
       # the extension outside the MCP scenarios, so this is where `ok` is held to every
-      # account having been read. It also runs discover --mcp without the extension.
+      # account having been read. It also runs discover --mcp without the extension, and
+      # without bin/mcp-scan, and runs both bundles: the default one carries no MCP file.
       - name: MCP marker cases
         run: python3 osquery/test/test_mcp_sql.py --require-osqueryi
 
@@ -869,7 +870,8 @@ jobs:
 
       # THE MCP ARTIFACT'S COMPLETENESS RULE, against fixture extension rows: no runner loads
       # the extension outside the MCP scenarios, so this is where `ok` is held to every
-      # account having been read. It also runs discover --mcp without the extension.
+      # account having been read. It also runs discover --mcp without the extension, and
+      # without bin/mcp-scan, and runs both bundles: the default one carries no MCP file.
       - name: MCP marker cases
         run: python3 osquery/test/test_mcp_sql.py --require-osqueryi
 

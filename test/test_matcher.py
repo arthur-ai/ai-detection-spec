@@ -1633,6 +1633,10 @@ _unread = classify_rows([])
 check("no MCP server found and no configuration read: the text says so",
       "MCP servers: no client's configuration was read" in _unread,
       f"got: {_unread.strip().splitlines()[-1:]}")
+# The matcher reads rows from any collector, so the line names no binding.
+check("...in the spec's words, naming no binding",
+      "SPEC.md 5.3" in _unread and "osquery" not in _unread,
+      f"got: {_unread.strip().splitlines()[-1:]}")
 _read = classify_rows([{"kind": "scan", "id": "mcp", "ver": str(int(_time.time())),
                         "loc": "", "extra": "ok", "perms": ""}])
 check("...and once the MCP branch ran, it does not",
