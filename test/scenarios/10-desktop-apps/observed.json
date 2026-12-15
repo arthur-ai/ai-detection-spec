@@ -5,11 +5,11 @@
       "agent": "antigravity",
       "route": "bundle_ids",
       "value": "com.google.antigravity",
-      "agent_version": "2.40.0",
+      "agent_version": "2.41.1",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "antigravity",
@@ -59,7 +59,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "antigravity",
@@ -105,11 +105,11 @@
       "agent": "antigravity",
       "route": "homebrew",
       "value": "antigravity",
-      "agent_version": "2.40.0,5902526466359296",
+      "agent_version": "2.41.1,6030960702128128",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "antigravity",
@@ -159,7 +159,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "antigravity",
@@ -205,11 +205,11 @@
       "agent": "chatgpt-desktop",
       "route": "bundle_ids",
       "value": "com.openai.codex",
-      "agent_version": "26.1212.21740",
+      "agent_version": "26.1212.32238",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "chatgpt-desktop",
@@ -255,11 +255,11 @@
       "agent": "chatgpt-desktop",
       "route": "homebrew",
       "value": "chatgpt",
-      "agent_version": "26.1212.21740",
+      "agent_version": "26.1212.32238",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "chatgpt-desktop",
@@ -305,11 +305,11 @@
       "agent": "claude-desktop",
       "route": "bundle_ids",
       "value": "com.anthropic.claudefordesktop",
-      "agent_version": "19.9903.1",
+      "agent_version": "19.28495.1",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "claude-desktop",
@@ -355,11 +355,11 @@
       "agent": "claude-desktop",
       "route": "homebrew",
       "value": "claude",
-      "agent_version": "19.9903.1,f254c3e77c997354f53c20415f7be138de1bcb8e",
+      "agent_version": "19.28495.1,be6e82c95ab7bafdada597dc61e8c231289b62a4",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "claude-desktop",
@@ -409,7 +409,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "cursor",
@@ -459,7 +459,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "cursor",
@@ -479,7 +479,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "kiro",
@@ -529,7 +529,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "kiro",
@@ -579,7 +579,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "orion",
@@ -629,7 +629,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "orion",
@@ -679,7 +679,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "perplexity-comet",
@@ -729,7 +729,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "perplexity-comet",
@@ -779,7 +779,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "windsurf",
@@ -829,7 +829,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "windsurf",
