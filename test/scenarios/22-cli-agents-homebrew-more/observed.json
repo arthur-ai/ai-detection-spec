@@ -9,7 +9,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "codewhale",
@@ -19,7 +19,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "devin-cli",
@@ -29,7 +29,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "devin-cli",
@@ -49,7 +49,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "devin-cli",
@@ -65,11 +65,11 @@
       "agent": "kilo-code",
       "route": "homebrew",
       "value": "kilo",
-      "agent_version": "7.8.40",
+      "agent_version": "7.9.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "kilo-code",
@@ -85,11 +85,11 @@
       "agent": "kilo-code",
       "route": "homebrew",
       "value": "kilo",
-      "agent_version": "7.8.40",
+      "agent_version": "7.9.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "kilo-code",
@@ -109,7 +109,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "maki",
@@ -129,7 +129,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "maki",
@@ -149,7 +149,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "warp",
@@ -169,7 +169,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "warp",

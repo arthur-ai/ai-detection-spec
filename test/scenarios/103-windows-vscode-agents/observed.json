@@ -9,7 +9,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "cline",
@@ -19,17 +19,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "codex-cli",
       "route": "vscode_extensions",
       "value": "openai.chatgpt",
-      "agent_version": "26.1209.41427",
+      "agent_version": "26.1212.32238",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "continue",
@@ -39,17 +39,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "kilo-code",
       "route": "vscode_extensions",
       "value": "kilocode.kilo-code",
-      "agent_version": "7.8.40",
+      "agent_version": "7.9.0",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49432866873"
+      "run": "49631266423"
     },
     {
       "agent": "roo-code",
@@ -59,7 +59,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49432866873"
+      "run": "49631266423"
     }
   ]
 }
