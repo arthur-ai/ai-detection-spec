@@ -10,7 +10,7 @@ Bands: `fast` under 1s, `slow` 1 to 5s, `expensive` excluded from the composed a
 composed into `osquery/dist/discovery-deep.sql` instead. `expensive` covers two facts: a slow
 query such as `python_packages` at 15.6s, and an **unbounded** one, `docker_images` against a
 wedged daemon, which needs a process around it that can be killed. `scheduled` is composed
-into nothing: `osquery/tools/render_match.py` wraps it with the signature table into
+into nothing: `osquery/tools/render_match.py` wraps it with the identifier table into
 `osquery/dist/projects.sql`, which `osquery/bin/discover --write` alone runs, under
 `PROJECTS_SCAN_TIMEOUT` (60s). [The projects walk](#the-projects-walk) below has its numbers.
 

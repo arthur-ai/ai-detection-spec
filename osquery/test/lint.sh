@@ -236,7 +236,7 @@ for q in QUERIES:
 
 # EVERY ROUTE'S KIND MUST HAVE A PRODUCER, on every platform the route claims. This is
 # the direction that fails silently: a route in the registry whose kind no query emits is
-# a signature nothing can ever feed, and it reads as coverage on the generated page.
+# an identifier nothing can ever feed, and it reads as coverage on the generated page.
 for r, k in sorted(ROUTE_KIND.items()):
     for plat in ROUTE_PLAT[r]:
         if plat not in EMITTED:            # no queries for that platform at all yet
@@ -1053,7 +1053,7 @@ for platform, mcp in ((p, m) for p in ("darwin", "linux") for m in (False, True)
 
     # THE ENDPOINT HOLDS NO CATALOG FILE AND NO CLASSIFIER, and this is the check that
     # survives someone adding one to the list for a good-sounding reason. It DOES carry
-    # dist/signatures.sql, the catalog rendered into SQL for `--names` -- a deliberate
+    # dist/identifiers.sql, the catalog rendered into SQL for `--names` -- a deliberate
     # exception tools/bundle.py's header argues, and one this check cannot see: the
     # payload-vs-declared comparison above reads the same payload_files tuple, so
     # dropping that file from the tuple passes here. ci.yml running `--names` through the

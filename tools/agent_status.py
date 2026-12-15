@@ -211,7 +211,7 @@ def _run_date(run):
     """The UTC date CI run `run` started, read from GitHub, or None.
 
     `last_proved` is the date of the run that last produced the identifier
-    (docs/signature-lifecycle.md), and no observation carries a date. The block printed
+    (docs/identifier-lifecycle.md), and no observation carries a date. The block printed
     today's date instead, the day someone noticed the loss, and tools/export.py publishes
     the field. Superseding is a maintainer's step with `gh` at hand; lint stays offline and
     checks only the date's shape. None prints `?`, which validate_catalog refuses.
@@ -234,7 +234,7 @@ def record(artifact, scenario_dir, os_version="", arch="", platform="", run_id="
 
     test/artifacts/ is gitignored and per-machine, so the raw output cannot back a
     committed document. This is the compact, reviewable residue of a run -- the
-    observations layer of docs/signature-lifecycle.md, at its smallest useful size.
+    observations layer of docs/identifier-lifecycle.md, at its smallest useful size.
 
     IT NEVER ADDS TO test/scenarios/*/observed.json. Only tools/merge_observations.py, in
     the collect job on main, adds to that file. This wrote in place, which dirtied a
@@ -329,7 +329,7 @@ def record(artifact, scenario_dir, os_version="", arch="", platform="", run_id="
     #
     # This is a DELIBERATE MODE, never automatic, and it must stay that way: a vendor
     # pulling a download for a week is indistinguishable from a rename for that week, and a
-    # guard that archived on its own would supersede a live signature on one bad afternoon.
+    # guard that archived on its own would supersede a live identifier on one bad afternoon.
     #
     # Both modes only take records out. This run's own records reach the committed file
     # through collect, like any other run's.
@@ -876,7 +876,7 @@ def markdown(data):  # noqa: C901
         "",
         "`bot.molt.mac` came off OpenClaw's own Homebrew metadata and matched nothing on any",
         "Mac. `aider` installs as `aider-chat` under `uv` and `pipx` while its state directory",
-        "is `~/.aider`, so evidence and signature never met. Both were silent and both survived",
+        "is `~/.aider`, so evidence and identifier never met. Both were silent and both survived",
         "review.",
         "",
         # WRITTEN FOR A READER WHO HAS NOT SEEN THE TREE. This named observed.json and
@@ -1007,7 +1007,7 @@ def markdown(data):  # noqa: C901
             *(f"| `{r['id']}` | {r['what_it_is']} |" for r in data.get("removed", [])),
             "",
             "Each keeps its fixture rows, with the assertion inverted to *must not match*. "
-            "Deleting the evidence with the signature would leave nothing to tell *correctly "
+            "Deleting the evidence with the identifier would leave nothing to tell *correctly "
             "not an agent* from *route quietly broken*.", "",
             "One boundary is contested rather than settled. **Desktop assistant** is counted "
             "as an agent: the old definition read *no autonomous execution*, which stopped "
@@ -1135,8 +1135,8 @@ def _pending(data, argv):
     each scenario's observed.json -- and those files are written by the `collect` job,
     which is main-only because a pull request must not be able to move recorded coverage.
     The consequence went unnoticed until a branch added six identifiers: on the PR that
-    adds a signature, the observations are necessarily from BEFORE it, so a correctly
-    covered identifier reads as `tested-absent` and the gate fails. Every signature PR was
+    adds an identifier, the observations are necessarily from BEFORE it, so a correctly
+    covered identifier reads as `tested-absent` and the gate fails. Every identifier PR was
     red by construction, and the fix for the developer was to merge it anyway.
 
     A GATE THAT IS RED ON EVERY CORRECT CHANGE IS WORSE THAN NO GATE. It teaches people
@@ -1293,9 +1293,9 @@ def main():
         # `untested:` says why each one is there for whoever reads it.
         covered, coverable, _ = badge_for(data)
         # PENDING IS NOT SHORTFALL. Same split as the gate above and for the same reason:
-        # on a signature PR the observations predate the signature, so an identifier a
-        # scenario is about to prove is indistinguishable here from one it already failed
-        # to. _pending() explains which side of the line each question lives on.
+        # on a PR that adds an identifier the observations predate it, so one a scenario is
+        # about to prove is indistinguishable here from one it already failed to.
+        # _pending() explains which side of the line each question lives on.
         short = [(a["id"], i["route"], i["value"], i["state"])
                  for a in entries(data) for i in a["identifiers"]
                  if i["state"] not in COVERED_STATES

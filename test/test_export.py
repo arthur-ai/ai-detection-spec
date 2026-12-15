@@ -9,7 +9,7 @@ What is held here:
     its route declares one;
   * every current identifier the export cannot prove is one tools/agent_status.py calls
     pending. Not --strict: a pull request that adds a value has no run to prove it until
-    collect runs on main, and a gate red on every correct signature PR is the trap
+    collect runs on main, and a gate red on every correct identifier PR is the trap
     _pending() exists to avoid. release.yml runs --strict;
   * a superseded identifier carries its record and its archived proof, a current one with
     no proof is what --strict refuses, and an observation without a run id proves nothing;

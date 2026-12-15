@@ -2,7 +2,7 @@
 """Regression tests for bin/classify.
 
 Assertions are on which agents are found and which rows are deliberately NOT claimed.
-The second half matters as much: a signature that over-matches produces confident
+The second half matters as much: an identifier that over-matches produces confident
 wrong findings across a fleet, and nothing errors.
 """
 import json
@@ -105,11 +105,11 @@ check("carries the display name", found.get("openclaw", {}).get("name") == "Open
 check("carries the classification",
       found.get("openclaw", {}).get("classification") == "Personal agent")
 
-# The one that matters most. `mcp` is a real npm signature; `libxdmcp` is an X11
+# The one that matters most. `mcp` is a real npm identifier; `libxdmcp` is an X11
 # library. A substring match would claim it, which is exactly the false positive
 # that a real probe hit during design.
 unmatched = {row["id"] for row in r["unmatched"]}
-check("libxdmcp is NOT claimed by the 'mcp' signature", "libxdmcp" in unmatched)
+check("libxdmcp is NOT claimed by the 'mcp' identifier", "libxdmcp" in unmatched)
 # npm's `aider` is a static-site component by an unrelated maintainer, not the AI pair
 # programmer -- which ships on PyPI as aider-chat and has no npm distribution. It was
 # catalogued anyway, with a comment explaining the discrepancy rather than questioning it.
@@ -136,9 +136,9 @@ check("the Homebrew row is the formula token, not the command it installs",
 # npm's is an "Unofficial npm bridge" from a third-party maintainer, catalogued nowhere here,
 # while the PyPI package's own wheel metadata reads Author: Nous Research. If the pypi route
 # were reachable from a kind='npm' row -- as it was when npm's `mcp` was reported as the MCP
-# SDK -- this row would be claimed on the strength of a signature written for another
+# SDK -- this row would be claimed on the strength of an identifier written for another
 # registry. It must arrive and be DECLINED, which is a different fact from never appearing.
-check("npm's `hermes-agent` is NOT claimed by the PyPI signature of the same name",
+check("npm's `hermes-agent` is NOT claimed by the PyPI identifier of the same name",
       "hermes-agent" in unmatched
       and not any(e["kind"] == "npm" and e["id"] == "hermes-agent" for e in hermes_ev),
       "same token, two registries, two publishers -- exactly the npm `mcp` failure")
@@ -150,14 +150,14 @@ check("npm's `hermes-engine` is NOT claimed as the agent", "hermes-engine" in un
 
 # --- agent tooling is not an agent ------------------------------------------------
 # `mcp` was catalogued and is not any more, and the fixture rows STAY. Deleting them would
-# have removed the evidence along with the signature, leaving nothing to distinguish "we
+# have removed the evidence along with the identifier, leaving nothing to distinguish "we
 # correctly decided this is not an agent" from "the npm route silently stopped working".
 #
 # Two things were also learned while checking it, and both are recorded here because they
 # outlived the entry. npm's `mcp` is Mintlify's package -- no repository, unrelated to the
 # protocol SDK -- while PyPI's `mcp` is the official one from "Model Context Protocol a
 # Series of LF Projects". Same token, different software, different registries. And
-# kind='npm' was mapped to the pypi route as well, so a PyPI signature claimed npm rows
+# kind='npm' was mapped to the pypi route as well, so a PyPI identifier claimed npm rows
 # regardless of what the npm route said; a kind='npm' row comes from npm_packages and is a
 # node package by construction, so that mapping had nothing to legitimately match.
 u = unmatched_ids(r)
@@ -203,7 +203,7 @@ check("an ordinary developer machine yields zero findings", r["findings"] == [],
 
 check("port 8080 held by java is not claimed as llama.cpp",
       not any(f["id"] == "llama-cpp" for f in r["findings"]),
-      "a port alone is not a signature")
+      "a port alone is not an identifier")
 
 # --- container images -----------------------------------------------------------
 # Rows captured from a real daemon (Docker 28.4.0, 27 images, five registries), plus the
@@ -683,7 +683,7 @@ check("...but no systemd at all is an absence, and does not hedge the report",
       and "No AI agents found in the parts that could be read." not in _txt,
       "hedging here withholds the clean answer from every machine without systemd")
 
-# A systemd unit is EVIDENCE AND NOT A SIGNATURE, and this assertion is why.
+# A systemd unit is EVIDENCE AND NOT AN IDENTIFIER, and this assertion is why.
 #
 # The obvious catalog entry is `systemd_prefixes: [ai.openclaw.]`, mirroring the macOS
 # launchd prefix. It would be a guess: those launchd labels were read off a live install
@@ -738,7 +738,7 @@ check("...and neither claims the other's identifier",
 
 # --- running: a proc row resolves through another route's values ---------------------
 # running_apps and running_npm carry no values of their own. They read bundle_ids and npm,
-# so a running agent needs no second signature, and a finding with a proc row says the
+# so a running agent needs no second identifier, and a finding with a proc row says the
 # agent is running rather than only installed.
 _proc = [
     {"kind": "proc", "id": "ai.openclaw.mac", "ver": "", "loc": "/Applications/OpenClaw.app",

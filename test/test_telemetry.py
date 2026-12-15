@@ -340,7 +340,7 @@ check("...and the notice never touches stdout, which --json callers parse",
 
 # DERIVED FROM THE TOOL, NOT TYPED IN. These were literal numbers -- 8 agents, 31 rows,
 # 16 unmatched -- read off the fixture on the day this was written. Every one of them is a
-# fact about the CATALOG, which gains signatures weekly, so each was a future failure with
+# fact about the CATALOG, which gains identifiers weekly, so each was a future failure with
 # no bug behind it. The invariant that actually matters is that the event agrees with the
 # report, and that one holds however the catalog grows.
 ref = json.loads(subprocess.run(

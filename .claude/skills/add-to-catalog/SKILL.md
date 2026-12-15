@@ -47,7 +47,7 @@ the order to apply them in.
 
 ## 2. List every route before writing anything
 
-One entry per tool, carrying **every** way it installs. A signature written for one route is
+One entry per tool, carrying **every** way it installs. An identifier written for one route is
 blind to a fleet that used another.
 
 - **Which routes a list uses:**

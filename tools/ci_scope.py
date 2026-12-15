@@ -102,7 +102,7 @@ the job skips, green, a scenario its runner cannot host. The org's
 plan allows five macOS jobs at once, and on 2026-11-03 a catalog pull request's two
 macOS jobs waited 35 minutes behind full matrices for about a minute of work each.
 
-WHAT THIS FORM CANNOT SEE, and the one thing it gives up: a changed signature that matches
+WHAT THIS FORM CANNOT SEE, and the one thing it gives up: a changed identifier that matches
 rows -- in the classifier or in the rendered SQL its parity check compares against -- in a
 scenario with no link to its agent. Nothing on a pull request asserts on that scenario, so
 nothing there could fail. scenarios.yml runs every scenario weekly without calling this
@@ -222,7 +222,7 @@ RUNTIME_INERT = frozenset({
 })
 
 # Rendered from the catalog by osquery/tools/render_match.py. `None` is every platform.
-RENDERED = {"osquery/dist/signatures.sql": None,
+RENDERED = {"osquery/dist/identifiers.sql": None,
             "osquery/dist/agents-darwin.sql": "darwin", "osquery/dist/agents-linux.sql": "linux",
             "osquery/dist/agents-windows.sql": "windows"}
 # Which platform's jobs run a composed artifact.

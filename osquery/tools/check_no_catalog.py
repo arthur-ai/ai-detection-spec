@@ -113,14 +113,14 @@ def main():
         print("Move the identifier to catalog/catalog.yaml, which the matcher reads.")
         return 1
     # THE INVERSE, for the rendered files: each must carry identifiers, because one that
-    # carries none is a signature table nobody rendered -- the same silence as a route
+    # carries none is an identifier table nobody rendered -- the same silence as a route
     # with no producer, wearing a generated banner. Missing is fine here (the drift gate
     # is tools/render_match.py --check); present and empty is not.
     for name in sorted(rendered):
         path = root / "dist" / name
         if path.exists() and not any(offenders(path)):
             print(f"FAIL: osquery/dist/{name} is a rendered match file and names no "
-                  f"product. Either the render produced no signatures or the file is not "
+                  f"product. Either the render produced no identifiers or the file is not "
                   f"what osquery/tools/render_match.py writes.")
             failed = True
     if failed:

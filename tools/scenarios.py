@@ -350,7 +350,7 @@ def store_routes(root=ROOT):
 def extension_ids(agents, platform):
     """[(id, agent)] for every Web Store id the catalog matches on `platform`. Not a
     superseded one: it stays on its route for old machines, and the store no longer serves
-    it, so a setup that fetched it would fail every run (docs/signature-lifecycle.md)."""
+    it, so a setup that fetched it would fail every run (docs/identifier-lifecycle.md)."""
     out = []
     for a in agents:
         if platform not in (a.get("platforms") or []):

@@ -2,7 +2,7 @@
 # THE SCENARIO THAT PROVES THE POINT OF THE WHOLE LINUX PORT: every identifier asserted
 # here ALREADY EXISTED in the catalog before Linux was supported at all. The npm route
 # and the `~/`-rooted path routes are platform-independent, so what was missing was never
-# the signatures -- it was queries that looked in /home and /root, and a matcher whose
+# the identifiers -- it was queries that looked in /home and /root, and a matcher whose
 # HOME_ROOTS covered them. Nothing in catalog/catalog.yaml was added for this scenario.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"

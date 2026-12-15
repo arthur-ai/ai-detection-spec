@@ -298,7 +298,7 @@ class Registry:
                             if r.get("values_from")}
         # kind -> the routes reachable through the GENERIC loop. `tool-dir` routes are
         # excluded on purpose: pypi evidence arrives as kind='file' through the TOOL_DIRS
-        # bridge, and listing it here as well is what let a PyPI-only signature claim an
+        # bridge, and listing it here as well is what let a PyPI-only identifier claim an
         # npm package of the same name -- npm's `mcp` is Mintlify's, and it was reported
         # as the MCP SDK until the two were split.
         #
@@ -356,7 +356,7 @@ class Registry:
 #
 # One pattern per value, alternating over every root, rather than one per platform,
 # because path routes are compared against every candidate row --
-# docs/signature-lifecycle.md's scaling note.
+# docs/identifier-lifecycle.md's scaling note.
 #
 # EACH ROOT HAS ITS OWN SEPARATORS (SPEC.md 6.4.7), so each entry is (root, separator, one
 # path component): `/` under a POSIX root, where `\` is an ordinary filename character, and
@@ -421,8 +421,8 @@ def home_pattern(value, mode):
     if mode == "home-dir":
         alts = (_under(root, sep, rel) + sep + "?" for root, sep, _ in ROOT_KINDS)
         return re.compile("^(?:" + "|".join(alts) + r")\Z")
-    # A group rather than a lookahead: osquery/dist/signatures.sql hands this pattern to osquery's
-    # regex_match, and a pattern it cannot compile aborts the whole statement.
+    # A group rather than a lookahead: osquery/dist/identifiers.sql hands this pattern to
+    # osquery's regex_match, and a pattern it cannot compile aborts the whole statement.
     alts = (_under(root, sep, rel) + ("" if value.endswith("/") else "(?:" + sep + r"|\Z)")
             for root, sep, _ in ROOT_KINDS)
     return re.compile("^(?:" + "|".join(alts) + ")")
@@ -444,7 +444,7 @@ def build_index(catalog, registry):
     # AGENT FRAMEWORKS AND MCP SERVERS ARE INDEXED BESIDE THE AGENTS AND LABELLED, never merged into
     # them. The label is what split() reports them apart on (SPEC.md 3.1, 3.2); indexing them
     # in one pass is what lets rule 6 hold across the lists, since a row still meets one
-    # signature. `classification` is read with a default because only an agent carries one.
+    # identifier. `classification` is read with a default because only an agent carries one.
     for agent, cls in labelled(catalog):
         base = {k: agent.get(k, "") for k in ("id", "name", "classification")}
         base["class"] = cls
@@ -590,7 +590,7 @@ def image_repos(tags):
 #
 #   * a route's kind is registered even when the route matches nothing, so an unclaimed
 #     row is UNMATCHED rather than dropped -- which is why `ports` stays in the registry
-#     with `retired: true` long after it stopped being a signature, and why the retired
+#     with `retired: true` long after it stopped being an identifier, and why the retired
 #     `model` kind is simply absent from routes.yaml rather than half-present here;
 #   * a bundle id is never looked for in an npm row, because npm_packages produces node
 #     packages by construction and checking a bundle id there would only invite a
@@ -977,7 +977,7 @@ def split(findings):
     An agent framework and an MCP server are each reported apart and never counted among the agents
     (SPEC.md 3.1, 3.2): a library an agent is built with says an agent MAY be built here, a
     server says what an agent can reach, and a headline that counted either would overstate
-    the machine. The label was carried on the signature by build_index, so one lookup per
+    the machine. The label was carried on the identifier by build_index, so one lookup per
     finding tells them apart. A label outside CLASSES is an error here, never an agent.
     """
     out = {c: {} for c in CLASSES}
@@ -1327,7 +1327,7 @@ def _run(state, started):
                          "catalog document carries its own")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     ap.add_argument("--show-unmatched", action="store_true",
-                    help="also list rows no signature claimed")
+                    help="also list rows no identifier claimed")
     ap.add_argument("--telemetry-check", action="store_true",
                     help="print the usage event this run would send, send nothing, and "
                          "stop. See docs/telemetry.md")
@@ -1628,7 +1628,7 @@ def _run(state, started):
                 print(f"            {row['loc']}")
 
     if args.show_unmatched and unmatched:
-        print(f"\nUnmatched ({len(unmatched)} rows no signature claimed):")
+        print(f"\nUnmatched ({len(unmatched)} rows no identifier claimed):")
         for row in unmatched:
             print(f"    {row['kind']:7} {row.get('id','')}")
 

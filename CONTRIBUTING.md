@@ -66,7 +66,7 @@ not an agent* stays distinguishable from *route quietly broken*.
 
 **A vendor changed an identifier?** Keep the old one and add the new one; machines on the old
 build still report it. When no installable build produces the old one, supersede it:
-[the lifecycle](docs/signature-lifecycle.md#superseding).
+[the lifecycle](docs/identifier-lifecycle.md#superseding).
 
 ### An agent framework or an MCP server
 
@@ -101,7 +101,7 @@ architecture is refused, because that is also what a broken query looks like. Tw
 `--allow-shrink` drops them, for an identifier genuinely removed, and `--supersede` moves them
 to `archived`. Each takes the refused run's `--platform`, `--os` and `--arch`, because the
 guard compares on those. When an identifier stops appearing,
-[the triage](docs/signature-lifecycle.md#triage-why-did-it-stop-appearing) tells a wrong
+[the triage](docs/identifier-lifecycle.md#triage-why-did-it-stop-appearing) tells a wrong
 identifier from one that is no longer installable.
 
 ### The `images` route

@@ -80,12 +80,12 @@ The inventory alone is the evidence rows ([SPEC.md §5.1](../SPEC.md#51-evidence
 ## Two ways to match
 
 - **Off the machine.** The endpoint runs the inventory, and `bin/classify` matches the JSON
-  wherever you keep it. A new signature re-matches evidence you already have.
+  wherever you keep it. A new identifier re-matches evidence you already have.
 - **On the machine.** osquery runs `agents-darwin.sql`, `agents-linux.sql` or
   `agents-windows.sql` and returns one row per agent, agent framework and MCP server found.
   The `class` column says which of the three a row is. Fleet loads `fleet-policies.yml`. A
   Jamf Extension Attribute runs `osquery/bin/discover --names`, which prints one line. A new
-  signature reaches these files only when you redeploy them.
+  identifier reaches these files only when you redeploy them.
 
 Both ways read the same `catalog/catalog.yaml`: `bin/classify` at run time, the on-machine
 files when they are rendered. CI holds the two to the same answer on the same evidence.
@@ -93,7 +93,7 @@ files when they are rendered. CI holds the two to the same answer on the same ev
 ## What a release attaches
 
 **27 assets**: `discovery-darwin.sql`, `discovery-linux.sql`, `discovery-windows.sql`,
-`discovery-deep.sql`, `discovery-mcp.sql`, `ai-detection-spec.conf`, `signatures.sql`, `agents-darwin.sql`,
+`discovery-deep.sql`, `discovery-mcp.sql`, `ai-detection-spec.conf`, `identifiers.sql`, `agents-darwin.sql`,
 `agents-linux.sql`, `agents-windows.sql`, `projects.sql`, `fleet-policies.yml`, `discover`,
 `discover.ps1`, `container-scan`, `mcp-scan`, `classify`, `catalog.yaml`, `routes.yaml`,
 `catalog.json`, `catalog.schema.json`, `evidence.schema.json`, `ai-detection-spec-darwin.sh`,
@@ -128,7 +128,7 @@ ones for the place you deploy to.
 | | |
 |---|---|
 | `agents-darwin.sql`<br>`agents-linux.sql`<br>`agents-windows.sql` | One row per agent, agent framework and MCP server found, told apart by the `class` column: `sudo osqueryi --json < agents-darwin.sql`. No container images, because those need `container-scan`'s bound, and nothing that needs the projects walk or the MCP extension |
-| `signatures.sql` | The catalog as SQL, for `discover --names`. Keep it in `dist/`, beside `discover`'s `bin/` |
+| `identifiers.sql` | The catalog as SQL, for `discover --names`. Keep it in `dist/`, beside `discover`'s `bin/` |
 | `projects.sql` | The walk of every venv and `node_modules` under a home, matched on the machine because its rows cannot ship unfiltered. `discover --write` runs it as the `projects` branch; keep it in `dist/`, beside `discover`'s `bin/` |
 | `fleet-policies.yml` | One Fleet policy per agent, agent framework and MCP server, per platform: `fleetctl apply -f fleet-policies.yml`. [A few entries get none](docs/deployment.md#fleet-policies) |
 
@@ -136,7 +136,7 @@ ones for the place you deploy to.
 
 | | |
 |---|---|
-| `ai-detection-spec-darwin.sh`<br>`ai-detection-spec-linux.sh` | The endpoint files, `signatures.sql` and `projects.sql` for one platform, in one self-extracting script that takes `discover`'s arguments and installs nothing. It needs `base64` and `tar` |
+| `ai-detection-spec-darwin.sh`<br>`ai-detection-spec-linux.sh` | The endpoint files, `identifiers.sql` and `projects.sql` for one platform, in one self-extracting script that takes `discover`'s arguments and installs nothing. It needs `base64` and `tar` |
 | `ai-detection-spec-windows.ps1` | `discover.ps1` and the pack, in one PowerShell script that takes `discover.ps1`'s arguments and installs nothing. It needs nothing `discover.ps1` does not |
 
 **The opt-in MCP extension**, which lists the MCP servers that clients name in their

@@ -4,7 +4,7 @@ a runner.
 
 THE ASSERTIONS THAT MATTER ARE THE ONES IN THE EXPENSIVE DIRECTION. A wrong `false` here
 does not fail: it skips the scenario matrix on a change that needed it, the pull request
-goes green on lint alone, and a signature lands on the strength of a static check --
+goes green on lint alone, and an identifier lands on the strength of a static check --
 which is exactly how `bot.molt.mac` got in. A wrong `true` costs runner minutes and
 nothing else. So every ambiguous case below is asserted to RUN, and the cheap direction
 is asserted only for inputs that are unambiguously prose or that the reachability
@@ -401,7 +401,7 @@ print("which scenarios -- a catalog edit runs every scenario that can see it")
 check("the scenarios that must find an agent run when it changes",
       {"87-linux-pi", "88-linux-pi-legacy"} <= _edit("pi"), str(sorted(_edit("pi"))))
 # `lookalikes` names an agent the scenario's rows could be mistaken for, which a changed
-# signature may now claim.
+# identifier may now claim.
 check("a scenario that names an agent only among its lookalikes runs when it changes",
       {"70-linux-baseline", "71-linux-cli-agents"} <= _edit("cursor"))
 # An agent framework is an entry like any other to the scope: the scenarios naming it run, and not
@@ -512,10 +512,10 @@ check("...and on none for an agent with no route value, which can match nowhere"
 check("a catalog comment runs nothing",
       scenarios([ci_scope.CATALOG], head={ci_scope.CATALOG: _cat + "\n# a note\n"}) == set())
 check("the rendered files add nothing beside a catalog edit",
-      scenarios([ci_scope.CATALOG, "osquery/dist/signatures.sql", "osquery/dist/agents-darwin.sql"],
+      scenarios([ci_scope.CATALOG, "osquery/dist/identifiers.sql", "osquery/dist/agents-darwin.sql"],
                 head=_with_agent("pi", name="edited")) == _edit("pi"))
-check("but without one, osquery/dist/signatures.sql runs every scenario",
-      scenarios(["osquery/dist/signatures.sql"]) == _LISTED)
+check("but without one, osquery/dist/identifiers.sql runs every scenario",
+      scenarios(["osquery/dist/identifiers.sql"]) == _LISTED)
 check("and osquery/dist/agents-linux.sql runs the Linux ones", scenarios(["osquery/dist/agents-linux.sql"]) == LINUX)
 check("and osquery/dist/agents-windows.sql the Windows ones",
       bool(WINDOWS) and scenarios(["osquery/dist/agents-windows.sql"]) == WINDOWS)
