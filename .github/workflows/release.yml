@@ -84,6 +84,10 @@ jobs:
           python3 osquery/tools/bundle.py --platform darwin --label "$TAG"
           python3 osquery/tools/bundle.py --platform linux  --label "$TAG"
           python3 osquery/tools/bundle.py --platform windows --label "$TAG"
+          # The opt-in MCP extension is in no bundle above. These two carry its script and
+          # its query as well, for a deployment that opted in (osquery/docs/mcp.md).
+          python3 osquery/tools/bundle.py --platform darwin --mcp --label "$TAG"
+          python3 osquery/tools/bundle.py --platform linux  --mcp --label "$TAG"
 
       # THE CATALOG AS THE SPEC DEFINES IT, for a tool that is not this repository's
       # classifier: every identifier with its status, its package URL and the runs that
@@ -157,8 +161,10 @@ jobs:
             osquery/dist/ai-detection-spec.conf \
             osquery/dist/signatures.sql osquery/dist/agents-darwin.sql osquery/dist/agents-linux.sql \
             osquery/dist/agents-windows.sql osquery/dist/projects.sql osquery/dist/fleet-policies.yml \
-            osquery/bin/discover osquery/bin/discover.ps1 osquery/bin/container-scan bin/classify \
+            osquery/bin/discover osquery/bin/discover.ps1 osquery/bin/container-scan \
+            osquery/bin/mcp-scan bin/classify \
             catalog/agents.yaml catalog/routes.yaml artifacts/catalog.json \
             schema/catalog.schema.json schema/evidence.schema.json \
             artifacts/ai-detection-spec-darwin.sh artifacts/ai-detection-spec-linux.sh \
+            artifacts/ai-detection-spec-darwin-mcp.sh artifacts/ai-detection-spec-linux-mcp.sh \
             artifacts/ai-detection-spec-windows.ps1 --clobber
