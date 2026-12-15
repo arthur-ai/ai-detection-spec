@@ -1,6 +1,6 @@
 #!/bin/bash
 # Four terminal coding agents that herdr runs, through their npm names. Read off this
-# script's runs on 2026-11-02; catalog/agents.yaml carries the versions.
+# script's runs on 2026-11-02; catalog/catalog.yaml carries the versions.
 #
 #   MastraCode     mastracode                   npm -g; run, and writes no top-level directory
 #   Command Code   command-code                 npm -g; ~/.commandcode on --version and -p

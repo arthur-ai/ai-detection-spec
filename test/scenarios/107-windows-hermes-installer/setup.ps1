@@ -9,7 +9,7 @@
 # Two witnesses, one per route: the launchers the installer writes to
 # %LOCALAPPDATA%\hermes\bin\, found installed, and `hermes gateway run` running from there,
 # which with no messaging platform configured logs a warning and stays up until stopped.
-# catalog/agents.yaml's hermes entry says why the running one is matched by its directory.
+# catalog/catalog.yaml's hermes entry says why the running one is matched by its directory.
 #
 # Measured on probe run 41870942008: 8.4 minutes for the install, v0.22.7. The bound is
 # three times that.

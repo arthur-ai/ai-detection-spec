@@ -68,8 +68,8 @@ docker image inspect alpine:3.20 --format '{{.RepoTags}}'
 # 5.8GB pull. The alternative was to catalogue the names off a registry manifest and never
 # fetch them, and that is the exact shape of claim this repo has been wrong about twice --
 # `bot.molt.mac` and npm `aider`.
-# A signature nothing pulls is a guess with a comment beside it. Trim this list by
-# REMOVING SIGNATURES, never by leaving a signature untested.
+# An identifier nothing pulls is a guess with a comment beside it. Trim this list by
+# REMOVING IDENTIFIERS, never by leaving an identifier untested.
 #
 # EACH PULL IS INDIVIDUALLY OPTIONAL, because one registry having a bad day must not lose
 # the other three. `try` reports and continues; the assertions below decide what was

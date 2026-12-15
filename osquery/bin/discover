@@ -16,7 +16,7 @@
 # --names MATCHES ON THE ENDPOINT, which every other mode refuses to do, and it is the one
 # mode that should. The JSON is for a pipeline that stores it; a Jamf Extension Attribute is one printed
 # value a Smart Group matches on, and a reader with osqueryi and no pipeline wants a name,
-# not a payload. The signatures come from dist/signatures.sql, the catalog rendered into
+# not a payload. The identifiers come from dist/identifiers.sql, the catalog rendered into
 # SQL by tools/render_match.py and held row for row to bin/classify by
 # test/test_match_sql.py. The line carries the status vocabulary after a `; `, so `none`
 # and `could not look` are never the same line:
@@ -111,7 +111,7 @@ PROJECTS_SCAN_TIMEOUT="${PROJECTS_SCAN_TIMEOUT:-60}"
 # And what THIS script defines, so the next addition to either file can check both lists:
 #
 #   globals    PLATFORM BASE DEEP_SCAN MCP_SCAN MCP_EXT MCP_MODULE CACHE_PATH WRITE STATUS
-#              PACK SCAN_ARGS NAMES SIGS SUMMARY_NAMES SUMMARY_STATUS PROJECTS
+#              PACK SCAN_ARGS NAMES IDENTIFIERS SUMMARY_NAMES SUMMARY_STATUS PROJECTS
 #              PROJECTS_SCAN_TIMEOUT
 #   functions  usage need_osqi payload_cte status_sql names_sql summary names_line
 #              mcp_branch
@@ -125,7 +125,7 @@ SCAN_ARGS=()
 # --names: print one readable line instead of the payload. An output mode, so it composes
 # with --deep, --cache and --write rather than being a fifth way to run the queries.
 NAMES=0
-SIGS="${DISCOVER_SIGS:-$ROOT/dist/signatures.sql}"
+IDENTIFIERS="${DISCOVER_IDENTIFIERS:-$ROOT/dist/identifiers.sql}"
 
 usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; }
 
@@ -180,7 +180,7 @@ need_osqi() {
 # --- the status line and the names line, from ONE statement over ONE document -----------
 #
 # A payload file as an `ev` CTE of six-column rows -- the shape bin/classify matches and the
-# shape dist/signatures.sql is held to agree with. test/test_match_sql.py asserts these five
+# shape dist/identifiers.sql is held to agree with. test/test_match_sql.py asserts these five
 # column expressions appear here verbatim, so the wrapper under test is the wrapper that runs.
 # The document arrives through sed and never through a printf format: a row holding `%s`
 # would otherwise be read as a conversion and vanish. coalesce on id, ver and loc, because
@@ -216,14 +216,14 @@ status_sql() {
   printf " ORDER BY id, extra)), ''))"
 }
 
-# The names expression, over `hit` -- which dist/signatures.sql defines from `ev`. One
+# The names expression, over `hit` -- which dist/identifiers.sql defines from `ev`. One
 # entry per agent, name then a version when any evidence row carried one. `none` when the
 # join is empty, which is a value and never the absence of one.
 #
 # THE VERSION IS ONE OF THOSE SEEN, NOT THE HIGHEST. max() over strings is alphabetical, so
 # 1.9.0 beats 1.10.0; comparing versions properly is not a thing this SQL should attempt.
 # AN AGENT FRAMEWORK IS PREFIXED AND LAST, NEVER LISTED AS AN AGENT. `class` comes from the
-# signature table: 'agent' or 'agent_framework' (SPEC.md 3.1), compared whole, because the
+# identifier table: 'agent' or 'agent_framework' (SPEC.md 3.1), compared whole, because the
 # second begins with the first. The prefix keeps a Smart Group matching "Cursor" from
 # matching a library, and `contains "agent_framework:"` finds the machines an agent may be
 # built on. It lives inside the names half because test/check_names_line.py holds the status
@@ -258,8 +258,8 @@ names_sql() {
 summary() {
   local out
   if [ "$2" = 1 ]; then
-    [ -s "$SIGS" ] || { echo "discover: no $SIGS (in a clone, run osquery/tools/render_match.py)" >&2; return 1; }
-    out="$({ payload_cte "$1"; cat "$SIGS"
+    [ -s "$IDENTIFIERS" ] || { echo "discover: no $IDENTIFIERS (in a clone, run osquery/tools/render_match.py)" >&2; return 1; }
+    out="$({ payload_cte "$1"; cat "$IDENTIFIERS"
              printf "SELECT "; names_sql; printf " AS names, "; status_sql; printf " AS status;"
            } | osq_run "$osqi" --line)"
   else
