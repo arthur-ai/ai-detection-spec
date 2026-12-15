@@ -63,8 +63,13 @@ OUTPUTS = ("signatures.sql", "agents-darwin.sql", "agents-linux.sql", "agents-wi
 
 # A VALUES list this long is a catalog that has outgrown a literal table, and the day
 # that happens the fragment should become something a reader can still open. The ceiling
-# is a prompt, not a budget; `render_match.py --check` prints the current count.
-MAX_SIGS = 400
+# is a prompt, not a budget; `tools/render_match.py --check` prints the current count. It
+# was 400 until 2026-12-11, when three open catalog PRs reached 421 rows (main 387), and
+# went to 1000, not 500, so that discovery passes do not meet it again soon; issue #209
+# tracks the new shape. It guards no SQLite limit, because a multi-row VALUES is exempt
+# from the 500-term compound-SELECT cap. What grows with it is the endpoint's match cost,
+# and tools/measure.py times only the match inside projects.sql, not the one --names runs.
+MAX_SIGS = 1000
 
 PLATFORM_LABEL = {"darwin": "macOS", "linux": "Linux", "windows": "Windows"}
 
@@ -616,6 +621,13 @@ def check():
             if not p.exists() or p.read_text() != want]
 
 
+def signature_count():
+    """How many signature rows the catalog renders, for --check to print against MAX_SIGS."""
+    classify = load_classify()
+    catalog = classify.load_catalog(CATALOG)
+    return len(signatures(classify, catalog, classify.Registry(classify.load_routes())))
+
+
 def write():
     DIST.mkdir(exist_ok=True)
     for path, content in targets().items():
@@ -629,7 +641,8 @@ def main():
         if stale:
             sys.exit(f"rendered match SQL is stale: {', '.join(stale)}. "
                      f"Run {pathlib.Path(__file__).resolve().relative_to(REPO)}.")
-        print(f"rendered match SQL is up to date ({len(OUTPUTS)} files)")
+        print(f"rendered match SQL is up to date ({len(OUTPUTS)} files, "
+              f"{signature_count()} signature rows of {MAX_SIGS})")
         return
     write()
 
