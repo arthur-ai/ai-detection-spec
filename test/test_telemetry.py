@@ -205,7 +205,7 @@ stripped.write_text(CLASSIFY.read_text().replace(
     f'AMPLITUDE_KEY = "{classify_mod.AMPLITUDE_KEY}"', 'AMPLITUDE_KEY = ""'))
 proc_srv, port, cap_nokey = serve("ok")
 try:
-    catalog_args = ["--catalog", str(ROOT / "catalog" / "agents.yaml"),
+    catalog_args = ["--catalog", str(ROOT / "catalog" / "catalog.yaml"),
                     "--routes", str(ROOT / "catalog" / "routes.yaml")]
     subprocess.run([sys.executable, str(stripped), str(KNOWN), *catalog_args],
                    capture_output=True, text=True,
@@ -340,7 +340,7 @@ check("...and the notice never touches stdout, which --json callers parse",
 
 # DERIVED FROM THE TOOL, NOT TYPED IN. These were literal numbers -- 8 agents, 31 rows,
 # 16 unmatched -- read off the fixture on the day this was written. Every one of them is a
-# fact about the CATALOG, which gains signatures weekly, so each was a future failure with
+# fact about the CATALOG, which gains identifiers weekly, so each was a future failure with
 # no bug behind it. The invariant that actually matters is that the event agrees with the
 # report, and that one holds however the catalog grows.
 ref = json.loads(subprocess.run(
@@ -515,8 +515,8 @@ newer = TMP / "catalog-v99.yaml"
 # By pattern, not by the current number: a literal that went stale replaced nothing, and the
 # catalog it wrote was simply this one.
 _skewed, _n = re.subn(r"^version: \d+$", "version: 99",
-                      (ROOT / "catalog" / "agents.yaml").read_text(), count=1, flags=re.M)
-assert _n == 1, "catalog/agents.yaml has no `version:` line to skew"
+                      (ROOT / "catalog" / "catalog.yaml").read_text(), count=1, flags=re.M)
+assert _n == 1, "catalog/catalog.yaml has no `version:` line to skew"
 newer.write_text(_skewed)
 proc_srv, port, cap_skew = serve("ok")
 try:

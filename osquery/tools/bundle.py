@@ -37,11 +37,11 @@ run on, and the cost is opt-in -- a consumer who unpacks bin/ and dist/ themselv
 neither -- but it is a real widening and it is not hidden in a comment.
 
 NOT IN THE PAYLOAD: catalog/ AND bin/classify. The endpoint enumerates; matching happens off
-the machine, which is what lets a new signature re-match evidence already collected, and
+the machine, which is what lets a new identifier re-match evidence already collected, and
 nothing here can read a catalog file anyway. Asserted below rather than remembered, because
 inside a base64 blob it would be invisible.
 
-IN THE PAYLOAD, AND A DELIBERATE EXCEPTION: dist/signatures.sql and dist/projects.sql, the
+IN THE PAYLOAD, AND A DELIBERATE EXCEPTION: dist/identifiers.sql and dist/projects.sql, the
 catalog RENDERED into SQL by tools/render_match.py. The first is what `bin/discover --names`
 matches with, and --names exists because an Extension Attribute is one printed value a Smart
 Group matches on -- a machine that can only host this script and read one line back needs
@@ -99,10 +99,10 @@ def payload_files(platform, mcp=False):
         return ("bin/discover.ps1", "dist/ai-detection-spec.conf")
     return ("bin/discover", "bin/container-scan",
             f"dist/discovery-{platform}.sql", "dist/discovery-deep.sql",
-            "dist/ai-detection-spec.conf", "dist/signatures.sql",
+            "dist/ai-detection-spec.conf", "dist/identifiers.sql",
             "dist/projects.sql") + (MCP_FILES if mcp else ())
 
-FORBIDDEN = ("catalog/", "agents.yaml", "routes.yaml", "catalog.json", "bin/classify")
+FORBIDDEN = ("catalog/", "catalog.yaml", "routes.yaml", "catalog.json", "bin/classify")
 
 MARKER = "AI_DETECTION_SPEC_PAYLOAD_EOF"
 
@@ -613,7 +613,7 @@ def main():
         return
 
     # THE CATALOG MUST NOT REACH AN ENDPOINT. One line here, and the failure it prevents --
-    # a machine carrying the signatures it is supposed to enumerate past -- would be
+    # a machine carrying the identifiers it is supposed to enumerate past -- would be
     # invisible in a base64 blob.
     # Refused rather than ignored: a Windows bundle named `-mcp` that carried no MCP file
     # would look like the opt-in one.

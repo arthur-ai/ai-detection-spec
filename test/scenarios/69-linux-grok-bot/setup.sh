@@ -4,7 +4,7 @@
 # packages sit in the directory the feed names, so the feed's URL and version locate them.
 # Its own scenario for the download, as 13 was split from 10.
 #
-# THE RPM IS NOT THE FILE THE DOWNLOAD PAGE LINKS: catalog/agents.yaml's grok-bot entry has
+# THE RPM IS NOT THE FILE THE DOWNLOAD PAGE LINKS: catalog/catalog.yaml's grok-bot entry has
 # the two names and the dates each was tried.
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"

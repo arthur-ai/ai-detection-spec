@@ -8,8 +8,8 @@
 -- THE SCHEDULED BRANCH, AND THE ONE THAT IS MATCHED ON THE ENDPOINT. It is composed into no
 -- dist/discovery-<platform>.sql (the 10s path), not into the deep artifact (the Docker guard
 -- is not its guard) and not into the pack (osqueryd would log every row hourly).
--- tools/render_match.py wraps it with the signature table into dist/projects.sql, which
--- returns the environment rows below and only the package rows a signature matched, and
+-- tools/render_match.py wraps it with the identifier table into dist/projects.sql, which
+-- returns the environment rows below and only the package rows an identifier matched, and
 -- bin/discover --write runs that composite as the `projects` branch under its own bound.
 --
 -- WHY MATCHED ON THE MACHINE, against the rule every other query keeps: the rows cannot

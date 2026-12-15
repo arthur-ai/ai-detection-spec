@@ -211,7 +211,7 @@ issue](https://github.com/arthur-ai/ai-detection-spec/issues): that is a defect 
 New AI tools appear weekly and identifiers change underneath you, so **a correction is worth as
 much as a new agent.** Found an id that has moved? Know a route we are missing? Either is the
 most useful thing anyone can send, and it does not have to be a big change: one line in
-`catalog/agents.yaml` plus a test is a complete contribution.
+`catalog/catalog.yaml` plus a test is a complete contribution.
 
 **We ask for one thing: a passing test, not a plausible-looking identifier.** The rule comes
 from a mistake we made, not a hoop we invented. We shipped `bot.molt.mac` for OpenClaw once. It

@@ -35,6 +35,6 @@ for c in devin-cli warp-agent-cli; do
 done
 retry "Kilo-Org/tap/kilo" brew install Kilo-Org/tap/kilo || true
 # Deprecated, and Homebrew's warning says it will be disabled on 2027-08-14 (probe run
-# 45468880057). From then this install fails, and docs/signature-lifecycle.md has the path.
+# 45468880057). From then this install fails, and docs/identifier-lifecycle.md has the path.
 retry "Hmbown/deepseek-tui/deepseek-tui" brew install Hmbown/deepseek-tui/deepseek-tui || true
 brew list --versions maki devin-cli warp-agent-cli kilo deepseek-tui 2>/dev/null | sed 's/^/  /'

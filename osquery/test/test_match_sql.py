@@ -92,8 +92,8 @@ def run_sql(osqi, sql, privileged=False, timeout=None):
 
 
 def shipped_fragment():
-    """dist/signatures.sql as it ships -- the file under test, never a fresh render."""
-    return (ROOT / "dist" / "signatures.sql").read_text()
+    """dist/identifiers.sql as it ships -- the file under test, never a fresh render."""
+    return (ROOT / "dist" / "identifiers.sql").read_text()
 
 
 def platform_here():
@@ -182,7 +182,7 @@ def assert_mode(argv):
     # find an agent only when THIS PAYLOAD found it through a kind the artifact reads.
     #
     # DECIDED FROM THE EVIDENCE, NOT THE CATALOG. This first asked whether the agent had
-    # any non-container signature, and aider does -- a state dir and a pipx/uv name --
+    # any non-container identifier, and aider does -- a state dir and a pipx/uv name --
     # so 79-linux-image, which installs aider only as an image, demanded the standalone
     # file find it and failed. Whether an agent is reachable here is a fact about how it
     # was installed on this machine, which only the classifier's evidence records. An
@@ -218,8 +218,8 @@ def assert_mode(argv):
             continue
         check(f"dist/agents-{plat}.sql finds {agent!r}", agent in live_found,
               f"found {sorted(live_found)}")
-    # NOTHING ELSE, as the classifier is held to: an agent must_find does not name is a
-    # signature too broad, whichever matcher claims it.
+    # NOTHING ELSE, as the classifier is held to: an agent must_find does not name is an
+    # identifier too broad, whichever matcher claims it.
     check(f"dist/agents-{plat}.sql claims nothing beyond must_find", live_found <= must_find,
           f"also claimed {sorted(live_found - must_find)}")
     return 1 if failures else 0
@@ -246,13 +246,13 @@ def main():
     catalog = classify.load_catalog(R.CATALOG)
     routes = classify.load_routes()
     registry = classify.Registry(routes)
-    sigs = R.signatures(classify, catalog, registry)
+    idents = R.identifiers(classify, catalog, registry)
     tool_dirs = [p.pattern for p in classify.TOOL_DIRS]
-    frag = R.fragment(sigs, tool_dirs)
+    frag = R.fragment(idents, tool_dirs)
 
     # --- the shipped fragment is the one under test, not a fresh render -------------
     shipped = shipped_fragment()
-    check("dist/signatures.sql carries the fragment this test renders", frag in shipped,
+    check("dist/identifiers.sql carries the fragment this test renders", frag in shipped,
           "run osquery/tools/render_match.py")
 
     # --- the wrapper under test is the wrapper the runner builds ----------------------
@@ -424,7 +424,7 @@ def main():
             # A refusal names what the vector refuses. Any other exception is a crash.
             try:
                 vcat, vroutes = conformance.authoring_form(classify, v["catalog"])
-                R.signatures(classify, vcat, classify.Registry(vroutes))
+                R.identifiers(classify, vcat, classify.Registry(vroutes))
                 check(f"vector {v['id']}: the renderer refuses it", False, "it rendered")
             except (ValueError, SystemExit) as exc:
                 check(f"vector {v['id']}: the renderer refuses it",
@@ -432,7 +432,7 @@ def main():
             continue
         vcat, vroutes = conformance.authoring_form(classify, v["catalog"])
         vreg = classify.Registry(vroutes)
-        vhits = sql_hits(osqi, v["rows"], R.fragment(R.signatures(classify, vcat, vreg),
+        vhits = sql_hits(osqi, v["rows"], R.fragment(R.identifiers(classify, vcat, vreg),
                                                      [p.pattern for p in classify.TOOL_DIRS]))
         got = []
         for r in v["rows"]:
@@ -481,17 +481,17 @@ def main():
     docs = [d for d in yaml.safe_load_all((ROOT / "dist" / "fleet-policies.yml").read_text())
             if d]
     check("fleet-policies.yml holds at least one policy", bool(docs))
-    sig_re = re.compile(r"\('((?:[^']|'')*)','(?:[^']|'')*','(?:[^']|'')*','((?:[^']|'')*)',")
+    ident_re = re.compile(r"\('((?:[^']|'')*)','(?:[^']|'')*','(?:[^']|'')*','((?:[^']|'')*)',")
     fixture_rows = {p.name: json.loads(p.read_text()) for p in sorted(FIXTURES.glob("*.json"))}
     fixture_rows["controls"] = rows
     policies = []
     for d in docs:
         q = d["spec"]["query"].strip()
-        head, sep, rest = q.partition(", sig(")
+        head, sep, rest = q.partition(", identifiers(")
         check(f"policy {d['spec']['name']!r} is WITH ev AS (...) then the fragment",
               head.startswith("WITH ev AS (") and sep and rest.endswith(
                   "SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM hit);"))
-        pairs = sig_re.findall(rest)
+        pairs = ident_re.findall(rest)
         agents = {a for a, _ in pairs}
         kinds = {k for _, k in pairs}
         check(f"policy {d['spec']['name']!r} names one agent", len(agents) == 1, str(agents))
@@ -500,7 +500,7 @@ def main():
           len({p[0] for p in policies}) == len(policies))
     # A POLICY READS EXACTLY THE KINDS ITS AGENT'S ROUTES COLLECT ON ITS PLATFORM, of those
     # an inline query emits there, derived here from catalog/routes.yaml and the queries
-    # rather than from render_match's signatures(); targets() there says why. Both ways:
+    # rather than from render_match's identifiers(); targets() there says why. Both ways:
     # the verdicts below take their kinds from the policy, so they cannot see a missing one.
     collects = collections.defaultdict(set)
     for a in classify.entries(catalog):
@@ -528,8 +528,8 @@ def main():
               kinds == want, f"reads {sorted(kinds)}, routes collect {sorted(want)}")
     # ONE STATEMENT PER PAYLOAD, every policy a labelled arm of it. This ran one osqueryi
     # per (policy, payload): 69 policies over four payloads was 276 process spawns and 70s
-    # of the CI step at 13% CPU. Each policy's `sig` and `hit` now run as a scalar subquery
-    # over the shared `ev`, which SQLite resolves from the enclosing WITH, and the subquery
+    # of the CI step at 13% CPU. Each policy's `identifiers` and `hit` now run as a scalar
+    # subquery over the shared `ev`, which SQLite resolves from the enclosing WITH, and the subquery
     # is NULL exactly when the policy's `SELECT 1 WHERE NOT EXISTS` returns no row. The
     # top-level shape is still held by the string check above, and both forms substitute
     # the payload's `ev` for the shipped one, as this test always has. A hard SQL error in
@@ -541,7 +541,7 @@ def main():
                  for aid, hits in classify.classify(prow, catalog, routes)[0].items()}
         arms = " UNION ALL ".join(
             f"SELECT '{pname.replace(chr(39), chr(39) * 2)}' AS policy, "
-            f"((WITH sig({rest.rstrip().rstrip(';')}) IS NOT NULL) AS pass"
+            f"((WITH identifiers({rest.rstrip().rstrip(';')}) IS NOT NULL) AS pass"
             for pname, _, _, rest in policies)
         sql = ("WITH d(doc) AS (VALUES ('" + json.dumps(prow).replace("'", "''")
                + "')), " + EV_FROM_DOC + " " + arms + ";")
@@ -561,7 +561,7 @@ def main():
         except RuntimeError as exc:
             check(f"dist/agents-{plat}.sql runs here", False, str(exc))
 
-    # --- the projects composite ships only what a signature matched ----------------
+    # --- the projects composite ships only what an identifier matched ----------------
     # THE CHECK THAT PROVES THE HIT FILTER IS LOAD-BEARING. Unprivileged, so it walks this
     # account's home: every row it returns is either an environment row, whose kind a retired
     # route registers, or a package row bin/classify matches from the row alone. Anything
@@ -597,18 +597,18 @@ def main():
     inline_kinds = {k for q in qs for k in q["kinds"]}
     # A kind only a scheduled query emits is as unreachable here as an image kind.
     sched_only = {k for q in every if q["scheduled"] for k in q["kinds"]} - inline_kinds
-    image_only = R.image_only_agents(sigs, inline_kinds)
+    image_only = R.image_only_agents(idents, inline_kinds)
     # An MCP server row comes from the opt-in extension's query alone, which nothing here composes,
     # so a server known only by one is unreachable too, and named apart from the images.
-    config_only = R.config_only_mcp_servers(sigs)
-    by_kinds = sorted({a for a, *_ in sigs}
-                      - {a for a, _, _, k, *_ in sigs
+    config_only = R.config_only_mcp_servers(idents)
+    by_kinds = sorted({a for a, *_ in idents}
+                      - {a for a, _, _, k, *_ in idents
                          if k not in {"image", "container", "ilabel", "mcp"} | sched_only})
     check(f"unreachable entries are exactly those with no inline kind: {image_only}, and the "
           f"configuration-only MCP servers {config_only}",
           sorted(image_only + config_only) == by_kinds and not set(image_only) & set(config_only),
           str(by_kinds))
-    for p in [o for o in R.OUTPUTS if o != "signatures.sql"]:
+    for p in [o for o in R.OUTPUTS if o != "identifiers.sql"]:
         text = (ROOT / "dist" / p).read_text()
         check(f"{p} names every image-only agent",
               all(a in text for a in image_only))
@@ -618,7 +618,7 @@ def main():
               bool(config_only) and all(a in text for a in config_only))
 
     # --- the comparison itself bites: drop one agent and it must say so --------------
-    without = [s for s in sigs if s[0] != "openclaw"]
+    without = [row for row in idents if row[0] != "openclaw"]
     broken = R.fragment(without, tool_dirs)
     known = json.loads((FIXTURES / "known-agents.json").read_text())
     check("dropping openclaw from the fragment is detected",

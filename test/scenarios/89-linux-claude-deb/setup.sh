@@ -13,7 +13,7 @@
 set -e
 source "$(cd "$(dirname "$0")/../../lib" && pwd)/guest-linux.sh"
 # The rpm family's repository is 91-linux-claude-rpm. On a dnf image the apt steps would
-# fail and the assertion would then report the signature missing, which is the wrong thing
+# fail and the assertion would then report the identifier missing, which is the wrong thing
 # to be red about.
 [ "$(pm)" = apt ] || { echo "SKIP: the apt repository needs dpkg; 91-linux-claude-rpm carries the dnf repository"; exit 3; }
 need_curl

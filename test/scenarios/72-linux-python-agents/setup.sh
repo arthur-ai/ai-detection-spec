@@ -4,7 +4,7 @@
 #
 # LiteLLM was removed from the catalog because it is a gateway an agent calls THROUGH,
 # not an agent -- but its fixture rows were kept and the assertion inverted, because
-# deleting the evidence with the signature leaves nothing to tell "correctly not an agent"
+# deleting the evidence with the identifier leaves nothing to tell "correctly not an agent"
 # from "route quietly broken". That is the ambiguity the dropped `ext` kind hid behind for
 # months, and it is worth a real install on Linux as much as on macOS.
 set -e

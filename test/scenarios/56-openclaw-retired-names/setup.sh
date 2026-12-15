@@ -2,7 +2,7 @@
 # THE RETIRED NAMES, INSTALLED FOR REAL.
 #
 # Named for its SUBJECT, not for a vintage. "legacy" says only that something is
-# old; `retired` is the word catalog/agents.yaml already uses for these identifiers,
+# old; `retired` is the word catalog/catalog.yaml already uses for these identifiers,
 # so the scenario and the data it proves share a vocabulary.
 #
 # OpenClaw carries four identifiers from its Moltbot/Clawdbot lineage, kept because
