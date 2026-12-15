@@ -289,6 +289,7 @@ jobs:
           - 28-antigravity-mise
           - 29-reasonix
           - 31-minimax-code
+          - 35-hark
           - 30-ide-agents
           - 40-browser
           - 45-claude-extension
@@ -682,6 +683,7 @@ jobs:
           - 126-windows-antigravity-cli
           - 132-windows-reasonix
           - 135-windows-minimax-code
+          - 143-windows-hark
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}
     steps:
       - uses: actions/checkout@v4

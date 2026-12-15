@@ -1,0 +1,32 @@
+{
+  "description": "Hark's desktop app from the DMG hark.com/mac links.",
+  "platform": "darwin",
+  "counts": {
+    "app": ">=1",
+    "brew": ">=0",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "hark"
+    ]
+  },
+  "why": "The bundle id is Hark's only witness on this host, so removing it turns must_find red. must_contain_text closes the quote so that a longer id does not satisfy it.",
+  "must_contain_text": [
+    "\"id\": \"com.harklabs.hark.mac\""
+  ],
+  "known_gaps": [
+    "A match says the Hark app is installed, not that Handoff, Hark's agent, ran a task or that the account is in use.",
+    "Hark is never launched on macOS, so no running-app value is read there."
+  ]
+}

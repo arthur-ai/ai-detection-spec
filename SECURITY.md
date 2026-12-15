@@ -22,9 +22,18 @@ The distinction is between *"you missed this tool"* and *"here is how to hide an
 ## What this project is not
 
 It has **no runtime and no service**. What it puts on an endpoint is the osquery binding: SQL
-that osquery executes and the bash scripts that run it. None of it makes a network call; the
-one `curl` in it probes the local Docker socket. There is no agent to compromise and no
-endpoint to attack.
+that osquery executes, and the bash and PowerShell scripts that run it. By default, none of it
+makes a network call; the one `curl` in a scan probes the local Docker socket. There is no
+agent to compromise and no endpoint to attack.
+
+One capability is an opt-in extension, outside that default: listing the MCP servers that
+clients name in their configuration files. It needs the Mac Admins osquery extension, a
+third-party binary this project does not build, and the spec does not require it. Its script
+and its query are files of their own, which the default bundle does not carry.
+`osquery/bin/install-extension` downloads that binary and checks it against a pinned SHA-256.
+It is the only endpoint script that reaches the network, and an operator runs it by hand.
+An extension you install or load another way is yours to verify
+([osquery/docs/mcp.md](osquery/docs/mcp.md#load-it)).
 
 One part does talk to the network, off the endpoint: `bin/classify` sends one anonymous usage
 event per run. [`docs/telemetry.md`](docs/telemetry.md) lists every field and how to turn it

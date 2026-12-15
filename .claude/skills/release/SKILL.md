@@ -21,11 +21,12 @@ and lead with the breaks either way.
 | removal | what breaks |
 |---|---|
 | an **entry** leaves | its findings stop appearing, and nothing errors |
-| a **platform** leaves an agent's `platforms` | matching is unchanged, since each route's own `platform:` decides where a value is read, but `fleet-policies.yml` holds one policy per agent per platform and drops that one. A deployer who loaded the old file still has it, so name it for deletion; a renamed entry leaves its old-named policy the same way. The coverage gate prompts this removal: an agent may list only the platforms a CI run proved |
+| a **platform** leaves an entry's `platforms` | matching is unchanged, since each route's own `platform:` decides where a value is read, but `fleet-policies.yml` holds one policy per entry per platform, an agent framework's and an MCP server's included, and drops that one. A deployer who loaded the old file still has it, so name it for deletion; a renamed entry leaves its old-named policy the same way. The coverage gate prompts this removal: an entry may list only the platforms a CI run proved |
 | a **classification** empties | a consumer mapping it to a UI loses a value |
 | a **route key** falls out of use | `validate_catalog.py` still accepts it with no entry carrying it, so the route never fires. `model_stores` is in that state; `ports` is `retired: true`, which is the visible case |
 | a **row kind** stops being emitted | a consumer reading that kind gets no rows, and nothing errors |
 | an identifier is **superseded** | it stays matched but leaves continuous testing, so the identifier count falls with nothing removed. Say which value, and that machines on the old build still report it |
+| a **file** leaves a bundle | `git diff <prev-tag>..HEAD -- :/osquery/tools/bundle.py` shows `payload_files`, and nothing else does: the bundles are never committed. The flag that used the file still parses and now writes a `requires:` marker, as `--mcp` and `--extension` do from a default bundle since the MCP extension's files moved to the `-mcp` bundles. Name the bundle to switch to |
 | a **flag, mode or environment variable** leaves a shipped script | nothing in `osquery/dist/` or `catalog/` moves, so every check above says patch. It is not: a script in `bin/` is an interface, and someone has the old invocation in a LaunchDaemon. Say which invocation to replace, and confirm the flag is refused by name rather than falling through to "unknown argument". A variable cannot be refused, only no longer read, so a renamed opt-out turns back on what it turned off |
 
 ```console
@@ -58,7 +59,7 @@ flat = b.flatten(sys.argv[2]) or sys.exit("art: nothing left after flatten")
 print(flat.replace(" UNION ALL ", "\nUNION ALL "))' \
       "$(git rev-parse --show-toplevel)/osquery/tools/build.py" "$sql"; }
 $ kinds() { printf '%s\n' "$1" | grep -oE "SELECT '[a-z]+'" | sort -u; }
-$ for p in darwin linux windows deep; do
+$ for p in darwin linux windows deep mcp; do
     o=$(art <prev-tag> $p) && n=$(art HEAD $p) && [ -n "$(kinds "$o")" ] && [ -n "$(kinds "$n")" ] \
       || { echo "$p: NOT COMPARED, see the error above"; continue; }
     diff <(kinds "$o") <(kinds "$n") && echo "$p: same kinds"
@@ -71,8 +72,11 @@ $ if o=$(envs <prev-tag>) && n=$(envs HEAD) && [ -n "$o" ] && [ -n "$n" ]; then
   else echo "envs: NOT COMPARED, see the error above"; fi
 ```
 
-**Diff all four artifacts**: three are per platform and name disjoint tables, and `deep` alone
-carries the container kinds, so diffing one hides the others. An artifact new since
+**Diff all five artifacts**: three are per platform and name disjoint tables, `deep` alone
+carries the container kinds, and `mcp` alone carries the opt-in extension's rows, so diffing
+one hides the others. **An MCP server row's `extra` is JSON, and its members are the
+interface**: `osquery/docs/mcp.md` no longer calls that branch beta, so a member renamed or
+dropped in `mcp`'s SQL diff is a break, and so is a changed `mcp` marker. An artifact new since
 `<prev-tag>` prints `NOT COMPARED` under git's `does not exist`, the one expected case: read it
 whole with `art HEAD <platform>`. `art` strips comments with
 `build.py`'s own `flatten`, which is quote-aware, so neither a comment nor a reindent reads as
@@ -296,9 +300,16 @@ State the change, then its consequence for someone running this on a fleet. Cove
   deployment-relevant as one that appears, and easier to omit because nothing breaks. Say what
   the endpoint runs on now, what a deployer can stop provisioning, and whether a machine that
   was failing recovers on its own.
+- **The opt-in MCP extension**, if its query, its marker or its pin moved. Describe it apart
+  from the default scan, whose claims stay whole (`osquery/CLAUDE.md`, *The opt-in MCP
+  extension*): a fleet that never passed `--mcp` or `--extension` has nothing to do. A moved
+  pin in `osquery/bin/install-extension` means a deployment that opted in must install that
+  version of the extension, because `osquery/bin/discover` checks neither hash nor version.
 - **Telemetry**, if `docs/telemetry.md` moved: what `bin/classify` now sends or stopped
   sending.
-- **Detection changes** — new agents, corrected identifiers, routes now covered. Say plainly
+- **Detection changes** — new agents, corrected identifiers, routes now covered. **Name the
+  list**: an agent framework or an MCP server is never a new agent, and the notes count the
+  three lists apart, as `tools/check_doc_numbers.py` does. Say plainly
   whether a Mac must rescan or whether reclassifying retained evidence repairs history. **A
   removal on scope grounds is a detection change**: the honest framing is that the last release
   overstated the finding, and `agents.yaml`'s `removed:` block already has the wording.
@@ -394,13 +405,14 @@ $ gh run list --workflow=release.yml --limit=1
 $ gh release view v<X.Y.Z> --json assets --jq '[.assets[].name]'
 ```
 
-**24 assets**, and a missing one is a broken release: `discovery-darwin.sql`,
+**27 assets**, and a missing one is a broken release: `discovery-darwin.sql`,
 `discovery-linux.sql`, `discovery-windows.sql`, `discovery-deep.sql`, `discovery-mcp.sql`,
 `ai-detection-spec.conf`,
 `signatures.sql`, `agents-darwin.sql`, `agents-linux.sql`, `agents-windows.sql`,
 `projects.sql`, `fleet-policies.yml`, `discover`, `discover.ps1`, `container-scan`,
-`classify`, `agents.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,
+`mcp-scan`, `classify`, `agents.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,
 `evidence.schema.json`, `ai-detection-spec-darwin.sh`, `ai-detection-spec-linux.sh`,
+`ai-detection-spec-darwin-mcp.sh`, `ai-detection-spec-linux-mcp.sh`,
 `ai-detection-spec-windows.ps1`.
 `tools/check_workflows.py` holds this list to `release.yml`'s upload step.
 
@@ -409,7 +421,11 @@ path: ship `bin/`, `dist/`, `catalog/` and `schema/` **side by side** — loose 
 `bin/discover` will not find its artifact — and `classify` needs both catalog files beside it,
 or `catalog.json` and `schema/catalog.schema.json`. The two
 `ai-detection-spec-*.sh` bundles are that layout packed into one file; they carry no catalog and no
-classifier. `ai-detection-spec-windows.ps1` packs less: `discover.ps1`, which is the writer on
+classifier. **They carry nothing of the opt-in MCP extension**: its script and query are
+`mcp-scan` and `discovery-mcp.sql`, which go in `bin/` and `dist/`, and the two `-mcp.sh`
+bundles are the default bundles with those files added. No bundle carries the osquery
+extension itself, and `install-extension` is not a release asset: it runs from a clone.
+`ai-detection-spec-windows.ps1` packs less: `discover.ps1`, which is the writer on
 Windows because `discover` is bash, and the pack it runs, and nothing else.
 `discovery-windows.sql` and `agents-windows.sql` are downloads of their own, run through
 `osqueryi`. `fleet-policies.yml` is another, loaded with `fleetctl apply -f`. Deployment glue
