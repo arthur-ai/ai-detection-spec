@@ -1,7 +1,7 @@
 # Contributing
 
-The most valuable contribution is **a new agent, or a correction to an identifier we have
-wrong**. Next is a **detection gap** you can reproduce. Changes to [the spec](SPEC.md) are
+The most valuable contribution is **a new agent, agent framework or MCP server, or a correction
+to an identifier we have wrong**. Next is a **detection gap** you can reproduce. Changes to [the spec](SPEC.md) are
 welcome too; [Versioning](#versioning) says how one is released.
 
 **First response within five working days**, and that covers a maintainer running your
@@ -20,8 +20,8 @@ scenario, not only reading the diff. Contributions are accepted under the
    $ osqueryi "SELECT bundle_identifier, bundle_short_version, path FROM apps WHERE path LIKE '%Thing%'"
    $ osqueryi "SELECT name, version FROM deb_packages WHERE name LIKE '%thing%' AND status LIKE '%ok installed'"
    ```
-   [The *New AI agent* issue template](.github/ISSUE_TEMPLATE/new-agent.md) has a query per
-   route.
+   [The *New agent, agent framework or MCP server* issue
+   template](.github/ISSUE_TEMPLATE/new-catalog-entry.md) has a query per route.
 3. **Add it to `catalog/catalog.yaml`**, one entry per agent carrying every route it ships
    through. A single agent often ships as a Homebrew cask, an npm global and a curl installer,
    and each lands somewhere different. `catalog/routes.yaml` declares each route's kind, match
@@ -276,8 +276,8 @@ builds what it attaches from the tag, so a deployment can pin a tag rather than 
 
 ## Reporting a detection gap
 
-Open an issue with the *Detection gap* template for an agent we know and fail to find, or
-*New AI agent* for one we do not know. A technique that deliberately evades detection goes to
+Open an issue with the *Detection gap* template for an agent, agent framework or MCP server we
+list and fail to find, or *New agent, agent framework or MCP server* for one we do not list. A technique that deliberately evades detection goes to
 [SECURITY.md](SECURITY.md) instead.
 
 ## Scope

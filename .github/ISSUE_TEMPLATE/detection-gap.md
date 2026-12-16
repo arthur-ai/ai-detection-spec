@@ -1,6 +1,6 @@
 ---
 name: Detection gap
-about: An agent the catalog knows but the scan fails to find
+about: An agent, agent framework or MCP server the catalog lists but a scan fails to find
 labels: bug
 ---
 

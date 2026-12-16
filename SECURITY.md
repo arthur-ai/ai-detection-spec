@@ -9,11 +9,12 @@ will tell you when a fix ships and will not disclose your report before then wit
 
 ## Reporting a detection gap or an evasion
 
-This project exists to find agents, so a second class of report matters as much as a
-vulnerability: **an AI agent it fails to find.**
+This project exists to find AI agents, agent frameworks and MCP servers, so a second class of
+report matters as much as a vulnerability: **something it should find and does not.**
 
-- **An agent we do not know about, or one we know and miss**, is not sensitive. Open a public
-  issue with the *New AI agent* or the *Detection gap* template.
+- **An agent, agent framework or MCP server we do not know about, or one we know and miss**, is
+  not sensitive. Open a public issue with the *New agent, agent framework or MCP server*
+  template or the *Detection gap* template.
 - **A technique that deliberately evades detection** is different. Email security@arthur.ai
   rather than opening an issue, and we will work out disclosure with you.
 

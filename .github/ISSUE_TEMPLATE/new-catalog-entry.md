@@ -1,6 +1,6 @@
 ---
-name: New AI agent
-about: A tool this should detect but does not know about
+name: New agent, agent framework or MCP server
+about: An AI agent, agent framework or MCP server the catalog does not list yet
 labels: identifier
 ---
 
