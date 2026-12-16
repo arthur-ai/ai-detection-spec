@@ -2,8 +2,9 @@
 
 # 🔎 ai-detection-spec
 
-**An open specification for finding the AI agents on a machine. Every identifier in its
-catalog comes from installing the real software, and it runs on osquery today.**
+**An open specification for finding the AI agents, agent frameworks and MCP servers on a
+machine. Every identifier in its catalog comes from installing the real software, and it runs
+on osquery today.**
 
 [![CI](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml)
 [![Scenarios](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml)
@@ -182,7 +183,7 @@ The spec is open, and it is meant to be implemented by tools other than the ones
 MDM, an EDR, an asset inventory, a script of your own. Its parts are independent, so take the
 one you need.
 
-- **To find agents on your machines today**, use the osquery binding: [its
+- **To scan your machines today**, use the osquery binding: [its
   README](osquery/README.md) has the quickstart, what each release file is for, and how to run
   it across a fleet.
 - **To collect evidence with your own tool**, write a binding ([§8](SPEC.md#8-bindings)). It

@@ -1,6 +1,6 @@
 # The osquery binding
 
-The first binding of [ai-detection-spec](../SPEC.md): osquery queries that collect agent
+The first binding of [ai-detection-spec](../SPEC.md): osquery queries that collect
 evidence on macOS, Linux and Windows, and the scripts that run them on a machine. The
 repository's [catalog](../catalog/catalog.yaml) says which of those things are agents, and
 which are agent frameworks or MCP servers, each on a list of its own. [The root
