@@ -11,12 +11,23 @@ labels: bug
 
 Tool, version, and how it was installed.
 
-**What the query returned**
+**What the scan returned**
+
+`--write` runs every branch. On macOS and Linux those include container images and the
+packages in each home's virtual environments and `node_modules`. Paste the rows that name the
+tool, not the whole file: it lists everything installed.
 
 ```console
-$ sudo osqueryi --json < osquery/dist/discovery-darwin.sql    # or discovery-linux.sql
-> "C:\Program Files\osquery\osqueryi.exe" --json < osquery\dist\discovery-windows.sql
+# macOS and Linux. Add --mcp for a server a client is configured with; it needs the
+# extension osquery/bin/install-extension installs.
+$ sudo osquery/bin/discover --write scan.json
+
+# Windows, from an elevated prompt
+> powershell -NoProfile -ExecutionPolicy Bypass -File osquery\bin\discover.ps1 --write scan.json
 ```
+
+On Windows, nothing reads a container image or a project's packages. `docs/limits.md` lists
+those and the other known limits, which are not gaps.
 
 **What you expected**
 

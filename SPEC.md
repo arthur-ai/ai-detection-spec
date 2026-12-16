@@ -3,8 +3,8 @@
 Version 0.6.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
 Apache License 2.0.
 
-ai-detection-spec is an open specification for telling which AI agents, agent frameworks and
-MCP servers are on a computer. It defines what a catalog contains, what evidence a collector
+ai-detection-spec is an open specification for telling which AI agents and agent frameworks
+are on a computer, and which MCP servers are configured, running or present there. It defines what a catalog contains, what evidence a collector
 reports, and how a matcher pairs the two. Its goal is that a catalog, a collector and a matcher
 written by different people give the same answer about the same machine.
 

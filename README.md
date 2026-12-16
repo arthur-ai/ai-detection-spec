@@ -2,9 +2,9 @@
 
 # 🔎 ai-detection-spec
 
-**An open specification for finding the AI agents, agent frameworks and MCP servers on a
-machine. Every identifier in its catalog comes from installing the real software, and it runs
-on osquery today.**
+**An open specification for finding the AI agents and agent frameworks on a machine, and the
+MCP servers configured, running or fetched there. Every identifier in its catalog comes from
+installing the real software, and it runs on osquery today.**
 
 [![CI](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml)
 [![Scenarios](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml)
