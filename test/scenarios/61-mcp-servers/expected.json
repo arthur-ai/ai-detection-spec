@@ -22,6 +22,7 @@
   "classified": {
     "must_find": [
       "claude-code",
+      "context-mode",
       "context7",
       "github-mcp",
       "linear",

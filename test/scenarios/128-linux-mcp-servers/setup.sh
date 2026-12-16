@@ -33,7 +33,8 @@ done
 # one server keeps running through the scan, and each remote host answers an MCP request
 # before it is configured. proj-fake's `uvx mcp-server-fetch` and local-fake's image above
 # are configured as well, so mcp-fetch and github-mcp are found that way too.
-need_node 22 || echo "WARN: Node 22 did not install"
+# 24: context-mode 2.2.21 declares engines.node >=24.15.0, and this installs 24's newest.
+need_node 24 || echo "WARN: Node 24 did not install"
 try_user "the uv installer" 'curl --retry 3 -fsSL https://astral.sh/uv/install.sh | sh' || true
 # --help exits once the package is fetched, so nothing is left running. mcp-remote is the
 # control: a bridge to a remote server, fetched the same way, which must claim nothing.
@@ -41,6 +42,9 @@ retry "npx @playwright/mcp" try_user "npx @playwright/mcp" \
   'npx -y @playwright/mcp@0.0.86 --help >/dev/null' || true
 retry "uvx mcp-server-fetch" try_user "uvx mcp-server-fetch" \
   '$HOME/.local/bin/uvx --python 3.12 mcp-server-fetch@2026.11.27 --help >/dev/null' || true
+# Fetched and never configured, so the npx row is context-mode's only witness here.
+retry "npx context-mode" try_user "npx context-mode" \
+  'npx -y context-mode@2.2.21 --help >/dev/null' || true
 try_user "npx mcp-remote" 'npx -y mcp-remote@0.17.4 --help >/dev/null 2>&1; true' || true
 # RUNNING, as a client runs one: its stdin held open by a sleep, and setsid so it outlives
 # this shell into the query step. --package names the package apart from the command, the
