@@ -1,0 +1,33 @@
+{
+  "description": "QwenPaw through its PowerShell installer on Windows, never run beyond the installer.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=1",
+    "nmh": ">=1",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=1",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "qwenpaw"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli",
+      "qwen-code"
+    ]
+  },
+  "must_contain_row": [
+    {"kind": "file", "id": "\\.qwenpaw\\"}
+  ],
+  "must_not_contain_row": [
+    {"kind": "file", "id": "\\tools\\qwenpaw\\"},
+    {"kind": "file", "id": "\\venvs\\qwenpaw\\"}
+  ],
+  "why": "install.ps1 keeps its venv inside ~\\.qwenpaw, which no Windows query walks into, so that directory is qwenpaw's only witness here and removing it from the catalog turns must_find red; must_not_contain_row holds the uv and pipx tool directories absent, and setup.ps1 exits 1 when the install fails, because a failed run leaves the directory too. claude-code and codex-cli are lookalikes because ~\\ directories are their route too, and qwen-code because its ~\\.qwen is a prefix of this agent's directory."
+}

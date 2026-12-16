@@ -1,0 +1,40 @@
+{
+  "description": "QwenPaw through its curl installer on Linux, never run beyond the installer.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=1",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "qwenpaw"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli",
+      "qwen-code"
+    ]
+  },
+  "must_contain_text": [
+    "/.qwenpaw/"
+  ],
+  "must_not_contain_text": [
+    "/uv/tools/qwenpaw/",
+    "/pipx/venvs/qwenpaw/"
+  ],
+  "why": "The installer's venv sits inside ~/.qwenpaw, which the projects walk does not enter and no tool-dir route reads, so that directory is qwenpaw's only witness here and removing it from the catalog turns must_find red; must_not_contain_text holds the uv and pipx tool directories absent, and setup.sh exits 1 when the install fails, because a failed run leaves the directory too. claude-code and codex-cli are lookalikes because ~/ directories are their route too, and qwen-code because its ~/.qwen is a prefix of this agent's directory."
+}
