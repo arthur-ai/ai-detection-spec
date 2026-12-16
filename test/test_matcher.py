@@ -1627,6 +1627,15 @@ _read = classify_rows([{"kind": "scan", "id": "mcp", "ver": str(int(_time.time()
                         "loc": "", "extra": "ok", "perms": ""}])
 check("...and once the MCP branch ran, it does not",
       "configuration was read" not in _read, f"got: {_read.strip().splitlines()[-1:]}")
+# A MARKER IS NAMED FOR ITS SOURCE (SPEC.md 5.2), and only the osquery binding names it `mcp`.
+# Rows from a binding that names it otherwise were reported as no configuration read, with
+# the configured server listed below that line.
+_named = classify_rows([_mcp_server, {"kind": "scan", "id": "client-config",
+                                      "ver": str(int(_time.time())), "loc": "",
+                                      "extra": "ok", "perms": ""}])
+check("...nor when MCP server rows arrive under a marker named for another source",
+      "configuration was read" not in _named and "MCP servers configured (1)" in _named,
+      f"got: {_named.strip().splitlines()[-4:]}")
 
 r = classify_json([_ilabel("https://github.com/OpenHands/OpenHands"),
                    _ilabel("https://github.com/block/goose")])
@@ -2370,6 +2379,15 @@ check("an exact value equal to another agent's on a different route of the same 
 check("...and distinct exact values on those routes pass",
       _oe([{"id": "a", "bundle_ids": ["com.example.agent"]},
            {"id": "b", "npm": ["example-agent"]}], _reg) == [])
+# COMPARED AS THE INDEX KEYS THEM: build_index files both of each pair under one key, and the
+# later entry takes it.
+check("two spellings of one PyPI name on two entries are refused",
+      bool(_oe([{"id": "a", "uv": ["acme-mcp"]}, {"id": "b", "uv": ["acme.mcp"]}], _reg)))
+check("...and two tags of one image repository",
+      bool(_oe([{"id": "a", "images": ["ghcr.io/acme/tool:1"]},
+                {"id": "b", "images": ["ghcr.io/acme/tool:2"]}], _reg)))
+check("...while two PyPI names that differ after normalising pass",
+      _oe([{"id": "a", "uv": ["acme-mcp"]}, {"id": "b", "uv": ["acme-mcp-two"]}], _reg) == [])
 check("a path that claims another agent's pipx or uv directory is refused",
       bool(_oe([{"id": "a", "binaries": ["~/.local/share/uv/"]},
                 {"id": "b", "pypi": ["agent-chat"]}], _reg)))
