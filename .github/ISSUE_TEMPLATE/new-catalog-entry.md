@@ -1,5 +1,5 @@
 ---
-name: New agent, agent framework or MCP server
+name: New catalog entry
 about: An AI agent, agent framework or MCP server the catalog does not list yet
 labels: identifier
 ---

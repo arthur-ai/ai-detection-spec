@@ -1,6 +1,6 @@
 ---
 name: Detection gap
-about: An agent, agent framework or MCP server the catalog lists but a scan fails to find
+about: A tool the catalog lists that a scan misses
 labels: bug
 ---
 
@@ -13,21 +13,20 @@ Tool, version, and how it was installed.
 
 **What the scan returned**
 
-`--write` runs every branch. On macOS and Linux those include container images and the
-packages in each home's virtual environments and `node_modules`. Paste the rows that name the
-tool, not the whole file: it lists everything installed.
-
 ```console
-# macOS and Linux. Add --mcp for a server a client is configured with; it needs the
-# extension osquery/bin/install-extension installs.
+# macOS and Linux. For an MCP server a client is configured with, see osquery/docs/mcp.md.
 $ sudo osquery/bin/discover --write scan.json
 
 # Windows, from an elevated prompt
 > powershell -NoProfile -ExecutionPolicy Bypass -File osquery\bin\discover.ps1 --write scan.json
 ```
 
-On Windows, nothing reads a container image or a project's packages. `docs/limits.md` lists
-those and the other known limits, which are not gaps.
+Paste the rows that name the tool, and every row whose `kind` is `scan`. The scan rows show
+whether each part of the scan finished. Do not paste the whole file, which lists everything
+installed.
+
+On Windows, the scan reads no container images or project packages. Those and the other limits
+in `docs/limits.md` are known, not gaps.
 
 **What you expected**
 
