@@ -233,6 +233,7 @@ declared `posix` or `all` is composed into several.
 
 `sudo` lets the queries read other users' home directories; without it you see only your own.
 On a Mac, the scheduled scan reads projects in Desktop, Documents and Downloads only with
-Full Disk Access. Without it the scan still completes and reports `degraded`
+Full Disk Access. Without it the scan still completes, misses projects there, and reports
+`degraded` when one of those folders holds anything
 ([osquery/docs/deployment.md](docs/deployment.md#schedule-the-scan-then-read-the-file)).
 [CLAUDE.md](CLAUDE.md) has the closed list of what the endpoint scripts may call.

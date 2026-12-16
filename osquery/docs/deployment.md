@@ -40,8 +40,9 @@ has the measured time), reports `projects=ok` or
 `projects=timeout:60`, and picks up a new agent framework only when `dist/projects.sql` is
 redeployed. On a Mac it reads projects in Desktop, Documents and Downloads only with Full
 Disk Access ([how to grant it](mcp.md#on-a-managed-mac-full-disk-access)). Without it the
-scan still completes, skips those folders and reports `projects=unhealthy:incomplete`, so
-the status reads `degraded`.
+scan still completes and skips those folders. When one of them holds anything,
+`projects=unhealthy:incomplete` names it and the status reads `degraded`
+([what it cannot see](../../docs/limits.md)).
 
 ## `status.txt`
 
