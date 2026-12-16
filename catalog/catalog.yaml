@@ -1968,6 +1968,35 @@ agents:
     # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, where probe run
     # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
+
+  # CowAgent (zhayujie/CowAgent, formerly chatgpt-on-wechat), a personal agent that plans a
+  # task and loops over its tools (files, a terminal, a browser, a scheduler, MCP servers)
+  # until it is done, reached from its web console or a messaging channel (WeChat, Feishu,
+  # DingTalk, Slack and others). The desktop app is Electron over a PyInstaller build of the
+  # same Python backend (Contents/Resources/backend/cowagent-backend), so the loop runs on the
+  # machine: SPEC.md 3's test, not a relay to a hosted bot.
+  #
+  # NOT HERE: the source install that cdn.link-ai.tech/code/cow/run.sh and run.ps1 perform, a
+  # git checkout of the repository with `pip install -e .` into the system Python, whose
+  # `cowagent` dist-info only python_packages could read; its installer is interactive and no
+  # scenario runs it yet. PyPI's `cowagent` is a 0.0.1 upload (2026-03-25) with no project
+  # link, read off the registry on 2026-12-16, so it is not listed. ~/.cow, where the packaged
+  # app keeps its config, and ~/cow, its default workspace, are written only on first run and
+  # are short names other software could choose. Docker Hub's zhayujie/cowagent, which the
+  # repository's docker-compose.yml runs, is a server route no scenario pulls yet.
+  - id: cowagent
+    name: CowAgent
+    classification: Personal agent
+    platforms: [darwin, windows]
+    # PENDING CI: 44-cowagent copies CowAgent.app out of the 2.3.1 GitHub release dmg for the
+    # runner's architecture, and install_dmg prints its CFBundleIdentifier. The value is the
+    # appId in the repository's desktop/package.json, a lead until that run reads it.
+    bundle_ids: [com.cowagent.desktop]
+    # PENDING CI: 154-windows-cowagent, the 2.3.1 electron-builder NSIS setup, /S /currentuser,
+    # per user under HKCU. UUIDv5 of the appId, as reasonix's is, which test_matcher derives;
+    # the setup prints every key whose DisplayName names CowAgent, so a wrong guess is read
+    # off the log rather than typed.
+    uninstall_keys: [777f4b22-cd2b-5e44-9194-a7a5e8532d54]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;
 # bin/classify reports them under their own heading and never among the agents, and the
