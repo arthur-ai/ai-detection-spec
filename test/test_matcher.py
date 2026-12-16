@@ -2076,6 +2076,26 @@ check("~/.reasonix and ~/.minimax-code resolve to their agents on Linux and Wind
 check("...and the installer's log directory and MiniMax's unwritten data directory do not",
       {"/home/dana/.minimax-code-install-logs/", "/home/dana/.minimax/",
        "/home/dana/.reasonix-studio/"} <= set(_u), f"got {_c}")
+# OMNIGENT. Its own libraries, omnigent-client and omnigent-ui-sdk, install beside it and
+# extend its name; `omni` is its second command name, too short to be a value.
+_c, _u = _claims(_kind("file", "/home/dana/.local/share/uv/tools/omnigent/",
+                       "/home/dana/.local/share/uv/tools/omnigent-client/",
+                       "/home/dana/.local/bin/omni", "/home/dana/.local/bin/omnigent"))
+check("Omnigent's uv tool directory resolves to it",
+      _c == {"/home/dana/.local/share/uv/tools/omnigent/": "omnigent"}, f"got {_c}")
+check("...and a tool directory for its client library and its commands claim nothing",
+      {"/home/dana/.local/share/uv/tools/omnigent-client/", "/home/dana/.local/bin/omni",
+       "/home/dana/.local/bin/omnigent"} <= set(_u), f"got {_c}")
+_r_om = classify_json([_pip("omnigent", own=True), _pip("omnigent-client", own=True),
+                       _pip("omnigent-ui-sdk", own=True)])
+_c = {e["id"]: f["id"] for f in _r_om["findings"] for e in f["evidence"]}
+check("a pip install of Omnigent is Omnigent, and its client libraries claim nothing",
+      _c == {"omnigent": "omnigent"}, f"got {_c}")
+_c, _u = _claims(_kind("app", "ai.omnigent.desktop", "ai.omnigent.desktop.helper",
+                       "ai.omnigent"))
+check("Omnigent's desktop app is its bundle id, and a helper or a shorter id is not",
+      _c == {"ai.omnigent.desktop": "omnigent"}
+      and {"ai.omnigent.desktop.helper", "ai.omnigent"} <= set(_u), f"got {_c}")
 import uuid as _uuid_rx
 _rx = next(a for a in _cat["agents"] if a["id"] == "reasonix")
 check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reasonix.studio",

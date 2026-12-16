@@ -290,6 +290,7 @@ jobs:
           - 29-reasonix
           - 31-minimax-code
           - 35-hark
+          - 46-omnigent-desktop
           - 30-ide-agents
           - 40-browser
           - 45-claude-extension
@@ -529,6 +530,7 @@ jobs:
           - 131-linux-reasonix-studio
           - 133-linux-minimax-code-npm
           - 134-linux-minimax-code-installer
+          - 155-linux-omnigent
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
           # they are under the container job only. A scenario listed where it can never
           # run spends a runner on exiting 3; tools/check_workflows.py still fails one
