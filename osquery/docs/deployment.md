@@ -35,8 +35,8 @@ venv and `node_modules` under each home, for the agent frameworks a developer bu
 ([SPEC.md §3.1](../../SPEC.md#31-agent-frameworks)). A package found in a project is credited to a
 framework only, never to an agent ([`docs/limits.md`](../../docs/limits.md)). It is the one branch matched on the machine, because its rows cannot ship unfiltered, so it returns
 the matched package rows and one row per environment found. It runs under its own bound,
-`PROJECTS_SCAN_TIMEOUT` (60s; [`osquery/queries/COST.md`](../queries/COST.md#the-projects-walk)
-has the measured time), reports `projects=ok` or
+`PROJECTS_SCAN_TIMEOUT` (60s, in whole seconds, or `--write` refuses to run;
+[`osquery/queries/COST.md`](../queries/COST.md#the-projects-walk) has the measured time), reports `projects=ok` or
 `projects=timeout:60`, and picks up a new agent framework only when `dist/projects.sql` is
 redeployed. On a Mac it reads projects in Desktop, Documents and Downloads only with Full
 Disk Access ([how to grant it](mcp.md#on-a-managed-mac-full-disk-access)). Without it the
