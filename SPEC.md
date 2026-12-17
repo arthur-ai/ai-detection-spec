@@ -3,10 +3,10 @@
 Version 0.6.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
 Apache License 2.0.
 
-ai-detection-spec is an open specification for telling whether an AI agent is installed or
-running on a computer. It defines what a catalog of agents contains, what evidence a collector
-reports, and how a matcher pairs the two. Its goal is that a catalog, a collector and a matcher
-written by different people give the same answer about the same machine.
+ai-detection-spec is an open specification for telling which AI agents, agent frameworks and
+MCP servers a computer has or uses. It defines what a catalog contains, what evidence a
+collector reports, and how a matcher pairs the two. Its goal is that a catalog, a collector and
+a matcher written by different people give the same answer about the same machine.
 
 **It is written to be adopted.** Anyone may implement any part of it, in any tool and any
 language, and the parts are independent: a catalog from one source, a collector from another
@@ -26,8 +26,9 @@ find are the ones nobody registered.
 This specification answers that question from evidence the machine already holds: an
 application's bundle identifier, a package in a package manager's database, a browser
 extension's id, a directory an agent creates when it first runs. A catalog lists those
-identifiers for each agent and says how each one is matched. A collector, called a binding,
-reports what it found as rows. A matcher pairs the rows with the catalog.
+identifiers for each agent, agent framework and MCP server, and says how each one is matched.
+A collector, called a binding, reports what it found as rows. A matcher pairs the rows with the
+catalog.
 
 Two properties shape everything else:
 
@@ -48,7 +49,7 @@ interpreted as described in RFC 2119 and RFC 8174 when, and only when, they appe
 | agent | software that acts on a user's behalf (§3) |
 | agent framework | a library an agent is built with, listed apart from agents (§3.1) |
 | MCP server | a Model Context Protocol (MCP) server an agent can reach, listed apart from agents (§3.2) |
-| catalog | a document listing agents and how to recognise them (§4) |
+| catalog | a document listing agents, agent frameworks and MCP servers, and how to recognise each (§4) |
 | route | one way an agent's identity reaches a binding, such as a package name in npm's global packages |
 | identifier | a value on a route, such as `@anthropic-ai/claude-code` on an `npm` route |
 | binding | a way of collecting evidence for routes, such as osquery (§8) |

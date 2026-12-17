@@ -6,8 +6,8 @@
 
 # 🔎 What we detect, and what proves it
 
-Every AI agent this repo finds, every identifier it is matched on,
-and the CI test behind each one.
+Every AI agent, agent framework and MCP server this repo finds,
+every identifier it is matched on, and the CI test behind each one.
 
 ![agents](https://img.shields.io/badge/agents-75-1D4E89)
 ![agent frameworks](https://img.shields.io/badge/agent_frameworks-9-1D4E89)
