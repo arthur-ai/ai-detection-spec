@@ -19,7 +19,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "49631266423"
+      "run": "50110127027"
     },
     {
       "agent": "codewhale",
@@ -29,7 +29,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110127027"
     }
   ]
 }

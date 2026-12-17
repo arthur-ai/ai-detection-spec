@@ -5,21 +5,21 @@
       "agent": "minimax-code",
       "route": "npm",
       "value": "@minimax-ai/code",
-      "agent_version": "0.8.8",
+      "agent_version": "0.8.9",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110127027"
     },
     {
       "agent": "minimax-code",
       "route": "npm",
       "value": "@minimax-ai/code",
-      "agent_version": "0.8.8",
+      "agent_version": "0.8.9",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110127027"
     },
     {
       "agent": "minimax-code",
@@ -35,31 +35,31 @@
       "agent": "minimax-code",
       "route": "npm",
       "value": "@minimax-ai/code",
-      "agent_version": "0.8.8",
+      "agent_version": "0.8.9",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110127027"
     },
     {
       "agent": "minimax-code",
       "route": "npm",
       "value": "@minimax-ai/code",
-      "agent_version": "0.8.8",
+      "agent_version": "0.8.9",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "aarch64",
-      "run": "49631266423"
+      "run": "50110127027"
     },
     {
       "agent": "minimax-code",
       "route": "npm",
       "value": "@minimax-ai/code",
-      "agent_version": "0.8.8",
+      "agent_version": "0.8.9",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110127027"
     }
   ]
 }
