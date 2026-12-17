@@ -1,8 +1,8 @@
 name: Linux images
 
 # Copies each base image the Linux scenario jobs run in to this repository's own package,
-# ghcr.io/arthur-ai/ai-detection-spec/linux-base:<label>, so that those jobs can pull from
-# GitHub instead of an upstream registry.
+# ghcr.io/arthur-ai/ai-detection-spec/linux-base:<label>. Those jobs pull the copies, never
+# an upstream registry.
 #
 # UPSTREAM REGISTRIES RATION ANONYMOUS PULLS, and hosted runners share addresses. On
 # 2026-12-16 Docker Hub refused debian, fedora and amazonlinux ("too many failed login
@@ -42,8 +42,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The images scenarios.yml's comment explains: Rocky from its project's own
-        # repository, the other three from ECR Public's copy of Docker Hub's library images.
+        # A LABEL IS ADDED HERE FIRST. scenarios.yml can list it once a run on main has
+        # copied it, and tools/check_workflows.py fails a label listed there and not here.
+        #
+        # quay.io for Rocky because Docker Hub's `rockylinux` library image stopped at 9.3;
+        # the Rocky project's own repository tracks the current point release. The other
+        # three are Docker Hub's library images, read from ECR Public's copy of them, since
+        # Docker Hub is the registry that refused on 2026-12-16.
         include:
           - label: debian-12
             upstream: "public.ecr.aws/docker/library/debian:12"
