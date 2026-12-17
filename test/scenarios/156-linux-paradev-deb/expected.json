@@ -1,0 +1,38 @@
+{
+  "description": "Paradev's desktop app from its release's .deb, installed and not run.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "paradev"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "The package is Paradev's only witness here: the app is not run, so ~/.paradev is not written, which must_not_contain_text holds, and its .desktop entry, superset.desktop, is not a value. So removing `paradev` from deb_packages turns must_find red. claude-code and codex-cli are lookalikes because Paradev runs both, and its chat runtime is built on the Claude Agent SDK.",
+  "must_contain_text": [
+    "\"id\": \"paradev\""
+  ],
+  "must_not_contain_text": [
+    "/.paradev/"
+  ]
+}

@@ -293,6 +293,8 @@ jobs:
           - 30-ide-agents
           - 40-browser
           - 45-claude-extension
+          - 47-paradev
+          - 48-paradev-launched
           - 50-autonomous
           - 55-openclaw-npm
           - 56-openclaw-retired-names
@@ -529,6 +531,7 @@ jobs:
           - 131-linux-reasonix-studio
           - 133-linux-minimax-code-npm
           - 134-linux-minimax-code-installer
+          - 156-linux-paradev-deb
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
           # they are under the container job only. A scenario listed where it can never
           # run spends a runner on exiting 3; tools/check_workflows.py still fails one
