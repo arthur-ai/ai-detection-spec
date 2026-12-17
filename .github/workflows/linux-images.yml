@@ -1,0 +1,112 @@
+name: Linux images
+
+# Copies each base image the Linux scenario jobs run in to this repository's own package,
+# ghcr.io/arthur-ai/ai-detection-spec/linux-base:<label>, so that those jobs can pull from
+# GitHub instead of an upstream registry.
+#
+# UPSTREAM REGISTRIES RATION ANONYMOUS PULLS, and hosted runners share addresses. On
+# 2026-12-16 Docker Hub refused debian, fedora and amazonlinux ("too many failed login
+# attempts"). On 2026-12-17 ECR Public, which replaced it, refused two of the four image
+# jobs ("toomanyrequests: Rate exceeded"). Each refusal ended a job before any scenario ran.
+# A registry login cannot fix that: GitHub gives no secrets to a pull request from a fork,
+# and this repository is public. ghcr.io publishes no pull limit, and the GITHUB_TOKEN that
+# every job holds, a fork's included, logs in to it.
+#
+# SO UPSTREAM IS READ HERE AND NOWHERE ELSE: weekly, and on main when this file changes. A
+# refusal fails this job, and the jobs that pull keep the last copy that landed, so a copy
+# can trail upstream by a week. Each scenario's record names the release it ran on.
+#
+# THE PACKAGE IS PUBLIC, set once in its settings after the first run, so a pull request
+# from a fork and test/run-linux.sh on a laptop can read it.
+
+on:
+  # An hour before the weekly scenario run (scenarios.yml, Mondays 06:00 UTC).
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/linux-images.yml]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  copy:
+    name: Copy ${{ matrix.label }} to ghcr.io
+    # A fork's own schedule would write to a package it does not own.
+    if: github.repository == 'arthur-ai/ai-detection-spec'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The images scenarios.yml's comment explains: Rocky from its project's own
+        # repository, the other three from ECR Public's copy of Docker Hub's library images.
+        include:
+          - label: debian-12
+            upstream: "public.ecr.aws/docker/library/debian:12"
+          - label: rocky-9
+            upstream: "quay.io/rockylinux/rockylinux:9"
+          - label: fedora-41
+            upstream: "public.ecr.aws/docker/library/fedora:41"
+          - label: amazonlinux-2023
+            upstream: "public.ecr.aws/docker/library/amazonlinux:2023"
+    env:
+      UPSTREAM: ${{ matrix.upstream }}
+      COPY: ghcr.io/arthur-ai/ai-detection-spec/linux-base:${{ matrix.label }}
+    steps:
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      # TWO PLATFORMS, PICKED BY DIGEST: linux/amd64 for the runners and linux/arm64 for
+      # test/run-linux.sh on an Apple silicon Mac. Copying all of Debian's eight would fetch
+      # four times the layers from the registry that rations them. Not `imagetools create
+      # --platform`: buildx 0.28 has no such flag, and the runner's buildx is not pinned.
+      # Each platform's manifest is named as a source instead. The copy keeps its digest,
+      # and the last step checks that it does.
+      - name: Copy linux/amd64 and linux/arm64, retrying a refusal
+        run: |
+          set -uo pipefail
+          repo="${UPSTREAM%:*}"
+          for wait in 30 60 120 0; do
+            if index="$(docker buildx imagetools inspect --raw "$UPSTREAM")"; then
+              picks=()
+              while IFS= read -r ref; do picks+=("$ref"); done < <(jq -r --arg repo "$repo" '
+                .manifests[]? | select(.platform.os == "linux"
+                  and (.platform.architecture == "amd64" or .platform.architecture == "arm64"))
+                | "\($repo)@\(.digest)"' <<<"$index")
+              if [ "${#picks[@]}" != 2 ]; then
+                echo "::error title=$UPSTREAM::expected linux/amd64 and linux/arm64, found ${#picks[@]} of them"
+                exit 1
+              fi
+              docker buildx imagetools create --tag "$COPY" \
+                --annotation "index:org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+                "${picks[@]}" && break
+            fi
+            if [ "$wait" = 0 ]; then
+              echo "::error title=$UPSTREAM::refused four times; the scenario jobs keep the last copy"
+              exit 1
+            fi
+            echo "retrying in ${wait}s"
+            sleep "$wait"
+          done
+          printf '%s\n' "${picks[@]}" > "$RUNNER_TEMP/picks"
+
+      - name: Check the copy holds the same manifests
+        run: |
+          set -uo pipefail
+          copied="$(docker buildx imagetools inspect --raw "$COPY" | jq -r '.manifests[].digest' | sort)"
+          wanted="$(sed 's/.*@//' "$RUNNER_TEMP/picks" | sort)"
+          if [ "$copied" != "$wanted" ]; then
+            echo "::error title=$COPY::holds $copied, not $wanted"
+            exit 1
+          fi
+          {
+            echo "\`$COPY\` holds these manifests of \`$UPSTREAM\`:"
+            echo
+            while IFS= read -r ref; do echo "- \`$ref\`"; done < "$RUNNER_TEMP/picks"
+          } >> "$GITHUB_STEP_SUMMARY"
