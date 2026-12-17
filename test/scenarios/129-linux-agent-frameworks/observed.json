@@ -9,7 +9,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "autogen",
@@ -69,7 +69,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "crewai",
@@ -129,7 +129,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "langchain",
@@ -189,7 +189,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "langchain",
@@ -249,7 +249,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "langgraph",
@@ -309,7 +309,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "langgraph",
@@ -369,7 +369,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "mastra",
@@ -429,7 +429,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "openai-agents",
@@ -489,7 +489,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "openai-agents",
@@ -549,7 +549,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "pydantic-ai",
@@ -609,7 +609,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "pydantic-ai",
@@ -669,7 +669,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "smolagents",
@@ -725,11 +725,11 @@
       "agent": "vercel-ai",
       "route": "npm",
       "value": "ai",
-      "agent_version": "7.1.11",
+      "agent_version": "7.1.13",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "vercel-ai",
@@ -745,7 +745,7 @@
       "agent": "vercel-ai",
       "route": "npm",
       "value": "ai",
-      "agent_version": "7.1.11",
+      "agent_version": "7.1.13",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",

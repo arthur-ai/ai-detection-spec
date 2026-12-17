@@ -9,7 +9,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "command-code",
@@ -78,7 +78,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "command-code",
@@ -142,7 +142,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "devin-cli",
@@ -212,7 +212,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "mastracode",
@@ -282,7 +282,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "oh-my-pi",

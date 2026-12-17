@@ -9,7 +9,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "codebuddy",
@@ -78,7 +78,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "codebuddy",
@@ -142,7 +142,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "kimi-code",
@@ -211,7 +211,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "kimi-code",
@@ -271,11 +271,11 @@
       "agent": "letta",
       "route": "npm",
       "value": "@letta-ai/letta-code",
-      "agent_version": "0.34.103",
+      "agent_version": "0.34.104",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "letta",
@@ -291,7 +291,7 @@
       "agent": "letta",
       "route": "npm",
       "value": "@letta-ai/letta-code",
-      "agent_version": "0.34.103",
+      "agent_version": "0.34.104",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
@@ -344,7 +344,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "letta",
@@ -408,7 +408,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "qoder",
@@ -477,7 +477,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "qoder",

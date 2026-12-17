@@ -8,7 +8,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "aider",
@@ -71,7 +71,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "aider",
@@ -134,7 +134,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "crewai",
@@ -188,7 +188,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "hermes",
@@ -251,7 +251,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "hermes",
@@ -314,7 +314,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "hermes",
@@ -377,7 +377,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "letta",

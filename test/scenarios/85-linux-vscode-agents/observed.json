@@ -9,7 +9,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "amazon-q",
@@ -79,7 +79,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "augment",
@@ -149,7 +149,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "blackbox",
@@ -219,7 +219,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "blackbox",
@@ -285,11 +285,11 @@
       "agent": "claude-code",
       "route": "vscode_extensions",
       "value": "anthropic.claude-code",
-      "agent_version": "2.1.351",
+      "agent_version": "2.1.352",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "claude-code",
@@ -305,7 +305,7 @@
       "agent": "claude-code",
       "route": "vscode_extensions",
       "value": "anthropic.claude-code",
-      "agent_version": "2.1.351",
+      "agent_version": "2.1.352",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
@@ -359,7 +359,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "codegpt",
@@ -425,11 +425,11 @@
       "agent": "codex-cli",
       "route": "vscode_extensions",
       "value": "openai.chatgpt",
-      "agent_version": "26.1212.42035",
+      "agent_version": "26.1215.22330",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "codex-cli",
@@ -445,7 +445,7 @@
       "agent": "codex-cli",
       "route": "vscode_extensions",
       "value": "openai.chatgpt",
-      "agent_version": "26.1212.42035",
+      "agent_version": "26.1215.22330",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
@@ -499,7 +499,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "cody",
@@ -569,7 +569,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "gemini-code-assist",
@@ -639,7 +639,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "kilo-code",
@@ -709,7 +709,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50110345850"
+      "run": "50113062042"
     },
     {
       "agent": "roo-code",
