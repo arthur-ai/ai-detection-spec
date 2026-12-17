@@ -14,21 +14,22 @@ Tool, version, and how it was installed.
 **What the scan returned**
 
 ```console
-# macOS and Linux
-$ sudo osquery/bin/discover --write scan.json
+# macOS and Linux. The file lists every user's installs, so keep it where only you can read it.
+$ mkdir -m 700 ~/gap
+$ sudo osquery/bin/discover --write ~/gap/scan.json
 
-# macOS and Linux, for an MCP server a client is configured with: install the extension
-# once, then load it in the scan
+# For an MCP server a client is configured with, install the extension once and load it
 $ sudo osquery/bin/install-extension
-$ sudo osquery/bin/discover --write scan.json --extension /usr/local/osquery-ext/macadmins_extension.ext
+$ sudo osquery/bin/discover --write ~/gap/scan.json --extension /usr/local/osquery-ext/macadmins_extension.ext
 
-# Windows, from an elevated prompt
-> powershell -NoProfile -ExecutionPolicy Bypass -File osquery\bin\discover.ps1 --write scan.json
+# Windows, from an elevated cmd
+> powershell -NoProfile -ExecutionPolicy Bypass -File osquery\bin\discover.ps1 --write %USERPROFILE%\scan.json
 ```
 
 Paste the rows that name the tool, and every row whose `kind` is `scan`. The scan rows show
-whether each part of the scan finished. Do not paste the whole file, which lists everything
-installed, and remove usernames and internal hostnames from the rows you paste.
+whether each part of the scan finished. Do not paste the whole file, and remove usernames,
+internal hostnames and private project names from the rows you paste. Delete the file when you
+are done.
 
 On Windows, the scan reads no container images or project packages. Those and the other limits
 in `docs/limits.md` are known, not gaps.
