@@ -71,13 +71,39 @@ def markers(rows):
     return [r for r in rows if r.get("kind") == "scan" and r.get("id") == "projects"]
 
 
+def bound_checks():
+    """PROJECTS_SCAN_TIMEOUT is refused before anything runs unless it is whole seconds, so
+    these need no osqueryi. Shell arithmetic read `010` as octal 8 and `08` as an error."""
+    print("bin/discover --write and PROJECTS_SCAN_TIMEOUT")
+    with tempfile.TemporaryDirectory() as tmp:
+        for value in ("abc", "0", "00", "1.5", "-5", "08x"):
+            cache = os.path.join(tmp, "out.json")
+            proc = subprocess.run([str(ROOT / "bin" / "discover"), "--write", cache],
+                                  capture_output=True, text=True,
+                                  env={**os.environ, "PROJECTS_SCAN_TIMEOUT": value})
+            check(f"{value!r} is refused before any branch runs, and nothing is written",
+                  proc.returncode == 1 and not os.path.exists(cache)
+                  and f"PROJECTS_SCAN_TIMEOUT needs whole seconds, at least 1 (got '{value}')"
+                  in proc.stderr, f"exit {proc.returncode}: {proc.stderr.strip()[-200:]}")
+        # Read only under --write, so a value nothing reads cannot fail an attribute's read.
+        missing = os.path.join(tmp, "none.json")
+        proc = subprocess.run([str(ROOT / "bin" / "discover"), "--cache", missing],
+                              capture_output=True, text=True,
+                              env={**os.environ, "PROJECTS_SCAN_TIMEOUT": "abc"})
+        check("--cache ignores it: a missing cache still answers no-cache",
+              '"extra":"no-cache"' in proc.stdout
+              and "PROJECTS_SCAN_TIMEOUT" not in proc.stderr,
+              f"exit {proc.returncode}: {proc.stderr.strip()[-200:]}")
+
+
 def main():
+    bound_checks()
     osqi = osqueryi_path()
     if not osqi:
         if "--require-osqueryi" in sys.argv:
             sys.exit("FAIL: --require-osqueryi and no osqueryi found (set OSQI)")
         print("SKIP: no osqueryi on this machine; the projects composite cannot be run here")
-        return
+        sys.exit(1 if failures else 0)
     shipped = ARTIFACT.read_text()
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="projects-sql."))
     locked = []
@@ -136,6 +162,28 @@ def main():
                   "projects=unhealthy:incomplete" in (status.read_text() if status.exists()
                                                       else ""),
                   status.read_text() if status.exists() else "(no status written)")
+
+            # THE BOUND THE MARKER NAMES IS THE ONE THAT FIRED. A walk that counts until it is
+            # killed, under `01`: the marker said `timeout:01` while shell arithmetic, reading
+            # a leading 0 as octal, set its own deadline.
+            print("\nbin/discover --write, PROJECTS_SCAN_TIMEOUT=01, a walk that never ends")
+            slow = tmp / "slow.sql"
+            slow.write_text("WITH RECURSIVE c(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM c "
+                            "WHERE n < 4000000000) SELECT 'pysite' AS kind, '' AS id, "
+                            "'' AS ver, '' AS loc, '' AS extra, '' AS perms FROM c "
+                            "WHERE n = 0;\n")
+            cache = tmp / "slow.json"
+            proc = subprocess.run([str(ROOT / "bin" / "discover"), "--write", str(cache)],
+                                  capture_output=True, text=True,
+                                  env={**os.environ, "OSQI": osqi, "DISCOVER_PROJECTS": str(slow),
+                                       "PROJECTS_SCAN_TIMEOUT": "01"}, timeout=600)
+            out = json.loads(cache.read_text()) if cache.exists() else []
+            got = [r["extra"] for r in markers(out)]
+            check("the marker reads the bound in base 10, timeout:1",
+                  proc.returncode == 0 and got == ["timeout:1"],
+                  f"exit {proc.returncode}, markers {got}: {proc.stderr.strip()[-300:]}")
+            check("...and so does the log line",
+                  "no answer in 1s" in proc.stderr, proc.stderr.strip()[-300:])
     finally:
         for d in locked:
             d.chmod(0o755)
