@@ -5,11 +5,11 @@
       "agent": "minimax-code",
       "route": "npm",
       "value": "@minimax-ai/code",
-      "agent_version": "0.8.8",
+      "agent_version": "0.8.9",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110345850"
     }
   ]
 }

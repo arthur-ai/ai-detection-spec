@@ -5,31 +5,31 @@
       "agent": "claude-code",
       "route": "vscode_extensions",
       "value": "anthropic.claude-code",
-      "agent_version": "2.1.347",
+      "agent_version": "2.1.351",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110345850"
     },
     {
       "agent": "cline",
       "route": "vscode_extensions",
       "value": "saoudrizwan.claude-dev",
-      "agent_version": "4.1.28",
+      "agent_version": "4.1.30",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110345850"
     },
     {
       "agent": "codex-cli",
       "route": "vscode_extensions",
       "value": "openai.chatgpt",
-      "agent_version": "26.1212.32238",
+      "agent_version": "26.1212.42035",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110345850"
     },
     {
       "agent": "continue",
@@ -39,7 +39,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110345850"
     },
     {
       "agent": "kilo-code",
@@ -49,7 +49,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110345850"
     },
     {
       "agent": "roo-code",
@@ -59,7 +59,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110345850"
     }
   ]
 }

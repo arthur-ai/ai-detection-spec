@@ -8,17 +8,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110345850"
     },
     {
       "agent": "grok-bot",
       "route": "uninstall_keys",
       "value": "8db316bb-b3e2-5dd2-9554-ecccb62be362",
-      "agent_version": "1.11.3",
+      "agent_version": "1.12.1",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50110345850"
     }
   ]
 }
