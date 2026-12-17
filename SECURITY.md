@@ -13,7 +13,8 @@ This project exists to find AI agents, agent frameworks and MCP servers, so **a 
 it misses** matters as much as a vulnerability.
 
 - **A tool we do not list, or one we list and miss**, is not sensitive. Open a public issue
-  with the *New catalog entry* or the *Detection gap* template.
+  with the *New catalog entry* or the *Detection gap* template, and leave out private details
+  such as usernames and internal hostnames.
 - **A technique that deliberately evades detection** is different. Email security@arthur.ai
   rather than opening an issue, and we will work out disclosure with you.
 
