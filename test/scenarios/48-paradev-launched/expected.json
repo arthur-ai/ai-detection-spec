@@ -1,0 +1,32 @@
+{
+  "description": "Paradev on macOS: the cask `paradev`, its app started until it writes ~/.paradev, then stopped.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=1",
+    "app": ">=1",
+    "npm": ">=0",
+    "file": ">=1",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0",
+    "npx": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "paradev"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "The cask token and the bundle id are witnesses here too, so must_find alone says nothing about ~/.paradev; must_contain_text names it, and 47 holds the other two with the app not run. claude-code and codex-cli are lookalikes because Paradev runs both, and its chat runtime is built on the Claude Agent SDK.",
+  "must_contain_text": [
+    "/.paradev/"
+  ]
+}

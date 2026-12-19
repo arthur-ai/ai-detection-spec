@@ -2092,6 +2092,30 @@ check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reaso
           _uuid_rx.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "io.reasonix.studio"))],
       f"got {_rx['uninstall_keys']}")
 
+# PARADEV, named Superset before its rename. Its old names are Apache Superset's too: the
+# legacy app home ~/.superset is Apache Superset's default SUPERSET_HOME, and the tap's
+# `superset` formula and the deb's superset.desktop carry the same word. npm's `paradev` is
+# someone else's package. All of them claim nothing.
+_c, _u = _claims(_kind("app", "com.superset.desktop", "com.superset.desktop.helper",
+                       "com.superset.app")
+                 + _kind("file", "/Users/dana/.paradev/", "/home/dana/.paradev/",
+                         "/Users/dana/.superset/", "/home/dana/.superset/",
+                         "/home/dana/.paradev-build-cache/"))
+check("Paradev's bundle id and ~/.paradev resolve to Paradev",
+      _c == {"com.superset.desktop": "paradev", "/Users/dana/.paradev/": "paradev",
+             "/home/dana/.paradev/": "paradev"}, f"got {_c}")
+check("...and its helper's id, another superset id, ~/.superset and a sibling directory do not",
+      {"com.superset.desktop.helper", "com.superset.app", "/Users/dana/.superset/",
+       "/home/dana/.superset/", "/home/dana/.paradev-build-cache/"} <= set(_u),
+      f"got {_c}, unmatched {_u}")
+# One call per package route, for Reasonix's reason above.
+for _k in ("brew", "deb", "npm"):
+    _c, _u = _claims(_kind(_k, "paradev", "superset", "apache-superset"))
+    _want = {} if _k == "npm" else {"paradev": "paradev"}
+    check(f"a {_k} row named paradev is {'not ' if _k == 'npm' else ''}Paradev, and superset "
+          "never is", _c == _want and {"superset", "apache-superset"} <= set(_u),
+          f"got {_c}, unmatched {_u}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.

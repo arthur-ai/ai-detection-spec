@@ -1,0 +1,36 @@
+{
+  "description": "Paradev on macOS: the cask `paradev`, whose Paradev.app is installed and not run.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=1",
+    "app": ">=1",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0",
+    "npx": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "paradev"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "Paradev has two witnesses here, the cask token and the bundle id, so must_contain_text names both, for 13's reason: must_find alone would pass with either broken. The app is not run, so ~/.paradev is not written, which must_not_contain_text holds; 48 starts the app and reads it. claude-code and codex-cli are lookalikes because Paradev runs both, and its chat runtime is built on the Claude Agent SDK.",
+  "must_contain_text": [
+    "\"id\": \"paradev\"",
+    "com.superset.desktop"
+  ],
+  "must_not_contain_text": [
+    "/.paradev/"
+  ]
+}
