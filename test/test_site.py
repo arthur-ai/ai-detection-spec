@@ -25,8 +25,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build_site  # noqa: E402
 
 failures = []
-# Built, not written out: build_site reads every `SPEC.md#anchor` in the tracked tree as a
-# citation, and an anchor in a test would be one SPEC.md has to carry.
+# Built, not written out: build_site reads every link into SPEC.md with an anchor, in any
+# tracked file, as a citation SPEC.md has to carry. This comment once wrote one out, and the
+# pull request's build refused it.
 SPEC_LINK = "SPEC.md" + "#"
 
 
