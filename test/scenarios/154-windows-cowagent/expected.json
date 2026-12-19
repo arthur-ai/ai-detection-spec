@@ -1,0 +1,28 @@
+{
+  "description": "CowAgent's desktop app on Windows through the 2.3.1 GitHub release's NSIS setup, per user, not run.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=0",
+    "msix": ">=1",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=1",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "cowagent"
+    ]
+  },
+  "must_contain_row": [
+    {"kind": "uninstall", "id": "777f4b22-cd2b-5e44-9194-a7a5e8532d54", "loc": "HKEY_USERS\\", "extra": "CowAgent"}
+  ],
+  "why": "The Uninstall key is CowAgent's only witness on this host, so removing it turns must_find red; must_contain_row names the row, under HKEY_USERS because the install is per user.",
+  "known_gaps": [
+    "A match says the CowAgent app is installed, not that its agent ran a task or that a channel is connected.",
+    "The key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml)."
+  ]
+}
