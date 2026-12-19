@@ -293,6 +293,7 @@ jobs:
           - 30-ide-agents
           - 40-browser
           - 45-claude-extension
+          - 43-qwenpaw
           - 50-autonomous
           - 55-openclaw-npm
           - 56-openclaw-retired-names
@@ -527,6 +528,7 @@ jobs:
           - 129-linux-agent-frameworks
           - 130-linux-reasonix-npm
           - 131-linux-reasonix-studio
+          - 152-linux-qwenpaw-installer
           - 133-linux-minimax-code-npm
           - 134-linux-minimax-code-installer
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
@@ -682,6 +684,7 @@ jobs:
           - 124-windows-pinvou-agent
           - 126-windows-antigravity-cli
           - 132-windows-reasonix
+          - 153-windows-qwenpaw-installer
           - 135-windows-minimax-code
           - 143-windows-hark
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}

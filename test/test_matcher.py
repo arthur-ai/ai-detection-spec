@@ -2224,6 +2224,31 @@ check("...while the bare id, a versioned or longer key, a neighbouring directory
       and "hark" not in _c,  # both registry rows are id `hark`, so one unmatched hides the other
       f"got {_c}, unmatched {_u}")
 
+# QWENPAW, 2026-12-16. PyPI's `qwenpaw` and its home ~/.qwenpaw. Qwen Code's ~/.qwen is a
+# prefix of that name, and the agent keeps its keys in the sibling ~/.qwenpaw.secret, so the
+# directory matches exactly, both ways. The commands the wheel writes, the installers'
+# wrapper and the legacy name `copaw` are evidence, never values.
+_c, _u = _claims(_kind("file", "/home/dana/.local/share/uv/tools/qwenpaw/",
+                       "C:\\Users\\dana\\AppData\\Roaming\\uv\\tools\\qwenpaw\\",
+                       "/home/dana/.qwenpaw/", "C:\\Users\\dana\\.qwenpaw\\",
+                       "/home/dana/.qwen/", "/home/dana/.qwenpaw.secret/",
+                       "/home/dana/.qwenpaw/bin/qwenpaw", "/home/dana/.local/bin/qwenpaw",
+                       "/home/dana/.local/bin/copaw", "/home/dana/.local/bin/qwenpawmail-mcp",
+                       "/home/dana/.copaw/", "/home/dana/.local/share/uv/tools/copaw/"))
+check("qwenpaw's tool directory and ~/.qwenpaw resolve to qwenpaw, and ~/.qwen stays Qwen Code",
+      _c == {"/home/dana/.local/share/uv/tools/qwenpaw/": "qwenpaw",
+             "C:\\Users\\dana\\AppData\\Roaming\\uv\\tools\\qwenpaw\\": "qwenpaw",
+             "/home/dana/.qwenpaw/": "qwenpaw", "C:\\Users\\dana\\.qwenpaw\\": "qwenpaw",
+             "/home/dana/.qwen/": "qwen-code"}, f"got {_c}")
+check("...and ~/.qwenpaw.secret, the wrapper, the commands and the CoPaw-era names claim nothing",
+      {"/home/dana/.qwenpaw.secret/", "/home/dana/.qwenpaw/bin/qwenpaw",
+       "/home/dana/.local/bin/qwenpaw", "/home/dana/.local/bin/copaw",
+       "/home/dana/.local/bin/qwenpawmail-mcp", "/home/dana/.copaw/",
+       "/home/dana/.local/share/uv/tools/copaw/"} <= set(_u), f"got {_c}, unmatched {_u}")
+_c, _u = _claims(_kind("pip", "qwenpaw") + _kind("pip", "copaw"))
+check("a `qwenpaw` pip row is qwenpaw, and a `copaw` one claims nothing",
+      _c == {"qwenpaw": "qwenpaw"} and "copaw" in _u, f"got {_c}, unmatched {_u}")
+
 # META'S TWO MUSE PRODUCTS, read off real installs on 2026-10-19 and told apart by route: a
 # bundle id for the desktop agent, a ~/.local/bin launcher for the coding agent. The launcher
 # fetches the binary beside it under a versioned name, and the launcher alone finds it.
