@@ -5,31 +5,31 @@
       "agent": "chatgpt-extension",
       "route": "extension_ids",
       "value": "hehggadaopoacecdllhhajmbjkdcmajg",
-      "agent_version": "1.26.1211.11435",
+      "agent_version": "1.26.1217.11231",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "chatgpt-extension",
       "route": "extension_ids",
       "value": "hehggadaopoacecdllhhajmbjkdcmajg",
-      "agent_version": "1.26.1211.11435",
+      "agent_version": "1.26.1217.11231",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "chatgpt-extension",
       "route": "extension_ids",
       "value": "hehggadaopoacecdllhhajmbjkdcmajg",
-      "agent_version": "1.26.1211.11435",
+      "agent_version": "1.26.1217.11231",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "chatgpt-extension",
@@ -45,51 +45,51 @@
       "agent": "chatgpt-extension",
       "route": "extension_ids",
       "value": "hehggadaopoacecdllhhajmbjkdcmajg",
-      "agent_version": "1.26.1211.11435",
+      "agent_version": "1.26.1217.11231",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "chatgpt-extension",
       "route": "extension_ids",
       "value": "hehggadaopoacecdllhhajmbjkdcmajg",
-      "agent_version": "1.26.1211.11435",
+      "agent_version": "1.26.1217.11231",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "claude-in-chrome",
       "route": "extension_ids",
       "value": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "agent_version": "1.0.118",
+      "agent_version": "1.0.120",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "claude-in-chrome",
       "route": "extension_ids",
       "value": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "agent_version": "1.0.118",
+      "agent_version": "1.0.120",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "claude-in-chrome",
       "route": "extension_ids",
       "value": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "agent_version": "1.0.118",
+      "agent_version": "1.0.120",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "claude-in-chrome",
@@ -105,51 +105,51 @@
       "agent": "claude-in-chrome",
       "route": "extension_ids",
       "value": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "agent_version": "1.0.118",
+      "agent_version": "1.0.120",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "claude-in-chrome",
       "route": "extension_ids",
       "value": "fcoeoabgfenejglbffodgkkbkcdhcgfn",
-      "agent_version": "1.0.118",
+      "agent_version": "1.0.120",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.10.0",
+      "agent_version": "19.10.1",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.10.0",
+      "agent_version": "19.10.1",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.10.0",
+      "agent_version": "19.10.1",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "harpa",
@@ -165,21 +165,21 @@
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.10.0",
+      "agent_version": "19.10.1",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "harpa",
       "route": "extension_ids",
       "value": "eanggfilgoajaocelnaflolkadkeghjp",
-      "agent_version": "19.10.0",
+      "agent_version": "19.10.1",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "merlin",
@@ -189,7 +189,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "merlin",
@@ -199,7 +199,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "merlin",
@@ -209,7 +209,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "merlin",
@@ -229,7 +229,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "merlin",
@@ -239,7 +239,7 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "monica",
@@ -249,7 +249,7 @@
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "monica",
@@ -259,7 +259,7 @@
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "monica",
@@ -269,7 +269,7 @@
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "monica",
@@ -289,7 +289,7 @@
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "monica",
@@ -299,37 +299,37 @@
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "sider",
       "route": "extension_ids",
       "value": "difoiogjjojoaoomphldepapgpbgkhkb",
-      "agent_version": "5.35.11",
+      "agent_version": "5.35.12",
       "platform": "linux",
       "os": "amzn-2023",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "sider",
       "route": "extension_ids",
       "value": "difoiogjjojoaoomphldepapgpbgkhkb",
-      "agent_version": "5.35.11",
+      "agent_version": "5.35.12",
       "platform": "linux",
       "os": "debian-12",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "sider",
       "route": "extension_ids",
       "value": "difoiogjjojoaoomphldepapgpbgkhkb",
-      "agent_version": "5.35.11",
+      "agent_version": "5.35.12",
       "platform": "linux",
       "os": "fedora-41",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "sider",
@@ -345,21 +345,21 @@
       "agent": "sider",
       "route": "extension_ids",
       "value": "difoiogjjojoaoomphldepapgpbgkhkb",
-      "agent_version": "5.35.11",
+      "agent_version": "5.35.12",
       "platform": "linux",
       "os": "rocky-9.9",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "sider",
       "route": "extension_ids",
       "value": "difoiogjjojoaoomphldepapgpbgkhkb",
-      "agent_version": "5.35.11",
+      "agent_version": "5.35.12",
       "platform": "linux",
       "os": "ubuntu-24.04",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50464173049"
     }
   ]
 }

@@ -35,7 +35,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "muse-code",
@@ -80,11 +80,11 @@
       "agent": "muse-desktop",
       "route": "bundle_ids",
       "value": "com.meta.endo",
-      "agent_version": "17.2",
+      "agent_version": "18.2",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "50113062042"
+      "run": "50464173049"
     },
     {
       "agent": "muse-desktop",
