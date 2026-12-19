@@ -14,10 +14,13 @@ off the files rather than kept beside them. A version whose schemas carry no URL
 as the `urn:` ids every version before 0.6.1 carries, predates the site: it is skipped, and
 the build says so.
 
-ONE DIRECTORY PER major.minor, FROM THE NEWEST TAG ON MAIN THAT CARRIES IT. A catalog's
-`format` names major.minor, and a patch changes no requirement (SPEC.md section 10), so a
-patch replaces the text at the same URL. Every version is rebuilt from its tag on every
-deploy, so nothing published sits anywhere it could be edited by hand.
+ONE DIRECTORY PER major.minor, FROM ITS HIGHEST PATCH. A catalog's `format` names
+major.minor, and a patch changes no requirement (SPEC.md section 10), so a patch replaces the
+text at the same URL. Among tags on main carrying that patch the newest wins, and a tag that
+is skipped falls back to the next, so a later tag cut from an older commit can neither
+regress the text nor drop the directory (candidates(), first_publishable()). Every version is
+rebuilt from its tag on every deploy, so nothing published sits anywhere it could be edited
+by hand.
 
 NOTHING TO PUBLISH IS A FAILURE. A deploy replaces the whole site, so an index listing no
 versions would replace the published spec with a page that looks deliberate.
@@ -40,7 +43,6 @@ import pathlib
 import re
 import subprocess
 import sys
-import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -120,7 +122,8 @@ def version_from(rev, files):
     wrong = sorted(f"{p} says {i}, not {url + p}" for p, i in ids.items() if i != url + p)
     if wrong:
         raise Refuse(f"{where}: a schema's $id is not its own URL: " + "; ".join(wrong))
-    source = SOURCE.search(spec[:at.end() + 200])
+    end = spec.find("\n\n", at.start())
+    source = SOURCE.search(spec, at.start(), end if end != -1 else len(spec))
     return Version(rev, full, minor, url, source.group(0) if source else None, files)
 
 
@@ -128,18 +131,37 @@ def tag_key(tag):
     return tuple(int(x) for x in TAG.fullmatch(tag).groups())
 
 
-def newest(pairs):
-    """{minor: tag} from (tag, minor) pairs: per spec minor, the highest release. Compared as
-    numbers, since v0.9.0 sorts after v0.10.0 as text."""
+def candidates(found):
+    """{minor: [tag, ...]} best first, from (tag, spec version) pairs. Best is the highest
+    spec patch, since /0.6/ promises 0.6's newest text and a tag cut from an older commit
+    must not replace it, then the newest tag carrying that patch. Tags compare as numbers:
+    v0.9.0 sorts after v0.10.0 as text."""
     out = {}
-    for tag, minor in sorted(pairs, key=lambda p: tag_key(p[0])):
-        out[minor] = tag
+    for tag, full in sorted(found, reverse=True,
+                            key=lambda p: (tuple(int(x) for x in p[1].split(".")), tag_key(p[0]))):
+        out.setdefault(full.rsplit(".", 1)[0], []).append(tag)
     return out
 
 
+def first_publishable(tags, load):
+    """load() of the first of `tags` it publishes. Skip moves to the next tag, so a minor
+    stays on the site while any tag carrying it is publishable; when none is, Skip with the
+    best tag's reason. Refuse is not caught: a tag that claims a place it does not fit stops
+    the build rather than being quietly replaced by an older one."""
+    reasons = []
+    for tag in tags:
+        try:
+            return load(tag)
+        except Skip as exc:
+            reasons.append(f"{tag}: {exc}")
+    older = len(reasons) - 1
+    more = f" (and {older} older tag{'s' if older > 1 else ''})" if older else ""
+    raise Skip(reasons[0] + more)
+
+
 def released(main):
-    """{minor: newest tag on `main` carrying it}, and the tags that carry no spec."""
-    pairs, none = [], []
+    """{minor: [tag, ...]} for the tags on `main`, best first, and the tags with no spec."""
+    found, none = [], []
     for tag in git("tag", "--list", "v*", "--merged", main).decode().split():
         if not TAG.fullmatch(tag):
             continue
@@ -148,10 +170,10 @@ def released(main):
         except subprocess.CalledProcessError:
             m = None
         if m:
-            pairs.append((tag, f"{m[1]}.{m[2]}"))
+            found.append((tag, ".".join(m.groups())))
         else:
             none.append(tag)
-    return newest(pairs), sorted(none, key=tag_key)
+    return candidates(found), sorted(none, key=tag_key)
 
 
 def render(markdown):
@@ -163,22 +185,27 @@ def render(markdown):
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
+    # OSError, not URLError: a timeout while reading the response raises TimeoutError, which
+    # urllib does not wrap, and would surface as a traceback instead of this message.
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
             return resp.read().decode()
-    except urllib.error.URLError as exc:
+    except OSError as exc:
         raise Refuse(f"GitHub's Markdown API did not render SPEC.md: {exc}") from exc
 
 
 def count_headings(markdown):
-    """ATX headings outside fenced code: what the rendered page must carry an anchor for."""
-    n, fence = 0, None
+    """ATX headings outside fenced code: what the rendered page must carry an anchor for.
+    As CommonMark closes a fence: on a run of its own character at least as long as the one
+    that opened it, with nothing after, so a ``` line inside a ```` block is content."""
+    n, fence = 0, None  # (character, length) while inside a fenced block
     for line in markdown.splitlines():
-        m = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        m = re.match(r" {0,3}(`{3,}|~{3,})(.*)$", line)
         if m:
+            run, rest = m.groups()
             if fence is None:
-                fence = m.group(1)[0]
-            elif m.group(1)[0] == fence:
+                fence = (run[0], len(run))
+            elif run[0] == fence[0] and len(run) >= fence[1] and not rest.strip():
                 fence = None
             continue
         if fence is None and re.match(r" {0,3}#{1,6}(\s|$)", line):
@@ -263,8 +290,8 @@ def version_page(v, body):
     nav = " ".join([link("../", "All versions"),
                     f"<span>Version {html.escape(v.full)}, {origin}</span><br>",
                     *(link(p, p) for p in sorted(v.files))])
-    return PAGE.format(title=f"ai-detection-spec {v.minor}", canonical=v.url, css=CSS,
-                       nav=nav, body=body)
+    return PAGE.format(title=f"ai-detection-spec {v.minor}", canonical=html.escape(v.url),
+                       css=CSS, nav=nav, body=body)
 
 
 def index_page(versions, root):
@@ -279,7 +306,7 @@ def index_page(versions, root):
             "<table><thead><tr><th>Version</th><th>Text</th><th>Built from</th></tr></thead>"
             f"<tbody>\n{rows}\n</tbody></table>\n"
             + (f"<p>Source: {link(source, source)}</p>\n" if source else ""))
-    return PAGE.format(title="ai-detection-spec", canonical=root, css=CSS,
+    return PAGE.format(title="ai-detection-spec", canonical=html.escape(root), css=CSS,
                        nav=link(f"{versions[0].minor}/", f"Newest: {versions[0].minor}"),
                        body=body)
 
@@ -293,6 +320,10 @@ def build(out, versions, render=render, cited=cited):
     roots = {v.url[:-len(f"{v.minor}/")] for v in versions}
     if len(roots) != 1:
         raise Refuse(f"versions name different sites: {sorted(roots)}")
+    # Everything under `out` is deployed, so a file left by an earlier build would publish a
+    # version no tag carries any more.
+    if out.exists() and any(out.iterdir()):
+        raise Refuse(f"{out} is not empty, and whatever is in it would be deployed")
     versions = sorted(versions, key=lambda v: tuple(int(x) for x in v.full.split(".")),
                       reverse=True)
     for v in versions:
@@ -321,19 +352,22 @@ def main():
             except Skip as exc:
                 raise Refuse(f"the working tree cannot be published: {exc}") from exc
         else:
-            newest, none = released(args.main)
+            by_minor, none = released(args.main)
             if none:
                 print(f"skip: {len(none)} tags carry no versioned SPEC.md "
                       f"({none[0]} to {none[-1]})")
             versions = []
-            for minor, tag in sorted(newest.items()):
+            for minor, tags in sorted(by_minor.items()):
                 try:
-                    versions.append(version_from(tag, read_files(tag)))
+                    versions.append(first_publishable(
+                        tags, lambda tag: version_from(tag, read_files(tag))))
                 except Skip as exc:
-                    print(f"skip: {minor} ({tag}): {exc}")
+                    print(f"skip: {minor}: {exc}")
         built = build(args.out, versions)
     except Refuse as exc:
-        print(f"build_site: FAIL -- {exc}", file=sys.stderr)
+        # stdout, like the skip lines before it: on stderr it printed ahead of them in CI's
+        # buffered log, above the lines that explain it.
+        print(f"build_site: FAIL -- {exc}")
         return 1
     for v in built:
         print(f"built: {v.url} ({v.full}, {v.label}, {len(v.files)} files)")

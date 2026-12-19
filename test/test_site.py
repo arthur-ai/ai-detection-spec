@@ -9,10 +9,14 @@ What is held here:
   * a schema whose $id is not its own place under SPEC.md's URL is refused, as is a mix of
     URL and `urn:` ids; a version whose ids are all `urn:` is skipped, never published at a
     guessed path;
-  * per spec minor, the newest tag wins, compared as numbers;
+  * per spec minor, the highest patch and then the newest tag, compared as numbers; a skipped
+    tag falls back to the next, and a refused one stops the build;
+  * headings are counted outside fences as CommonMark closes them, against a fixture counted
+    by hand, since the stub renders with the same helper;
   * a page with a heading and no anchor is refused, which is what the API's `gfm` mode
     returns, and so is a page missing an anchor the tree cites;
-  * a build writes each file where its $id says, and a build with nothing to publish fails.
+  * a build writes each file where its $id says; a build with nothing to publish fails, and
+    so does one into a directory that is not empty, whose leftovers would be deployed.
 """
 import copy
 import json
@@ -106,15 +110,41 @@ def main():
           outcome(build_site.version_from, None, flat))
 
     print("\nwhich tag a version is built from")
-    picked = build_site.newest([("v0.20.1", "0.6"), ("v0.10.0", "0.2"), ("v0.20.2", "0.6"),
-                                ("v0.9.0", "0.2")])
-    check("the newest tag per minor, as numbers: v0.10.0 is newer than v0.9.0",
-          picked == {"0.6": "v0.20.2", "0.2": "v0.10.0"}, picked)
+    picked = build_site.candidates([("v0.20.1", "0.6.1"), ("v0.10.0", "0.2.0"),
+                                    ("v0.20.2", "0.6.1"), ("v0.9.0", "0.2.0")])
+    check("per minor, newer tags first, as numbers: v0.10.0 is newer than v0.9.0",
+          picked == {"0.6": ["v0.20.2", "v0.20.1"], "0.2": ["v0.10.0", "v0.9.0"]}, picked)
+    picked = build_site.candidates([("v0.21.1", "0.6.1"), ("v0.21.0", "0.6.2")])
+    check("a higher spec patch comes before a newer tag carrying an older text",
+          picked == {"0.6": ["v0.21.0", "v0.21.1"]}, picked)
+
+    def load(tag):
+        if tag == "refused":
+            raise build_site.Refuse("does not fit")
+        if tag.startswith("old-ids"):
+            raise build_site.Skip("predates the site")
+        return tag
+    check("a skipped tag falls back to the next one for that minor",
+          build_site.first_publishable(["old-ids", "good"], load) == "good")
+    check("a minor whose every tag is skipped is skipped",
+          outcome(build_site.first_publishable, ["old-ids-1", "old-ids-2"], load)
+          .startswith("skip:"))
+    check("a refused tag stops the build rather than falling back",
+          outcome(build_site.first_publishable, ["refused", "good"], load)
+          .startswith("refuse:"))
 
     print("\nthe rendered page")
     md = "# a\n\n```\n# not a heading\n```\n\n## b\n"
     check("a heading inside fenced code is not counted", build_site.count_headings(md) == 2,
           build_site.count_headings(md))
+    # Counted by hand, not by the helper the stub renders with: two headings, `# real` and
+    # `### after`. A fence closes only on a run of its own character at least as long, with
+    # nothing after it, so the shorter, other-character and info-string lines are content.
+    md = ("````markdown\n```\n# inside, after a shorter fence\n```\n````\n# real\n"
+          "~~~\n## inside, after another character\n```\n~~~~\n"
+          "```\n```python\n# inside, after a fence with an info string\n```\n### after\n")
+    check("a fence closes only on its own character, at least as long, alone",
+          build_site.count_headings(md) == 2, build_site.count_headings(md))
     check("a page with a heading and no anchor is refused (gfm mode)",
           outcome(build_site.page_body, tree, stub_render(spec, anchors=False), set())
           .startswith("refuse:"))
@@ -148,6 +178,9 @@ def main():
         check("the version has a page", (out / tree.minor / "index.html").is_file())
         index = (out / "index.html").read_text()
         check("the index links the version", f'href="{tree.minor}/"' in index)
+        check("a build into a directory an earlier build filled is refused",
+              outcome(build_site.build, out, [tree], stub_render, lambda rev: set())
+              .startswith("refuse:"))
 
     print(f"\nsite: {'PASS' if not failures else f'FAIL ({len(failures)})'}")
     return 1 if failures else 0
