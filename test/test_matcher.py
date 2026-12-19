@@ -2092,6 +2092,19 @@ check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reaso
           _uuid_rx.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "io.reasonix.studio"))],
       f"got {_rx['uninstall_keys']}")
 
+# SAKANA CODE, the pass of 2026-12-16. Cargo installs the same `sakana` under ~/.cargo/bin,
+# which no route reads; crates.io's 0.1.0 named the binary `sakanacode`, which the value
+# prefixes; and ~/.sakanacode and ~/.sakana-ai are names the state directory prefixes.
+_c, _u = _claims(_kind("file", "/home/dana/.local/bin/sakana", "/Users/dana/.sakana/",
+                       "/home/dana/.local/bin/sakanacode", "/home/dana/.cargo/bin/sakana",
+                       "/home/dana/.sakanacode/", "/home/dana/.sakana-ai/"))
+check("the curl installer's ~/.local/bin/sakana and ~/.sakana resolve to Sakana Code",
+      _c == {"/home/dana/.local/bin/sakana": "sakana-code",
+             "/Users/dana/.sakana/": "sakana-code"}, f"got {_c}")
+check("...and Cargo's copy, the 0.1.0 binary name and longer directory names claim nothing",
+      {"/home/dana/.local/bin/sakanacode", "/home/dana/.cargo/bin/sakana",
+       "/home/dana/.sakanacode/", "/home/dana/.sakana-ai/"} <= set(_u), f"got {_c}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.
