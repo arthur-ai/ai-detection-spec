@@ -1,0 +1,1 @@
+{ "min_macos": 15, "why": "Pickle.app declares LSMinimumSystemVersion 15.0, read off the 1.1.6 build's Info.plist in probe run 49361001141, and the cask is arm64 only, which setup.sh checks." }

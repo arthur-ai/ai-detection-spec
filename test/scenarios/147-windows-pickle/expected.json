@@ -1,0 +1,28 @@
+{
+  "description": "Pickle through the MSIX pickle.com/download/windows serves.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=0",
+    "msix": ">=1",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "pickle"
+    ]
+  },
+  "must_contain_row": [
+    {"kind": "msix", "id": "Pickle.Desktop_kjx22g8qze1fg"}
+  ],
+  "why": "The package family name is Pickle's only value on Windows, so removing it turns must_find red; must_contain_row names the row it is read from.",
+  "known_gaps": [
+    "A match says the Pickle app is installed, not that Pickle ran an errand or that the account is in use.",
+    "Pickle's package is registered per user, so it is read only while that user is signed in (docs/blind-spots.yaml)."
+  ]
+}
