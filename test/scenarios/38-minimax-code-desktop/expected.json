@@ -1,0 +1,34 @@
+{
+  "description": "MiniMax Code's desktop app from the arm64 dmg its update feed names, never launched.",
+  "platform": "darwin",
+  "counts": {
+    "app": ">=1",
+    "brew": ">=0",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "minimax-code"
+    ]
+  },
+  "why": "The bundle id is MiniMax Code's only witness here, so removing it turns must_find red. must_contain_text closes the quote so that a longer id, such as a helper's, does not satisfy it. The app is not launched, and ~/.minimax-code, the CLI's directory, is held absent, so the CLI's value cannot stand in for the app's.",
+  "must_contain_text": [
+    "\"id\": \"com.minimax.agent\""
+  ],
+  "must_not_contain_text": [
+    "/.minimax-code/"
+  ],
+  "known_gaps": [
+    "The app is never launched here, so the ~/.minimax and ~/.mavis directories its first launch writes are not read, and neither is catalogued."
+  ]
+}
