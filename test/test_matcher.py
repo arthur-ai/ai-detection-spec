@@ -2037,6 +2037,17 @@ check("Pinvou's package and .desktop entry resolve to it",
 check("...and its binary's name, or the bare name, claim nothing on either route",
       {"pinvou", "pinvou3-tauri", "pinvou3-tauri.desktop", "pinvou.desktop"} <= set(_u),
       f"got {_c}")
+# Vibe Desktop's .deb keeps Le Chat's name: its package, and its bundle id with the suffix as
+# its .desktop entry. The binary's name and Linux's usual reverse-DNS shape claim nothing.
+_c, _u = _claims(_kind("deb", "le-chat-desktop", "le-chat", "vibe", "vibe-desktop", "mistral-vibe")
+                 + _kind("desktop", "ai.mistral.lechat.desktop.desktop", "le-chat-desktop.desktop",
+                         "ai.mistral.lechat.desktop", "vibe.desktop"))
+check("Vibe Desktop's package and .desktop entry resolve to Mistral Vibe",
+      _c == {"le-chat-desktop": "mistral-vibe",
+             "ai.mistral.lechat.desktop.desktop": "mistral-vibe"}, f"got {_c}")
+check("...and Le Chat's bare name, Vibe's, and the binary's .desktop name claim nothing",
+      {"le-chat", "vibe", "vibe-desktop", "mistral-vibe", "le-chat-desktop.desktop",
+       "ai.mistral.lechat.desktop", "vibe.desktop"} <= set(_u), f"got {_c}")
 _c, _u = _claims(_kind("file", "/home/dana/.pinvou3/", "C:\\Users\\dana\\.pinvou3\\",
                        "/home/dana/.pinvou/", "/home/dana/.vibe/", "C:\\Users\\dana\\.vibe\\",
                        "/home/dana/.local/share/com.pinvou.pinvou3/"))
