@@ -1,0 +1,35 @@
+{
+  "description": "Omnigent through `uv tool install omnigent`, never run.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=1",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "omnigent"
+    ],
+    "lookalikes": [
+      "openai-agents",
+      "claude-code"
+    ]
+  },
+  "why": "The uv tool directory is Omnigent's only witness here: it is never run, so ~/.omnigent is never written, and removing `pypi: omnigent` turns must_find red. openai-agents and claude-code are lookalikes because the tool directory carries the openai-agents framework and claude-agent-sdk as dependencies, and neither may be found from it.",
+  "must_contain_text": [
+    "/uv/tools/omnigent/"
+  ]
+}

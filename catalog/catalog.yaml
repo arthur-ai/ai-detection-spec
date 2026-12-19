@@ -1968,6 +1968,33 @@ agents:
     # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, where probe run
     # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
+
+  # Omnigent (omnigent-ai/omnigent), which calls itself a "meta-harness" over Claude Code,
+  # Codex and others. NOT herdr's case: it runs agents of its own. Its open-responses and
+  # Databricks executors call a model directly, and its ToolManager executes the tools the
+  # model chooses, sys_os_shell, sys_os_write and sys_os_edit among them (omnigent/inner/
+  # open_responses_sdk.py and omnigent/tools/builtins/os_env.py at 0.26.0). When it hosts
+  # another agent, that agent is found by its own values.
+  #
+  # NOT HERE: `omni`, its second command name, which is too short to name anything;
+  # ~/.omnigent, which every command writes, --version included (its crash handler's
+  # crashes/faulthandler.log), left for a host where it can be the only witness; its own omnigent-ai/tap formula, which CI's brew refuses as
+  # an untrusted tap; and the `omnigent` cask, still an open pull request on 2026-12-16.
+  # omnigent-client and omnigent-ui-sdk are its own libraries, installed beside it, and
+  # openai-agents and claude-agent-sdk are dependencies of it, so a pip install also reports
+  # the openai-agents framework.
+  - id: omnigent
+    name: Omnigent
+    classification: Coding agent
+    platforms: [darwin, linux]
+    # `uv tool install omnigent`, which its curl installer runs too. Read on 2026-12-16 off
+    # an install of 0.26.0 into a scratch home on Linux x86_64 as
+    # ~/.local/share/uv/tools/omnigent/. PENDING 155-linux-omnigent.
+    pypi: [omnigent]
+    # The desktop app, from omnigent.ai/download/mac. PENDING 46-omnigent-desktop, which
+    # prints the plist's value. Not reachable from where this entry was written; the value is
+    # the appId in web/electron/package.json at 0.26.0, which CI must confirm.
+    bundle_ids: [ai.omnigent.desktop]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;
 # bin/classify reports them under their own heading and never among the agents, and the
