@@ -1,0 +1,41 @@
+{
+  "description": "nanobot through its curl installer, then `nanobot onboard`.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=2",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "nanobot"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli",
+      "hermes"
+    ]
+  },
+  "must_contain_text": [
+    "/.nanobot/",
+    "/.local/bin/nanobot"
+  ],
+  "must_not_contain_text": [
+    "/uv/tools/nanobot-ai/",
+    "/pipx/venvs/nanobot-ai/"
+  ],
+  "why": "The installer's venv sits inside ~/.nanobot, which the projects walk does not enter and no tool-dir route reads, so that directory is nanobot's only witness here and removing it from the catalog turns must_find red; must_not_contain_text holds the uv and pipx tool directories absent, and setup.sh exits 1 when the install fails, because a failed run leaves the directory too. The launcher at ~/.local/bin/nanobot must be present and claims nothing, which test/test_matcher.py holds: obot-platform's nanobot and PyPI's unrelated `nanobot` share the name. claude-code and codex-cli are lookalikes because ~/ directories are their route too, and hermes because ~/.local/bin launchers are."
+}
