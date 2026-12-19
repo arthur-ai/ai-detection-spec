@@ -65,7 +65,7 @@ command -v codex >/dev/null 2>&1 && (codex --version >/dev/null 2>&1 || true)
 mkdir -p "$HOME/proj/web"
 agent_frameworks_once() {
   ( cd "$HOME/proj/web" && npm init -y >/dev/null && npm install --no-audit --no-fund \
-      langchain @langchain/langgraph @mastra/core @openai/agents ai )
+      langchain @langchain/langgraph @mastra/core @openai/agents ai @openworkerai/harness-sdk )
 }
 retry "the npm frameworks project install" agent_frameworks_once || true
 ls "$HOME/proj/web/node_modules" 2>/dev/null | head -3 | sed 's/^/  node_modules: /'
