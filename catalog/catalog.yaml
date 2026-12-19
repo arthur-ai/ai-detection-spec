@@ -111,6 +111,18 @@ removed:
 #             not from ai_tools: a research-prototype bundle for DeepSeek Harness, built from a
 #             git checkout into a dsh profile (its deployment guide, read 2026-11-09). No
 #             route reads a checkout, and the harness it needs is `deepseek-harness`
+#   ego lite (cask `ego-lite`, com.citrolabs.ego.lite, citrolabs/ego-lite)
+#             not from ai_tools: a browser the user's own agents drive. Its README, read
+#             2026-12-14: "Any agent can drive it through `ego-browser`", a skill it adds to
+#             each agent's skills directory, and it is "built for the agent you already use",
+#             set apart from AI browsers such as Dia. It runs no model of its own. What an
+#             agent USES, as agent-desktop is
+#   GenOffice (cask `genoffice`, genspark-ai/genoffice)
+#             not from ai_tools: an office suite whose AI panel edits the document open in it
+#             and answers questions over files the user stars (its README, read 2026-12-14).
+#             An assistant bundled with the editor, so a finding would report the editor, as
+#             Zed's agent panel would. `genoffice mcp` is a command of the app's CLI, so it is
+#             no `mcp_servers:` entry (SPEC.md 3.2)
 
 # THE DEFINITIONS ARE DATA, not comments, because a catalog read by someone else's tool has
 # to explain its own words. Every one acts on the user's behalf; what does not is in
