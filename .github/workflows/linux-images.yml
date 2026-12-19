@@ -67,7 +67,9 @@ jobs:
       # four times the layers from the registry that rations them. Not `imagetools create
       # --platform`: buildx 0.28 has no such flag, and the runner's buildx is not pinned.
       # Each platform's manifest is named as a source instead. The copy keeps its digest,
-      # and the last step checks that it does.
+      # and the last step checks that it does. Exactly one manifest per architecture, or the
+      # job stops: an index may list two linux/amd64 entries, and a count of two in all
+      # would copy both and no arm64, a copy the last step would still pass.
       - name: Copy linux/amd64 and linux/arm64, retrying a refusal
         run: |
           set -uo pipefail
@@ -75,14 +77,17 @@ jobs:
           for wait in 30 60 120 0; do
             if index="$(docker buildx imagetools inspect --raw "$UPSTREAM")"; then
               picks=()
-              while IFS= read -r ref; do picks+=("$ref"); done < <(jq -r --arg repo "$repo" '
-                .manifests[]? | select(.platform.os == "linux"
-                  and (.platform.architecture == "amd64" or .platform.architecture == "arm64"))
-                | "\($repo)@\(.digest)"' <<<"$index")
-              if [ "${#picks[@]}" != 2 ]; then
-                echo "::error title=$UPSTREAM::expected linux/amd64 and linux/arm64, found ${#picks[@]} of them"
-                exit 1
-              fi
+              for arch in amd64 arm64; do
+                found=()
+                while IFS= read -r digest; do found+=("$digest"); done < <(jq -r --arg arch "$arch" '
+                  .manifests[]? | select(.platform.os == "linux" and .platform.architecture == $arch)
+                  | .digest' <<<"$index")
+                if [ "${#found[@]}" != 1 ]; then
+                  echo "::error title=$UPSTREAM::expected one linux/$arch manifest, found ${#found[@]}"
+                  exit 1
+                fi
+                picks+=("$repo@${found[0]}")
+              done
               docker buildx imagetools create --tag "$COPY" \
                 --annotation "index:org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
                 "${picks[@]}" && break
