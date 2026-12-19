@@ -2101,6 +2101,22 @@ mcp_servers:
     name: Fetch MCP Server
     platforms: [darwin, linux]
     uv: [mcp-server-fetch]  # 2026.11.27
+  # https://github.com/mksglu/context-mode. The package is the server: run with no command
+  # and stdin not a terminal, as a client launches it (`npx -y context-mode`), cli.mjs runs
+  # server.mjs; its other commands (setup, doctor, upgrade, hook) install and serve that
+  # server, so it is not a CLI with an `mcp` command (SPEC.md 3.2). Read 2026-12-16 off
+  # 2.2.21's cli.mjs, and `npx -y context-mode@2.2.21 --help` in a scratch home linked
+  # .bin/context-mode -> ../context-mode/cli.mjs and wrote no ~/.context-mode. The `npx`
+  # value is pending CI: 61 and 128 fetch it, and the first run's id belongs here.
+  #
+  # NOT REACHED: its Claude Code, Codex, Gemini CLI and Qwen Code plugins launch
+  # `node <plugin dir>/server.mjs` (the package's .claude-plugin/plugin.json and
+  # gemini-extension.json), and `npm i -g context-mode` launches the global bin; neither is
+  # an npx fetch. ~/.context-mode, its per-project database, is on no MCP server route.
+  - id: context-mode
+    name: context-mode
+    platforms: [darwin, linux]
+    npx: [context-mode]  # 2.2.21
   # https://github.com/github/github-mcp-server. The image is the server; Linux alone,
   # because only Linux runners pull images. 79-linux-image pulled
   # ghcr.io/github/github-mcp-server:latest in the same run, on Ubuntu 24.04 x86_64 and

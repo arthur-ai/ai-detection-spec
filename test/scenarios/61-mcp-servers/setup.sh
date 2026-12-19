@@ -29,11 +29,12 @@ for n in 1111 2222 3333 4444 5555; do
 done
 
 # KNOWN SERVERS (SPEC.md 3.2), as in 128-linux-mcp-servers, which says why each step is there.
-need_node || echo "WARN: no npm"
+need_node 24.15.0 || echo "WARN: no npm"  # context-mode 2.2.21's engines.node
 need_brew
 brew install uv || echo "WARN: uv did not install"
 retry "npx @playwright/mcp" npx -y @playwright/mcp@0.0.86 --help >/dev/null || true
 retry "uvx mcp-server-fetch" uvx --python 3.12 mcp-server-fetch@2026.11.27 --help >/dev/null || true
+retry "npx context-mode" npx -y context-mode@2.2.21 --help >/dev/null || true
 npx -y mcp-remote@0.17.4 --help >/dev/null 2>&1 || true
 # Running through the scan: zsh's `&!` disowns it, as 50-autonomous does OpenClaw.
 sh -c "sleep 1800 | npx -y --package=@upstash/context7-mcp@4.9.4 context7-mcp" \
