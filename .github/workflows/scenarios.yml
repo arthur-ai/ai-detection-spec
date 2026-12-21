@@ -683,6 +683,7 @@ jobs:
           - 126-windows-antigravity-cli
           - 132-windows-reasonix
           - 135-windows-minimax-code
+          - 160-windows-lumo-code
           - 143-windows-hark
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}
     steps:

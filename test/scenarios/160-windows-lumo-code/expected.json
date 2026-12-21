@@ -1,0 +1,32 @@
+{
+  "description": "Lumo Code through its Windows installer, install.ps1, installed and not run.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "lumo-code"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codewhale",
+      "opera-neon"
+    ]
+  },
+  "must_contain_row": [
+    {
+      "kind": "file",
+      "id": "\\AppData\\Local\\Programs\\lumo\\lumo.exe"
+    }
+  ],
+  "why": "install.ps1 writes one file, ~\\AppData\\Local\\Programs\\lumo\\lumo.exe, and no Uninstall key, so that file is Lumo Code's only witness here and removing it from the catalog turns must_find red. It is not run, because a run without a sign-in writes nothing. codewhale and opera-neon are lookalikes because each claims a file under ~\\AppData\\Local\\Programs, and claude-code because ~/ files are its route too."
+}

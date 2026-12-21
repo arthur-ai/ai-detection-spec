@@ -9,11 +9,11 @@
 Every AI agent, agent framework and MCP server this repo finds,
 every identifier it is matched on, and the CI test behind each one.
 
-![agents](https://img.shields.io/badge/agents-75-1D4E89)
+![agents](https://img.shields.io/badge/agents-76-1D4E89)
 ![agent frameworks](https://img.shields.io/badge/agent_frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-282-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-281%2F281-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-283-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-281%2F282-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-281-2E7D57)
 
 </div>
@@ -21,7 +21,7 @@ every identifier it is matched on, and the CI test behind each one.
 > **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 281 of 281. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**281 of 282 identifiers are proved by a real install in CI.** The other 1 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -34,7 +34,9 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-# Agents (75)
+> **This number is a floor.** `160-windows-lumo-code` is in the CI matrix and has recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once it has run.
+
+# Agents (76)
 
 Software that acts on the user's behalf. This is what the catalog is for.
 
@@ -76,6 +78,7 @@ Operates on a codebase, usually with shell access.
 | **Kiro** | macOS | **`dev.kiro.desktop`**, **`kiro`** | 10-desktop-apps |
 | **Kiro CLI** | macOS, Linux | **`com.amazon.codewhisperer`**, **`kiro-cli`**, **`~/.local/bin/kiro-cli`** | 21-cli-agents-homebrew, 23-kiro-cli-app-era, 84-linux-installers |
 | **Letta** | macOS, Linux | **`letta-code`**, **`@letta-ai/letta-code`**, **`letta`**, **`letta/letta`**, **`https://github.com/letta-ai/letta-code`**, **`~/.letta`** | 21-cli-agents-homebrew, 72-linux-python-agents, 79-linux-image, 96-linux-cli-agents-npm |
+| **Lumo Code** | Windows | ~/AppData/Local/Programs/lumo/lumo.exe | 160-windows-lumo-code |
 | **Maki** | macOS, Linux | **`maki`**, **`~/.local/bin/maki`** | 22-cli-agents-homebrew-more, 98-linux-installers-more |
 | **MastraCode** | Linux | **`mastracode`** | 97-linux-cli-agents-npm-more |
 | **MiniMax Code** | macOS, Linux, Windows | **`@minimax-ai/code`**, **`~/.minimax-code`** | 133-linux-minimax-code-npm, 134-linux-minimax-code-installer, 135-windows-minimax-code, 31-minimax-code |
@@ -180,6 +183,14 @@ Model Context Protocol servers an agent can reach, listed apart from the agents 
 | **Vanta MCP server** | macOS, Linux | **`mcp.vanta.com`** | 128-linux-mcp-servers, 61-mcp-servers |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
+
+## ⚠️ Identifiers that did not pass
+
+Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
+
+| agent | route | identifier | state | reached by |
+|---|---|---|---|---|
+| Lumo Code | binary | `~/AppData/Local/Programs/lumo/lumo.exe` | no test | -- |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 
