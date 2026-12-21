@@ -1999,8 +1999,8 @@ agents:
     # of the same name, which homebrew_packages renders without its tap; unread.
     homebrew: [jcode]
     # The LaunchAgent the macOS curl installer writes and loads through `jcode setup-hotkey`,
-    # ~/Library/LaunchAgents/com.jcode.hotkey.plist; the probe read its label from launchctl.
-    # PENDING the PR run of 54-jcode, which holds the launchd row.
+    # ~/Library/LaunchAgents/com.jcode.hotkey.plist. Read as osquery's launchd row by 54-jcode
+    # in CI run 50875040547 on macos-26.
     launchd_prefixes: [com.jcode.hotkey]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;
