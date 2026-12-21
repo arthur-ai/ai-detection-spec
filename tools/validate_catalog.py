@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate catalog/agents.yaml.
+"""Validate catalog/catalog.yaml.
 
 Runs in CI so a malformed contribution fails in seconds rather than in review.
 Deliberately strict about the things that fail *silently* if wrong: a duplicate
@@ -74,9 +74,9 @@ def archived_match(aid, rec):
 #
 # The gate below is unconditional now. `untested:`, the identifier-level version of the
 # same idea, went with it and was equally empty. What replaces them is a stricter question,
-# not another register -- see docs/signature-lifecycle.md: an identifier that WAS proved
-# and can no longer be is superseded and carries the observation that proved it; one that
-# was never proved is not a signature.
+# not another register -- see docs/identifier-lifecycle.md: an identifier that WAS proved
+# and can no longer be is superseded and carries the observation that proved it; a value
+# that was never proved is not an identifier.
 
 
 # A BINDING IS HOW ONE WAY OF COLLECTING EVIDENCE FEEDS A ROUTE, and each one's fields are
@@ -235,7 +235,7 @@ def route_value_errors(aid, agent, reg):
 
     A bare string is iterated a character at a time -- `npm: openclaw` would index `o`,
     `p`, `e`... -- and an empty list declares a route that claims nothing. A retired route
-    identifies nothing by definition; a value under it is a signature that cannot fire."""
+    identifies nothing by definition; a value under it is an identifier that cannot fire."""
     errors = []
     for route in sorted(set(agent) & set(reg["routes"])):
         values = agent[route]
@@ -293,8 +293,9 @@ def claims(mode, p, q):
     # AN EXACT VALUE CLAIMS THE EQUAL ONE, on whichever route of the kind holds it. The
     # duplicate check is keyed by route, so one agent's bundle id equal to another's npm name
     # passed it -- and running_apps and running_npm, which borrow those values, would both
-    # claim the one `proc` row that names it.
-    if mode in ("exact", "exact-normalised"):
+    # claim the one `proc` row that names it. A normalised mode's values arrive here as the
+    # keys bin/classify's build_index files them under (overlap_errors).
+    if mode in ("exact", "exact-normalised", "pypi-normalised"):
         return q == p
     return False
 
@@ -304,7 +305,13 @@ def overlap_errors(agents, reg, layouts=None):
     hit in catalog order, so an overlap would be settled by where an entry sits in the file
     -- `binaries: ~/.local/bin/kiro` would take kiro-cli's binary. With none allowed, a row
     satisfies at most one agent and order decides nothing."""
-    layouts = load_classify().TOOL_LAYOUTS if layouts is None else layouts
+    classify = load_classify()
+    layouts = classify.TOOL_LAYOUTS if layouts is None else layouts
+    # COMPARED AS THE INDEX KEYS THEM. build_index files an `exact-normalised` value under
+    # its repository and a `pypi-normalised` one under its PEP 503 name, and the later entry
+    # takes a shared key. Compared raw, `acme.mcp` and `acme-mcp` passed, and two
+    # `pypi-normalised` values were never compared at all.
+    key_of = {"exact-normalised": classify.image_repo, "pypi-normalised": classify.pypi_name}
     entries = []
     for agent in agents:
         for name, r in reg["routes"].items():
@@ -316,13 +323,14 @@ def overlap_errors(agents, reg, layouts=None):
                     # it is compared as those paths: another agent's `~/.local/share/uv/`
                     # would otherwise claim its rows unseen (SPEC.md 4.4, rule 6).
                     for d in (layout + str(v) for layout in layouts):
-                        entries.append((r["kind"], "home-dir", agent.get("id"), name, d))
+                        entries.append((r["kind"], "home-dir", agent.get("id"), name, d, d))
                     continue
-                entries.append((r["kind"], r["match"], agent.get("id"), name, str(v)))
+                key = key_of.get(r["match"], str)(str(v))
+                entries.append((r["kind"], r["match"], agent.get("id"), name, str(v), key))
     errors = []
-    for kind, mode, aid, route, p in entries:
-        for kind2, _, aid2, route2, q in entries:
-            if kind2 == kind and aid2 != aid and claims(mode, p, q):
+    for kind, mode, aid, route, p, pk in entries:
+        for kind2, _, aid2, route2, q, qk in entries:
+            if kind2 == kind and aid2 != aid and claims(mode, pk, qk):
                 errors.append(f"{aid}: {route} {p!r} ({mode}) also matches {aid2}'s "
                               f"{route2} {q!r}, so catalog order would decide the row")
     return errors
@@ -372,7 +380,7 @@ def version_errors(doc, catalog_version):
 
 
 def main():
-    doc = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+    doc = yaml.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
     reg = load_routes()
     ROUTES = set(reg["routes"])
     PLATFORMS = set(reg["platforms"])
@@ -573,7 +581,7 @@ def main():
             errors.append(
                 f"{aid}: NOT backed by a real install. A real install is the standard and "
                 f"the only one -- add it to a VM scenario's classified.must_find. If no "
-                f"scenario can install it, it is not a signature yet; say so in "
+                f"scenario can install it, it is not an identifier yet; say so in "
                 f"docs/blind-spots.yaml rather than shipping it.")
 
     # EVERY SCENARIO, THROUGH tools/scenarios.py: its vocabulary, the shape of each value,

@@ -52,7 +52,7 @@ selected by every rule that would have consulted them. The rules, and what each 
                          run records, never what it finds.
   SCOPER                 nothing. This file decides what runs and runs in no scenario;
                          test/test_ci_scope.py proves it under lint, and a matrix cannot.
-  catalog/agents.yaml    the scenarios that must find a changed agent or framework
+  catalog/catalog.yaml   the scenarios that must find a changed agent or framework
                          (must_find, as tools/scenarios.py derives it), name it among
                          their lookalikes, or observed it (observed.json); those carrying
                          must_not_claim_text, or must_not_claim_row off macOS, which name
@@ -75,7 +75,8 @@ selected by every rule that would have consulted them. The rules, and what each 
   projects composite,    the `scheduled: true` scenarios, the only ones that run
   scheduled queries      osquery/bin/discover --write.
   MCP artifact,          the scenarios naming an `osquery_extension`: only they run the MCP
-  install-extension      branch, and they install the extension with that script.
+  mcp-scan,              branch, which is that script and that artifact, and they install
+  install-extension      the extension with the installer.
   scenarios.yml          compared parsed, job by job: a scenario job that changed runs its
                          list; a job that needs every scenario job, which only consumes
                          their uploads, one scenario per job; a job the scenario jobs need,
@@ -101,7 +102,7 @@ the job skips, green, a scenario its runner cannot host. The org's
 plan allows five macOS jobs at once, and on 2026-11-03 a catalog pull request's two
 macOS jobs waited 35 minutes behind full matrices for about a minute of work each.
 
-WHAT THIS FORM CANNOT SEE, and the one thing it gives up: a changed signature that matches
+WHAT THIS FORM CANNOT SEE, and the one thing it gives up: a changed identifier that matches
 rows -- in the classifier or in the rendered SQL its parity check compares against -- in a
 scenario with no link to its agent. Nothing on a pull request asserts on that scenario, so
 nothing there could fail. scenarios.yml runs every scenario weekly without calling this
@@ -134,7 +135,7 @@ DOC_PATHS = ("LICENSE", "NOTICE")
 
 SCENARIOS_WORKFLOW = ".github/workflows/scenarios.yml"
 CI_WORKFLOW = ".github/workflows/ci.yml"
-CATALOG = "catalog/agents.yaml"
+CATALOG = "catalog/catalog.yaml"
 
 # Read by no job in scenarios.yml, directly or through anything those jobs run. A NEW
 # check belongs here only once test/test_ci_scope.py agrees; until then a change to it
@@ -157,6 +158,8 @@ INERT = frozenset({
     "osquery/tools/check_no_catalog.py", "osquery/tools/check_output.py", "osquery/tools/check_pack.py",
     "tools/check_workflows.py", "tools/gates.sh", "tools/validate_catalog.py",
     "tools/runs_on.py", "test/test_runs_on.py",
+    # The spec site: pages.yml runs the build, and lint runs its test.
+    "tools/build_site.py", "test/test_site.py",
     # The runner HOST's scripts: they decide which machine a job lands on, run on that
     # machine and not in any job, and reach a host by hand (docs/macos-runners.md).
     *("test/runner-host/" + f for f in ("bake.sh", "bake-guest.sh", "common.sh",
@@ -217,11 +220,12 @@ RUNTIME_INERT = frozenset({
     "test/test_export.py", "tools/export.py", "osquery/tools/check_no_catalog.py",
     "tools/check_workflows.py", "tools/validate_catalog.py", "tools/check_doc_numbers.py",
     "tools/gates.sh", "tools/scenarios.py", "tools/runs_on.py", "test/test_runs_on.py",
+    "tools/build_site.py", "test/test_site.py",
     *(f for f in INERT if f.startswith("test/runner-host/")),
 })
 
 # Rendered from the catalog by osquery/tools/render_match.py. `None` is every platform.
-RENDERED = {"osquery/dist/signatures.sql": None,
+RENDERED = {"osquery/dist/identifiers.sql": None,
             "osquery/dist/agents-darwin.sql": "darwin", "osquery/dist/agents-linux.sql": "linux",
             "osquery/dist/agents-windows.sql": "windows"}
 # Which platform's jobs run a composed artifact.
@@ -239,9 +243,10 @@ DEEP_ONLY = {"osquery/dist/discovery-deep.sql", "osquery/dist/ai-detection-spec.
 # Rendered from the catalog like RENDERED, and read only by osquery/bin/discover --write,
 # which only a `scheduled: true` scenario runs.
 SCHEDULED_ONLY = {"osquery/dist/projects.sql"}
-# Run or read only by a scenario naming an `osquery_extension`: the MCP branch's query, which
-# only --extension runs, and the installer its setup.sh runs.
-EXTENSION_ONLY = {"osquery/dist/discovery-mcp.sql", "osquery/bin/install-extension"}
+# Run or read only by a scenario naming an `osquery_extension`: the MCP branch's script and
+# its query, which only --extension runs, and the installer its setup.sh runs.
+EXTENSION_ONLY = {"osquery/bin/mcp-scan", "osquery/dist/discovery-mcp.sql",
+                  "osquery/bin/install-extension"}
 
 EVERY = None  # a selection of every scenario, which an empty set must never be mistaken for
 

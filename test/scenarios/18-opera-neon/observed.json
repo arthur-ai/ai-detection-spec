@@ -5,11 +5,11 @@
       "agent": "opera-neon",
       "route": "bundle_ids",
       "value": "com.operasoftware.OperaNeon",
-      "agent_version": "141.0",
+      "agent_version": "142.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "opera-neon",
@@ -25,11 +25,11 @@
       "agent": "opera-neon",
       "route": "bundle_ids",
       "value": "com.operasoftware.OperaNeon",
-      "agent_version": "141.0",
+      "agent_version": "142.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "opera-neon",

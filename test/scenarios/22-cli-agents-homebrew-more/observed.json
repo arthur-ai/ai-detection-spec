@@ -9,7 +9,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "codewhale",
@@ -19,17 +19,17 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "devin-cli",
       "route": "homebrew",
       "value": "devin-cli",
-      "agent_version": "3000.17.16",
+      "agent_version": "3000.17.27",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "devin-cli",
@@ -45,11 +45,11 @@
       "agent": "devin-cli",
       "route": "homebrew",
       "value": "devin-cli",
-      "agent_version": "3000.17.16",
+      "agent_version": "3000.17.27",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "devin-cli",
@@ -65,11 +65,11 @@
       "agent": "kilo-code",
       "route": "homebrew",
       "value": "kilo",
-      "agent_version": "7.8.40",
+      "agent_version": "7.10.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "kilo-code",
@@ -85,11 +85,11 @@
       "agent": "kilo-code",
       "route": "homebrew",
       "value": "kilo",
-      "agent_version": "7.8.40",
+      "agent_version": "7.10.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "kilo-code",
@@ -105,11 +105,11 @@
       "agent": "maki",
       "route": "homebrew",
       "value": "maki",
-      "agent_version": "0.7.4",
+      "agent_version": "0.8.0",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "maki",
@@ -125,11 +125,11 @@
       "agent": "maki",
       "route": "homebrew",
       "value": "maki",
-      "agent_version": "0.7.4",
+      "agent_version": "0.8.0",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "maki",
@@ -145,11 +145,11 @@
       "agent": "warp",
       "route": "homebrew",
       "value": "warp-agent-cli",
-      "agent_version": "0.2026.12.02.08.21.stable_02",
+      "agent_version": "0.2026.12.16.08.18.stable_00",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "warp",
@@ -165,11 +165,11 @@
       "agent": "warp",
       "route": "homebrew",
       "value": "warp-agent-cli",
-      "agent_version": "0.2026.12.02.08.21.stable_02",
+      "agent_version": "0.2026.12.16.08.18.stable_00",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "48663480276"
+      "run": "50822640171"
     },
     {
       "agent": "warp",

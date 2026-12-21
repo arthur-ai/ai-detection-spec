@@ -35,13 +35,14 @@ venv and `node_modules` under each home, for the agent frameworks a developer bu
 ([SPEC.md §3.1](../../SPEC.md#31-agent-frameworks)). A package found in a project is credited to a
 framework only, never to an agent ([`docs/limits.md`](../../docs/limits.md)). It is the one branch matched on the machine, because its rows cannot ship unfiltered, so it returns
 the matched package rows and one row per environment found. It runs under its own bound,
-`PROJECTS_SCAN_TIMEOUT` (60s; [`osquery/queries/COST.md`](../queries/COST.md#the-projects-walk)
-has the measured time), reports `projects=ok` or
+`PROJECTS_SCAN_TIMEOUT` (60s, in whole seconds, or `--write` refuses to run;
+[`osquery/queries/COST.md`](../queries/COST.md#the-projects-walk) has the measured time), reports `projects=ok` or
 `projects=timeout:60`, and picks up a new agent framework only when `dist/projects.sql` is
-redeployed. On a Mac it needs the same Full Disk Access as the MCP branch for a project
-under Desktop, Documents or Downloads ([`osquery/docs/mcp.md`](mcp.md)). Without it the
-walk reports `projects=unhealthy:incomplete` and names the refused directory, when it sits
-directly under a home; a refusal deeper down is not seen ([`docs/limits.md`](../../docs/limits.md)).
+redeployed. On a Mac it reads projects in Desktop, Documents and Downloads only with Full
+Disk Access ([how to grant it](mcp.md#on-a-managed-mac-full-disk-access)). Without it the
+scan still completes and skips those folders. When one of them holds anything,
+`projects=unhealthy:incomplete` names it and the status reads `degraded`
+([what it cannot see](../../docs/limits.md)).
 
 ## `status.txt`
 
@@ -92,9 +93,12 @@ $ ./artifacts/ai-detection-spec-darwin.sh --write /var/lib/ai-detection-spec/inv
 - **The Windows bundle is PowerShell**, built with `--platform windows`. It carries
   `bin\discover.ps1` and the pack as plain text, takes that script's arguments, and adds no
   prerequisite. It reads its payload out of its own file, so run it with `powershell -File`.
-- **It carries `dist/signatures.sql`, and on macOS and Linux `dist/projects.sql`, and not
+- **It carries `dist/identifiers.sql`, and on macOS and Linux `dist/projects.sql`, and not
   the catalog or `bin/classify`**, so `--names` and the `projects` branch work and
   everything else is raw evidence, matched off the machine.
+- **It carries nothing of the opt-in MCP extension.** Build with `--mcp`, or take
+  `ai-detection-spec-darwin-mcp.sh` from the release, if you opt in
+  ([osquery/docs/mcp.md](mcp.md#load-it)).
 
 ### Wrapping it
 
@@ -140,12 +144,16 @@ as an agent: finding one says an agent may be built on the machine, not that one
 `contains "agent_framework:"` finds those machines. With no agent the line still starts with
 `none`, as `none, agent_framework:CrewAI`, so `begins with "none"` keeps meaning no agent.
 
+An MCP server the catalog knows follows the agent frameworks with an `mcp_server:` prefix, as
+`none, agent_framework:CrewAI, mcp_server:Playwright MCP`, and `contains "mcp_server:"` finds
+those machines. A server the catalog does not know is in the JSON only.
+
 - If the writer has never run, it prints `none; degraded <time> rows=1 inventory=no-cache`
   and exits 1. If the summary itself fails, it prints nothing and exits 1.
 - The version is one of those seen, not necessarily the highest.
 - `--names` also works with `--deep`, with `--write PATH --status TXT`, and in the bundle.
 
-The names come from `dist/signatures.sql`, the catalog rendered into SQL. **Redeploy it when
+The names come from `dist/identifiers.sql`, the catalog rendered into SQL. **Redeploy it when
 the catalog changes.** The JSON inventory needs no redeploy, because it is matched off the
 machine.
 
@@ -160,6 +168,12 @@ agent is absent**, so Fleet's failing-hosts list is the list of machines with th
 `NOT EXISTS` for `EXISTS` to invert it. Each policy reads only the branches its agent's
 routes need.
 
+An agent framework and an MCP server each get a policy too, named `Agent framework: CrewAI`
+or `MCP server: Playwright MCP`, so a failing-hosts list never reads a library as an agent.
+An MCP server the catalog lists by its host alone has none, because only the opt-in extension
+finds it. An agent framework's policy runs the projects walk, which osqueryd may stop on a
+loaded host; the file's header has the caveat.
+
 A policy is named after the agent's catalog `name`, and `fleetctl apply` updates the policy of
 that name. So a renamed agent arrives as a new policy, and a name moving to another agent
 takes over its policy and history: `AI agent: Grok Build` was the Grok Build TUI's until
@@ -169,7 +183,8 @@ Policies report no versions; use the JSON for those. They never look at containe
 osqueryd cannot bound one query, so an agent that ships only as an image has no policy, and
 the file lists those at the top. `dist/agents-darwin.sql`, `dist/agents-linux.sql` and
 `dist/agents-windows.sql` do the same matching as one `osqueryi` query, one row per agent,
-with the same container limit.
+agent framework and MCP server with a `class` column that tells them apart, and with the same
+container limit.
 
 ## Linux
 
@@ -261,7 +276,7 @@ that belong to your management stack differ per consumer and are not here:
   this repo keeps to is a self-imposed Extension Attribute convention, not a platform limit.
 - **Where to match.** On the machine, with `agents-<platform>.sql`, `fleet-policies.yml` or
   `bin/discover --names`, redeployed when the catalog changes. Or off it, with
-  `bin/classify` over the stored JSON, where a new signature re-matches evidence you already
+  `bin/classify` over the stored JSON, where a new identifier re-matches evidence you already
   hold.
 
 Two things are deliberately not prerequisites. **`curl`** is used once, for the Docker health

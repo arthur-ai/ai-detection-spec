@@ -1,7 +1,7 @@
 #!/bin/bash
 # Prime Intellect's Prime Agent, through its curl installer. Read off this script's runs on
 # 2026-11-02: app.primeintellect.ai/prime-agent/install.sh writes ~/.local/bin/prime-agent
-# and ~/.prime, which is evidence, not a value (catalog/agents.yaml says why).
+# and ~/.prime, which is evidence, not a value (catalog/catalog.yaml says why).
 #
 # ITS OWN SCENARIO because of a glibc floor. The installer refuses glibc 2.34 -- "the Linux
 # builds are compiled against glibc 2.35 (Ubuntu 22.04) and will not start here", measured

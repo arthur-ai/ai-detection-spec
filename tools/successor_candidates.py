@@ -19,7 +19,7 @@ thrown away.
 WHAT THIS IS NOT. It proposes candidates; it does not identify anything. An unmatched row
 is a row nothing claimed, which is not the same as a row belonging to the agent that just
 lost an identifier -- a scenario installs one agent onto a machine carrying many other
-things. Narrowing is not deciding, and a candidate becomes a signature the same way every
+things. Narrowing is not deciding, and a candidate becomes an identifier the same way every
 other one does: a scenario installs the software and a run produces the row.
 
 AN EMPTY LIST IS INFORMATION. If an identifier is lost and nothing unclaimed arrives, this
@@ -46,9 +46,9 @@ def _rows(path):
 
 
 def unmatched(rows, catalog=None, routes=None):
-    """Rows of a known kind that no signature claimed."""
+    """Rows of a known kind that no identifier claimed."""
     catalog = catalog if catalog is not None else classify_mod.load_catalog(
-        ROOT / "catalog" / "agents.yaml")
+        ROOT / "catalog" / "catalog.yaml")
     routes = routes if routes is not None else classify_mod.load_routes()
     return classify_mod.classify(rows, catalog, routes)[1]
 

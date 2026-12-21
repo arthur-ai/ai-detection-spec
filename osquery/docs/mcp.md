@@ -1,4 +1,4 @@
-# MCP servers (beta)
+# MCP servers
 
 MCP servers are found two ways, and `bin/classify` reports both apart from the agents, never
 as one ([SPEC.md §3.2](../../SPEC.md#32-mcp-servers)):
@@ -11,13 +11,13 @@ as one ([SPEC.md §3.2](../../SPEC.md#32-mcp-servers)):
   each server a client on the machine is configured to use: Claude Code, Claude Desktop,
   Cursor, VS Code and the other clients the extension below reads. The rows are MCP server rows
   ([SPEC.md §5.3](../../SPEC.md#53-mcp-server-rows)). Only a configuration names a remote server,
-  so only these rows find one.
+  so only these rows find one. This half is off by default, and the spec does not require
+  it.
 
 A known server is one the catalog lists under `mcp_servers:`, and each is graded by how it was
 found: **configured**, **running**, or **fetched**. A fetched package outlives the
 configuration that caused it, so a server found only that way may no longer be in use.
-Without the extension, `bin/classify` says that no configuration was read. **The MCP branch is
-beta**: its rows and its marker may still change.
+Without the extension, `bin/classify` says that no configuration was read.
 
 ## Quickstart
 
@@ -83,12 +83,16 @@ must allow that Team ID or the file's hash.
   loads the extension for that one run of `discover`.
 - Or osquery's autoload file: `/var/osquery/extensions.load` on macOS,
   `/etc/osquery/extensions.load` on Linux, listing the path, and `--mcp`. The same file loads
-  it into any `osqueryd` the machine runs.
+  it into any `osqueryd` the machine runs, and into every `osqueryi`: a scan without `--mcp`
+  then starts the extension and never queries it.
 
-Run it on the scheduled writer, with the bundle or a clone:
+Run it on the scheduled writer. A clone has everything. From a release, the default bundle
+does not carry this branch, so take the bundle whose name ends in `-mcp`, or add the
+`mcp-scan` and `discovery-mcp.sql` assets to the loose files
+([where each goes](../README.md#what-a-release-attaches)):
 
 ```console
-$ ./ai-detection-spec-darwin.sh --write /var/lib/ai-detection-spec/inventory.json \
+$ ./ai-detection-spec-darwin-mcp.sh --write /var/lib/ai-detection-spec/inventory.json \
       --status /var/lib/ai-detection-spec/status.txt \
       --extension /usr/local/osquery-ext/macadmins_extension.ext
 ```
@@ -141,6 +145,7 @@ Every `--mcp` run emits a `kind=scan` row with `id=mcp`:
 | `ok` | the table was read, and it says every account's configuration was listed in full |
 | `unhealthy:incomplete` | the table was read, and some account's configuration was not listed in full |
 | `requires:mcp_servers` | `--mcp` was asked for, and osqueryi has no `mcp_servers` table. With `--extension`, `loc` is the path given, whose extension did not load |
+| `requires:mcp-scan` | `--mcp` was asked for where `mcp-scan` is not installed beside `discover`, as from a default bundle. `loc` is the path looked at |
 | `timeout:30` | the read did not finish within 30s |
 | `error` | the read failed, with the table present |
 

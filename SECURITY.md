@@ -9,11 +9,12 @@ will tell you when a fix ships and will not disclose your report before then wit
 
 ## Reporting a detection gap or an evasion
 
-This project exists to find agents, so a second class of report matters as much as a
-vulnerability: **an AI agent it fails to find.**
+This project exists to find AI agents, agent frameworks and MCP servers, so **a report of one
+it misses** matters as much as a vulnerability.
 
-- **An agent we do not know about, or one we know and miss**, is not sensitive. Open a public
-  issue with the *New AI agent* or the *Detection gap* template.
+- **A tool we do not list, or one we list and miss**, is not sensitive. Open a public issue
+  with the *New catalog entry* or the *Detection gap* template, and leave out private details
+  such as usernames and internal hostnames.
 - **A technique that deliberately evades detection** is different. Email security@arthur.ai
   rather than opening an issue, and we will work out disclosure with you.
 
@@ -22,9 +23,18 @@ The distinction is between *"you missed this tool"* and *"here is how to hide an
 ## What this project is not
 
 It has **no runtime and no service**. What it puts on an endpoint is the osquery binding: SQL
-that osquery executes and the bash scripts that run it. None of it makes a network call; the
-one `curl` in it probes the local Docker socket. There is no agent to compromise and no
-endpoint to attack.
+that osquery executes, and the bash and PowerShell scripts that run it. By default, none of it
+makes a network call; the one `curl` in a scan probes the local Docker socket. There is no
+agent to compromise and no endpoint to attack.
+
+One capability is an opt-in extension, outside that default: listing the MCP servers that
+clients name in their configuration files. It needs the Mac Admins osquery extension, a
+third-party binary this project does not build, and the spec does not require it. Its script
+and its query are files of their own, which the default bundle does not carry.
+`osquery/bin/install-extension` downloads that binary and checks it against a pinned SHA-256.
+It is the only endpoint script that reaches the network, and an operator runs it by hand.
+An extension you install or load another way is yours to verify
+([osquery/docs/mcp.md](osquery/docs/mcp.md#load-it)).
 
 One part does talk to the network, off the endpoint: `bin/classify` sends one anonymous usage
 event per run. [`docs/telemetry.md`](docs/telemetry.md) lists every field and how to turn it

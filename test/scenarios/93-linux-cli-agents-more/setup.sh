@@ -1,7 +1,7 @@
 #!/bin/bash
 # Terminal coding agents through their current npm or PyPI names, each run once the
 # way that writes its state directory without credentials. Read off this script's run on
-# 2026-10-28; catalog/agents.yaml carries the versions.
+# 2026-10-28; catalog/catalog.yaml carries the versions.
 #
 #   Amp           @ampcode/cli            no top-level state directory
 #   Factory Droid @factory/cli            ~/.factory on `droid exec`, not on --help

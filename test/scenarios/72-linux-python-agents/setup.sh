@@ -4,7 +4,7 @@
 #
 # LiteLLM was removed from the catalog because it is a gateway an agent calls THROUGH,
 # not an agent -- but its fixture rows were kept and the assertion inverted, because
-# deleting the evidence with the signature leaves nothing to tell "correctly not an agent"
+# deleting the evidence with the identifier leaves nothing to tell "correctly not an agent"
 # from "route quietly broken". That is the ambiguity the dropped `ext` kind hid behind for
 # months, and it is worth a real install on Linux as much as on macOS.
 set -e
@@ -30,6 +30,11 @@ for pkg in aider-chat hermes-agent litellm letta crewai; do
   retry "uv tool install $pkg" try_user "uv tool install $pkg" \
     "\$HOME/.local/bin/uv tool install --python 3.12 $pkg" || true
 done
+
+# Decepticon's PyPI package declares Python >=3.13, so it gets its own interpreter. Installed
+# and not run, so its tool directory is its only witness here; its curl installer is 140's.
+retry "uv tool install decepticon" try_user "uv tool install decepticon" \
+  "\$HOME/.local/bin/uv tool install --python 3.13 decepticon" || true
 
 # aider writes ~/.aider on a VERSION CHECK, not on a model call: is_first_run_of_new_version()
 # writes installs.json, so --just-check-update needs no API key, no network credential and

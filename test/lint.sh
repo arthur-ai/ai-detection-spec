@@ -204,6 +204,7 @@ python3 "$HERE/../test/test_matcher.py" >/dev/null || { echo "FAIL: matcher test
 python3 "$HERE/../test/test_telemetry.py" >/dev/null || { echo "FAIL: telemetry tests"; fail=1; }
 python3 "$HERE/../test/test_ci_scope.py" >/dev/null || { echo "FAIL: ci scope tests"; fail=1; }
 python3 "$HERE/../test/test_runs_on.py" >/dev/null || { echo "FAIL: runs-on route tests"; fail=1; }
+python3 "$HERE/../test/test_site.py" >/dev/null || { echo "FAIL: spec site tests"; fail=1; }
 # The spec's vectors and schemas, and the export. Each SKIPs without jsonschema, and the SKIP
 # is printed: discarded, it read as a pass. CI requires jsonschema.
 schema_test() {  # schema_test <label> <script>
@@ -285,10 +286,10 @@ PYEOF
 # --pending-ok ON BOTH, AND IT IS NOT A WEAKENING. This file is static: it reads the
 # observations committed to the tree, and those are written by scenarios.yml's `collect`
 # job, which is main-only so that a pull request cannot move recorded coverage. On the PR
-# that ADDS a signature the observations therefore predate it, and a correctly covered
+# that ADDS an identifier the observations therefore predate it, and a correctly covered
 # identifier is indistinguishable here from one a scenario ran and failed to produce.
 #
-# Left strict, that made every signature PR red by construction, and the only available
+# Left strict, that made every identifier PR red by construction, and the only available
 # fix was to merge it anyway -- which teaches people that this red means nothing, and the
 # next red is read the same way.
 #
