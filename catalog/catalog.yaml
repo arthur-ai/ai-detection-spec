@@ -1993,7 +1993,7 @@ agents:
     # The cask `raycast-agents` in homebrew-cask, whose Raycast Agents.app carries this id
     # (Info.plist and codesign Identifier), version 0.12.2.0. Read off probe runs 50871154766
     # and 50872211475 on macOS 26.7.3 arm64; 49-raycast-agents installs it and does not run
-    # it. PENDING the PR's CI run.
+    # it, and run 50875047024 matched both values there on macOS 26.6.2 arm64.
     bundle_ids: [com.raycast.agents]
     homebrew: [raycast-agents]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
