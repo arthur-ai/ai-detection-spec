@@ -1,0 +1,7 @@
+{
+  "description": "PROBE: Raycast Agents' cask, read before an entry is written.",
+  "platform": "darwin",
+  "counts": {"app": ">=0"},
+  "classified": {"must_find": []},
+  "why": "A probe: it reads the install and asserts nothing about the catalog."
+}
