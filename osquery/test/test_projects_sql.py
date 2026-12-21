@@ -72,19 +72,22 @@ def markers(rows):
 
 
 def bound_checks():
-    """PROJECTS_SCAN_TIMEOUT is refused before anything runs unless it is whole seconds, so
-    these need no osqueryi. Shell arithmetic read `010` as octal 8 and `08` as an error."""
+    """PROJECTS_SCAN_TIMEOUT is refused before anything runs unless bin/container-scan's
+    whole_seconds admits it, so these need no osqueryi. A leading zero is refused, never read
+    as octal, and the last value is one that base-10 shell arithmetic wraps to 1."""
     print("bin/discover --write and PROJECTS_SCAN_TIMEOUT")
     with tempfile.TemporaryDirectory() as tmp:
-        for value in ("abc", "0", "00", "1.5", "-5", "08x"):
+        for value in ("abc", "0", "00", "01", "010", "08", "1.5", "-5", "08x", " 6",
+                      "10000", "18446744073709551617"):
             cache = os.path.join(tmp, "out.json")
             proc = subprocess.run([str(ROOT / "bin" / "discover"), "--write", cache],
                                   capture_output=True, text=True,
                                   env={**os.environ, "PROJECTS_SCAN_TIMEOUT": value})
             check(f"{value!r} is refused before any branch runs, and nothing is written",
                   proc.returncode == 1 and not os.path.exists(cache)
-                  and f"PROJECTS_SCAN_TIMEOUT needs whole seconds, at least 1 (got '{value}')"
-                  in proc.stderr, f"exit {proc.returncode}: {proc.stderr.strip()[-200:]}")
+                  and "PROJECTS_SCAN_TIMEOUT needs whole seconds, 1 to 9999, with no leading "
+                      f"zero (got '{value}')" in proc.stderr,
+                  f"exit {proc.returncode}: {proc.stderr.strip()[-200:]}")
         # Read only under --write, so a value nothing reads cannot fail an attribute's read.
         missing = os.path.join(tmp, "none.json")
         proc = subprocess.run([str(ROOT / "bin" / "discover"), "--cache", missing],
@@ -163,10 +166,9 @@ def main():
                                                       else ""),
                   status.read_text() if status.exists() else "(no status written)")
 
-            # THE BOUND THE MARKER NAMES IS THE ONE THAT FIRED. A walk that counts until it is
-            # killed, under `01`: the marker said `timeout:01` while shell arithmetic, reading
-            # a leading 0 as octal, set its own deadline.
-            print("\nbin/discover --write, PROJECTS_SCAN_TIMEOUT=01, a walk that never ends")
+            # THE BOUND THE MARKER NAMES IS THE ONE THAT FIRED: a walk that counts until it is
+            # killed under the smallest bound whole_seconds admits.
+            print("\nbin/discover --write, PROJECTS_SCAN_TIMEOUT=1, a walk that never ends")
             slow = tmp / "slow.sql"
             slow.write_text("WITH RECURSIVE c(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM c "
                             "WHERE n < 4000000000) SELECT 'pysite' AS kind, '' AS id, "
@@ -176,10 +178,10 @@ def main():
             proc = subprocess.run([str(ROOT / "bin" / "discover"), "--write", str(cache)],
                                   capture_output=True, text=True,
                                   env={**os.environ, "OSQI": osqi, "DISCOVER_PROJECTS": str(slow),
-                                       "PROJECTS_SCAN_TIMEOUT": "01"}, timeout=600)
+                                       "PROJECTS_SCAN_TIMEOUT": "1"}, timeout=600)
             out = json.loads(cache.read_text()) if cache.exists() else []
             got = [r["extra"] for r in markers(out)]
-            check("the marker reads the bound in base 10, timeout:1",
+            check("the marker names the bound, timeout:1",
                   proc.returncode == 0 and got == ["timeout:1"],
                   f"exit {proc.returncode}, markers {got}: {proc.stderr.strip()[-300:]}")
             check("...and so does the log line",
