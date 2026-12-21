@@ -55,6 +55,7 @@ run python3 test/test_ci_scope.py
 run python3 test/test_runs_on.py
 run python3 test/test_conformance.py
 run python3 test/test_export.py
+run python3 test/test_site.py
 run python3 osquery/tools/check_no_catalog.py
 run python3 tools/check_doc_numbers.py
 run python3 tools/check_workflows.py
