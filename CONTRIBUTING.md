@@ -268,7 +268,9 @@ Releases are [semantic](https://semver.org):
 
 The spec has its own version, at the top of [`SPEC.md`](SPEC.md) and in a catalog document's
 `format`, and it moves only when the normative text does ([§10](SPEC.md#10-versioning)). A
-release that moves it says so in its notes.
+release that moves it says so in its notes. After each release,
+[`pages.yml`](.github/workflows/pages.yml) rebuilds every released spec version from its tag
+and publishes it where SPEC.md says, with its schemas at the URLs their `$id` names.
 
 Releases are cut when identifiers change, at most weekly, and each one's changes are on the
 [Releases page](https://github.com/arthur-ai/ai-detection-spec/releases); there is no
