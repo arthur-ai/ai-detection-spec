@@ -2249,6 +2249,25 @@ check("the updater bundled inside it claims nothing",
       "org.sparkle-project.Sparkle.Updater" in _u,
       "Sparkle ships inside Muse.app; a nested bundle is not a second agent")
 
+# THE PERPLEXITY CLI is a route on perplexity-desktop, its installer's link in ~/.local/bin.
+# What it links to, the npm `perplexity-cli` command, and the directories PyPI's pplx-cli
+# shares with it claim nothing. pplx-cli's own `perplexity` script, written to this same path
+# by pipx or uv, IS claimed; the catalog entry says so, and its tool directory is the tell.
+_c, _u = _claims(_kind("file", "/home/dana/.local/bin/perplexity",
+                       "/Users/dana/.local/bin/perplexity",
+                       "/home/dana/.local/bin/perplexity-cli", "/home/dana/.local/bin/pplx",
+                       "/home/dana/.local/share/perplexity/", "/home/dana/.config/perplexity/",
+                       "/home/dana/.local/pipx/venvs/pplx-cli/",
+                       "/home/dana/.local/share/uv/tools/pplx-cli/"))
+check("the Perplexity CLI's link is perplexity-desktop on both platforms",
+      _c == {"/home/dana/.local/bin/perplexity": "perplexity-desktop",
+             "/Users/dana/.local/bin/perplexity": "perplexity-desktop"}, f"got {_c}")
+check("...while a longer name, its state directories and pplx-cli's tool directories claim nothing",
+      {"/home/dana/.local/bin/perplexity-cli", "/home/dana/.local/bin/pplx",
+       "/home/dana/.local/share/perplexity/", "/home/dana/.config/perplexity/",
+       "/home/dana/.local/pipx/venvs/pplx-cli/",
+       "/home/dana/.local/share/uv/tools/pplx-cli/"} <= set(_u), f"got {_c}, unmatched {_u}")
+
 # WARP, KILO AND OPEN WEBUI, from uber/ADR's catalog. Warp is one entry for its app and its
 # Agent CLI; the lookalikes are a longer name beside each path value and ~/.warp, which is not
 # one (catalog/catalog.yaml says why). Arc is declined, and Dia, from Arc's vendor, is not.
