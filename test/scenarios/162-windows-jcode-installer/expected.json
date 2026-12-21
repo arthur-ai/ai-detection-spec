@@ -1,0 +1,31 @@
+{
+  "description": "jcode through its PowerShell installer, jcode.sh/install.ps1.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=1",
+    "nmh": ">=1",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "jcode"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "probe",
+  "must_contain_row": [
+    {
+      "kind": "file",
+      "id": "\\AppData\\Local\\jcode\\bin\\jcode.exe"
+    }
+  ]
+}
