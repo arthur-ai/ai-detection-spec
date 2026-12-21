@@ -2092,6 +2092,19 @@ check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reaso
           _uuid_rx.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "io.reasonix.studio"))],
       f"got {_rx['uninstall_keys']}")
 
+# RAYCAST AGENTS shares the com.raycast namespace with the Raycast launcher, which is not
+# catalogued, and `raycast` is the launcher's cask. Exact means neither, nor a helper whose id
+# extends Raycast Agents', claims anything.
+_c, _u = _claims(_kind("app", "com.raycast.agents", "com.raycast.macos",
+                       "com.raycast.agents.docktile", "com.raycast.agents-updater")
+                 + _kind("brew", "raycast-agents", "raycast"))
+check("Raycast Agents' bundle id and cask resolve to Raycast Agents",
+      _c == {"com.raycast.agents": "raycast-agents", "raycast-agents": "raycast-agents"},
+      f"got {_c}")
+check("...and the Raycast launcher's id and cask, and ids extending Raycast Agents', do not",
+      {"com.raycast.macos", "com.raycast.agents.docktile", "com.raycast.agents-updater",
+       "raycast"} <= set(_u), f"got {_c}, unmatched {_u}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.

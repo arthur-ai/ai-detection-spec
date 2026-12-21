@@ -1968,6 +1968,34 @@ agents:
     # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, where probe run
     # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
+
+  # Raycast Agents (raycast.com/agents), Raycast's Mac app for coding agents, separate from
+  # the Raycast launcher (com.raycast.macos, cask `raycast`), which this entry does not cover.
+  # Apple silicon and macOS 26 or newer only. It runs Claude Code, Codex and GitHub Copilot CLI
+  # in worktrees, which those agents' own values find. Listed, unlike herdr (the considered
+  # block above), because the app carries its own agent runtime as well: probe run
+  # 50872211475 read Contents/Frameworks/libagents_core.dylib (218MB, Rust) in 0.12.2.0, whose
+  # strings name a run driver (packages/drivers/src/driver/run_driver.rs), built-in read,
+  # grep, glob, edit, write, apply_patch and bash tools, a subagent tool, computer-use and
+  # browser engines (packages/computer, packages/browser), a scheduler for automations, and
+  # Anthropic API and OpenAI API providers, set up with a key in its settings. A Coding agent by
+  # deployment shape.
+  #
+  # NOT HERE: ~/Library/Application Support/com.raycast.agents, which a start writes (probe
+  # run 50871154766) and which nothing enumerates, since filesystem.sql reads dot directories
+  # at the top of a home; ~/.config/raycast-agents, the cask's zap path, which that start did
+  # not write; the updater's launch agent and daemon, registered from inside the bundle
+  # (Contents/Library), so no plist directory the launchd table reads holds them.
+  - id: raycast-agents
+    name: Raycast Agents
+    classification: Coding agent
+    platforms: [darwin]
+    # The cask `raycast-agents` in homebrew-cask, whose Raycast Agents.app carries this id
+    # (Info.plist and codesign Identifier), version 0.12.2.0. Read off probe runs 50871154766
+    # and 50872211475 on macOS 26.7.3 arm64; 49-raycast-agents installs it and does not run
+    # it. PENDING the PR's CI run.
+    bundle_ids: [com.raycast.agents]
+    homebrew: [raycast-agents]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;
 # bin/classify reports them under their own heading and never among the agents, and the
