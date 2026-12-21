@@ -25,11 +25,11 @@
       "agent": "openclaw",
       "route": "bundle_ids",
       "value": "ai.openclaw.mac",
-      "agent_version": "2026.12.12",
+      "agent_version": "2026.12.16",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49631266423"
+      "run": "50822640171"
     },
     {
       "agent": "openclaw",
@@ -65,11 +65,11 @@
       "agent": "openclaw",
       "route": "homebrew",
       "value": "openclaw",
-      "agent_version": "2026.12.12",
+      "agent_version": "2026.12.16",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49631266423"
+      "run": "50822640171"
     },
     {
       "agent": "openclaw",
