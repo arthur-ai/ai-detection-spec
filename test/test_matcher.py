@@ -1627,6 +1627,15 @@ _read = classify_rows([{"kind": "scan", "id": "mcp", "ver": str(int(_time.time()
                         "loc": "", "extra": "ok", "perms": ""}])
 check("...and once the MCP branch ran, it does not",
       "configuration was read" not in _read, f"got: {_read.strip().splitlines()[-1:]}")
+# A MARKER IS NAMED FOR ITS SOURCE (SPEC.md 5.2), and only the osquery binding names it `mcp`.
+# Rows from a binding that names it otherwise were reported as no configuration read, with
+# the configured server listed below that line.
+_named = classify_rows([_mcp_server, {"kind": "scan", "id": "client-config",
+                                      "ver": str(int(_time.time())), "loc": "",
+                                      "extra": "ok", "perms": ""}])
+check("...nor when MCP server rows arrive under a marker named for another source",
+      "configuration was read" not in _named and "MCP servers configured (1)" in _named,
+      f"got: {_named.strip().splitlines()[-4:]}")
 
 r = classify_json([_ilabel("https://github.com/OpenHands/OpenHands"),
                    _ilabel("https://github.com/block/goose")])
@@ -2097,6 +2106,26 @@ check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reaso
           _uuid_rx.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "io.reasonix.studio"))],
       f"got {_rx['uninstall_keys']}")
 
+# DECEPTICON AND RUFLO, added 2026-12-09. npm's `decepticon` is another publisher's 2015
+# package; the PyPI package's own commands sit beside the installer's launcher in
+# ~/.local/bin and must not be read as it; Ruflo's dependency @claude-flow/cli is not
+# its package.
+_c, _u = _claims(_kind("file", "/home/dana/.local/bin/decepticon", "/home/dana/.decepticon/",
+                       "C:\\Users\\dana\\.decepticon\\", "/home/dana/.local/bin/decepticon-cli",
+                       "/home/dana/.local/share/uv/tools/decepticon/"))
+check("Decepticon's launcher, its home and its uv tool directory resolve to it",
+      _c == {"/home/dana/.local/bin/decepticon": "decepticon",
+             "/home/dana/.decepticon/": "decepticon",
+             "C:\\Users\\dana\\.decepticon\\": "decepticon",
+             "/home/dana/.local/share/uv/tools/decepticon/": "decepticon"}, f"got {_c}")
+check("...and the PyPI package's decepticon-cli is evidence, not a value",
+      "/home/dana/.local/bin/decepticon-cli" in _u, f"got {_c}")
+_c, _u = _claims(_kind("npm", "ruflo", "claude-flow", "@claude-flow/cli", "decepticon"))
+check("Ruflo's two npm names resolve to it",
+      _c == {"ruflo": "ruflo", "claude-flow": "ruflo"}, f"got {_c}")
+check("...and its dependency and npm's unrelated `decepticon` claim nothing",
+      {"@claude-flow/cli", "decepticon"} <= set(_u), f"got {_c}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.
@@ -2384,6 +2413,15 @@ check("an exact value equal to another agent's on a different route of the same 
 check("...and distinct exact values on those routes pass",
       _oe([{"id": "a", "bundle_ids": ["com.example.agent"]},
            {"id": "b", "npm": ["example-agent"]}], _reg) == [])
+# COMPARED AS THE INDEX KEYS THEM: build_index files both of each pair under one key, and the
+# later entry takes it.
+check("two spellings of one PyPI name on two entries are refused",
+      bool(_oe([{"id": "a", "uv": ["acme-mcp"]}, {"id": "b", "uv": ["acme.mcp"]}], _reg)))
+check("...and two tags of one image repository",
+      bool(_oe([{"id": "a", "images": ["ghcr.io/acme/tool:1"]},
+                {"id": "b", "images": ["ghcr.io/acme/tool:2"]}], _reg)))
+check("...while two PyPI names that differ after normalising pass",
+      _oe([{"id": "a", "uv": ["acme-mcp"]}, {"id": "b", "uv": ["acme-mcp-two"]}], _reg) == [])
 check("a path that claims another agent's pipx or uv directory is refused",
       bool(_oe([{"id": "a", "binaries": ["~/.local/share/uv/"]},
                 {"id": "b", "pypi": ["agent-chat"]}], _reg)))

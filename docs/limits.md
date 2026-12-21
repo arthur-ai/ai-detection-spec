@@ -133,8 +133,14 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 14-meta-muse | `~/.local/bin/muse` claims the launcher only. muse-bin-<version> beside it is read as unmatched evidence, not as a value: the launcher is always written with it, so the agent is found anyway, and claiming every `muse-<something>` would claim other vendors' tools. |
 | 14-meta-muse | Sign-in gated once installed, like 10: Muse for Mac is never launched, so its first-run permission prompts and whatever it writes under ~/Library go unobserved, and Muse Code is never run, so ~/.muse -- which the binary names for projects and worktrees -- is not produced here. |
 | 14-meta-muse | The DMG is whatever the production Sparkle channel serves on the day. A build that changes its bundle id shows up as a missing com.meta.endo, which is the point; a build that only bumps the version is recorded as that version. |
+| 140-linux-decepticon | The service images the installer pulls are skipped (36-decepticon's header says why), so no image value is read. |
+| 141-windows-decepticon | %USERPROFILE%\.decepticon\bin\decepticon.exe is not read by any Windows branch. |
+| 141-windows-decepticon | The service images the installer pulls are skipped. |
+| 142-linux-ruflo | Ruflo's npm packages on macOS, its curl installer and its Claude Code plugin are not exercised. |
 | 143-windows-hark, 35-hark | A match says the Hark app is installed, not that Handoff, Hark's agent, ran a task or that the account is in use. |
 | 143-windows-hark | Hark's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml). |
+| 144-windows-ruflo | claude-flow, Ruflo's former npm name, is not installed: its hnswlib-node native module did not build on windows-2025 (this scenario's header says why), so only 142-linux-ruflo reads it. |
+| 144-windows-ruflo | Ruflo's curl installer and its Claude Code plugin are not exercised on Windows. |
 | 146-windows-minimax-code-desktop | The install is found through its per-user key, which is read only while its user is signed in (docs/blind-spots.yaml). |
 | 146-windows-minimax-code-desktop | The app is never launched here, so the ~\.minimax and ~\.mavis directories its first launch writes are not read, and neither is catalogued. |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
@@ -152,6 +158,7 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 26-mistral-vibe-app | The bundle id is the one Mistral's desktop app has carried since Le Chat 0.0.23-alpha (2026-01-28), the earliest build in its update bucket, and every build below 0.7.0 (2026-07-22) was a chat window with no local agent. The route compares the id alone, so an install that has not updated since is reported as Mistral Vibe; the row's `ver` is what tells it from 0.7.0 and later. |
 | 26-mistral-vibe-app | The cask declares Apple silicon only, so an Intel Mac has no Homebrew route to the app; whether Mistral ships an Intel build was not established. |
 | 35-hark | Hark is never launched on macOS, so no running-app value is read there. |
+| 36-decepticon | The service images the installer pulls are skipped, so no image value is read. |
 | 38-minimax-code-desktop | The app is never launched here, so the ~/.minimax and ~/.mavis directories its first launch writes are not read, and neither is catalogued. |
 | 40-browser | The planted extension is unreferenced by construction, so the sideloaded token is exercised only by 45-claude-extension. |
 | 45-claude-extension | Chrome for Testing registers the extension, because branded Chrome 137 and later refuse --load-extension. Branded Chrome's own install, update and ExtensionInstallForcelist paths are untested, and whether the policy needs an MDM-delivered profile on macOS is UNVERIFIED. |

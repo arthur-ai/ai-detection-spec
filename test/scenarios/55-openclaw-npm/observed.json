@@ -5,11 +5,11 @@
       "agent": "openclaw",
       "route": "npm",
       "value": "openclaw",
-      "agent_version": "2026.12.11",
+      "agent_version": "2026.12.17",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50822640171"
     },
     {
       "agent": "openclaw",
@@ -35,11 +35,11 @@
       "agent": "openclaw",
       "route": "npm",
       "value": "openclaw",
-      "agent_version": "2026.12.11",
+      "agent_version": "2026.12.17",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50822640171"
     },
     {
       "agent": "openclaw",
@@ -58,7 +58,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50822640171"
     },
     {
       "agent": "openclaw",
@@ -85,7 +85,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50822640171"
     },
     {
       "agent": "openclaw",
