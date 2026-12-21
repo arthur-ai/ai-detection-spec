@@ -644,6 +644,28 @@ check "--deep carries it when container-scan cannot run" \
       "$(printf '%s' "$nr_deep" | grep -q '"extra":"error","id":"containers"' && echo 1 || echo 0)" \
       "no containers row in the --deep payload"
 
+echo "  a bound is 1 to 9999 written plainly, and nothing else"
+# whole_seconds is pinned rather than computed; bin/container-scan says why. The refused
+# values are the ones shell arithmetic misreads: a leading 0 is octal, and base 10 wraps
+# the last number to 1.
+ws_wrong=""
+for v in 1 60 9999; do whole_seconds "$v" || ws_wrong="$ws_wrong refused:'$v'"; done
+for v in '' 0 00 01 010 08 10000 18446744073709551617 abc 1.5 -5 ' 6' '6 '; do
+  whole_seconds "$v" && ws_wrong="$ws_wrong admitted:'$v'"
+done
+check "whole_seconds admits 1, 60 and 9999 and refuses the rest" \
+      "$([ -z "$ws_wrong" ] && echo 1 || echo 0)" "$ws_wrong"
+# The guard runs first, so no daemon is needed. Unrefused, `08` would end the scan with no
+# row at all once a healthy daemon answered, and `00` would time out every scan.
+for v in 08 00 010; do
+  pad_out="$("$ROOT/bin/container-scan" --scan-timeout "$v" 2>&1)"; pad_rc=$?
+  check "--scan-timeout $v exits 1, prints containers=error, and says why" \
+        "$([ "$pad_rc" = 1 ] \
+           && printf '%s' "$pad_out" | grep -q '"id":"containers".*"extra":"error"' \
+           && printf '%s' "$pad_out" | grep -q -- "--scan-timeout needs whole seconds" \
+           && echo 1 || echo 0)" "rc=$pad_rc got: $pad_out"
+done
+
 # What bin/classify DOES with a scan row -- provenance, staleness, per-outcome wording --
 # is pure Python and lives in test/test_matcher.py, which needs no daemon and runs on every
 # push. This file's job is the daemon states that PRODUCE those rows.

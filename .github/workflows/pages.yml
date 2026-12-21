@@ -1,0 +1,73 @@
+name: Spec site
+
+# Publishes every released spec version at the URL its schemas name, through GitHub Pages
+# and the custom domain in the repository's Pages settings. tools/build_site.py says how a
+# version's directory is built and what it refuses.
+#
+# A PULL REQUEST BUILDS THE WORKING TREE'S VERSION AND DEPLOYS NOTHING, so a heading renamed
+# under a cited anchor, or a schema $id naming another place, fails on the commit that causes
+# it rather than at the next release.
+#
+# THE DEPLOY FOLLOWS A RELEASE THROUGH workflow_run, NOT `release:`. A release event runs on
+# its tag, which the github-pages environment does not admit by default; workflow_run runs on
+# main. The build reads every tag either way, so the trigger decides when, never what.
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions:
+  contents: read
+
+# Two deploys at once would race to replace the site; a pull request's builds only replace
+# each other.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('site-{0}', github.ref) || 'site-deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build the spec site
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # every tag, and origin/main to hold them to
+
+      # The token raises the Markdown API's rate limit; the build renders without one.
+      - name: Build the working tree's version
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/build_site.py --out site --tree
+
+      - name: Build every released version
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/build_site.py --out site
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
