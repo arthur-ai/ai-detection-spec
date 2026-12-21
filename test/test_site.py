@@ -109,6 +109,38 @@ pathlib.Path(args.out).write_text(json.dumps(
 """
 
 
+def isolate_git():
+    """Drop the variables that tell git which repository it is in.
+
+    Run from a git hook, this process inherits GIT_DIR and its kin, and they outrank
+    `git -C`: every `git init` and commit a History makes would land in the repository the
+    hook belongs to, and build_site would read that one in place of the fixture. Dropped
+    from this process, so its subprocesses and build_site's own git calls inherit none.
+    """
+    names = subprocess.run(["git", "rev-parse", "--local-env-vars"], capture_output=True,
+                           text=True, check=True).stdout.split()
+    for name in names:
+        os.environ.pop(name, None)
+
+
+def isolation_checks():
+    """A History made while GIT_DIR names another repository leaves that one untouched."""
+    with tempfile.TemporaryDirectory() as tmp:
+        decoy = pathlib.Path(tmp) / "decoy"
+        subprocess.run(["git", "init", "--quiet", str(decoy)], check=True, capture_output=True)
+        os.environ["GIT_DIR"] = str(decoy / ".git")
+        try:
+            isolate_git()
+            h = History(pathlib.Path(tmp) / "repo")
+            made = h.commit("0.6.1", "proved")
+        finally:
+            os.environ.pop("GIT_DIR", None)
+        landed = subprocess.run(["git", "--git-dir", str(decoy / ".git"), "rev-list", "--all"],
+                                capture_output=True, text=True).stdout.split()
+        check("a commit made under an inherited GIT_DIR lands in the fixture, not there",
+              landed == [] and h.git("rev-list", "--all").split() == [made], landed)
+
+
 class History:
     """A repository whose main is built one commit at a time, for build_site to read."""
 
@@ -279,6 +311,11 @@ def channel_checks(tree):
 
 
 def main():
+    isolate_git()
+    print("git's own variables")
+    isolation_checks()
+
+    print()
     files = build_site.read_files(None)
     tree = build_site.version_from(None, files)
     url = tree.url

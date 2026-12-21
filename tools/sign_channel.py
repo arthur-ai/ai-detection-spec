@@ -88,28 +88,34 @@ def sign(site, private_key, public_key=PUBLIC_KEY):
     if not private_key.strip():
         raise Refuse(f"{KEY_ENV} is empty. It is a secret of the catalog-channel "
                      f"environment, which only a job on main can read")
-    with tempfile.TemporaryDirectory() as tmp:  # 0700, and gone with the block
-        key = pathlib.Path(tmp) / "key.pem"
-        key.touch(mode=0o600)
-        key.write_text(private_key.strip() + "\n")
-        code, said = openssl("pkeyutl", "-sign", "-inkey", str(key), "-rawin",
-                             "-in", str(index), "-out", str(signature))
-        key.unlink()
-        if code:
-            signature.unlink(missing_ok=True)
-            # openssl's message, never the key: it names the file and the algorithm.
-            raise Refuse(f"openssl could not sign {index}: {said.splitlines()[-1] if said else code}")
-        tampered = pathlib.Path(tmp) / "tampered.json"
-        data = index.read_bytes()
-        tampered.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
-        ok, fooled = (verifies(index, signature, public_key),
-                      verifies(tampered, signature, public_key))
-    if not ok or fooled:
+    try:
+        with tempfile.TemporaryDirectory() as tmp:  # 0700, and gone with the block
+            key = pathlib.Path(tmp) / "key.pem"
+            key.touch(mode=0o600)
+            key.write_text(private_key.strip() + "\n")
+            code, said = openssl("pkeyutl", "-sign", "-inkey", str(key), "-rawin",
+                                 "-in", str(index), "-out", str(signature))
+            key.unlink()
+            if code:
+                # openssl's message, never the key: it names the file and the algorithm.
+                raise Refuse(f"openssl could not sign {index}: "
+                             f"{said.splitlines()[-1] if said else code}")
+            tampered = pathlib.Path(tmp) / "tampered.json"
+            data = index.read_bytes()
+            tampered.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+            ok, fooled = (verifies(index, signature, public_key),
+                          verifies(tampered, signature, public_key))
+        if not ok or fooled:
+            raise Refuse(f"the signature does not verify against {public_key}: {KEY_ENV} is "
+                         f"not that key's private half" if not ok else
+                         "the signature also verified an index with a byte changed, so the "
+                         "check proves nothing")
+    except BaseException:
+        # ONE PLACE REMOVES IT, for every way out: an openssl that times out raises from
+        # inside the signing call, after it may have written the file, or from the check,
+        # after a whole signature exists that nothing verified.
         signature.unlink(missing_ok=True)
-        raise Refuse(f"the signature does not verify against {public_key}: {KEY_ENV} is not "
-                     f"that key's private half" if not ok else
-                     "the signature also verified an index with a byte changed, so the check "
-                     "proves nothing")
+        raise
     return signature
 
 

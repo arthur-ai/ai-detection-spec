@@ -9,7 +9,8 @@ What is held here:
   * it does not verify under another key, over an index with a byte changed, or when it is
     not 64 bytes;
   * signing with a key that is not the public key's pair fails and leaves no signature
-    behind, as does signing with no key, no index or no public key;
+    behind, as does signing with no key, no index or no public key, and an openssl that
+    stops answering part way through;
   * the committed public key is an Ed25519 key, in the PEM a consumer loads.
 
 Needs an openssl that knows Ed25519. Without one this SKIPs by name; test/lint.sh passes
@@ -121,6 +122,32 @@ def main():
               and not signature.exists())
         check("a site with no index", "index.json is missing" in
               refusal(sign_channel.sign, tmp / "empty", private, public))
+
+        print("\nan openssl that stops answering")
+        real = sign_channel.openssl
+
+        def hangs_on(call):
+            """openssl, whose `call`th pkeyutl run does its work and then times out."""
+            seen = []
+
+            def openssl(*args):
+                result = real(*args)
+                seen.append(args)
+                if args[0] == "pkeyutl" and len(seen) == call:
+                    raise sign_channel.Refuse("openssl pkeyutl gave no answer in 30s")
+                return result
+            return openssl
+
+        for call, label in ((1, "while signing, after the file was written"),
+                            (2, "while checking the signature it wrote")):
+            sign_channel.openssl = hangs_on(call)
+            try:
+                said = refusal(sign_channel.sign, site, private, public)
+            finally:
+                sign_channel.openssl = real
+            check(f"{label}: refused, and no signature is left",
+                  "gave no answer" in said and not signature.exists(),
+                  f"{said!r}, signature left: {signature.exists()}")
 
         print("\nthe command")
         env = {**os.environ, sign_channel.KEY_ENV: private}
