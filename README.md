@@ -2,12 +2,13 @@
 
 # 🔎 ai-detection-spec
 
-**An open specification for finding the AI agents on a machine. Every identifier in its
-catalog comes from installing the real software, and it runs on osquery today.**
+**An open specification for finding the AI agents, agent frameworks and MCP servers a machine
+has or uses. Every identifier in its catalog comes from installing the real software, and it
+runs on osquery today.**
 
 [![CI](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml)
 [![Scenarios](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml)
-[![Coverage](https://img.shields.io/badge/identifiers_covered_by_a_CI_test-281%2F281-2E7D57)](docs/agents.md)
+[![Coverage](https://img.shields.io/badge/identifiers_covered_by_a_CI_test-281%2F286-A26A16)](docs/agents.md)
 [![osquery](https://img.shields.io/badge/osquery-5.23.1-1D4E89)](https://osquery.io)
 [![macOS](https://img.shields.io/badge/macOS-shipping-2E7D57)](osquery/README.md#requirements)
 [![Linux](https://img.shields.io/badge/Linux-shipping-2E7D57)](osquery/README.md#requirements)
@@ -25,7 +26,7 @@ Three things. Each can be taken on its own.
 | | What it is | Who takes it |
 |---|---|---|
 | **The spec** [`SPEC.md`](SPEC.md), [`schema/`](schema), [`conformance/`](conformance) | The contract between a catalog, a collector and a matcher, [defined below](#what-the-spec-is). [`bin/classify`](bin/classify) is the reference matcher | People building it into an MDM, an EDR or an inventory tool |
-| **The catalog** [`catalog/`](catalog) | **75 agents, 9 agent frameworks, 8 MCP servers and 282 identifiers**, written to the spec. CI must see each identifier on a real install, in a job called a scenario, and [the coverage page](docs/agents.md) is generated from what those jobs recorded | Anyone who needs the facts |
+| **The catalog** [`catalog/`](catalog) | **77 agents, 9 agent frameworks, 8 MCP servers and 287 identifiers**, written to the spec. CI must see each identifier on a real install, in a job called a scenario, and [the coverage page](docs/agents.md) is generated from what those jobs recorded | Anyone who needs the facts |
 | **The osquery implementation** [`osquery/`](osquery) | The catalog rendered as queries for macOS, Linux and Windows, and the scripts that run them. The spec calls a collector a *binding*, and this is the first one | Security and IT teams who want to run it on a fleet this week |
 
 ## Run it
@@ -182,7 +183,7 @@ The spec is open, and it is meant to be implemented by tools other than the ones
 MDM, an EDR, an asset inventory, a script of your own. Its parts are independent, so take the
 one you need.
 
-- **To find agents on your machines today**, use the osquery binding: [its
+- **To scan your machines today**, use the osquery binding: [its
   README](osquery/README.md) has the quickstart, what each release file is for, and how to run
   it across a fleet.
 - **To collect evidence with your own tool**, write a binding ([§8](SPEC.md#8-bindings)). It
