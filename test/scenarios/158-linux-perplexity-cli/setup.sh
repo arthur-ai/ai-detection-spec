@@ -9,7 +9,7 @@ LOG=$(mktemp)
 say() { echo "$*" | tee -a "$LOG"; }
 emit() {
   local i=0 chunk
-  while [ $i -lt 8 ]; do
+  while [ $i -lt 10 ]; do
     chunk=$(sed -n "$((i*40+1)),$((i*40+40))p" "$LOG" | cut -c1-300 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')
     [ -n "$chunk" ] && echo "::warning title=perplexity-cli probe linux part $((i+1))::$chunk"
     i=$((i+1))
@@ -18,7 +18,7 @@ emit() {
 trap emit EXIT
 need_curl
 need_user
-need_pkgs tar gzip unzip file || true
+need_pkgs tar gzip unzip file openssl diffutils || true
 . /etc/os-release 2>/dev/null
 say "runner: ${ID:-?}-${VERSION_ID:-?} $(uname -m)"
 H="$(getent passwd "$SCENARIO_USER" | cut -d: -f6)"
@@ -43,6 +43,12 @@ done
 for v in --version --help; do
   out=$(as_user "timeout 30 perplexity $v </dev/null" 2>&1); rc=$?
   say "perplexity $v rc=$rc: $(echo "$out" | head -12 | tr '\n' '|' | cut -c1-290)"
+done
+full=$(as_user "timeout 30 perplexity --help </dev/null" 2>&1)
+printf '%s\n' "$full" | sed 's/^/HELP| /' | tee -a "$LOG"
+for c in $(printf '%s\n' "$full" | sed -n 's/^  \([a-z][a-z-]*\)  .*/\1/p' | grep -v '^help$'); do
+  out=$(as_user "timeout 20 perplexity $c --help </dev/null" 2>&1)
+  printf '%s\n' "$out" | head -25 | sed "s/^/HELP $c| /" | tee -a "$LOG"
 done
 snap /tmp/pp-s2
 say "new after --version/--help: $(comm -13 /tmp/pp-s1 /tmp/pp-s2 | sed "s#^$H#~#" | tr '\n' ' ' | cut -c1-290)"
