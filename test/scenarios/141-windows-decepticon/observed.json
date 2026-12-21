@@ -1,0 +1,14 @@
+{
+  "scenario": "141-windows-decepticon",
+  "identifiers": [
+    {
+      "agent": "decepticon",
+      "route": "state_dirs",
+      "value": "~/.decepticon",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "50901139611"
+    }
+  ]
+}
