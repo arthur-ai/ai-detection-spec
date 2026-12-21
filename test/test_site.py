@@ -199,6 +199,19 @@ def channel_checks(tree):
             check("a commit's sequence counts its history", build_site.sequence(tagged) == "2"
                   and build_site.sequence(head) == "5", build_site.sequence(head))
 
+            # Two formats walk the same commits of main. Cleared first, or the walks above
+            # would have answered everything and no question would be left to count.
+            asked, real_carries = [], build_site.carries
+            build_site.commit_facts.cache_clear()
+            build_site.carries = lambda rev, path: asked.append(rev) or real_carries(rev, path)
+            try:
+                commits("0.6", "v1.0.0"), commits("0.7", "v1.0.0")
+            finally:
+                build_site.carries = real_carries
+            check("git is asked about each commit of main once for the build, however many "
+                  "formats walk past it", sorted(asked) == sorted({head, moved, waiting, tagged,
+                                                                  before}), asked)
+
             check("a commit awaiting a recorded run is skipped, and says how many identifiers",
                   outcome(build_site.export_at, waiting)
                   == "skip: 2 identifiers await a recorded run",

@@ -48,6 +48,7 @@ from __future__ import annotations  # `str | None` on the 3.9 a Mac ships
 
 import argparse
 import dataclasses
+import functools
 import hashlib
 import html
 import importlib.machinery
@@ -244,6 +245,18 @@ def sequence(rev):
     return git("rev-list", "--count", rev).decode().strip()
 
 
+@functools.lru_cache(maxsize=None)
+def commit_facts(root, commit):
+    """(carries the channel's key, the spec minor it states) for one commit of the repository
+    at `root`, which is ROOT and is here only to key the answer.
+
+    REMEMBERED FOR THE BUILD. Every format's walk passes over the same commits of main, and
+    an answer is two git calls: 13.6 ms a commit on a Mac on 2026-12-21. Asked again by each
+    format, that is formats x commits, and at this repository's pace it would have passed the
+    deploy job's 10 minutes in about two years."""
+    return carries(commit, CHANNEL_KEY), spec_minor(commit)
+
+
 def channel_commits(minor, tag, main):
     """The commits that may hold `minor`'s newest catalog, newest first: main's first-parent
     line back to `tag`, then the tag's own commit, keeping those whose SPEC.md states `minor`.
@@ -253,9 +266,10 @@ def channel_commits(minor, tag, main):
     can be among them."""
     line = git("rev-list", "--first-parent", f"{tag}..{main}").decode().split()
     for commit in [*line, git("rev-parse", f"{tag}^{{commit}}").decode().strip()]:
-        if not carries(commit, CHANNEL_KEY):
+        has_key, stated = commit_facts(ROOT, commit)
+        if not has_key:
             return
-        if spec_minor(commit) == minor:
+        if stated == minor:
             yield commit
 
 
