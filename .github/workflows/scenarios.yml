@@ -297,6 +297,7 @@ jobs:
           - 55-openclaw-npm
           - 56-openclaw-retired-names
           - 57-clawdbot-era
+          - 59-kimi-work
           - 60-persistence
           - 61-mcp-servers
         # The scenarios this diff cannot move. The lists above stay the whole suite, which
@@ -684,6 +685,7 @@ jobs:
           - 132-windows-reasonix
           - 135-windows-minimax-code
           - 143-windows-hark
+          - 164-windows-kimi-work
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}
     steps:
       - uses: actions/checkout@v4
