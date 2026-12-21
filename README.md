@@ -197,7 +197,9 @@ one you need.
   that validates against [`schema/catalog.schema.json`](schema/catalog.schema.json), with each
   identifier's status, package URL and the CI runs that proved it. The YAML files under
   `catalog/` are the source this repository edits; `tools/export.py` renders them into
-  `catalog.json`.
+  `catalog.json`. To get the newest catalog between releases, pull it from the
+  [catalog channel](docs/catalog-channel.md), which publishes it for each version of the
+  spec and signs what it publishes.
 
 If something in the spec stops you adopting it, [open an
 issue](https://github.com/arthur-ai/ai-detection-spec/issues): that is a defect in the spec.
