@@ -105,16 +105,17 @@ PROJECTS_SCAN_TIMEOUT="${PROJECTS_SCAN_TIMEOUT:-60}"
 #              BOUNDED_OUT BOUNDED_ERR BOUNDED_SIGNAL RUNTIME_NAME RUNTIME_AT RUN_DIR TMPDIR
 #   functions  need_arg json_str json_row osq_run json_concat pack_branches merge_sql
 #              merge_branches osqueryi_path docker_socket_path _runtime_seen other_runtime
-#              docker_probe docker_healthy docker_state own_run_dir run_bounded marker
-#              no_docker cannot_run cache_write container_scan scan_and_cache
+#              docker_probe docker_healthy docker_state own_run_dir run_bounded
+#              whole_seconds marker no_docker cannot_run cache_write container_scan
+#              scan_and_cache
 #
 # And what THIS script defines, so the next addition to either file can check both lists:
 #
 #   globals    PLATFORM BASE DEEP_SCAN MCP_SCAN MCP_EXT MCP_MODULE CACHE_PATH WRITE STATUS
 #              PACK SCAN_ARGS NAMES IDENTIFIERS SUMMARY_NAMES SUMMARY_STATUS PROJECTS
 #              PROJECTS_SCAN_TIMEOUT
-#   functions  usage need_osqi payload_cte status_sql names_sql summary names_line
-#              mcp_branch
+#   functions  usage flag_value need_osqi payload_cte status_sql names_sql summary
+#              names_line mcp_branch
 #
 # Two globals have already bitten: DEEP was this script's --deep flag until it silently
 # became a file path, and CACHE was --cache's path until sourcing reset it to empty and every
@@ -129,26 +130,29 @@ IDENTIFIERS="${DISCOVER_IDENTIFIERS:-$ROOT/dist/identifiers.sql}"
 
 usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; }
 
+# flag_value WHAT FLAG [VALUE]: exit unless FLAG has a VALUE that is not itself a flag.
+# Otherwise `--extension --names` would take `--names` as the extension's path and drop
+# names mode. A path that does start with `-` is given as `./-x`.
+flag_value() {
+  case "${3:-}" in
+    ''|-*) echo "discover: $2 needs a $1${3:+, not $3}" >&2; exit 1 ;;
+  esac
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --deep)         DEEP_SCAN=1; shift ;;
     --names)        NAMES=1; shift ;;
     --mcp)          MCP_SCAN=1; shift ;;
     # --extension implies --mcp: bin/mcp-scan is the only thing that takes one.
-    --extension)    [ -n "${2:-}" ] || { echo "discover: --extension needs a path" >&2; exit 1; }
-                    MCP_EXT="$2"; MCP_SCAN=1; shift 2 ;;
+    --extension)    flag_value path "$@"; MCP_EXT="$2"; MCP_SCAN=1; shift 2 ;;
     # --cache implies --deep. Asking for the cached container data and then not including
     # it would be a foot-gun with no legitimate use.
-    --cache)        [ -n "${2:-}" ] || { echo "discover: --cache needs a path" >&2; exit 1; }
-                    CACHE_PATH="$2"; shift 2 ;;
-    --write)        [ -n "${2:-}" ] || { echo "discover: --write needs a path" >&2; exit 1; }
-                    WRITE="$2"; shift 2 ;;
-    --status)       [ -n "${2:-}" ] || { echo "discover: --status needs a path" >&2; exit 1; }
-                    STATUS="$2"; shift 2 ;;
-    --scan-timeout) [ -n "${2:-}" ] || { echo "discover: --scan-timeout needs a value" >&2; exit 1; }
-                    SCAN_ARGS+=(--scan-timeout "$2"); shift 2 ;;
-    --socket)       [ -n "${2:-}" ] || { echo "discover: --socket needs a value" >&2; exit 1; }
-                    SCAN_ARGS+=(--socket "$2"); shift 2 ;;
+    --cache)        flag_value path "$@"; CACHE_PATH="$2"; shift 2 ;;
+    --write)        flag_value path "$@"; WRITE="$2"; shift 2 ;;
+    --status)       flag_value path "$@"; STATUS="$2"; shift 2 ;;
+    --scan-timeout) flag_value value "$@"; SCAN_ARGS+=(--scan-timeout "$2"); shift 2 ;;
+    --socket)       flag_value value "$@"; SCAN_ARGS+=(--socket "$2"); shift 2 ;;
     -h|--help)      usage; exit 0 ;;
     *) echo "discover: unknown argument: $1" >&2; exit 1 ;;
   esac
@@ -169,6 +173,15 @@ done
 # asset list and to every deployment's install step, for isolation we already have.
 # shellcheck source=container-scan
 . "$ROOT/bin/container-scan"
+
+# PROJECTS_SCAN_TIMEOUT takes the form --scan-timeout does, for the reason whole_seconds
+# gives. Checked under --write alone, the one mode that reads it, so a stray value cannot
+# fail a --cache read.
+if [ -n "$WRITE" ] && ! whole_seconds "$PROJECTS_SCAN_TIMEOUT"; then
+  echo "discover: PROJECTS_SCAN_TIMEOUT needs whole seconds, 1 to 9999, with no leading" \
+       "zero (got '$PROJECTS_SCAN_TIMEOUT')" >&2
+  exit 1
+fi
 
 need_osqi() {
   osqi="$(osqueryi_path)" || { echo "discover: no osqueryi found (set OSQI)" >&2; exit 1; }
@@ -295,10 +308,19 @@ names_line() {
 # to create (bin/mcp-scan has the measurement).
 mcp_branch() {
   if [ -r "$MCP_MODULE" ]; then
+    # A FILE THAT DOES NOT LOAD, OR LOADS AND DEFINES NO mcp_scan, IS A FAILED BRANCH. It
+    # prints an `error` marker with the file in `loc`. A missing file is a different case
+    # and gets `requires:mcp-scan`, below. Printing no row would leave the live --mcp scan
+    # joining `[]`, with no sign of the gap.
     # shellcheck source=mcp-scan
-    . "$MCP_MODULE"
-    mcp_scan "$MCP_EXT"
-    return 0
+    if . "$MCP_MODULE" && declare -F mcp_scan >/dev/null; then
+      mcp_scan "$MCP_EXT"
+      return 0
+    fi
+    echo "discover: $MCP_MODULE did not load, or defines no mcp_scan, so the MCP branch" \
+         "could not run" >&2
+    printf '[%s]\n' "$(json_row scan mcp "$(date +%s)" "$MCP_MODULE" error '')"
+    return 1
   fi
   echo "discover: --mcp needs $MCP_MODULE, and this install has none. It is the opt-in MCP" \
        "extension's file (osquery/docs/mcp.md)." >&2

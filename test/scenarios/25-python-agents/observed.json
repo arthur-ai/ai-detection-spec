@@ -8,7 +8,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "aider",
@@ -35,7 +35,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "aider",
@@ -53,7 +53,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "aider",
@@ -80,7 +80,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "aider",
@@ -99,7 +99,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "autogen",
@@ -109,27 +109,27 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "crewai",
       "route": "pypi",
       "value": "crewai",
-      "agent_version": "1.15.52",
+      "agent_version": "1.15.54",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "crewai",
       "route": "pypi",
       "value": "crewai",
-      "agent_version": "1.15.52",
+      "agent_version": "1.15.54",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "hermes",
@@ -138,7 +138,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "hermes",
@@ -165,7 +165,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "hermes",
@@ -183,7 +183,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "hermes",
@@ -210,7 +210,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "hermes",
@@ -228,7 +228,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "hermes",
@@ -255,7 +255,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "hermes",
@@ -270,41 +270,41 @@
       "agent": "langchain",
       "route": "pypi",
       "value": "langchain",
-      "agent_version": "1.7.0",
+      "agent_version": "1.7.1",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "langchain",
       "route": "pypi",
       "value": "langchain",
-      "agent_version": "1.7.0",
+      "agent_version": "1.7.1",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "langgraph",
       "route": "pypi",
       "value": "langgraph",
-      "agent_version": "1.3.3",
+      "agent_version": "1.3.5",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "langgraph",
       "route": "pypi",
       "value": "langgraph",
-      "agent_version": "1.3.3",
+      "agent_version": "1.3.5",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "openai-agents",
@@ -314,7 +314,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "openai-agents",
@@ -324,7 +324,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "pydantic-ai",
@@ -334,7 +334,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "pydantic-ai",
@@ -344,7 +344,7 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "pydantic-ai",
@@ -354,7 +354,7 @@
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "pydantic-ai",
@@ -364,27 +364,27 @@
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "smolagents",
       "route": "pypi",
       "value": "smolagents",
-      "agent_version": "1.26.0",
+      "agent_version": "1.26.1",
       "platform": "darwin",
       "os": "15.7.7",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     },
     {
       "agent": "smolagents",
       "route": "pypi",
       "value": "smolagents",
-      "agent_version": "1.26.0",
+      "agent_version": "1.26.1",
       "platform": "darwin",
       "os": "26.6.2",
       "arch": "arm64",
-      "run": "49432866873"
+      "run": "50890484089"
     }
   ]
 }
