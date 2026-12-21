@@ -1984,7 +1984,7 @@ agents:
   # FROM HERE, the discovery pass of 2026-12-09, read off probe run 48375541853 on that date:
   # Ubuntu 24.04 on x86_64 and arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux 2023,
   # macOS 15 on arm64 and Windows Server 2025, osquery 5.23.1. The macOS 26 job did not start;
-  # this PR's CI run 48675013180 (2026-12-10) read each value again, and 36-decepticon's on
+  # CI run 48675013180 (2026-12-10) read each value again, and 36-decepticon's on
   # macOS 26.6.2 arm64.
   # ---------------------------------------------------------------------------------------
 
