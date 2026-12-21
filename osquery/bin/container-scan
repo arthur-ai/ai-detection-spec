@@ -448,6 +448,8 @@ own_run_dir() {
 # THE KILL DECIDES, NOT THE CHILD. Killed against a hung daemon, osqueryi can exit 0 having
 # printed "[\n\n]", a valid empty array that would read as "no containers". So the output
 # is discarded because we fired the kill, and for no other reason.
+#
+# SECS MUST PASS whole_seconds, below: the loop multiplies it in shell arithmetic.
 run_bounded() {
   local secs="$1" input="$2"; shift 2
   local tmp err rc pid waited grace
@@ -491,6 +493,23 @@ run_bounded() {
   BOUNDED_ERR="$(cat "$err")"
   rm -f "$tmp" "$err"
   return "$rc"
+}
+
+# whole_seconds VALUE: true when VALUE is 1 to 9999, written with no leading zero. Both
+# bounds that reach run_bounded pass through it: --scan-timeout here, PROJECTS_SCAN_TIMEOUT
+# in bin/discover.
+#
+# THE FORM IS PINNED, NOT COMPUTED. Shell arithmetic reads a leading 0 as octal, so `010` is
+# 8, and `08` ends the scan with no marker after osqueryi has started. Reading it in base 10
+# still wraps a long number: 18446744073709551617 becomes 1. A pattern does no arithmetic.
+# Zero is out because the poll loop would expire before osqueryi started, and every scan
+# would report a timeout. The upper limit, 9999s, is far above any measured scan
+# (queries/COST.md).
+whole_seconds() {
+  case "$1" in
+    [1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]) return 0 ;;
+  esac
+  return 1
 }
 
 # One row saying why there are no rows. extra carries a closed vocabulary so a smart group
@@ -561,13 +580,9 @@ cannot_run() {
 # guard, and this artifact needs splitting before it can have one.
 container_scan() {
   local osqi sock rc state
-  # Whole seconds, at least one. A bound of 0 makes the poll loop expire before osqueryi
-  # has finished starting, so every scan would report a timeout -- and a script whose
-  # every answer is "we could not look" is indistinguishable from a broken one.
-  case "$SCAN_TIMEOUT" in
-    ''|*[!0-9]*|0) cannot_run "--scan-timeout needs whole seconds, at least 1 (got '$SCAN_TIMEOUT')"
-                   return 1 ;;
-  esac
+  whole_seconds "$SCAN_TIMEOUT" || {
+    cannot_run "--scan-timeout needs whole seconds, 1 to 9999, with no leading zero (got '$SCAN_TIMEOUT')"
+    return 1; }
   osqi="$(osqueryi_path)" || { cannot_run "no osqueryi found (set OSQI)"; return 1; }
   [ -s "$DEEP" ] || {
     cannot_run "no deep artifact at $DEEP (in a clone, run osquery/tools/build.py)"; return 1; }

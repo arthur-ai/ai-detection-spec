@@ -592,6 +592,55 @@ for path in sorted(root.glob("*.y*ml")):
             failed = True
 
 
+# EVERY LINUX IMAGE A SCENARIO JOB PULLS IS A COPY linux-images.yml MAKES. A job that pulls
+# from an upstream registry is rationed by every other runner's pulls, which is how jobs
+# died before running a scenario (linux-images.yml has the dates). And a label the copy job
+# stopped copying keeps its last copy on ghcr.io, so a job listing it would pass on an image
+# nothing refreshes. Both ends are pinned to one form, not interpreted: the copy job writes
+# to COPY_REF and each Linux harness job pulls it, so moving either one alone fails here.
+COPY_REF = "ghcr.io/arthur-ai/ai-detection-spec/linux-base:${{ matrix.label }}"
+_copy_path = root / "linux-images.yml"
+try:
+    _copy_job = (yaml.safe_load(_copy_path.read_text()).get("jobs") or {}).get("copy") or {}
+    _copied = {str(_e.get("label")) for _e in
+               ((_copy_job.get("strategy") or {}).get("matrix") or {}).get("include") or []}
+    _copy_to = (_copy_job.get("env") or {}).get("COPY")
+except (OSError, yaml.YAMLError, AttributeError):
+    _copied, _copy_to = set(), None
+if not _copied:
+    print(f"FAIL: {_copy_path.name} copies no image under jobs.copy.strategy.matrix.include, "
+          f"so no Linux scenario job has an image it may pull.")
+    failed = True
+if _copy_to != COPY_REF:
+    print(f"FAIL: {_copy_path.name} job 'copy' writes to {_copy_to!r}, not {COPY_REF}, the "
+          f"image every Linux scenario job pulls. Move both, and this check, together.")
+    failed = True
+for _job, _plat in sorted(_harness.items()):
+    if _plat != "linux":
+        continue
+    _spec = _doc["jobs"][_job]
+    _pulls = [str(_s["env"]["LINUX_IMAGE"]) for _s in _spec.get("steps", [])
+              if isinstance(_s.get("env"), dict) and "LINUX_IMAGE" in _s["env"]]
+    if _pulls != [COPY_REF]:
+        print(f"FAIL: scenarios.yml job {_job!r} pulls {_pulls}, not {COPY_REF}, a copy "
+              f"{_copy_path.name} makes.")
+        failed = True
+    # The matrix is exactly a list of labels. An `include` beside it adds a leg whose label
+    # this check would not read, and an expression is not known until the run.
+    _image_matrix = (_spec.get("strategy") or {}).get("matrix")
+    _labels = _image_matrix.get("label") if isinstance(_image_matrix, dict) else None
+    if (not isinstance(_image_matrix, dict) or set(_image_matrix) != {"label"}
+            or not isinstance(_labels, list) or not _labels):
+        print(f"FAIL: scenarios.yml job {_job!r} has matrix {_image_matrix!r}. It must be exactly "
+              f"`label: [<label>, ...]`, so that every image it pulls is one this check reads.")
+        failed = True
+        _labels = []
+    for _label in sorted({str(_l) for _l in _labels} - _copied):
+        print(f"FAIL: scenarios.yml job {_job!r} lists {_label!r}, which {_copy_path.name} "
+              f"does not copy. Add it there first and let a run on main copy it.")
+        failed = True
+
+
 # EVERY macOS JOB FOLLOWS MACOS_SCENARIO_RUNNERS (docs/macos-runners.md). A job that names
 # GitHub's label alone stays on GitHub's runners when the variable says `self-hosted`, and
 # nothing goes red: `Runtime on macOS` sat on macos-15 that way after every scenario moved.

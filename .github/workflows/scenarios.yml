@@ -291,6 +291,7 @@ jobs:
           - 31-minimax-code
           - 35-hark
           - 30-ide-agents
+          - 36-decepticon
           - 40-browser
           - 45-claude-extension
           - 47-paradev
@@ -531,6 +532,8 @@ jobs:
           - 131-linux-reasonix-studio
           - 133-linux-minimax-code-npm
           - 134-linux-minimax-code-installer
+          - 140-linux-decepticon
+          - 142-linux-ruflo
           - 156-linux-paradev-deb
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
           # they are under the container job only. A scenario listed where it can never
@@ -686,7 +689,9 @@ jobs:
           - 126-windows-antigravity-cli
           - 132-windows-reasonix
           - 135-windows-minimax-code
+          - 141-windows-decepticon
           - 143-windows-hark
+          - 144-windows-ruflo
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}
     steps:
       - uses: actions/checkout@v4
@@ -796,37 +801,36 @@ jobs:
     # The sum of its scenarios rather than one of them: the 2026-10-20 cells added up to
     # about sixteen minutes per image. Room for a slow mirror, none for a hang.
     timeout-minutes: 45
+    # A job's permissions replace the workflow's, so contents: read is restated beside the
+    # packages: read that pulling the image copies needs.
+    permissions:
+      contents: read
+      packages: read
     env:
       SCENARIO_PLATFORM: linux
     strategy:
       fail-fast: false
       matrix:
         # PINNED TO A MAJOR, NOT A POINT RELEASE, because that is what a GCE image family
-        # is: `debian-12` and `rocky-linux-9` move with the point release underneath,
-        # and the record carries the exact one through --os. quay.io for Rocky because
-        # Docker Hub's `rockylinux` library image stopped at 9.3; the Rocky project's
-        # own repository tracks the current point release. The other three are Docker
-        # Hub's library images, pulled from ECR Public's copy of them: on 2026-12-16 Docker
-        # Hub refused hosted runners' anonymous pulls ("incorrect username or password",
-        # then "too many failed login attempts"), and a login secret would not reach a
-        # pull request from a fork. A label per image, because an artifact name may not
-        # contain `:` or `/` and upload-artifact@v4 fails outright on one that does.
-        include:
-          - image: "public.ecr.aws/docker/library/debian:12"
-            label: debian-12
-          - image: "quay.io/rockylinux/rockylinux:9"
-            label: rocky-9
-          - image: "public.ecr.aws/docker/library/fedora:41"
-            label: fedora-41
-          - image: "public.ecr.aws/docker/library/amazonlinux:2023"
-            label: amazonlinux-2023
+        # is: `debian-12` and `rocky-linux-9` move with the point release underneath, and
+        # the record carries the exact one through --os. EACH LABEL IS A COPY ON ghcr.io
+        # that .github/workflows/linux-images.yml makes, and that file says where each comes
+        # from and why no job here pulls from an upstream registry. So a new image is added
+        # there first, and tools/check_workflows.py fails a label here that it does not
+        # copy. The label also names the artifact, which may not contain `:` or `/`.
+        label: [debian-12, rocky-9, fedora-41, amazonlinux-2023]
     steps:
       - uses: actions/checkout@v4
+      # The token every job holds logs in, a fork's pull request included, so no secret.
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
       # The prerequisites, the osquery download and its retries live in the harness, once
       # per image per run; OSQUERY_VERSION reaches it from the workflow env above.
       - name: Run the scoped scenarios, one fresh container each
         env:
-          LINUX_IMAGE: ${{ matrix.image }}
+          LINUX_IMAGE: ghcr.io/arthur-ai/ai-detection-spec/linux-base:${{ matrix.label }}
           SCENARIOS: ${{ needs.scope.outputs.run_scenario_linux_container }}
           OBSERVED_OUT: ${{ runner.temp }}/observed
           OBSERVED_LABEL: ${{ matrix.label }}

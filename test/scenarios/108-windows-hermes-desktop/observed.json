@@ -5,11 +5,11 @@
       "agent": "hermes",
       "route": "msix_families",
       "value": "NousResearch.HermesBundled_e60prshbsznhj",
-      "agent_version": "2026.8397.2045.0",
+      "agent_version": "2026.8478.2506.0",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "50113062042"
+      "run": "50822640171"
     }
   ]
 }
