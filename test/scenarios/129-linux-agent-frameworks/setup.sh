@@ -66,9 +66,13 @@ retry "an npm project with every npm framework" \
 retry "a second npm project with only @langchain/openai" \
   try_user "a second project with only @langchain/openai, so @langchain/core arrives alone" \
   "mkdir -p \$HOME/proj/web2 && cd \$HOME/proj/web2 && npm init -y >/dev/null && npm install --no-audit --no-fund @langchain/openai" || true
+# --before A DAY AGO, because the AWS SDK it depends on releases most weekdays, one package at a time:
+# run 50880692671 asked for @aws-sdk/token-providers@^3.1195.0 at 19:42:06Z on 2026-12-21,
+# 30s before npm published it, and all three attempts failed ETARGET. A day-old snapshot of
+# the registry is one every range in it resolves against.
 retry "an npm project with only @strands-agents/sdk" \
   try_user "an npm project with only @strands-agents/sdk" \
-  "mkdir -p \$HOME/proj/web3 && cd \$HOME/proj/web3 && npm init -y >/dev/null && npm install --no-audit --no-fund @strands-agents/sdk" || true
+  "mkdir -p \$HOME/proj/web3 && cd \$HOME/proj/web3 && npm init -y >/dev/null && npm install --no-audit --no-fund --before=\"\$(node -p 'new Date(Date.now() - 864e5).toISOString()')\" @strands-agents/sdk" || true
 # The platform package is checked by glob, because which one npm picks follows the runner.
 try_user "the negative controls are installed" \
   "\$HOME/.local/bin/uv pip show -p \$HOME/proj/agents/.venv/bin/python langchain-core openai mcp litellm >/dev/null && test -f \$HOME/proj/web2/node_modules/@langchain/core/package.json && \$HOME/.local/bin/uv pip show -p \$HOME/proj/agents2/.venv/bin/python google-genai agnoctl >/dev/null && test -f \$HOME/proj/web/node_modules/@google/genai/package.json && test -f \$HOME/proj/web/node_modules/@anthropic-ai/sdk/package.json && ls -d \$HOME/proj/web/node_modules/@anthropic-ai/claude-agent-sdk-linux-* >/dev/null" \
