@@ -1,7 +1,8 @@
 # ai-detection-spec
 
-Version 0.6.0. Draft. Published at https://github.com/arthur-ai/ai-detection-spec under the
-Apache License 2.0.
+Version 0.6.1. Draft. Published at https://ai-detection-spec.arthur.ai/0.6/ under the Apache
+License 2.0; https://github.com/arthur-ai/ai-detection-spec holds its source. The paths this
+document names, such as `schema/catalog.schema.json`, are relative to where it is published.
 
 ai-detection-spec is an open specification for telling which AI agents, agent frameworks and
 MCP servers a computer has or uses. It defines what a catalog contains, what evidence a
@@ -594,7 +595,7 @@ Every match mode has at least one row that must match and one that must not.
 
 ## 10. Versioning
 
-The `format` member carries the major and minor version. This document is version 0.6.0.
+The `format` member carries the major and minor version. This document is version 0.6.1.
 
 - A change that alters what a conforming matcher reports for an existing catalog and rows, or
   that removes or renames a member, increases the major version.

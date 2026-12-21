@@ -48,9 +48,9 @@ if [ "${1:-}" = --list ]; then linux_scenarios || exit 1; exit 0; fi
 
 OSQUERY_VERSION="${OSQUERY_VERSION:-5.23.1}"
 # Docker Hub is blocked daemon-side on some machines here, and refused CI's anonymous
-# pulls on 2026-12-16, so no image comes from it. The other images this is run against,
-# and where each is pulled from, are the matrix of the Linux scenarios job in
-# .github/workflows/scenarios.yml.
+# pulls on 2026-12-16, so no image comes from it. CI runs this against copies on ghcr.io,
+# ghcr.io/arthur-ai/ai-detection-spec/linux-base:<label>, and LINUX_IMAGE can name one to
+# run what CI ran. .github/workflows/linux-images.yml lists them and where each comes from.
 LINUX_IMAGE="${LINUX_IMAGE:-public.ecr.aws/ubuntu/ubuntu:24.04}"
 # Extra `docker run` flags. LINUX_DOCKER_ARGS='--cap-add SYS_PTRACE' gives root in the
 # container the right root has on a host to read another user's executable path, which
