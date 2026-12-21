@@ -2047,11 +2047,13 @@ agent_frameworks:
     name: smolagents
     platforms: [darwin, linux]
     pypi: [smolagents]  # 1.26.0
-  # From here to the foot of the list, each value read off one local install on 2026-12-21
-  # (uv 0.11, Python 3.12, npm 10 on Node 22) as the METADATA `Name:` or package.json `name`
-  # beside it, and PENDING CI: 129-linux-agent-frameworks and, on macOS, 25-python-agents
-  # (pypi) and 20-cli-agents (npm) are this commit's proof. Their venvs and projects are split
-  # from the first, and why is in 129's setup.
+  # From here to the foot of the list, each value first read off one local install on
+  # 2026-12-21 (uv, Python 3.12, npm 10 on Node 22) as the METADATA `Name:` or package.json
+  # `name`, then off CI run 50874404139 on 2026-12-21 at the version beside it:
+  # 129-linux-agent-frameworks on Ubuntu 24.04 x86_64 and aarch64, Debian 12, Rocky 9,
+  # Fedora 41 and Amazon Linux 2023, and on macOS 26 25-python-agents (pypi) and
+  # 20-cli-agents (npm). Their venvs and projects are split from the first, and why is in
+  # 129's setup.
   #
   # Anthropic's library for an agent built on Claude Code's loop: the package starts the
   # Claude Code binary its wheel bundles (claude_agent_sdk/_bundled/claude), and the model
