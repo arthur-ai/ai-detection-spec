@@ -1,8 +1,9 @@
 # Contributing
 
-The most valuable contribution is **a new agent, or a correction to an identifier we have
-wrong**. Next is a **detection gap** you can reproduce. Changes to [the spec](SPEC.md) are
-welcome too; [Versioning](#versioning) says how one is released.
+The most valuable contribution is **a new catalog entry, or a correction to an identifier we
+have wrong**. An entry is an agent, an agent framework or an MCP server. Next is a **detection
+gap** you can reproduce. Changes to [the spec](SPEC.md) are welcome too;
+[Versioning](#versioning) says how one is released.
 
 **First response within five working days**, and that covers a maintainer running your
 scenario, not only reading the diff. Contributions are accepted under the
@@ -20,8 +21,8 @@ scenario, not only reading the diff. Contributions are accepted under the
    $ osqueryi "SELECT bundle_identifier, bundle_short_version, path FROM apps WHERE path LIKE '%Thing%'"
    $ osqueryi "SELECT name, version FROM deb_packages WHERE name LIKE '%thing%' AND status LIKE '%ok installed'"
    ```
-   [The *New AI agent* issue template](.github/ISSUE_TEMPLATE/new-agent.md) has a query per
-   route.
+   [The *New catalog entry* issue template](.github/ISSUE_TEMPLATE/new-catalog-entry.md) has a
+   query per route.
 3. **Add it to `catalog/catalog.yaml`**, one entry per agent carrying every route it ships
    through. A single agent often ships as a Homebrew cask, an npm global and a curl installer,
    and each lands somewhere different. `catalog/routes.yaml` declares each route's kind, match
@@ -267,7 +268,9 @@ Releases are [semantic](https://semver.org):
 
 The spec has its own version, at the top of [`SPEC.md`](SPEC.md) and in a catalog document's
 `format`, and it moves only when the normative text does ([§10](SPEC.md#10-versioning)). A
-release that moves it says so in its notes.
+release that moves it says so in its notes. After each release,
+[`pages.yml`](.github/workflows/pages.yml) rebuilds every released spec version from its tag
+and publishes it where SPEC.md says, with its schemas at the URLs their `$id` names.
 
 Releases are cut when identifiers change, at most weekly, and each one's changes are on the
 [Releases page](https://github.com/arthur-ai/ai-detection-spec/releases); there is no
@@ -276,8 +279,8 @@ builds what it attaches from the tag, so a deployment can pin a tag rather than 
 
 ## Reporting a detection gap
 
-Open an issue with the *Detection gap* template for an agent we know and fail to find, or
-*New AI agent* for one we do not know. A technique that deliberately evades detection goes to
+Open an issue with the *Detection gap* template for a tool we list and fail to find, or *New
+catalog entry* for one we do not list. A technique that deliberately evades detection goes to
 [SECURITY.md](SECURITY.md) instead.
 
 ## Scope

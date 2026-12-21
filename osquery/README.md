@@ -1,6 +1,6 @@
 # The osquery binding
 
-The first binding of [ai-detection-spec](../SPEC.md): osquery queries that collect agent
+The first binding of [ai-detection-spec](../SPEC.md): osquery queries that collect
 evidence on macOS, Linux and Windows, and the scripts that run them on a machine. The
 repository's [catalog](../catalog/catalog.yaml) says which of those things are agents, and
 which are agent frameworks or MCP servers, each on a list of its own. [The root
@@ -232,4 +232,8 @@ declared `posix` or `all` is composed into several.
 | `python3` 3.7 and PyYAML | Off the machine only: `bin/classify`, `tools/` and `osquery/tools/render_match.py`. `bin/classify` also needs `jsonschema` to read `catalog.json` |
 
 `sudo` lets the queries read other users' home directories; without it you see only your own.
+On a Mac, the scheduled scan reads projects in Desktop, Documents and Downloads only with
+Full Disk Access. Without it the scan still completes, misses projects there, and reports
+`degraded` when one of those folders holds anything
+([osquery/docs/deployment.md](docs/deployment.md#schedule-the-scan-then-read-the-file)).
 [CLAUDE.md](CLAUDE.md) has the closed list of what the endpoint scripts may call.

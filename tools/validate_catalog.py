@@ -293,8 +293,9 @@ def claims(mode, p, q):
     # AN EXACT VALUE CLAIMS THE EQUAL ONE, on whichever route of the kind holds it. The
     # duplicate check is keyed by route, so one agent's bundle id equal to another's npm name
     # passed it -- and running_apps and running_npm, which borrow those values, would both
-    # claim the one `proc` row that names it.
-    if mode in ("exact", "exact-normalised"):
+    # claim the one `proc` row that names it. A normalised mode's values arrive here as the
+    # keys bin/classify's build_index files them under (overlap_errors).
+    if mode in ("exact", "exact-normalised", "pypi-normalised"):
         return q == p
     return False
 
@@ -304,7 +305,13 @@ def overlap_errors(agents, reg, layouts=None):
     hit in catalog order, so an overlap would be settled by where an entry sits in the file
     -- `binaries: ~/.local/bin/kiro` would take kiro-cli's binary. With none allowed, a row
     satisfies at most one agent and order decides nothing."""
-    layouts = load_classify().TOOL_LAYOUTS if layouts is None else layouts
+    classify = load_classify()
+    layouts = classify.TOOL_LAYOUTS if layouts is None else layouts
+    # COMPARED AS THE INDEX KEYS THEM. build_index files an `exact-normalised` value under
+    # its repository and a `pypi-normalised` one under its PEP 503 name, and the later entry
+    # takes a shared key. Compared raw, `acme.mcp` and `acme-mcp` passed, and two
+    # `pypi-normalised` values were never compared at all.
+    key_of = {"exact-normalised": classify.image_repo, "pypi-normalised": classify.pypi_name}
     entries = []
     for agent in agents:
         for name, r in reg["routes"].items():
@@ -316,13 +323,14 @@ def overlap_errors(agents, reg, layouts=None):
                     # it is compared as those paths: another agent's `~/.local/share/uv/`
                     # would otherwise claim its rows unseen (SPEC.md 4.4, rule 6).
                     for d in (layout + str(v) for layout in layouts):
-                        entries.append((r["kind"], "home-dir", agent.get("id"), name, d))
+                        entries.append((r["kind"], "home-dir", agent.get("id"), name, d, d))
                     continue
-                entries.append((r["kind"], r["match"], agent.get("id"), name, str(v)))
+                key = key_of.get(r["match"], str)(str(v))
+                entries.append((r["kind"], r["match"], agent.get("id"), name, str(v), key))
     errors = []
-    for kind, mode, aid, route, p in entries:
-        for kind2, _, aid2, route2, q in entries:
-            if kind2 == kind and aid2 != aid and claims(mode, p, q):
+    for kind, mode, aid, route, p, pk in entries:
+        for kind2, _, aid2, route2, q, qk in entries:
+            if kind2 == kind and aid2 != aid and claims(mode, pk, qk):
                 errors.append(f"{aid}: {route} {p!r} ({mode}) also matches {aid2}'s "
                               f"{route2} {q!r}, so catalog order would decide the row")
     return errors

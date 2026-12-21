@@ -382,6 +382,48 @@ def main():
               f"exit {proc.returncode}, marker {marker}")
         calls()
 
+        # A FILE THAT LOADS NOTHING IS A FAILED BRANCH. Sourced, it defined no mcp_scan, the
+        # call printed nothing, and the live scan joined `[]`: the base rows with no MCP gap.
+        for label, body in (("an empty bin/mcp-scan", ""), ("one that fails", "return 1\n")):
+            broken = os.path.join(tmp, "broken-mcp-scan")
+            with open(broken, "w") as fh:
+                fh.write(body)
+            proc = subprocess.run([str(discover), "--mcp"], capture_output=True, text=True,
+                                  env={**env, "DISCOVER_MCP_SCAN": broken})
+            rows, marker = mcp_markers(proc.stdout if proc.returncode == 0 else "")
+            check(f"--mcp with {label}: the base rows and error at its path",
+                  proc.returncode == 0 and marker == [("error", broken)]
+                  and any(r.get("kind") != "scan" for r in rows),
+                  f"exit {proc.returncode}, marker {marker}: {proc.stderr.strip()[-200:]}")
+            check(f"--mcp with {label}: stderr names the file",
+                  f"{broken} did not load" in proc.stderr, proc.stderr.strip()[-300:])
+        calls()
+
+        # A FLAG IS NOT A PATH. `--extension --names` took `--names` as the extension, so the
+        # scan ran without names mode and looked for a file called `--names`.
+        for argv, said in (([str(discover), "--extension", "--names"],
+                            "--extension needs a path, not --names"),
+                           ([str(discover), "--write", "--status", "s.txt"],
+                            "--write needs a path, not --status"),
+                           ([str(discover), "--socket", "--deep"],
+                            "--socket needs a value, not --deep"),
+                           ([str(ROOT / "bin" / "mcp-scan"), "--extension", "--help"],
+                            "--extension needs a path, not --help"),
+                           ([str(ROOT / "bin" / "container-scan"), "--socket", "--cache"],
+                            "--socket needs a value, not --cache")):
+            proc = subprocess.run(argv, capture_output=True, text=True, env=env, cwd=tmp)
+            check(f"{os.path.basename(argv[0])} {' '.join(argv[1:])}: refused, nothing run",
+                  proc.returncode == 1 and not proc.stdout and said in proc.stderr
+                  and not calls(), f"exit {proc.returncode}: {proc.stderr.strip()[-200:]}")
+        spaced = os.path.join(tmp, "with space", "macadmins_extension.ext")
+        proc = subprocess.run([str(ROOT / "bin" / "mcp-scan"), "--extension", spaced],
+                              capture_output=True, text=True, env=env)
+        rows, marker = mcp_markers(proc.stdout)
+        check("...while a path with a space in it still reaches osqueryi whole",
+              proc.returncode == 3 and marker == [("requires:mcp_servers", spaced)],
+              f"exit {proc.returncode}, marker {marker}: {proc.stderr.strip()[-200:]}")
+        calls()
+
         # ONE TMPDIR FOR EVERY osqueryi OF ONE SCAN, the MCP branch's two included: one level
         # under the TMPDIR the scan was given. Each level adds to osqueryi's extension socket
         # path, which macOS caps at 103 characters.
