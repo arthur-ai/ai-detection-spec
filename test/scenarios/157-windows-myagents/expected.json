@@ -1,0 +1,33 @@
+{
+  "description": "MyAgents through its release's NSIS setup, launched once.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=1",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=2",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "myagents"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "must_contain_row": [
+    {"kind": "uninstall", "id": "MyAgents", "loc": "HKEY_USERS\\", "extra": "MyAgents"},
+    {"kind": "file", "id": "\\.myagents\\"}
+  ],
+  "why": "One install writes both values, so must_find alone would pass with either broken; must_contain_row names the Uninstall key and ~\\.myagents each. The key is per user, so its row is under HKEY_USERS. claude-code and codex-cli are lookalikes because MyAgents can drive both CLIs and bundles the Claude Agent SDK.",
+  "known_gaps": [
+    "A match says the MyAgents app is installed or was started, not that an agent ran a task or that a model key is set.",
+    "The key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml)."
+  ]
+}

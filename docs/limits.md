@@ -137,6 +137,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 143-windows-hark | Hark's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml). |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
 | 15-manus | Manus's Windows build is not installed anywhere. |
+| 157-windows-myagents, 51-myagents | A match says the MyAgents app is installed or was started, not that an agent ran a task or that a model key is set. |
+| 157-windows-myagents | The key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml). |
 | 16-hermes-desktop | Not launched, so running_apps is not exercised for Hermes, and what the app writes on first run is read only on the probe run the catalog cites. |
 | 16-hermes-desktop | The source-built desktop (`hermes desktop`, bundle id com.nousresearch.hermes) and the remote-only Light client are other bundle ids, and neither is installed here. |
 | 17-grok-bot | Grok Bot is never launched, so no running-app value is read on macOS. |
