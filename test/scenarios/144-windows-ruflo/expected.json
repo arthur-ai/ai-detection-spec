@@ -1,0 +1,29 @@
+{
+  "description": "Ruflo on Windows through npm `ruflo`, by npm -g, installed and not run.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=0",
+    "msix": ">=0",
+    "nmh": ">=0",
+    "npm": ">=1",
+    "proc": ">=0",
+    "scan": ">=1",
+    "uninstall": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "ruflo"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "The npm package is Ruflo's only witness here, so removing `ruflo` from the catalog turns must_find red. claude-code and codex-cli are lookalikes because Ruflo is a harness around both, and nothing it installs may be read as either.",
+  "known_gaps": [
+    "claude-flow, Ruflo's former npm name, is not installed: its hnswlib-node native module did not build on windows-2025 (this scenario's header says why), so only 142-linux-ruflo reads it.",
+    "Ruflo's curl installer and its Claude Code plugin are not exercised on Windows."
+  ]
+}
