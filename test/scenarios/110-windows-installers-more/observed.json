@@ -8,7 +8,7 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50822640171"
     },
     {
       "agent": "warp",
@@ -17,17 +17,17 @@
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50822640171"
     },
     {
       "agent": "warp",
       "route": "uninstall_keys",
       "value": "warp-agent-cli-stable_is1",
-      "agent_version": "v0.2026.12.09.08.19.stable_01",
+      "agent_version": "v0.2026.12.16.08.18.stable_00",
       "platform": "windows",
       "os": "windows-server-2025-26100",
       "arch": "x86_64",
-      "run": "49631266423"
+      "run": "50822640171"
     }
   ]
 }
