@@ -2092,6 +2092,26 @@ check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reaso
           _uuid_rx.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "io.reasonix.studio"))],
       f"got {_rx['uninstall_keys']}")
 
+# MYAGENTS. Its values are a product name, so each is held to its own: a longer bundle id, a
+# sibling dot directory, another product's key that starts with the name, and a cask or npm
+# row of a near name claim nothing.
+_c, _u = _claims(_kind("app", "com.myagents.app", "com.myagents.app.dev", "com.myagents")
+                 + _kind("file", "/Users/dana/.myagents/", "C:\\Users\\dana\\.myagents\\",
+                         "/Users/dana/.myagents-dev/", "/Users/dana/.myagent/")
+                 + _kind("uninstall", "MyAgents", "MyAgents Dev", "MyAgent"))
+check("MyAgents' bundle id, ~/.myagents and its Uninstall key resolve to MyAgents",
+      _c == {"com.myagents.app": "myagents", "/Users/dana/.myagents/": "myagents",
+             "C:\\Users\\dana\\.myagents\\": "myagents", "MyAgents": "myagents"}, f"got {_c}")
+check("...and a longer id, a sibling directory and near-named keys do not",
+      {"com.myagents.app.dev", "com.myagents", "/Users/dana/.myagents-dev/",
+       "/Users/dana/.myagent/", "MyAgents Dev", "MyAgent"} <= set(_u),
+      f"got {_c}, unmatched {_u}")
+for _k in ("brew", "npm"):
+    _c, _u = _claims(_kind(_k, "myagents", "myagent"))
+    _want = {} if _k == "npm" else {"myagents": "myagents"}
+    check(f"a {_k} row named myagents is {'not ' if _k == 'npm' else ''}MyAgents, and myagent "
+          "never is", _c == _want and "myagent" in set(_u), f"got {_c}, unmatched {_u}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.

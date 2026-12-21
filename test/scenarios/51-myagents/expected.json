@@ -1,0 +1,37 @@
+{
+  "description": "MyAgents on macOS: the cask `myagents`, its app started until it writes ~/.myagents, then stopped.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=1",
+    "app": ">=1",
+    "npm": ">=0",
+    "file": ">=1",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0",
+    "npx": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "myagents"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "One install writes the cask token, the bundle id and ~/.myagents, so must_find alone would pass with any two broken; must_contain_text names each, closing the quote so a longer id does not satisfy it. claude-code and codex-cli are lookalikes because MyAgents can drive both CLIs and bundles the Claude Agent SDK.",
+  "must_contain_text": [
+    "\"id\": \"myagents\"",
+    "\"id\": \"com.myagents.app\"",
+    "/.myagents/"
+  ],
+  "known_gaps": [
+    "A match says the MyAgents app is installed or was started, not that an agent ran a task or that a model key is set."
+  ]
+}
