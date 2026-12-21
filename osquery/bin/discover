@@ -16,7 +16,7 @@
 # --names MATCHES ON THE ENDPOINT, which every other mode refuses to do, and it is the one
 # mode that should. The JSON is for a pipeline that stores it; a Jamf Extension Attribute is one printed
 # value a Smart Group matches on, and a reader with osqueryi and no pipeline wants a name,
-# not a payload. The signatures come from dist/signatures.sql, the catalog rendered into
+# not a payload. The identifiers come from dist/identifiers.sql, the catalog rendered into
 # SQL by tools/render_match.py and held row for row to bin/classify by
 # test/test_match_sql.py. The line carries the status vocabulary after a `; `, so `none`
 # and `could not look` are never the same line:
@@ -35,13 +35,11 @@
 # a kill is per process: composed into one file, bounding the container branch would discard
 # the rows every other branch had already produced.
 #
-# --mcp is opt-in because it needs a table core osquery does not have: `mcp_servers`, from
-# the Mac Admins osquery extension, loaded by --extension PATH or by osquery's own autoload.
-# Asked for without the extension, it says `mcp=requires:mcp_servers`, a gap. Not asked
-# for, it says nothing, because a fleet that never deployed the extension has not failed
-# to look. It composes with every mode but --cache, whose file already holds the answer,
-# and is refused there. It adds about 5s (queries/COST.md), so it belongs with --write,
-# not in a 10s budget.
+# --mcp is the opt-in MCP extension, and its code is in bin/mcp-scan, which this script
+# sources only under --mcp or --extension PATH. A default bundle does not carry that file:
+# asked for without it, the scan says `mcp=requires:mcp-scan`, a gap. Not asked for, it
+# says nothing, because a fleet that never opted in has not failed to look. It composes
+# with every mode but --cache, whose file already holds the answer, and is refused there.
 #
 # --deep is opt-in because it talks to a daemon. A deep failure never costs the base rows:
 # they print, with a kind=scan marker saying why the container half is missing, and the exit
@@ -63,10 +61,11 @@ esac
 BASE="${DISCOVER_BASE:-$ROOT/dist/discovery-$PLATFORM.sql}"
 DEEP_SCAN=0
 MCP_SCAN=0
-# The extension binary, when osquery's autoload does not already load it. osqueryi refuses
-# one a non-root user could have written, so this is a path the deployment owns.
+# --extension's path, passed through to bin/mcp-scan and never read here.
 MCP_EXT=""
-MCP_SQL="${DISCOVER_MCP:-$ROOT/dist/discovery-mcp.sql}"
+# The opt-in MCP branch's own file. Overridable so test/test_mcp_sql.py can name a path
+# with no file at it and assert the marker.
+MCP_MODULE="${DISCOVER_MCP_SCAN:-$ROOT/bin/mcp-scan}"
 # --cache emits the file --write produced and RUNS NOTHING: `cat` with a parse check. The
 # file already holds every branch, and running the base query beside it double-counted them.
 CACHE_PATH=""
@@ -106,16 +105,17 @@ PROJECTS_SCAN_TIMEOUT="${PROJECTS_SCAN_TIMEOUT:-60}"
 #              BOUNDED_OUT BOUNDED_ERR BOUNDED_SIGNAL RUNTIME_NAME RUNTIME_AT RUN_DIR TMPDIR
 #   functions  need_arg json_str json_row osq_run json_concat pack_branches merge_sql
 #              merge_branches osqueryi_path docker_socket_path _runtime_seen other_runtime
-#              docker_probe docker_healthy docker_state own_run_dir run_bounded marker
-#              no_docker cannot_run cache_write container_scan scan_and_cache
+#              docker_probe docker_healthy docker_state own_run_dir run_bounded
+#              whole_seconds marker no_docker cannot_run cache_write container_scan
+#              scan_and_cache
 #
 # And what THIS script defines, so the next addition to either file can check both lists:
 #
-#   globals    PLATFORM BASE DEEP_SCAN MCP_SCAN MCP_EXT MCP_SQL CACHE_PATH WRITE STATUS PACK
-#              SCAN_ARGS NAMES SIGS SUMMARY_NAMES SUMMARY_STATUS PROJECTS PROJECTS_SCAN_TIMEOUT
-#              MACADMINS_EXTENSION_WALK_TIMEOUT
-#   functions  usage need_osqi payload_cte status_sql names_sql summary names_line
-#              mcp_marker mcp_scan
+#   globals    PLATFORM BASE DEEP_SCAN MCP_SCAN MCP_EXT MCP_MODULE CACHE_PATH WRITE STATUS
+#              PACK SCAN_ARGS NAMES IDENTIFIERS SUMMARY_NAMES SUMMARY_STATUS PROJECTS
+#              PROJECTS_SCAN_TIMEOUT
+#   functions  usage flag_value need_osqi payload_cte status_sql names_sql summary
+#              names_line mcp_branch
 #
 # Two globals have already bitten: DEEP was this script's --deep flag until it silently
 # became a file path, and CACHE was --cache's path until sourcing reset it to empty and every
@@ -126,30 +126,33 @@ SCAN_ARGS=()
 # --names: print one readable line instead of the payload. An output mode, so it composes
 # with --deep, --cache and --write rather than being a fifth way to run the queries.
 NAMES=0
-SIGS="${DISCOVER_SIGS:-$ROOT/dist/signatures.sql}"
+IDENTIFIERS="${DISCOVER_IDENTIFIERS:-$ROOT/dist/identifiers.sql}"
 
 usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; }
+
+# flag_value WHAT FLAG [VALUE]: exit unless FLAG has a VALUE that is not itself a flag.
+# Otherwise `--extension --names` would take `--names` as the extension's path and drop
+# names mode. A path that does start with `-` is given as `./-x`.
+flag_value() {
+  case "${3:-}" in
+    ''|-*) echo "discover: $2 needs a $1${3:+, not $3}" >&2; exit 1 ;;
+  esac
+}
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --deep)         DEEP_SCAN=1; shift ;;
     --names)        NAMES=1; shift ;;
     --mcp)          MCP_SCAN=1; shift ;;
-    # --extension implies --mcp: it is the only branch an extension feeds.
-    --extension)    [ -n "${2:-}" ] || { echo "discover: --extension needs a path" >&2; exit 1; }
-                    MCP_EXT="$2"; MCP_SCAN=1; shift 2 ;;
+    # --extension implies --mcp: bin/mcp-scan is the only thing that takes one.
+    --extension)    flag_value path "$@"; MCP_EXT="$2"; MCP_SCAN=1; shift 2 ;;
     # --cache implies --deep. Asking for the cached container data and then not including
     # it would be a foot-gun with no legitimate use.
-    --cache)        [ -n "${2:-}" ] || { echo "discover: --cache needs a path" >&2; exit 1; }
-                    CACHE_PATH="$2"; shift 2 ;;
-    --write)        [ -n "${2:-}" ] || { echo "discover: --write needs a path" >&2; exit 1; }
-                    WRITE="$2"; shift 2 ;;
-    --status)       [ -n "${2:-}" ] || { echo "discover: --status needs a path" >&2; exit 1; }
-                    STATUS="$2"; shift 2 ;;
-    --scan-timeout) [ -n "${2:-}" ] || { echo "discover: --scan-timeout needs a value" >&2; exit 1; }
-                    SCAN_ARGS+=(--scan-timeout "$2"); shift 2 ;;
-    --socket)       [ -n "${2:-}" ] || { echo "discover: --socket needs a value" >&2; exit 1; }
-                    SCAN_ARGS+=(--socket "$2"); shift 2 ;;
+    --cache)        flag_value path "$@"; CACHE_PATH="$2"; shift 2 ;;
+    --write)        flag_value path "$@"; WRITE="$2"; shift 2 ;;
+    --status)       flag_value path "$@"; STATUS="$2"; shift 2 ;;
+    --scan-timeout) flag_value value "$@"; SCAN_ARGS+=(--scan-timeout "$2"); shift 2 ;;
+    --socket)       flag_value value "$@"; SCAN_ARGS+=(--socket "$2"); shift 2 ;;
     -h|--help)      usage; exit 0 ;;
     *) echo "discover: unknown argument: $1" >&2; exit 1 ;;
   esac
@@ -171,6 +174,15 @@ done
 # shellcheck source=container-scan
 . "$ROOT/bin/container-scan"
 
+# PROJECTS_SCAN_TIMEOUT takes the form --scan-timeout does, for the reason whole_seconds
+# gives. Checked under --write alone, the one mode that reads it, so a stray value cannot
+# fail a --cache read.
+if [ -n "$WRITE" ] && ! whole_seconds "$PROJECTS_SCAN_TIMEOUT"; then
+  echo "discover: PROJECTS_SCAN_TIMEOUT needs whole seconds, 1 to 9999, with no leading" \
+       "zero (got '$PROJECTS_SCAN_TIMEOUT')" >&2
+  exit 1
+fi
+
 need_osqi() {
   osqi="$(osqueryi_path)" || { echo "discover: no osqueryi found (set OSQI)" >&2; exit 1; }
   # Here because every mode that runs osqueryi calls this first, so what osqueryi leaves
@@ -181,7 +193,7 @@ need_osqi() {
 # --- the status line and the names line, from ONE statement over ONE document -----------
 #
 # A payload file as an `ev` CTE of six-column rows -- the shape bin/classify matches and the
-# shape dist/signatures.sql is held to agree with. test/test_match_sql.py asserts these five
+# shape dist/identifiers.sql is held to agree with. test/test_match_sql.py asserts these five
 # column expressions appear here verbatim, so the wrapper under test is the wrapper that runs.
 # The document arrives through sed and never through a printf format: a row holding `%s`
 # would otherwise be read as a conversion and vanish. coalesce on id, ver and loc, because
@@ -217,14 +229,14 @@ status_sql() {
   printf " ORDER BY id, extra)), ''))"
 }
 
-# The names expression, over `hit` -- which dist/signatures.sql defines from `ev`. One
+# The names expression, over `hit` -- which dist/identifiers.sql defines from `ev`. One
 # entry per agent, name then a version when any evidence row carried one. `none` when the
 # join is empty, which is a value and never the absence of one.
 #
 # THE VERSION IS ONE OF THOSE SEEN, NOT THE HIGHEST. max() over strings is alphabetical, so
 # 1.9.0 beats 1.10.0; comparing versions properly is not a thing this SQL should attempt.
 # AN AGENT FRAMEWORK IS PREFIXED AND LAST, NEVER LISTED AS AN AGENT. `class` comes from the
-# signature table: 'agent' or 'agent_framework' (SPEC.md 3.1), compared whole, because the
+# identifier table: 'agent' or 'agent_framework' (SPEC.md 3.1), compared whole, because the
 # second begins with the first. The prefix keeps a Smart Group matching "Cursor" from
 # matching a library, and `contains "agent_framework:"` finds the machines an agent may be
 # built on. It lives inside the names half because test/check_names_line.py holds the status
@@ -259,8 +271,8 @@ names_sql() {
 summary() {
   local out
   if [ "$2" = 1 ]; then
-    [ -s "$SIGS" ] || { echo "discover: no $SIGS (in a clone, run osquery/tools/render_match.py)" >&2; return 1; }
-    out="$({ payload_cte "$1"; cat "$SIGS"
+    [ -s "$IDENTIFIERS" ] || { echo "discover: no $IDENTIFIERS (in a clone, run osquery/tools/render_match.py)" >&2; return 1; }
+    out="$({ payload_cte "$1"; cat "$IDENTIFIERS"
              printf "SELECT "; names_sql; printf " AS names, "; status_sql; printf " AS status;"
            } | osq_run "$osqi" --line)"
   else
@@ -288,81 +300,32 @@ names_line() {
   printf '%s; %s\n' "$SUMMARY_NAMES" "$SUMMARY_STATUS"
 }
 
-# The MCP branch's marker, alone in an array: what the branch prints when it has no rows.
-mcp_marker() {
-  printf '[%s]\n' "$(json_row scan mcp "$(date +%s)" "${2:-}" "$1" '')"
-}
-
-# The MCP server rows and their marker, as one JSON array. ALWAYS a marker, never nothing:
-# `[]` here would read as a machine whose clients have no MCP servers configured.
-#
-# ONE osqueryi WHEN IT WORKS. Loading the extension costs about 3.7s per osqueryi start
-# (queries/COST.md), and asking the registry first paid it twice. So the query runs first,
-# and only a failure pays for a second start, to ask the registry why: no `mcp_servers`
-# table is `requires:mcp_servers`, a gap that names what to install, and a table that is
-# there and failed anyway is `error`. Reading osqueryi's "no such table" text instead would
-# save the second start and tie the outcome to SQLite's wording.
-#
-# osqueryi IS TOLD TO WAIT FOR THE EXTENSION, by name. An extension registers its tables
-# after osqueryi starts, and a statement on stdin runs at once: measured on 5.24.0, the
-# query failed with "no such table" in 0.46s with the extension given on the command line
-# and still loading. --extensions_require holds the shell for up to --extensions_timeout,
-# then runs the statement anyway. With no extension configured at all it does not wait.
-#
-# THE EXTENSION'S OWN BUDGET IS SET BELOW THIS BRANCH'S 30s KILL. Its default is 60s for
-# the whole scan (MACADMINS_EXTENSION_WALK_TIMEOUT, a Go duration), so on a slow machine
-# the kill fired first and discarded every row: `timeout:30`. At 20s the extension stops
-# itself, returns what it read and a warning for each account it did not finish, and the
-# marker says `unhealthy:incomplete`. osqueryi starts the extension with its own
-# environment, so `local -x` reaches it and ends with this function. A value the
-# deployment set wins.
-mcp_scan() {
-  local -x MACADMINS_EXTENSION_WALK_TIMEOUT="${MACADMINS_EXTENSION_WALK_TIMEOUT:-20s}"
-  local ext have guard err
-  # Never empty, so it needs no ${a[@]+...} guard under bash 3.2.
-  ext=(--extensions_require macadmins_extension --extensions_timeout 10)
-  [ -z "$MCP_EXT" ] || ext+=(--extension "$MCP_EXT")
-  [ -s "$MCP_SQL" ] || {
-    echo "discover: no $MCP_SQL (in a clone, run osquery/tools/build.py)" >&2
-    mcp_marker error "$MCP_SQL"; return 1; }
-  if run_bounded 30 "$MCP_SQL" "$osqi" "${ext[@]}" --json; then
-    printf '%s\n' "$BOUNDED_OUT"; return 0
+# The opt-in MCP branch, as one JSON array. bin/mcp-scan owns the query, the bound and every
+# marker but one: where that file is missing, `requires:mcp-scan` names what to install
+# (SPEC.md 5.2), with the path looked at in `loc`, because `[]` would read as a machine
+# with no MCP server configured. mcp_scan's status is not read: its marker is the answer.
+# Sourced, never run as a child, which would make osqueryi's extension socket path too long
+# to create (bin/mcp-scan has the measurement).
+mcp_branch() {
+  if [ -r "$MCP_MODULE" ]; then
+    # A FILE THAT DOES NOT LOAD, OR LOADS AND DEFINES NO mcp_scan, IS A FAILED BRANCH. It
+    # prints an `error` marker with the file in `loc`. A missing file is a different case
+    # and gets `requires:mcp-scan`, below. Printing no row would leave the live --mcp scan
+    # joining `[]`, with no sign of the gap.
+    # shellcheck source=mcp-scan
+    if . "$MCP_MODULE" && declare -F mcp_scan >/dev/null; then
+      mcp_scan "$MCP_EXT"
+      return 0
+    fi
+    echo "discover: $MCP_MODULE did not load, or defines no mcp_scan, so the MCP branch" \
+         "could not run" >&2
+    printf '[%s]\n' "$(json_row scan mcp "$(date +%s)" "$MCP_MODULE" error '')"
+    return 1
   fi
-  if [ -n "$BOUNDED_SIGNAL" ]; then
-    echo "discover: the MCP branch did not complete (no answer in 30s)" >&2
-    mcp_marker timeout:30; return 2
-  fi
-  err="$BOUNDED_ERR"
-  guard="$(mktemp "${TMPDIR:-/tmp}/discover.mcp.XXXXXX")" || { mcp_marker error; return 1; }
-  printf "SELECT count(*) AS n FROM osquery_registry WHERE registry='table' AND name='mcp_servers';\n" > "$guard"
-  # THE GUARD'S ANSWER IS ITS COUNT, NOT ITS EXIT. Measured on 5.24.0 on macOS, with
-  # --extension at a missing or non-executable file, osqueryi's watcher cannot launch it,
-  # and the statement still runs after the wait, prints 0 and exits 78; at a binary that
-  # runs and never registers, it prints 0 and exits 0. Gating on the exit dropped that 0,
-  # and a misinstalled extension read `error`, the table present, with no path. A count is a
-  # row the statement returned, not the stand-in `[\n\n]` a parse failure prints, so only
-  # the kill discards it.
-  have=""
-  run_bounded 30 "$guard" "$osqi" "${ext[@]}" --csv --header=false
-  [ -n "$BOUNDED_SIGNAL" ] || have="$BOUNDED_OUT"
-  rm -f "$guard"
-  # With --extension, osqueryi's own lines say why the file did not load: missing, not
-  # executable, an unsafe owner. Without it they say only "no such table", so they are cut.
-  if [ "$have" = 0 ] && [ -n "$MCP_EXT" ]; then
-    echo "discover: the extension at $MCP_EXT did not load, so there is no mcp_servers" \
-         "table (osquery/docs/mcp.md)." >&2
-    [ -z "$err" ] || printf '%s\n' "$err" | sed 's/^/  osqueryi: /' >&2
-    mcp_marker requires:mcp_servers "$MCP_EXT"; return 3
-  fi
-  if [ "$have" = 0 ]; then
-    echo "discover: --mcp needs the mcp_servers table, which the Mac Admins osquery" \
-         "extension provides and this osqueryi has not loaded (--extension PATH, or" \
-         "osquery's extensions autoload; osquery/docs/mcp.md)." >&2
-    mcp_marker requires:mcp_servers; return 3
-  fi
-  echo "discover: the MCP branch did not complete" >&2
-  [ -z "$err" ] || printf '%s\n' "$err" | sed 's/^/  osqueryi: /' >&2
-  mcp_marker error; return 1
+  echo "discover: --mcp needs $MCP_MODULE, and this install has none. It is the opt-in MCP" \
+       "extension's file (osquery/docs/mcp.md)." >&2
+  printf '[%s]\n' "$(json_row scan mcp "$(date +%s)" "$MCP_MODULE" requires:mcp-scan '')"
+  return 3
 }
 
 # --cache: emit and stop. SPLIT IN TWO, because the halves need different things.
@@ -487,7 +450,7 @@ EOF
     if [ "$name" = mcp ]; then
       # Its own guard and its own marker, as the container branch has. The marker carries
       # this branch's name, so the merge keeps it rather than writing a bare `ok`.
-      mcp_scan > "$tmpdir/$name" 2>>"$tmpdir/stderr"
+      mcp_branch > "$tmpdir/$name" 2>>"$tmpdir/stderr"
       continue
     fi
     if [ "$name" = containers ]; then
@@ -607,7 +570,7 @@ base="$("$osqi" --json < "$BASE")" || { echo "discover: the base query failed" >
 # document. A failed branch still prints its marker, so `mcp` is never empty; a join that
 # fails reports nothing, for the reason given where the deep rows are joined below.
 if [ "$MCP_SCAN" = 1 ]; then
-  mcp="$(mcp_scan)"
+  mcp="$(mcp_branch)"
   base="$(json_concat "$osqi" "$base" "${mcp:-[]}")" || {
     echo "discover: could not join the base and MCP rows; reporting nothing rather than" \
          "an empty inventory" >&2; exit 1; }

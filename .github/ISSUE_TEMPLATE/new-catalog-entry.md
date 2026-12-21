@@ -1,7 +1,7 @@
 ---
-name: New AI agent
-about: A tool this should detect but does not know about
-labels: signature
+name: New catalog entry
+about: An AI agent, agent framework or MCP server the catalog does not list yet
+labels: identifier
 ---
 
 **Tool**
@@ -20,6 +20,8 @@ each.
 
 Read the identifier off the install rather than off the vendor's page. That is not pedantry:
 `bot.molt.mac` came from OpenClaw's own Homebrew metadata and matched nothing on any Mac.
+The one exception is a remote MCP server, which installs nothing: give its host, and link the
+vendor page that names it.
 
 ```console
 # macOS

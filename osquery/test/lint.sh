@@ -21,7 +21,8 @@ need() {  # need <description> <path>... : every path must exist
   done
 }
 need "query contract" "$OSQ"/queries/*.sql
-need "endpoint scripts" "$OSQ/bin/discover" "$OSQ/bin/container-scan" "$OSQ/bin/discover.ps1"
+need "endpoint scripts" "$OSQ/bin/discover" "$OSQ/bin/container-scan" "$OSQ/bin/mcp-scan" \
+     "$OSQ/bin/discover.ps1"
 need "artifacts" "$OSQ"/dist/*.sql "$OSQ"/dist/*.conf "$OSQ"/dist/*.yml
 
 for q in "$OSQ"/queries/*.sql; do
@@ -235,7 +236,7 @@ for q in QUERIES:
 
 # EVERY ROUTE'S KIND MUST HAVE A PRODUCER, on every platform the route claims. This is
 # the direction that fails silently: a route in the registry whose kind no query emits is
-# a signature nothing can ever feed, and it reads as coverage on the generated page.
+# an identifier nothing can ever feed, and it reads as coverage on the generated page.
 for r, k in sorted(ROUTE_KIND.items()):
     for plat in ROUTE_PLAT[r]:
         if plat not in EMITTED:            # no queries for that platform at all yet
@@ -359,7 +360,8 @@ PY
 # to osquery/, and the move into osquery/ left docker_states.sh calling "$ROOT/bin/classify",
 # which is at the repository root: the call failed into 2>/dev/null and the suite reported
 # "finds aider" failed with no findings, on a runner, minutes later. bash -n cannot see it.
-python3 - "$OSQ" "$HERE/docker_states.sh" "$OSQ/bin/discover" "$OSQ/bin/container-scan" <<'ROOTS' || fail=1
+python3 - "$OSQ" "$HERE/docker_states.sh" "$OSQ/bin/discover" "$OSQ/bin/container-scan" \
+            "$OSQ/bin/mcp-scan" <<'ROOTS' || fail=1
 import pathlib, re, sys
 osq = pathlib.Path(sys.argv[1])
 bases = {"ROOT": osq, "REPO": osq.parent}
@@ -380,7 +382,8 @@ if bad:
 print(f"script paths: ok, {seen} $ROOT and $REPO paths in the binding's scripts exist")
 ROOTS
 
-for f in "$HERE"/docker_states.sh "$OSQ"/bin/container-scan "$OSQ"/bin/discover; do
+for f in "$HERE"/docker_states.sh "$OSQ"/bin/container-scan "$OSQ"/bin/discover \
+         "$OSQ"/bin/mcp-scan; do
   bash -n "$f" || { echo "FAIL: bash syntax in $f"; fail=1; }
 done
 
@@ -514,7 +517,7 @@ SAMESQL
 # lends out the guard and the bound rather than having them copied. Two things can break
 # that silently: deleting the `(return 0 2>/dev/null) && return 0` line, after which
 # sourcing runs a live scan; and renaming a function the callers use.
-bash -c '. "'"$OSQ"'/bin/container-scan" && type -t own_run_dir run_bounded docker_healthy docker_socket_path marker json_str json_row osq_run json_concat pack_branches merge_sql merge_branches >/dev/null' \
+bash -c '. "'"$OSQ"'/bin/container-scan" && type -t own_run_dir run_bounded whole_seconds docker_healthy docker_socket_path marker json_str json_row osq_run json_concat pack_branches merge_sql merge_branches >/dev/null' \
   || { echo "FAIL: bin/container-scan is no longer safely sourceable, or a shared function was renamed"; fail=1; }
 
 # ONE NAMESPACE, TWO FILES. bin/discover sources bin/container-scan, so a global or function
@@ -567,11 +570,21 @@ else:
 clash = ((cs_g & d_g) | (cs_f & d_f)) - SHARED
 if clash:
     bad.append(f"both files define {sorted(clash)}, and sourcing makes them one name")
+# bin/discover sources bin/mcp-scan too, under --mcp, so three files are one namespace
+# there. It needs no list: what it defines is read off it here and held to both others.
+m_g, m_f = defined(f"{root}/bin/mcp-scan")
+clash = (((cs_g | d_g) & m_g) | ((cs_f | d_f) & m_f)) - SHARED
+if clash:
+    bad.append(f"bin/mcp-scan defines {sorted(clash)}, which bin/discover or "
+               f"bin/container-scan defines too, and sourcing makes them one name")
+if not m_f:
+    bad.append("bin/mcp-scan defines no function, so this check reads nothing there")
 for b in bad:
     print(f"FAIL: namespace -- {b}")
 if bad:
     sys.exit(1)
-print("namespace: ok, bin/discover lists what both files define, and they share only ROOT")
+print("namespace: ok, bin/discover lists what it and the library define, and bin/mcp-scan "
+      "shares only ROOT with either")
 NAMES
 
 # NOTHING ON THE ENDPOINT IS PYTHON, AND THE FAILURE IT PREVENTS IS SILENCE RATHER THAN AN
@@ -599,7 +612,7 @@ NAMES
 # NOTHING exits 1 -- which is the passing case here. Without it lint stops dead at the first
 # clean file and every check below this line silently stops running.
 _endpoint_clean=1
-for _f in "$OSQ/bin/discover" "$OSQ/bin/container-scan"; do
+for _f in "$OSQ/bin/discover" "$OSQ/bin/container-scan" "$OSQ/bin/mcp-scan"; do
   [ -f "$_f" ] || { _endpoint_clean=0; continue; }   # need() has already said why
   _hits="$( { grep -nE '(^|[^a-zA-Z_.-])(python|jq|perl|ruby|node|deno|php)([^a-zA-Z0-9_-]|$)' \
               "$_f" || true; } \
@@ -616,7 +629,7 @@ done
 # Guarded, or the summary line prints `ok` directly underneath its own FAIL -- which is how
 # a reader skimming for the last line concludes the check passed.
 [ "$_endpoint_clean" = 1 ] &&
-  echo "endpoint: ok, bin/discover and bin/container-scan reach for no interpreter or JSON tool"
+  echo "endpoint: ok, bin/discover, bin/container-scan and bin/mcp-scan reach for no interpreter or JSON tool"
 
 # NO QUERY MAY NAME A CONTAINER'S ENVIRONMENT. `docker_containers.env_variables` and the
 # whole `docker_container_envs` table hold ANTHROPIC_API_KEY, OPENAI_API_KEY, model
@@ -654,7 +667,8 @@ done
 # carries the copy, so a check counting its own documentation is one nobody can satisfy.
 _envs_clean=1
 for _f in "$OSQ"/queries/*.sql "$OSQ"/dist/*.sql "$OSQ"/dist/*.conf \
-          "$OSQ"/dist/*.yml "$OSQ/bin/discover" "$OSQ/bin/container-scan"; do
+          "$OSQ"/dist/*.yml "$OSQ/bin/discover" "$OSQ/bin/container-scan" \
+          "$OSQ/bin/mcp-scan"; do
   [ -f "$_f" ] || { _envs_clean=0; continue; }      # need() has already said why
   _hits="$( { grep -nE '(^|[^a-zA-Z0-9_])(env_variables|docker_container_envs)([^a-zA-Z0-9_]|$)' \
               "$_f" || true; } \
@@ -722,7 +736,7 @@ PY
 # later on someone's machine instead of here. Removing `litellm` did exactly that. It lived in
 # tools/validate_catalog.py, which made a catalog tool read an osquery test, and it skipped
 # itself when the file or the pattern was missing; both are failures now.
-python3 - "$HERE/docker_states.sh" "$REPO/catalog/agents.yaml" <<'SUITE' || fail=1
+python3 - "$HERE/docker_states.sh" "$REPO/catalog/catalog.yaml" <<'SUITE' || fail=1
 import re, sys
 text = open(sys.argv[1]).read()
 m = re.search(r"sorted\(f\['id'\] for f in d\['findings'\]\) == \['([a-z0-9,'-]+)'\] else 0", text)
@@ -736,7 +750,7 @@ named = [x.strip("'") for x in m.group(1).split("','")]
 missing = [a for a in named if a not in known]
 if missing:
     print(f"FAIL: docker_states.sh expects findings {named}, but {missing} are not ids in "
-          f"catalog/agents.yaml. That suite needs sudo and does not run in the fast loop.")
+          f"catalog/catalog.yaml. That suite needs sudo and does not run in the fast loop.")
     sys.exit(1)
 print(f"docker_states: ok, the findings it expects ({', '.join(named)}) are catalog ids")
 SUITE
@@ -756,7 +770,7 @@ def code(path):
     return "\n".join(l for l in path.read_text().splitlines()
                      if not l.lstrip().startswith(("#", "--")))
 
-scripts = {n: code(osq / "bin" / n) for n in ("discover", "container-scan")}
+scripts = {n: code(osq / "bin" / n) for n in ("discover", "container-scan", "mcp-scan")}
 # What each expansion can hold. One with no entry fails below until it has one.
 EXAMPLES = {"$RUNTIME_NAME": re.findall(r"_runtime_seen\s+([a-z0-9-]+)", scripts["container-scan"]),
             "${DOCKER_CODE:-000}": ["000", "503"], "${SCAN_TIMEOUT}": ["6"],
@@ -793,7 +807,8 @@ for where, written in found:
         checked.add(value)
         if not scan_outcome_ok(value):
             bad.append(f"{where}: writes {value!r} (as {written!r})")
-for where in ("bin/discover", "bin/container-scan", "queries/runtime-linux.sql"):
+for where in ("bin/discover", "bin/container-scan", "bin/mcp-scan",
+              "queries/runtime-linux.sql"):
     if not any(w == where for w, _ in found):
         bad.append(f"{where}: no outcome found, so this check reads nothing there")
 if bad:
@@ -910,7 +925,25 @@ for _p in darwin linux; do
   # rather than assumed -- a --check that cannot fail is worse than no --check.
   python3 "$OSQ/tools/bundle.py" --platform "$_p" --check "$_bundle_tmp/$_p.sh" >/dev/null \
     || { echo "FAIL: a freshly built $_p bundle does not pass --check"; fail=1; _bundle_ok=0; }
+  # THE BUNDLE WITH THE OPT-IN MCP EXTENSION'S FILES, built and checked the same way. Each
+  # --check must also refuse the other variant: a default bundle that passed as the MCP
+  # one would ship a deployment that opted in and reports `requires:mcp-scan` forever.
+  python3 "$OSQ/tools/bundle.py" --platform "$_p" --mcp --out "$_bundle_tmp/$_p-mcp.sh" >/dev/null \
+    || { echo "FAIL: tools/bundle.py --platform $_p --mcp did not build"; fail=1; _bundle_ok=0; continue; }
+  bash -n "$_bundle_tmp/$_p-mcp.sh" \
+    || { echo "FAIL: bash syntax in the $_p MCP bundle"; fail=1; _bundle_ok=0; }
+  python3 "$OSQ/tools/bundle.py" --platform "$_p" --mcp --check "$_bundle_tmp/$_p-mcp.sh" >/dev/null \
+    || { echo "FAIL: a freshly built $_p MCP bundle does not pass --check --mcp"; fail=1; _bundle_ok=0; }
+  if python3 "$OSQ/tools/bundle.py" --platform "$_p" --check "$_bundle_tmp/$_p-mcp.sh" >/dev/null 2>&1; then
+    echo "FAIL: the $_p MCP bundle passes --check as a default bundle"; fail=1; _bundle_ok=0
+  fi
+  if python3 "$OSQ/tools/bundle.py" --platform "$_p" --mcp --check "$_bundle_tmp/$_p.sh" >/dev/null 2>&1; then
+    echo "FAIL: the default $_p bundle passes --check --mcp"; fail=1; _bundle_ok=0
+  fi
 done
+if python3 "$OSQ/tools/bundle.py" --platform windows --mcp --out "$_bundle_tmp/windows-mcp.ps1" >/dev/null 2>&1; then
+  echo "FAIL: tools/bundle.py built a windows bundle with --mcp, which carries no MCP file"; fail=1
+fi
 
 # THE WINDOWS BUNDLE IS GENERATED POWERSHELL, read by nobody as the generated shell is: built
 # and checked the same way, and parsed wherever pwsh is.
@@ -967,8 +1000,22 @@ sys.path.insert(0, str(root / "tools"))
 import bundle as B
 bad = []
 
-for plat in ("darwin", "linux"):
-    path = tmp / f"{plat}.sh"
+# WHAT ONLY THE OPT-IN MCP EXTENSION MAY NAME: the osquery extension, osqueryi's flags for
+# loading one, the registry that says whether it loaded, and the tables its query reads that
+# no other query does. Derived from the queries, so a second extension table joins by itself.
+import build
+_qs = build.queries()
+_tables = lambda q: {t.strip() for t in q["fm"].get("tables", "").split(",") if t.strip()}
+EXT_TABLES = (set().union(*(_tables(q) for q in _qs if q["extension"]))
+              - set().union(*(_tables(q) for q in _qs if not q["extension"])))
+if not EXT_TABLES:
+    bad.append("no table is the extension query's alone, so the check below reads nothing")
+EXT_WORDS = re.compile(r"mac\s*admins|extensions_(?:require|timeout|autoload)|osquery_registry|\b(?:%s)\b"
+                       % "|".join(sorted(map(re.escape, EXT_TABLES)) or ["(?!)"]), re.I)
+
+for platform, mcp in ((p, m) for p in ("darwin", "linux") for m in (False, True)):
+    path = tmp / (f"{platform}-mcp.sh" if mcp else f"{platform}.sh")
+    plat = f"{platform} with --mcp" if mcp else platform   # what a failure calls this bundle
     if not path.exists():
         bad.append(f"{plat}: not built"); continue
     text = path.read_text()
@@ -977,15 +1024,36 @@ for plat in ("darwin", "linux"):
     # WHAT IS ACTUALLY IN THE PAYLOAD, read out of the payload. A list of filenames in
     # bundle.py is a statement of intent; the tar is the artifact, and inside 37KB of
     # base64 the difference between them is not something a reviewer can see.
-    names = sorted(tarfile.open(fileobj=io.BytesIO(
-        gzip.decompress(base64.b64decode(body))), mode="r").getnames())
-    want = sorted(B.payload_files(plat))
+    payload = tarfile.open(fileobj=io.BytesIO(gzip.decompress(base64.b64decode(body))), mode="r")
+    names = sorted(payload.getnames())
+    want = sorted(B.payload_files(platform, mcp))
     if names != want:
         bad.append(f"{plat}: payload is {names}, declared {want}")
 
+    # A DEFAULT BUNDLE HOLDS NOTHING OF THE OPT-IN MCP EXTENSION: not its files, and not a
+    # line that names it, comments included. SECURITY.md's default claims rest on this. The
+    # payload is read, not the tree, because the payload is what reaches a machine. The MCP
+    # bundle is the default one plus MCP_FILES and nothing else.
+    if mcp:
+        if names != sorted(B.payload_files(platform) + B.MCP_FILES):
+            bad.append(f"{plat}: payload is not the default bundle plus {B.MCP_FILES}")
+        if not all(EXT_WORDS.search(payload.extractfile(n).read().decode())
+                   for n in B.MCP_FILES):
+            bad.append(f"{plat}: a file of {B.MCP_FILES} names nothing of the extension, "
+                       f"so the default bundle's check below matches nothing real")
+    else:
+        for n in names:
+            if n in B.MCP_FILES:
+                bad.append(f"{plat}: the default bundle carries {n}")
+            for i, line in enumerate(payload.extractfile(n).read().decode().splitlines(), 1):
+                hit = EXT_WORDS.search(line)
+                if hit:
+                    bad.append(f"{plat}: {n}:{i} names {hit.group(0)!r}, which belongs to "
+                               f"the opt-in MCP extension ({', '.join(B.MCP_FILES)})")
+
     # THE ENDPOINT HOLDS NO CATALOG FILE AND NO CLASSIFIER, and this is the check that
     # survives someone adding one to the list for a good-sounding reason. It DOES carry
-    # dist/signatures.sql, the catalog rendered into SQL for `--names` -- a deliberate
+    # dist/identifiers.sql, the catalog rendered into SQL for `--names` -- a deliberate
     # exception tools/bundle.py's header argues, and one this check cannot see: the
     # payload-vs-declared comparison above reads the same payload_files tuple, so
     # dropping that file from the tuple passes here. ci.yml running `--names` through the
@@ -1195,8 +1263,9 @@ for b in bad:
     print(f"FAIL: bundle: {b}")
 if bad:
     sys.exit(1)
-print("bundle: ok, every platform builds, carries only endpoint material, embeds and compares "
-      "a --driver, refuses a label that would escape the banner, and cleans up after itself")
+print("bundle: ok, every platform builds, carries only endpoint material, keeps the opt-in "
+      "MCP extension out of the default bundle, embeds and compares a --driver, refuses a "
+      "label that would escape the banner, and cleans up after itself")
 BUNDLE
 
 [ "$fail" -eq 0 ] && echo "osquery lint: PASS" || echo "osquery lint: FAIL"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Terminal coding agents through their npm names, each run once the way that writes its state
 # directory without credentials. Read off an npm install on 2026-10-29 and a container run on
-# 2026-11-03; catalog/agents.yaml carries the versions.
+# 2026-11-03; catalog/catalog.yaml carries the versions.
 #
 #   Kimi Code       @moonshot-ai/kimi-code       ~/.kimi-code on `kimi -p hi`, not on --version
 #   CodeBuddy Code  @tencent-ai/codebuddy-code   ~/.codebuddy on --help, not on --version

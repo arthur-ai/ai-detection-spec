@@ -9,7 +9,7 @@ What is held here:
     its route declares one;
   * every current identifier the export cannot prove is one tools/agent_status.py calls
     pending. Not --strict: a pull request that adds a value has no run to prove it until
-    collect runs on main, and a gate red on every correct signature PR is the trap
+    collect runs on main, and a gate red on every correct identifier PR is the trap
     _pending() exists to avoid. release.yml runs --strict;
   * a superseded identifier carries its record and its archived proof, a current one with
     no proof is what --strict refuses, and an observation without a run id proves nothing;
@@ -89,7 +89,7 @@ def main():
     second = subprocess.run(run, capture_output=True, text=True)
     check("two runs produce the same bytes", first.stdout == second.stdout)
     doc = json.loads(first.stdout)
-    catalog = yaml.safe_load((ROOT / "catalog" / "agents.yaml").read_text())
+    catalog = yaml.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
     routes_yaml = yaml.safe_load((ROOT / "catalog" / "routes.yaml").read_text())["routes"]
     # Every list, every time identifiers are counted or walked: an agent framework's and an
     # MCP server's are published and proved exactly as an agent's (SPEC.md 4.5, 4.6).
@@ -191,7 +191,7 @@ def main():
     classify = export.agent_status.classify_mod
     published = {(a["id"], i["route"], i["value"])
                  for a in classify.entries(doc) for i in a["identifiers"]}
-    real_catalog = classify.load_catalog(ROOT / "catalog" / "agents.yaml")
+    real_catalog = classify.load_catalog(ROOT / "catalog" / "catalog.yaml")
     real_routes = classify.load_routes()
     for path in sorted((ROOT / "test" / "fixtures").glob("*.json")):
         findings, *_ = classify.classify(json.loads(path.read_text()), real_catalog, real_routes)

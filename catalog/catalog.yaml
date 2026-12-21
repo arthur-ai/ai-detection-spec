@@ -26,7 +26,7 @@
 # that an agent is RUNNING, the `proc` routes say directly.
 #
 # AN OLD IDENTIFIER IS KEPT, marked by a `superseded:` record the tooling writes from the run
-# that last produced it. docs/signature-lifecycle.md has the workflow.
+# that last produced it. docs/identifier-lifecycle.md has the workflow.
 #
 # pipx and uv tool directories are not catalogued: the `pypi` route reads the package name
 # from them (SPEC.md 6.4.6). npx's cache and uv's cached environments are read
@@ -354,8 +354,10 @@ agents:
     # key as written. AN AppId THAT LOOKS LIKE A PLACEHOLDER: a VS Code fork that copied it
     # would be claimed here, and the DisplayName in the row's `extra` is what tells them
     # apart. 105-windows-desktop-apps. The rename kept the key and the install directory:
-    # probe run 46948893256 (2026-12-02) read 3.32.25 under the same key, DisplayName
-    # "Grok Build (User)", still run from ~\AppData\Local\Programs\cursor\Cursor.exe.
+    # probe run 46948893256 (2026-12-02) read 3.32.25 under the same key, still run from
+    # ~\AppData\Local\Programs\cursor\Cursor.exe. THE DisplayName IS NOT STABLE: this key has
+    # carried "Cursor (User)", then "Grok Build (User)", then "Cursor (User)" again. So a
+    # reader accepts any of them, and 105's `why` records which version wrote which.
     uninstall_keys: ["{DADADADA-ADAD-ADAD-ADAD-ADADADADADAD}}_is1"]
     # RUNNING, from where that installer puts it: ~\AppData\Local\Programs\cursor\Cursor.exe,
     # read off the same install, launched.
@@ -596,7 +598,7 @@ agents:
     npm: ["@github/copilot"]
     # Read off 86-linux-jetbrains-agents on 2026-10-07: Marketplace plugin 17718, v1.18.0-261,
     # vendor "GitHub", at ~/.local/share/JetBrains/IdeaIC2025.2/github-copilot-intellij.
-    # Copilot INSIDE VS CODE is still a blind spot: the editor bundles it, so a signature
+    # Copilot INSIDE VS CODE is still a blind spot: the editor bundles it, so an identifier
     # would report VS Code. docs/blind-spots.yaml carries the measurement.
     jetbrains_plugins: [github-copilot-intellij]
 

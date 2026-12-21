@@ -415,7 +415,7 @@ jobs:
             --write /tmp/bundle-inv.json --status /tmp/bundle.status > /dev/null
           cat /tmp/bundle.status
           # --names THROUGH THE BUNDLE, which is how an Extension Attribute calls it. The
-          # bundle carries osquery/dist/signatures.sql for this and nothing else checks that it
+          # bundle carries osquery/dist/identifiers.sql for this and nothing else checks that it
           # does: lint compares the payload to the same tuple that lists it, so dropping
           # the file passes lint. Here it prints nothing and exits 1.
           sudo -n env OSQI=/usr/local/bin/osqueryi /tmp/bundle/ai-detection-spec.sh \
@@ -517,7 +517,8 @@ jobs:
 
       # THE MCP ARTIFACT'S COMPLETENESS RULE, against fixture extension rows: no runner loads
       # the extension outside the MCP scenarios, so this is where `ok` is held to every
-      # account having been read. It also runs discover --mcp without the extension.
+      # account having been read. It also runs discover --mcp without the extension, and
+      # without bin/mcp-scan, and runs both bundles: the default one carries no MCP file.
       - name: MCP marker cases
         run: python3 osquery/test/test_mcp_sql.py --require-osqueryi
 
@@ -869,7 +870,8 @@ jobs:
 
       # THE MCP ARTIFACT'S COMPLETENESS RULE, against fixture extension rows: no runner loads
       # the extension outside the MCP scenarios, so this is where `ok` is held to every
-      # account having been read. It also runs discover --mcp without the extension.
+      # account having been read. It also runs discover --mcp without the extension, and
+      # without bin/mcp-scan, and runs both bundles: the default one carries no MCP file.
       - name: MCP marker cases
         run: python3 osquery/test/test_mcp_sql.py --require-osqueryi
 

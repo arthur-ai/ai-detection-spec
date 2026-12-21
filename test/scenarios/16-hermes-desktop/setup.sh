@@ -10,7 +10,7 @@
 # A SCENARIO OF ITS OWN for size: the dmg is 1.5GB, the agent's Python and tools inside it.
 #
 # NOT LAUNCHED, ON PURPOSE: a first launch writes values the hermes entry already carries
-# (catalog/agents.yaml says which), so a launched app would pass must_find with the bundle
+# (catalog/catalog.yaml says which), so a launched app would pass must_find with the bundle
 # id broken.
 #
 # WARN rather than exit: the assertion names what is missing.

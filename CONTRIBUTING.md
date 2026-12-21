@@ -1,8 +1,9 @@
 # Contributing
 
-The most valuable contribution is **a new agent, or a correction to an identifier we have
-wrong**. Next is a **detection gap** you can reproduce. Changes to [the spec](SPEC.md) are
-welcome too; [Versioning](#versioning) says how one is released.
+The most valuable contribution is **a new catalog entry, or a correction to an identifier we
+have wrong**. An entry is an agent, an agent framework or an MCP server. Next is a **detection
+gap** you can reproduce. Changes to [the spec](SPEC.md) are welcome too;
+[Versioning](#versioning) says how one is released.
 
 **First response within five working days**, and that covers a maintainer running your
 scenario, not only reading the diff. Contributions are accepted under the
@@ -11,16 +12,18 @@ scenario, not only reading the diff. Contributions are accepted under the
 ## Adding an agent or an identifier
 
 1. **Check it is an agent.** [SPEC.md §3](SPEC.md#3-scope-what-counts-as-an-agent) is the test,
-   and `removed:` in `catalog/agents.yaml` lists what failed it.
+   and `removed:` in `catalog/catalog.yaml` lists what failed it. A library an agent is built
+   with, or an MCP server, goes on a list of its own:
+   [below](#an-agent-framework-or-an-mcp-server).
 2. **Install the real thing**, on the platform it ships for, and read the identifier off the
    install, never off vendor documentation:
    ```console
    $ osqueryi "SELECT bundle_identifier, bundle_short_version, path FROM apps WHERE path LIKE '%Thing%'"
    $ osqueryi "SELECT name, version FROM deb_packages WHERE name LIKE '%thing%' AND status LIKE '%ok installed'"
    ```
-   [The *New AI agent* issue template](.github/ISSUE_TEMPLATE/new-agent.md) has a query per
-   route.
-3. **Add it to `catalog/agents.yaml`**, one entry per agent carrying every route it ships
+   [The *New catalog entry* issue template](.github/ISSUE_TEMPLATE/new-catalog-entry.md) has a
+   query per route.
+3. **Add it to `catalog/catalog.yaml`**, one entry per agent carrying every route it ships
    through. A single agent often ships as a Homebrew cask, an npm global and a curl installer,
    and each lands somewhere different. `catalog/routes.yaml` declares each route's kind, match
    mode and platform.
@@ -49,23 +52,38 @@ scenario, not only reading the diff. Contributions are accepted under the
    $ python3 tools/agent_status.py --write   # docs/agents.md, docs/limits.md, the README badge
    $ tools/gates.sh
    ```
-   Lint fails while a generated page is stale, so regenerate in the same commit. If the agent
-   or identifier totals in README's prose changed, edit them; `tools/check_doc_numbers.py`
-   names the line.
+   Lint fails while a generated page is stale, so regenerate in the same commit. If a total
+   in README's prose changed, edit it; `tools/check_doc_numbers.py` names the line.
 6. **Open a pull request.** CI runs the scenarios the diff can move.
 
-`tools/validate_catalog.py` refuses an agent no scenario installs, with no way to record an
-exception. If no scenario can install yours, it is not an identifier yet: say so in
-[`docs/blind-spots.yaml`](docs/blind-spots.yaml). It is equally strict about the mistakes that
-fail silently: a duplicate id, an unknown classification, an entry with no route, and one value
-claimed by two agents.
+`tools/validate_catalog.py` refuses an entry no scenario finds, on any of the three lists,
+with no way to record an exception. If no scenario can install yours, it is not an identifier
+yet: say so in [`docs/blind-spots.yaml`](docs/blind-spots.yaml). It is equally strict about
+the mistakes that fail silently: a duplicate id, an unknown classification, an entry with no
+route, and one value claimed by two entries.
 
 **Removing an entry?** Leave its rows in the fixtures and assert they are declined, so *correctly
 not an agent* stays distinguishable from *route quietly broken*.
 
 **A vendor changed an identifier?** Keep the old one and add the new one; machines on the old
 build still report it. When no installable build produces the old one, supersede it:
-[the lifecycle](docs/signature-lifecycle.md#superseding).
+[the lifecycle](docs/identifier-lifecycle.md#superseding).
+
+### An agent framework or an MCP server
+
+The same steps serve all three lists. An entry under `agent_frameworks:` or `mcp_servers:`
+carries no `classification`, and the header above each list in `catalog/catalog.yaml` has its
+rules. In short:
+
+- **An agent framework** runs the loop in which a model chooses a tool
+  ([SPEC.md §3.1](SPEC.md#31-agent-frameworks)). List its top-level package only. Prove it in
+  `129-linux-agent-frameworks`, and on macOS in `25-python-agents` or `20-cli-agents`.
+- **An MCP server** is listed by its package, its image or its host
+  ([SPEC.md §3.2](SPEC.md#32-mcp-servers)). Prove a package or a host in both
+  `61-mcp-servers` and `128-linux-mcp-servers`, and an image in `79-linux-image`.
+- **A remote server's host** is the one value not read off an install. Take it from the
+  vendor's documentation and cite the page above the entry. The two MCP scenarios check that
+  the host answers as an MCP server.
 
 ### Recording the observation
 
@@ -84,7 +102,7 @@ architecture is refused, because that is also what a broken query looks like. Tw
 `--allow-shrink` drops them, for an identifier genuinely removed, and `--supersede` moves them
 to `archived`. Each takes the refused run's `--platform`, `--os` and `--arch`, because the
 guard compares on those. When an identifier stops appearing,
-[the triage](docs/signature-lifecycle.md#triage-why-did-it-stop-appearing) tells a wrong
+[the triage](docs/identifier-lifecycle.md#triage-why-did-it-stop-appearing) tells a wrong
 identifier from one that is no longer installable.
 
 ### The `images` route
@@ -241,7 +259,7 @@ as `bin/classify` and the rendered SQL are.
 
 Releases are [semantic](https://semver.org):
 
-- **major**: the six-column contract or the authoring form (`catalog/agents.yaml`,
+- **major**: the six-column contract or the authoring form (`catalog/catalog.yaml`,
   `catalog/routes.yaml`) changes incompatibly, or the spec's major version moves. Consumers
   must change code.
 - **minor**: a new query, agent or identifier, or a spec addition that leaves every existing
@@ -259,8 +277,8 @@ builds what it attaches from the tag, so a deployment can pin a tag rather than 
 
 ## Reporting a detection gap
 
-Open an issue with the *Detection gap* template for an agent we know and fail to find, or
-*New AI agent* for one we do not know. A technique that deliberately evades detection goes to
+Open an issue with the *Detection gap* template for a tool we list and fail to find, or *New
+catalog entry* for one we do not list. A technique that deliberately evades detection goes to
 [SECURITY.md](SECURITY.md) instead.
 
 ## Scope

@@ -15,6 +15,7 @@ is the only thing that can tell those two apart. So known-agents.json -- which i
 /Users/alice and /Users/dana -- is the payload every assertion here runs against, and the
 capture is searched for every one of those strings.
 """
+import argparse
 import importlib.machinery
 import importlib.util
 import json
@@ -205,7 +206,7 @@ stripped.write_text(CLASSIFY.read_text().replace(
     f'AMPLITUDE_KEY = "{classify_mod.AMPLITUDE_KEY}"', 'AMPLITUDE_KEY = ""'))
 proc_srv, port, cap_nokey = serve("ok")
 try:
-    catalog_args = ["--catalog", str(ROOT / "catalog" / "agents.yaml"),
+    catalog_args = ["--catalog", str(ROOT / "catalog" / "catalog.yaml"),
                     "--routes", str(ROOT / "catalog" / "routes.yaml")]
     subprocess.run([sys.executable, str(stripped), str(KNOWN), *catalog_args],
                    capture_output=True, text=True,
@@ -340,7 +341,7 @@ check("...and the notice never touches stdout, which --json callers parse",
 
 # DERIVED FROM THE TOOL, NOT TYPED IN. These were literal numbers -- 8 agents, 31 rows,
 # 16 unmatched -- read off the fixture on the day this was written. Every one of them is a
-# fact about the CATALOG, which gains signatures weekly, so each was a future failure with
+# fact about the CATALOG, which gains identifiers weekly, so each was a future failure with
 # no bug behind it. The invariant that actually matters is that the event agrees with the
 # report, and that one holds however the catalog grows.
 ref = json.loads(subprocess.run(
@@ -460,6 +461,17 @@ check("an MCP server row is counted by its kind, neither dropped nor 'other'",
       f"kinds_seen={gp.get('kinds_seen')!r} dropped={gp.get('dropped_rows')}")
 check("...and nothing of the server itself travels",
       "github" not in cap_gap.read_text() and ".cursor" not in cap_gap.read_text())
+# `mcp` KEEPS ITS NAME WITHOUT A ROUTE, as `scan` does: a registry that declares no route of
+# its kind still receives MCP server rows, and they were counted as `other`.
+_reg_all = classify_mod.load_routes()
+_reg_no_mcp = {**_reg_all, "routes": {n: r for n, r in _reg_all["routes"].items()
+                                      if r["kind"] != classify_mod.MCP_SERVER_KIND}}
+_props = classify_mod._measure(
+    "[]", [{"kind": "mcp", "id": "github"}, {"kind": "bogus", "id": "x"}], {}, [], [], [], [],
+    [], [], [], [], [], {}, _reg_no_mcp,
+    argparse.Namespace(catalog="", json=False, show_unmatched=False))
+check("with no route of kind mcp, an MCP server row is still counted as mcp",
+      _props.get("kinds_seen") == "mcp,other", f"kinds_seen={_props.get('kinds_seen')!r}")
 
 # --- crashes -----------------------------------------------------------------------
 broken = TMP / "not-json.json"
@@ -515,8 +527,8 @@ newer = TMP / "catalog-v99.yaml"
 # By pattern, not by the current number: a literal that went stale replaced nothing, and the
 # catalog it wrote was simply this one.
 _skewed, _n = re.subn(r"^version: \d+$", "version: 99",
-                      (ROOT / "catalog" / "agents.yaml").read_text(), count=1, flags=re.M)
-assert _n == 1, "catalog/agents.yaml has no `version:` line to skew"
+                      (ROOT / "catalog" / "catalog.yaml").read_text(), count=1, flags=re.M)
+assert _n == 1, "catalog/catalog.yaml has no `version:` line to skew"
 newer.write_text(_skewed)
 proc_srv, port, cap_skew = serve("ok")
 try:

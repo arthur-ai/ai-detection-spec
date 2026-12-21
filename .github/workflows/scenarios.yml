@@ -3,10 +3,10 @@ name: Scenarios
 # Installs real software on a throwaway runner and asserts what the query finds.
 #
 # RUNS PER PULL REQUEST. It did not, and the reason it did not -- macOS runner minutes --
-# was the wrong thing to optimise: a signature is the one kind of change in this repo whose
+# was the wrong thing to optimise: an identifier is the one kind of change in this repo whose
 # correctness CANNOT be checked statically. lint proves the SQL is well-formed and the
 # catalog is consistent; only a real install proves an identifier is what the software
-# ships. Landing a signature on the strength of a green lint is how `bot.molt.mac` got in.
+# ships. Landing an identifier on the strength of a green lint is how `bot.molt.mac` got in.
 #
 # The cost is real and is bounded rather than avoided:
 #
@@ -22,9 +22,9 @@ name: Scenarios
 #     does not. The default is 360, and 50-autonomous on macos-26 billed all of it four
 #     times between 2026-10-15 and 10-18, hung in Provision.
 #
-# A CHANGE THAT CAN MOVE A SIGNATURE STILL RUNS HERE, never skipped on a green lint: a
+# A CHANGE THAT CAN MOVE AN IDENTIFIER STILL RUNS HERE, never skipped on a green lint: a
 # catalog edit runs the scenarios that name, observed or probe the agents it changed. The
-# one miss scoping leaves is a new signature over-matching rows in a scenario with no
+# one miss scoping leaves is a new identifier over-matching rows in a scenario with no
 # link to its agent, and the schedule runs every scenario weekly, so that surfaces within
 # a week.
 #
@@ -249,10 +249,10 @@ jobs:
         # THE OS IS AN AXIS, NOT PART OF A SCENARIO'S NAME. A scenario is a subject --
         # what software, installed how -- and the platform it ran on travels with the
         # OBSERVATION instead. Encoding it in directory names would mean one copy of every
-        # scenario per OS, edited in lockstep whenever a signature moves.
+        # scenario per OS, edited in lockstep whenever an identifier moves.
         #
         # TWO LABELS, so observed.json records which macOS version produced each identifier
-        # and a signature that appears on one and not the other is visible rather than
+        # and an identifier that appears on one and not the other is visible rather than
         # averaged away. A PULL REQUEST RUNS THE FIRST ALONE: tools/ci_scope.py excludes
         # the rest by `os` on that event, and the push to main after the merge runs both
         # and records both. The org's plan runs five macOS jobs at once, and a second
@@ -798,34 +798,36 @@ jobs:
     # The sum of its scenarios rather than one of them: the 2026-10-20 cells added up to
     # about sixteen minutes per image. Room for a slow mirror, none for a hang.
     timeout-minutes: 45
+    # A job's permissions replace the workflow's, so contents: read is restated beside the
+    # packages: read that pulling the image copies needs.
+    permissions:
+      contents: read
+      packages: read
     env:
       SCENARIO_PLATFORM: linux
     strategy:
       fail-fast: false
       matrix:
         # PINNED TO A MAJOR, NOT A POINT RELEASE, because that is what a GCE image family
-        # is: `debian-12` and `rocky-linux-9` move with the point release underneath,
-        # and the record carries the exact one through --os. quay.io for Rocky because
-        # Docker Hub's `rockylinux` library image stopped at 9.3; the Rocky project's
-        # own repository tracks the current point release. A label per image, because an
-        # artifact name may not contain `:` or `/` and upload-artifact@v4 fails outright
-        # on one that does.
-        include:
-          - image: "debian:12"
-            label: debian-12
-          - image: "quay.io/rockylinux/rockylinux:9"
-            label: rocky-9
-          - image: "fedora:41"
-            label: fedora-41
-          - image: "amazonlinux:2023"
-            label: amazonlinux-2023
+        # is: `debian-12` and `rocky-linux-9` move with the point release underneath, and
+        # the record carries the exact one through --os. EACH LABEL IS A COPY ON ghcr.io
+        # that .github/workflows/linux-images.yml makes, and that file says where each comes
+        # from and why no job here pulls from an upstream registry. So a new image is added
+        # there first, and tools/check_workflows.py fails a label here that it does not
+        # copy. The label also names the artifact, which may not contain `:` or `/`.
+        label: [debian-12, rocky-9, fedora-41, amazonlinux-2023]
     steps:
       - uses: actions/checkout@v4
+      # The token every job holds logs in, a fork's pull request included, so no secret.
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
       # The prerequisites, the osquery download and its retries live in the harness, once
       # per image per run; OSQUERY_VERSION reaches it from the workflow env above.
       - name: Run the scoped scenarios, one fresh container each
         env:
-          LINUX_IMAGE: ${{ matrix.image }}
+          LINUX_IMAGE: ghcr.io/arthur-ai/ai-detection-spec/linux-base:${{ matrix.label }}
           SCENARIOS: ${{ needs.scope.outputs.run_scenario_linux_container }}
           OBSERVED_OUT: ${{ runner.temp }}/observed
           OBSERVED_LABEL: ${{ matrix.label }}
@@ -854,7 +856,7 @@ jobs:
     # had to become two. Recording coverage on a pull request would let a PR move its own
     # figures, which is why the commit is gated -- but CHECKING coverage was gated with it
     # by accident, leaving the check to test/lint.sh, which can only read observations
-    # committed before the branch existed. Every PR that added a signature was therefore
+    # committed before the branch existed. Every PR that added an identifier was therefore
     # red however correct it was, and the only way through was to merge it.
     #
     # So the check moved here, where this run's own observations exist, and lint keeps the
@@ -904,7 +906,7 @@ jobs:
       # scenario claim this identifier -- and defers the other half here, because only a
       # scenario that has just run can say whether the identifier actually appeared. Left
       # in lint, that question could only ever be asked of observations committed before
-      # the branch existed, so every signature PR failed it however correct it was.
+      # the branch existed, so every identifier PR failed it however correct it was.
       #
       # NOT always(). If the matrix did not finish there is nothing to judge, and a second
       # red on a build that is already red for a real reason is noise that trains people to
