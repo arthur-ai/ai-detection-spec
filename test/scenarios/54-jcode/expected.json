@@ -1,0 +1,46 @@
+{
+  "description": "jcode on macOS through homebrew-core's `jcode` and through its curl installer, jcode.sh/install, which also loads a LaunchAgent.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=1",
+    "app": ">=0",
+    "npm": ">=0",
+    "file": ">=1",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=1",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0",
+    "npx": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "jcode"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "Both routes share this host, so must_find passes with any one value wrong; must_contain_row holds the row each value is compared with: the formula, the installer's link and its LaunchAgent's label, and test/test_matcher.py holds each value to jcode. claude-code and codex-cli are lookalikes because ~/.local/bin is their route too.",
+  "must_contain_row": [
+    {
+      "kind": "brew",
+      "id": "jcode"
+    },
+    {
+      "kind": "file",
+      "id": "/.local/bin/jcode"
+    },
+    {
+      "kind": "daemon",
+      "id": "com.jcode.hotkey"
+    }
+  ],
+  "known_gaps": [
+    "The curl installer's ~/.local/bin/jcode and the brew formula are not each proved alone on macOS: one macOS scenario holds both routes. The value is the one 161 proves alone on Linux."
+  ]
+}

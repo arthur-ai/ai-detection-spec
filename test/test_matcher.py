@@ -2092,6 +2092,27 @@ check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reaso
           _uuid_rx.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "io.reasonix.studio"))],
       f"got {_rx['uninstall_keys']}")
 
+# JCODE, the pass of 2026-12-21. cnjack/jcode, another coding agent of the same name, keeps its
+# config in ~/.jcode and installs to /usr/local/bin, and npm's and PyPI's `jcode` are other
+# people's packages, so only the installers' launchers, the formula and the LaunchAgent claim.
+_c, _u = _claims(_kind("file", "/home/dana/.local/bin/jcode", "/Users/dana/.local/bin/jcode",
+                       "C:\\Users\\dana\\AppData\\Local\\jcode\\bin\\jcode.exe",
+                       "/home/dana/.jcode/", "/Users/dana/.jcode/", "C:\\Users\\dana\\.jcode\\",
+                       "/usr/local/bin/jcode"))
+check("jcode's launchers resolve on Linux, macOS and Windows",
+      _c == {"/home/dana/.local/bin/jcode": "jcode", "/Users/dana/.local/bin/jcode": "jcode",
+             "C:\\Users\\dana\\AppData\\Local\\jcode\\bin\\jcode.exe": "jcode"}, f"got {_c}")
+check("...and ~/.jcode, which cnjack/jcode also writes, and its /usr/local/bin/jcode do not",
+      {"/home/dana/.jcode/", "/Users/dana/.jcode/", "C:\\Users\\dana\\.jcode\\",
+       "/usr/local/bin/jcode"} <= set(_u), f"got {_c}, unmatched {_u}")
+_c, _u = _claims(_kind("brew", "jcode"))
+check("homebrew-core's `jcode` resolves to jcode", _c == {"jcode": "jcode"}, f"got {_c}")
+_c, _u = _claims(_kind("daemon", "com.jcode.hotkey"))
+check("jcode's LaunchAgent resolves to jcode", _c == {"com.jcode.hotkey": "jcode"}, f"got {_c}")
+_c, _u = _claims(_kind("npm", "jcode") + [_pip("jcode", own=True)])
+check("npm's and PyPI's `jcode`, other people's packages, claim nothing",
+      not _c and "jcode" in set(_u), f"got {_c}, unmatched {_u}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.

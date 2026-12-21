@@ -1968,6 +1968,40 @@ agents:
     # 134-linux-minimax-code-installer, and 31-minimax-code on macOS, where probe run
     # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
+
+  # ---------------------------------------------------------------------------------------
+  # FROM HERE, the discovery pass of 2026-12-21, read off probe run 50871615909 on that date:
+  # Ubuntu 24.04 on x86_64 and arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux 2023 on
+  # x86_64, macOS 26 and 15 on arm64, and Windows Server 2025 on x86_64, osquery 5.23.1.
+  # ---------------------------------------------------------------------------------------
+
+  # jcode (1jehuang/jcode, jcode.sh), a terminal coding agent that edits files and runs
+  # commands, runs agents in parallel through one shared background server, and can spawn its
+  # own swarms. v1.11.7 below.
+  #
+  # NOT HERE: ~/.jcode, which its installers and its first `--version` write on every OS,
+  # because cnjack/jcode (j-code.net), another terminal coding agent called jcode, keeps its
+  # config.json there; test_matcher holds it unclaimed. Nor npm's `jcode` (a 2019 Node MVC
+  # framework) or PyPI's `jcode` (codewithjoe-tech's code-intelligence tool), which are other
+  # people's; crates.io has no `jcode`. cnjack's installer writes /usr/local/bin/jcode, which no
+  # value here claims. The curl installer's hotkey listener runs from ~/.jcode/builds/, unread.
+  - id: jcode
+    name: jcode
+    classification: Coding agent
+    platforms: [darwin, linux, windows]
+    # Its installers: jcode.sh/install links ~/.local/bin/jcode to ~/.jcode/builds/stable/jcode
+    # (161-linux-jcode-installer on every Linux image, and 54-jcode on macOS), and
+    # jcode.sh/install.ps1 copies it to %LOCALAPPDATA%\jcode\bin\jcode.exe
+    # (162-windows-jcode-installer).
+    binaries: ["~/.local/bin/jcode", "~/AppData/Local/jcode/bin/jcode.exe"]
+    # homebrew-core's `jcode`, built from 1jehuang/jcode's tag, poured as a bottle on macos-26
+    # and macos-15 (54-jcode). The project's own tap, 1jehuang/homebrew-jcode, ships a formula
+    # of the same name, which homebrew_packages renders without its tap; unread.
+    homebrew: [jcode]
+    # The LaunchAgent the macOS curl installer writes and loads through `jcode setup-hotkey`,
+    # ~/Library/LaunchAgents/com.jcode.hotkey.plist; the probe read its label from launchctl.
+    # PENDING the PR run of 54-jcode, which holds the launchd row.
+    launchd_prefixes: [com.jcode.hotkey]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
 # 3.1). A framework on a machine says an agent may be built or run there, never that one is;
 # bin/classify reports them under their own heading and never among the agents, and the
