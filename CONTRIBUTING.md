@@ -54,7 +54,8 @@ scenario, not only reading the diff. Contributions are accepted under the
    ```
    Lint fails while a generated page is stale, so regenerate in the same commit. If a total
    in README's prose changed, edit it; `tools/check_doc_numbers.py` names the line.
-6. **Open a pull request.** CI runs the scenarios the diff can move.
+6. **Open a pull request.** CI runs the scenarios the diff can move, once the pull request is
+   out of draft.
 
 `tools/validate_catalog.py` refuses an entry no scenario finds, on any of the three lists,
 with no way to record an exception. If no scenario can install yours, it is not an identifier
@@ -224,7 +225,8 @@ You do not need to run scenarios locally. **CI runs the ones a pull request's di
 on macOS, Linux and Windows, and all of them weekly. `tools/ci_scope.py` decides, and when it
 cannot tell it runs every scenario; the scope job's summary says what ran and why. A pull
 request runs one macOS label, and the push to main after the merge runs every label and
-records what each produced. The three runtime jobs in `ci.yml` run only when a changed path
+records what each produced. A draft pull request runs no scenario: they start when you mark
+it ready for review. The three runtime jobs in `ci.yml` run only when a changed path
 can reach one, so a scenario's own files or a lint-only check boot no runner there. A
 `workflow_dispatch` runs everything, or only the scenarios named in its `scenarios` input. The
 macOS jobs can run on our own Macs instead of GitHub's, one fresh VM per job; a fork's pull

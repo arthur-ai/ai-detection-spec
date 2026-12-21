@@ -257,6 +257,9 @@ $ tools/gates.sh
   value none of them produced fails there. The scenario itself fails only if the value is the
   sole witness or `must_contain_text` names it. `tools/gates.sh`'s strict check stays red on
   them until main records the run.
+- **A draft pull request runs no scenario**, so nothing reads a pending value until the pull
+  request is marked ready for review. The scope job's summary says so. To read one sooner,
+  dispatch `scenarios.yml` on the branch with the scenario's name.
 - `osquery/test/test_match_sql.py` needs `osqueryi` and SKIPs without it. CI runs it for real.
 
 ## 6. Commit

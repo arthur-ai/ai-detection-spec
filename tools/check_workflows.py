@@ -214,6 +214,26 @@ if ("scenarios" in _inputs) != ("--only" in _scope_run):
           "everything, or nothing could be named.")
     failed = True
 
+# A DRAFT RUNS NO SCENARIO, SO LEAVING DRAFT MUST START THEM. Three things move together:
+# the scope step passes `--draft`, its env reads the pull request's `draft`, and `on:`
+# lists `ready_for_review`, the event a pull request marked ready sends. With the flag and
+# without the event, that pull request runs no scenario until its next push, under a list
+# of checks that is all green.
+_draft = {
+    "the scope step passes --draft to ci_scope.py": "--draft" in _scope_run,
+    "the scope step's env reads github.event.pull_request.draft": any(
+        "github.event.pull_request.draft" in str(_v)
+        for _s in (_doc["jobs"].get("scope") or {}).get("steps", [])
+        for _v in (_s.get("env") or {}).values()),
+    "on.pull_request.types lists ready_for_review":
+        "ready_for_review" in ((_trig.get("pull_request") or {}).get("types") or []),
+}
+if len(set(_draft.values())) > 1:
+    print("FAIL: scenarios.yml holds a draft pull request's scenarios back by halves. True: "
+          + "; ".join(_k for _k, _v in _draft.items() if _v) + ". Not true: "
+          + "; ".join(_k for _k, _v in _draft.items() if not _v) + ". All three or none.")
+    failed = True
+
 _on_disk = {d.name for d in (repo / "test" / "scenarios").iterdir() if d.is_dir()}
 for _name in sorted(_matrix - _on_disk):
     print(f"FAIL: scenarios.yml runs {_name!r}, which is not a directory under "
@@ -558,6 +578,18 @@ for path in sorted(root.glob("*.y*ml")):
     trig = doc.get("on") or doc.get(True) or {}
     if not isinstance(trig, dict) or "pull_request" not in trig:
         continue  # release.yml and docs.yml do not run per pull request
+    # `types:` REPLACES GITHUB'S DEFAULT THREE, it does not add to them. A list without
+    # `synchronize` runs nothing when a commit is pushed to the pull request, and no check
+    # goes red to say so.
+    types = (trig.get("pull_request") or {}).get("types")
+    if types is not None:
+        types = [types] if isinstance(types, str) else list(types)
+        gone = sorted({"opened", "synchronize", "reopened"} - set(types))
+        if gone:
+            print(f"FAIL: {path.name} lists pull_request types without {', '.join(gone)}. "
+                  f"A list replaces GitHub's defaults, so the workflow no longer runs on "
+                  f"{'that event' if len(gone) == 1 else 'those events'}.")
+            failed = True
     jobs = doc.get("jobs") or {}
     costly = {n: why for n, s in jobs.items() if (why := _expensive(s))}
     if costly and "scope" not in jobs:

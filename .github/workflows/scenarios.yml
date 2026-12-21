@@ -12,6 +12,8 @@ name: Scenarios
 #
 #   * `concurrency` below cancels a PR's superseded runs, so pushing five times to a
 #     branch costs one suite and not five.
+#   * a draft pull request runs none of it: the scope job selects nothing until the pull
+#     request is marked ready for review (tools/ci_scope.py, `--draft`).
 #   * `fail-fast: false` on every matrix, so one flaky download reports one red job
 #     instead of hiding the other twenty.
 #   * the `collect` job stays main-only, so a PR run asserts and uploads without
@@ -33,7 +35,14 @@ name: Scenarios
 # through the scope job, would have run 58% of their macOS jobs. Dated observations, not
 # standing claims -- re-measure before quoting them.
 on:
+  # GITHUB'S DEFAULT THREE, AND THE TWO THAT MOVE A DRAFT. A list replaces the defaults, so
+  # they are restated. `ready_for_review` is what starts the scenarios a draft did not
+  # run: without it a pull request marked ready runs none until its next push.
+  # `converted_to_draft` starts a run that selects nothing, and joining the concurrency
+  # group below is what cancels the suite already running. tools/check_workflows.py
+  # holds the defaults and `ready_for_review`.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main]
   # Mondays, 06:00 UTC. Nightly bounded the scoping miss at a day; cut to weekly on
@@ -140,6 +149,9 @@ jobs:
                     && format('{0}^1', github.sha) || github.event.before }}
           EVENT: ${{ github.event_name }}
           HEAD_SHA: ${{ github.sha }}
+          # `true` on a draft pull request, which runs no scenario. `false` on a ready one
+          # and on a push, which has no pull request to read.
+          DRAFT: ${{ github.event.pull_request.draft == true }}
           # Empty on every event but a dispatch that named scenarios.
           ONLY: ${{ inputs.scenarios }}
         run: |
@@ -159,7 +171,7 @@ jobs:
             case "$EVENT" in
               pull_request|push)
                 python3 tools/ci_scope.py --scenarios "$BASE" "$HEAD_SHA" --event "$EVENT" \
-                  --summary "$GITHUB_STEP_SUMMARY" >> "$GITHUB_OUTPUT" ;;
+                  --draft "$DRAFT" --summary "$GITHUB_STEP_SUMMARY" >> "$GITHUB_OUTPUT" ;;
               *) echo "runtime=true" >> "$GITHUB_OUTPUT"
                  echo "$EVENT has no diff to read; running every scenario"
                  exit 0 ;;
