@@ -20,9 +20,11 @@ What is held here, and why each one:
     produces are rows the spec describes;
   * SPEC.md, schema/ and conformance/ name no implementation path. The spec may not come
     to depend on this repository's code;
-  * the version is the same everywhere it is written: SPEC.md, bin/classify's FORMATS, both
-    schemas and every vector but the one refusing another version. Eight copies of one fact
-    moved by hand drift, and a matcher refusing its own catalog is the result.
+  * the version is the same everywhere it is written: SPEC.md and the URL it says it is
+    published at, bin/classify's FORMATS, both schemas, and every vector but the one refusing
+    another version. Copies of one fact moved by hand drift, and a matcher refusing its own
+    catalog is the result. A schema's $id is its own URL under SPEC.md's, which is where
+    tools/build_site.py publishes it.
 
 The rendered SQL is held to the same vectors in osquery/test/test_match_sql.py.
 
@@ -166,9 +168,13 @@ def main():
         check("the catalog schema accepts that format",
               catalog_schema["properties"]["format"]["pattern"] == f"^ai-detection-spec/{major}\\.{minor}$",
               catalog_schema["properties"]["format"]["pattern"])
+        at = re.search(r"Published at (https://\S+/)\s", spec)
+        check("SPEC.md is published at a directory named for its version",
+              at is not None and at.group(1).endswith(f"/{ver}/"), at and at.group(1))
         for name, schema in (("catalog", catalog_schema), ("evidence", evidence_schema)):
-            check(f"the {name} schema's $id carries the version",
-                  schema["$id"] == f"urn:ai-detection-spec:schema:{name}:{ver}", schema["$id"])
+            check(f"the {name} schema's $id is its URL where SPEC.md is published",
+                  at is not None and schema["$id"] == f"{at.group(1)}schema/{name}.schema.json",
+                  schema["$id"])
         doc = json.loads((ROOT / "conformance" / "vectors.json").read_text())
         check("the vectors document says that format", doc["format"] == fmt, doc["format"])
         stale = [v["id"] for v in vectors
