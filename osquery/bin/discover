@@ -105,8 +105,9 @@ PROJECTS_SCAN_TIMEOUT="${PROJECTS_SCAN_TIMEOUT:-60}"
 #              BOUNDED_OUT BOUNDED_ERR BOUNDED_SIGNAL RUNTIME_NAME RUNTIME_AT RUN_DIR TMPDIR
 #   functions  need_arg json_str json_row osq_run json_concat pack_branches merge_sql
 #              merge_branches osqueryi_path docker_socket_path _runtime_seen other_runtime
-#              docker_probe docker_healthy docker_state own_run_dir run_bounded marker
-#              no_docker cannot_run cache_write container_scan scan_and_cache
+#              docker_probe docker_healthy docker_state own_run_dir run_bounded
+#              whole_seconds marker no_docker cannot_run cache_write container_scan
+#              scan_and_cache
 #
 # And what THIS script defines, so the next addition to either file can check both lists:
 #
@@ -165,19 +166,6 @@ done
 [ -z "$CACHE_PATH" ] || [ "$MCP_SCAN" = 0 ] || {
   echo "discover: --cache runs no query, so --mcp belongs on the --write that fills the" \
        "cache" >&2; exit 1; }
-# PROJECTS_SCAN_TIMEOUT IS WHOLE SECONDS, READ IN BASE 10, as bin/container-scan holds
-# --scan-timeout. run_bounded multiplies it in shell arithmetic, which reads `010` as
-# octal 8 against the 010 the marker and the log print, fails on `08` and reads `abc`
-# as 0. Checked under --write alone, the one mode that reads it, so a stray value cannot
-# fail a --cache read.
-if [ -n "$WRITE" ]; then
-  case "$PROJECTS_SCAN_TIMEOUT" in
-    ''|*[!0-9]*) false ;;
-    *) [ "$(( 10#$PROJECTS_SCAN_TIMEOUT ))" -ge 1 ] ;;
-  esac || { echo "discover: PROJECTS_SCAN_TIMEOUT needs whole seconds, at least 1" \
-                 "(got '$PROJECTS_SCAN_TIMEOUT')" >&2; exit 1; }
-  PROJECTS_SCAN_TIMEOUT=$(( 10#$PROJECTS_SCAN_TIMEOUT ))
-fi
 
 # bin/container-scan owns every candidate path; ask it rather than keeping a second list.
 # It lends the JSON helpers too -- json_str, json_row and osq_run. The name understates the
@@ -185,6 +173,15 @@ fi
 # asset list and to every deployment's install step, for isolation we already have.
 # shellcheck source=container-scan
 . "$ROOT/bin/container-scan"
+
+# PROJECTS_SCAN_TIMEOUT takes the form --scan-timeout does, for the reason whole_seconds
+# gives. Checked under --write alone, the one mode that reads it, so a stray value cannot
+# fail a --cache read.
+if [ -n "$WRITE" ] && ! whole_seconds "$PROJECTS_SCAN_TIMEOUT"; then
+  echo "discover: PROJECTS_SCAN_TIMEOUT needs whole seconds, 1 to 9999, with no leading" \
+       "zero (got '$PROJECTS_SCAN_TIMEOUT')" >&2
+  exit 1
+fi
 
 need_osqi() {
   osqi="$(osqueryi_path)" || { echo "discover: no osqueryi found (set OSQI)" >&2; exit 1; }
@@ -311,9 +308,10 @@ names_line() {
 # to create (bin/mcp-scan has the measurement).
 mcp_branch() {
   if [ -r "$MCP_MODULE" ]; then
-    # A FILE THAT DOES NOT LOAD, OR LOADS AND DEFINES NO mcp_scan, IS A FAILED BRANCH:
-    # `error`, with the file in `loc`, as a missing file gets its own word. Returning 0
-    # with no rows would join `[]` and report no MCP gap.
+    # A FILE THAT DOES NOT LOAD, OR LOADS AND DEFINES NO mcp_scan, IS A FAILED BRANCH. It
+    # prints an `error` marker with the file in `loc`. A missing file is a different case
+    # and gets `requires:mcp-scan`, below. Printing no row would leave the live --mcp scan
+    # joining `[]`, with no sign of the gap.
     # shellcheck source=mcp-scan
     if . "$MCP_MODULE" && declare -F mcp_scan >/dev/null; then
       mcp_scan "$MCP_EXT"
