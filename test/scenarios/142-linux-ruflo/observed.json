@@ -1,0 +1,125 @@
+{
+  "scenario": "142-linux-ruflo",
+  "identifiers": [
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "claude-flow",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "amzn-2023",
+      "arch": "x86_64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "claude-flow",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "claude-flow",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "fedora-41",
+      "arch": "x86_64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "claude-flow",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "rocky-9.9",
+      "arch": "x86_64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "claude-flow",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "claude-flow",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "ruflo",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "amzn-2023",
+      "arch": "x86_64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "ruflo",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "ruflo",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "fedora-41",
+      "arch": "x86_64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "ruflo",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "rocky-9.9",
+      "arch": "x86_64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "ruflo",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "50901139611"
+    },
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "ruflo",
+      "agent_version": "3.88.0",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "50901139611"
+    }
+  ]
+}

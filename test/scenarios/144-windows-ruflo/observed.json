@@ -1,0 +1,15 @@
+{
+  "scenario": "144-windows-ruflo",
+  "identifiers": [
+    {
+      "agent": "ruflo",
+      "route": "npm",
+      "value": "ruflo",
+      "agent_version": "3.88.0",
+      "platform": "windows",
+      "os": "windows-server-2025-26100",
+      "arch": "x86_64",
+      "run": "50901139611"
+    }
+  ]
+}
