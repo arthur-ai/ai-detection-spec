@@ -1,0 +1,14 @@
+{
+  "description": "PROBE: Lumo Code's installers, read and not asserted.",
+  "platform": "linux",
+  "counts": {
+    "file": ">=0"
+  },
+  "classified": {
+    "must_find": [],
+    "lookalikes": [
+      "claude-code"
+    ]
+  },
+  "why": "A probe: the setup log is the result."
+}
