@@ -1992,8 +1992,9 @@ agents:
     classification: Coding agent
     platforms: [windows]
     # Its Windows installer, install.ps1, writes one file, %LOCALAPPDATA%\Programs\lumo\lumo.exe,
-    # adds that folder to the user PATH and writes no Uninstall key. 160-windows-lumo-code;
-    # read first by the probe on windows-2025, where `lumo -p hi` wrote nothing. The path is
+    # adds that folder to the user PATH and writes no Uninstall key. Read first by the probe on
+    # windows-2025, where `lumo -p hi` wrote nothing, then by 160-windows-lumo-code in run
+    # 50875404235 on windows-2025, 0.6.10. The path is
     # compared case-sensitively, so a `Programs\Lumo\Lumo.exe` is not this.
     binaries: ["~/AppData/Local/Programs/lumo/lumo.exe"]
 # AGENT FRAMEWORKS: libraries an agent is built with, listed APART from the agents (SPEC.md
