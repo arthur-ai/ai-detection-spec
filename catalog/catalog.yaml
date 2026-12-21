@@ -75,6 +75,12 @@ removed:
 #             loop are AGENT FRAMEWORKS, listed apart under `agent_frameworks:` at the foot
 #             of this file (SPEC.md 3.1). semantic-kernel and eve (Vercel's, eve.dev, not
 #             from ai_tools) have not been read off an install yet
+#   llama-index, llamaindex (LlamaIndex)
+#             not from ai_tools: "Interface between LLMs and your data" (PyPI) and "Data
+#             framework for your LLM application" (npm), read 2026-12-21. Its agents live in
+#             llama-index-core beside the indexes and retrievers every RAG pipeline imports,
+#             and the top-level packages are starter bundles of that core and OpenAI's
+#             clients, so no package's presence means the loop, as langchain's does
 #   tabnine, supermaven, codeium, intellicode
 #             completion engines; they suggest and the user accepts
 #   aws-toolkit, mintlify, sourcery, phind, genieai
@@ -2041,6 +2047,57 @@ agent_frameworks:
     name: smolagents
     platforms: [darwin, linux]
     pypi: [smolagents]  # 1.26.0
+  # From here to the foot of the list, each value read off one local install on 2026-12-21
+  # (uv 0.11, Python 3.12, npm 10 on Node 22) as the METADATA `Name:` or package.json `name`
+  # beside it, and PENDING CI: 129-linux-agent-frameworks and, on macOS, 25-python-agents
+  # (pypi) and 20-cli-agents (npm) are this commit's proof. Their venvs and projects are split
+  # from the first, and why is in 129's setup.
+  #
+  # Anthropic's library for an agent built on Claude Code's loop: the package starts the
+  # Claude Code binary its wheel bundles (claude_agent_sdk/_bundled/claude), and the model
+  # chooses among its tools and the app's. npm installs the binary as an optional dependency,
+  # @anthropic-ai/claude-agent-sdk-<os>-<arch>, which is never installed alone and is NOT a
+  # value; 129 holds both Linux architectures' unclaimed. Neither install writes
+  # ~/.claude or ~/.local/bin/claude, so neither is a claude-code finding.
+  - id: claude-agent-sdk
+    name: Claude Agent SDK
+    platforms: [darwin, linux]
+    pypi: [claude-agent-sdk]  # 0.2.200
+    npm: ["@anthropic-ai/claude-agent-sdk"]  # 0.3.353
+  # Google's Agent Development Kit. google-genai and @google/genai, the model clients each
+  # install brings, are not values. The `adk` command is in the venv's bin, which no route
+  # reads, so the package is the value.
+  - id: google-adk
+    name: Agent Development Kit
+    platforms: [darwin, linux]
+    pypi: [google-adk]  # 2.17.1
+    npm: ["@google/adk"]  # 2.7.0
+  # strands-agents/harness-sdk on GitHub. strands-harness and @strands-agents/harness, its
+  # prebuilt agent, require these two packages, so are found through them and are not
+  # values. @strands-agents/cli, a terminal chat over that harness, is an agent's shape and
+  # is not judged here. npm's unscoped `strands` is another project's string builder.
+  - id: strands-agents
+    name: Strands Agents
+    platforms: [darwin, linux]
+    pypi: [strands-agents]  # 1.70.0
+    npm: ["@strands-agents/sdk"]  # 1.29.0
+  # PyPI only. Its dependency agnoctl (AgentOS's remote CLI, which installs an `agno`
+  # command into the venv's bin) is not a value, and npm's `agno` is another project's
+  # database migration tool.
+  - id: agno
+    name: Agno
+    platforms: [darwin, linux]
+    pypi: [agno]  # 3.3.5
+  # `pip install agent-framework --pre` writes both: the first is a meta-package over the
+  # second's `[all]` extra, and agent-framework-core alone is the documented minimal install
+  # and holds the agent and its tool loop, so both are values, as pydantic-ai's two are. The
+  # integrations, agent-framework-<provider>, are not, and the full install also brings
+  # claude-agent-sdk and openai-agents (129's known_gaps). npm's @microsoft/agent-framework
+  # was an empty 0.0.1-beta on 2026-12-21, with nothing to install.
+  - id: microsoft-agent-framework
+    name: Microsoft Agent Framework
+    platforms: [darwin, linux]
+    pypi: [agent-framework, agent-framework-core]  # both 1.29.0
 
 # MCP SERVERS (SPEC.md 3.2): what an agent can reach, never an agent, reported apart and
 # graded by how each was found: configured (an MCP server row, from the opt-in extension), running

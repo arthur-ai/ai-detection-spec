@@ -36,7 +36,12 @@
       "smolagents",
       "openai-agents",
       "mastra",
-      "vercel-ai"
+      "vercel-ai",
+      "claude-agent-sdk",
+      "google-adk",
+      "strands-agents",
+      "agno",
+      "microsoft-agent-framework"
     ],
     "lookalikes": [
       "aider",
@@ -49,7 +54,13 @@
       {"kind": "pip", "id": "openai"},
       {"kind": "pip", "id": "mcp"},
       {"kind": "pip", "id": "litellm"},
-      {"kind": "npm", "id": "@langchain/core"}
+      {"kind": "npm", "id": "@langchain/core"},
+      {"kind": "pip", "id": "google-genai"},
+      {"kind": "pip", "id": "agnoctl"},
+      {"kind": "npm", "id": "@google/genai"},
+      {"kind": "npm", "id": "@anthropic-ai/sdk"},
+      {"kind": "npm", "id": "@anthropic-ai/claude-agent-sdk-linux-x64"},
+      {"kind": "npm", "id": "@anthropic-ai/claude-agent-sdk-linux-arm64"}
     ]
   },
   "why": "Everything here is reached only by osquery/dist/projects.sql, which ships the package rows an identifier matched and one row per environment: the pysite row is the venv, the nodeproj rows are the node projects, and the pip and npm rows say the walk parsed them, each held to its floor in `counts`. The walk is the darwin and the Linux walk alike, written once in osquery/queries/projects.sql; 25-python-agents proves the darwin half with the Python frameworks installed here, and 20-cli-agents with the npm ones. must_find passes only when bin/classify reports each framework under `agent_frameworks` (test/lib/assert.sh reads both lists), and test/test_matcher.py holds that none is among the agents. The negative controls are exact rows rather than substrings: `openai` is a prefix of `openai-agents`, and litellm is a `removed:` entry no finding can carry by name, so what is asserted is that no identifier claims its row. Nothing pins a version: each is whatever the resolver gave the run, and the record carries it.",
@@ -58,9 +69,13 @@
     "proj/web/node_modules",
     "proj/web2",
     "smolagents",
-    "@mastra/core"
+    "@mastra/core",
+    "proj/agents2/.venv",
+    "proj/maf/.venv",
+    "proj/web3/node_modules",
+    "@strands-agents/sdk"
   ],
   "known_gaps": [
-    "A hoisted dependency is indistinguishable by path from a direct one: @mastra/core depends on ai, which npm hoists by default, so Vercel AI SDK is found wherever Mastra is, and crewai brings litellm and openai. The row is real; what the project meant to use is not in the row."
+    "A hoisted dependency is indistinguishable by path from a direct one: @mastra/core depends on ai, which npm hoists by default, so Vercel AI SDK is found wherever Mastra is, and crewai brings litellm and openai. The full agent-framework install brings claude-agent-sdk (through agent-framework-claude) and openai-agents (through openai-chatkit), so both are found in ~/proj/maf too. The row is real; what the project meant to use is not in the row."
   ]
 }

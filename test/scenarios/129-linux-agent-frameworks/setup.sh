@@ -7,7 +7,14 @@
 # EVERY FRAMEWORK IN ONE VENV AND ONE PROJECT, deliberately: a scenario per framework would be
 # a Linux job each, installing the same resolver and the same node, and the identifiers are
 # read off the same two tables either way. If the resolver ever refuses the set, split the
-# venv and say which pair conflicts rather than dropping one.
+# venv and say which pair conflicts rather than dropping one. It has, twice:
+#   ~/proj/agents2  claude-agent-sdk, google-adk, strands-agents and agno. Added to the first
+#                   venv, uv resolved google-adk to 1.10.0 (2.17.1 was current) on 2026-12-21
+#   ~/proj/maf      agent-framework, whose `[all]` needs mcp>=2.2 where the first venv holds
+#                   mcp<2, and pre-release integrations, so Microsoft documents `--pre`
+#   ~/proj/web3     @strands-agents/sdk, whose optional peer
+#                   @opentelemetry/exporter-metrics-otlp-http@^0.219 conflicts with
+#                   @google/adk's ^0.223 in ~/proj/web
 #
 # THE NEGATIVE CONTROLS ARRIVE WITH THE INSTALLS, and two are added by hand. A model client
 # (openai) and a protocol SDK (mcp) are not frameworks; langchain-core, @langchain/core and
@@ -42,19 +49,37 @@ retry "a project venv" try_user "a project venv" \
 retry "uv pip install of every Python framework" \
   try_user "uv pip install of every Python framework, plus openai and mcp as controls" \
   "\$HOME/.local/bin/uv pip install -p \$HOME/proj/agents/.venv/bin/python langchain langgraph crewai autogen-agentchat pydantic-ai smolagents openai-agents openai mcp" || true
+retry "a second project venv" try_user "a second project venv" \
+  "mkdir -p \$HOME/proj/agents2 && { test -x \$HOME/proj/agents2/.venv/bin/python || \$HOME/.local/bin/uv venv --python 3.12 \$HOME/proj/agents2/.venv; }" || true
+retry "uv pip install of the second venv's frameworks" \
+  try_user "uv pip install of claude-agent-sdk, google-adk, strands-agents and agno" \
+  "\$HOME/.local/bin/uv pip install -p \$HOME/proj/agents2/.venv/bin/python claude-agent-sdk google-adk strands-agents agno" || true
+retry "a Microsoft Agent Framework venv" try_user "a Microsoft Agent Framework venv" \
+  "mkdir -p \$HOME/proj/maf && { test -x \$HOME/proj/maf/.venv/bin/python || \$HOME/.local/bin/uv venv --python 3.12 \$HOME/proj/maf/.venv; }" || true
+retry "uv pip install of agent-framework" \
+  try_user "uv pip install --prerelease=allow agent-framework, uv's spelling of pip's --pre" \
+  "\$HOME/.local/bin/uv pip install --prerelease=allow -p \$HOME/proj/maf/.venv/bin/python agent-framework" || true
 need_node 22
 retry "an npm project with every npm framework" \
   try_user "an npm project with every npm framework" \
-  "mkdir -p \$HOME/proj/web && cd \$HOME/proj/web && npm init -y >/dev/null && npm install --no-audit --no-fund langchain @langchain/langgraph @mastra/core @openai/agents ai" || true
+  "mkdir -p \$HOME/proj/web && cd \$HOME/proj/web && npm init -y >/dev/null && npm install --no-audit --no-fund langchain @langchain/langgraph @mastra/core @openai/agents ai @anthropic-ai/claude-agent-sdk @google/adk" || true
 retry "a second npm project with only @langchain/openai" \
   try_user "a second project with only @langchain/openai, so @langchain/core arrives alone" \
   "mkdir -p \$HOME/proj/web2 && cd \$HOME/proj/web2 && npm init -y >/dev/null && npm install --no-audit --no-fund @langchain/openai" || true
+retry "an npm project with only @strands-agents/sdk" \
+  try_user "an npm project with only @strands-agents/sdk" \
+  "mkdir -p \$HOME/proj/web3 && cd \$HOME/proj/web3 && npm init -y >/dev/null && npm install --no-audit --no-fund @strands-agents/sdk" || true
+# The platform package is checked by glob, because which one npm picks follows the runner.
 try_user "the negative controls are installed" \
-  "\$HOME/.local/bin/uv pip show -p \$HOME/proj/agents/.venv/bin/python langchain-core openai mcp litellm >/dev/null && test -f \$HOME/proj/web2/node_modules/@langchain/core/package.json" \
+  "\$HOME/.local/bin/uv pip show -p \$HOME/proj/agents/.venv/bin/python langchain-core openai mcp litellm >/dev/null && test -f \$HOME/proj/web2/node_modules/@langchain/core/package.json && \$HOME/.local/bin/uv pip show -p \$HOME/proj/agents2/.venv/bin/python google-genai agnoctl >/dev/null && test -f \$HOME/proj/web/node_modules/@google/genai/package.json && test -f \$HOME/proj/web/node_modules/@anthropic-ai/sdk/package.json && ls -d \$HOME/proj/web/node_modules/@anthropic-ai/claude-agent-sdk-linux-* >/dev/null" \
   || { echo "FAIL: a negative control did not install, so declining it would prove nothing" >&2; exit 1; }
 # What landed, as osquery reads it, so a value is read off this log and never typed.
 HOMEDIR="$(getent passwd "$SCENARIO_USER" | cut -d: -f6)"
-echo "--- python_packages in the project venv:"
-osqueryi --csv --separator ' ' "SELECT name, version FROM python_packages WHERE directory = '$HOMEDIR/proj/agents/.venv/lib/python3.12/site-packages' ORDER BY name" 2>/dev/null | sed 's/^/  /' | head -400
-echo "--- npm_packages at the top of the project:"
-osqueryi --csv --separator ' ' "SELECT name, version FROM npm_packages WHERE directory = '$HOMEDIR/proj/web' AND depth = 0 ORDER BY name" 2>/dev/null | sed 's/^/  /' | head -400
+for v in agents agents2 maf; do
+  echo "--- python_packages in the $v venv:"
+  osqueryi --csv --separator ' ' "SELECT name, version FROM python_packages WHERE directory = '$HOMEDIR/proj/$v/.venv/lib/python3.12/site-packages' ORDER BY name" 2>/dev/null | sed 's/^/  /' | head -400
+done
+for w in web web3; do
+  echo "--- npm_packages at the top of ~/proj/$w:"
+  osqueryi --csv --separator ' ' "SELECT name, version FROM npm_packages WHERE directory = '$HOMEDIR/proj/$w' AND depth = 0 ORDER BY name" 2>/dev/null | sed 's/^/  /' | head -400
+done

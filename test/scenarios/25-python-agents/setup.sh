@@ -101,7 +101,8 @@ ls -1 "$HOME/.local/bin/" 2>/dev/null | grep -i '^hermes' | sed 's/^/  bin: /'
 # and produce no finding. The composite ships only matched rows, so the setup fails if
 # langchain-core never installed: declined and absent would otherwise read the same. The pin is 72's: a resolver handed the image's newest Python finds no wheels for
 # it.
-mkdir -p "$HOME/proj/agent" "$HOME/proj/plain"
+# Split into three venvs as 129's are, and its header says why.
+mkdir -p "$HOME/proj/agent" "$HOME/proj/agent2" "$HOME/proj/maf" "$HOME/proj/plain"
 # venv_with DIR PKG...: the venv created only when absent, because uv refuses to overwrite
 # one, and a retry would otherwise fail on the venv its own first attempt made.
 venv_with() {
@@ -111,6 +112,10 @@ venv_with() {
 }
 retry "the frameworks venv" venv_with "$HOME/proj/agent" langchain langgraph crewai \
   autogen-agentchat pydantic-ai smolagents openai-agents || true
+retry "the second frameworks venv" venv_with "$HOME/proj/agent2" claude-agent-sdk google-adk \
+  strands-agents agno || true
+retry "the agent-framework venv" venv_with "$HOME/proj/maf" --prerelease=allow agent-framework \
+  || true
 retry "the langchain-openai venv" venv_with "$HOME/proj/plain" langchain-openai || true
 uv pip show -p "$HOME/proj/plain/.venv/bin/python" langchain-core >/dev/null \
   || { echo "FAIL: langchain-core, the negative control, did not install" >&2; exit 1; }
