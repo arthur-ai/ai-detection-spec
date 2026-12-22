@@ -305,6 +305,7 @@ jobs:
           - 57-clawdbot-era
           - 60-persistence
           - 61-mcp-servers
+          - 62-gemini-cli-formula
         # The scenarios this diff cannot move. The lists above stay the whole suite, which
         # is what tools/check_workflows.py checks and what the schedule runs.
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario || '[]') }}

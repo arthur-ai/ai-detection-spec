@@ -8,7 +8,7 @@ runs on osquery today.**
 
 [![CI](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml)
 [![Scenarios](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml)
-[![Coverage](https://img.shields.io/badge/identifiers_covered_by_a_CI_test-303%2F307-A26A16)](docs/agents.md)
+[![Coverage](https://img.shields.io/badge/identifiers_covered_by_a_CI_test-302%2F307-A26A16)](docs/agents.md)
 [![osquery](https://img.shields.io/badge/osquery-5.23.1-1D4E89)](https://osquery.io)
 [![macOS](https://img.shields.io/badge/macOS-shipping-2E7D57)](osquery/README.md#requirements)
 [![Linux](https://img.shields.io/badge/Linux-shipping-2E7D57)](osquery/README.md#requirements)
@@ -197,7 +197,9 @@ one you need.
   that validates against [`schema/catalog.schema.json`](schema/catalog.schema.json), with each
   identifier's status, package URL and the CI runs that proved it. The YAML files under
   `catalog/` are the source this repository edits; `tools/export.py` renders them into
-  `catalog.json`.
+  `catalog.json`. To get the newest catalog between releases, pull it from the
+  [catalog channel](docs/catalog-channel.md), which publishes it for each version of the
+  spec and signs what it publishes.
 
 If something in the spec stops you adopting it, [open an
 issue](https://github.com/arthur-ai/ai-detection-spec/issues): that is a defect in the spec.

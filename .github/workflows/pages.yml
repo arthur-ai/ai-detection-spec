@@ -1,21 +1,29 @@
 name: Spec site
 
-# Publishes every released spec version at the URL its schemas name, through GitHub Pages
-# and the custom domain in the repository's Pages settings. tools/build_site.py says how a
-# version's directory is built and what it refuses.
+# Publishes every released spec version at the URL its schemas name, and beside each the
+# newest proved catalog in that format (the catalog channel), through GitHub Pages and the
+# custom domain in the repository's Pages settings. tools/build_site.py says how a version's
+# directory is built, how a format's newest catalog is found, and what it refuses.
 #
 # A PULL REQUEST BUILDS THE WORKING TREE'S VERSION AND DEPLOYS NOTHING, so a heading renamed
-# under a cited anchor, or a schema $id naming another place, fails on the commit that causes
-# it rather than at the next release.
+# under a cited anchor, a schema $id naming another place, or a catalog the schema rejects
+# fails on the commit that causes it rather than at the next release.
 #
 # THE DEPLOY FOLLOWS A RELEASE THROUGH workflow_run, NOT `release:`. A release event runs on
 # its tag, which the github-pages environment does not admit by default; workflow_run runs on
 # main. The build reads every tag either way, so the trigger decides when, never what.
+#
+# IT FOLLOWS EVERY SCENARIO RUN ON MAIN THE SAME WAY, NOT `push:`. A catalog becomes
+# publishable when the run's collect job commits the observations that prove it, and that
+# commit carries the marker that skips push workflows, on purpose (scenarios.yml). So a push
+# trigger would fire on the merge, while an identifier still awaits its run, and never on the
+# commit that proves it. Whatever the run concluded: a red scenario still records the others,
+# and a rebuild that finds nothing new deploys the same site.
 on:
   pull_request:
   workflow_dispatch:
   workflow_run:
-    workflows: [Release]
+    workflows: [Release, Scenarios]
     types: [completed]
 
 permissions:
@@ -30,13 +38,28 @@ concurrency:
 jobs:
   build:
     name: Build the spec site
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # A scenario run counts when it ran on main for anything but a pull request: `branches:`
+    # on the trigger cannot say so, because it would also drop Release, whose runs are on a
+    # tag, and a fork's pull request can come from a branch named main.
+    if: >-
+      github.event_name != 'workflow_run'
+      || (github.event.workflow_run.name == 'Release'
+          && github.event.workflow_run.conclusion == 'success')
+      || (github.event.workflow_run.name == 'Scenarios'
+          && github.event.workflow_run.event != 'pull_request'
+          && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # every tag, and origin/main to hold them to
+          fetch-depth: 0 # every tag, origin/main to hold them to, and a history to count
+
+      # What the catalog channel needs: each commit's exporter reads YAML, and the catalog
+      # it writes is validated against the schema published beside it. Pinned as ci.yml pins
+      # it, because a schema library that changed what it accepts would move the result.
+      - name: Install pyyaml and jsonschema
+        run: pip install --quiet pyyaml jsonschema==4.26.0
 
       # The token raises the Markdown API's rate limit; the build renders without one.
       - name: Build the working tree's version
@@ -51,14 +74,43 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/build_site.py --out site
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
+        with:
+          name: site
+          path: site
+          if-no-files-found: error
+          retention-days: 1
+
+  # A JOB OF ITS OWN, SO THE KEY AND AN OLDER COMMIT'S CODE NEVER MEET. The build runs the
+  # exporter of each commit it considers; this job runs one file from main's head over one
+  # file the build wrote. The key is a secret of the catalog-channel environment, which
+  # admits main only, so no pull request's workflow can read it. This job is also the only
+  # one that uploads what the deploy takes, so an unsigned index cannot be deployed.
+  sign:
+    name: Sign the catalog channel's index
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: catalog-channel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - name: Sign catalog/index.json, and verify it against the committed public key
+        env:
+          CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
+        run: python3 tools/sign_channel.py site
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: build
+    needs: sign
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
