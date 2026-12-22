@@ -122,6 +122,24 @@ rc, said = repo(README, README)
 check("a base that cannot be read fails, and never reads as untouched",
       rc == "exit 1" and "cannot compare" in said, f"{rc} {said}")
 
+# THE RELEASE SKILL BLANKS THE SAME TWO FIELDS before it diffs README across the bot's
+# commits, with sed, so it keeps a copy of both patterns. A copy that matched more would
+# hide a hand edit beside the counts; one that matched less would report the bot's own
+# commit as a person's.
+print("the release skill's copy of the two patterns")
+SKILL = (ROOT / ".claude" / "skills" / "release" / "SKILL.md").read_text()
+
+
+def as_sed(pattern):
+    """A pattern of agent_status.py as sed -E writes it: no groups, and no \\d."""
+    return pattern.replace("(", "").replace(")", "").replace("\\d", "[0-9]")
+
+
+check("its badge expression is BADGE", f"s/{as_sed(status.BADGE.pattern)}/" in SKILL,
+      as_sed(status.BADGE.pattern))
+check("its counts expression is COUNTS, on the marked line alone",
+      f"/{MARK}/s/{as_sed(status.COUNTS.pattern)}/" in SKILL, as_sed(status.COUNTS.pattern))
+
 print()
 if failures:
     print(f"pages: FAIL ({len(failures)})")

@@ -16,6 +16,7 @@ because the release checklist says to read the last Scenarios run before tagging
 
 A checklist catches that once. This catches it every time.
 """
+import ast
 import pathlib
 import re
 import sys
@@ -427,6 +428,21 @@ if _docs.exists():
         _parts = [x for x in _m.groups() if x]
         if _parts and _parts[0] in ("catalog", "docs", "test", "bin", ".github"):
             _needed.add("/".join(_parts))
+    # THE MODULES IT IMPORTS ARE INPUTS TOO, at any depth and wherever the import is
+    # written. The page's scenario lists come through tools/ci_scope.py, imported inside a
+    # function, and the filter left that file out while main was already the only writer.
+    def _imported(path, seen):
+        for _n in ast.walk(ast.parse(path.read_text())):
+            _names = ([a.name for a in _n.names] if isinstance(_n, ast.Import)
+                      else [_n.module or ""] if isinstance(_n, ast.ImportFrom) else [])
+            for _name in _names:
+                _mod = repo / "tools" / (_name.split(".")[0] + ".py")
+                if _mod.is_file() and _mod not in seen:
+                    seen.add(_mod)
+                    _imported(_mod, seen)
+        return seen
+    _status = repo / "tools" / "agent_status.py"
+    _needed |= {f"tools/{p.name}" for p in _imported(_status, {_status})}
     for _need in sorted(_needed):
         # docs/agents.md and docs/limits.md are the OUTPUTS, and docs/ is deliberately
         # excluded from the trigger so the commit this workflow pushes does not re-trigger it.

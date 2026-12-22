@@ -27,9 +27,11 @@ on:
       - 'test/scenarios/*/observed.json'
       - 'bin/classify'
       - 'tools/agent_status.py'
-      # What agent_status.py imports to read the scenarios and their observations.
+      # What agent_status.py imports to read the scenarios, their observations and the
+      # lists of what CI runs. tools/check_workflows.py holds this to its imports.
       - 'tools/scenarios.py'
       - 'tools/observations.py'
+      - 'tools/ci_scope.py'
       - 'tools/check_doc_numbers.py'
       # The page names each scenario in the CI matrix that has recorded nothing yet.
       - '.github/workflows/scenarios.yml'
