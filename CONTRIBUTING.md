@@ -49,11 +49,11 @@ scenario, not only reading the diff. Contributions are accepted under the
    ```console
    $ python3 osquery/tools/build.py          # osquery/dist/
    $ python3 tools/scenarios.py --write      # each extension-ids.txt
-   $ python3 tools/agent_status.py --write   # docs/agents.md, docs/limits.md, the README badge
    $ tools/gates.sh
    ```
-   Lint fails while a generated page is stale, so regenerate in the same commit. If a total
-   in README's prose changed, edit it; `tools/check_doc_numbers.py` names the line.
+   Leave `docs/agents.md`, `docs/limits.md` and README's badge and counts alone: main
+   rewrites them after the merge, and lint refuses a pull request that changes them.
+   `tools/gates.sh` may call them stale on your branch, which is expected.
 6. **Open a pull request.** CI runs the scenarios the diff can move.
 
 `tools/validate_catalog.py` refuses an entry no scenario finds, on any of the three lists,

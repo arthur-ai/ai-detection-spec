@@ -106,7 +106,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Two commits, for the pages step below: on a pull request HEAD is the merge commit
+      # GitHub builds, and its first parent is main.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       # The scenario scripts are zsh (macOS's default shell). The Ubuntu runner has
       # bash but not zsh, and the linter needs it to syntax-check them.
       - name: Install zsh
@@ -120,6 +124,12 @@ jobs:
       # library that changed what it accepts would move the result with no commit here.
       - name: Install jsonschema
         run: pip install --quiet jsonschema==4.26.0
+      # MAIN WRITES THE GENERATED PAGES, in docs.yml, and a pull request leaves them alone.
+      # One that regenerated them rewrote the same count lines as every other catalog pull
+      # request, so no two could merge in turn.
+      - name: The pages main writes are untouched
+        if: github.event_name == 'pull_request'
+        run: python3 tools/agent_status.py --pages-untouched HEAD^1
       # REQUIRE_PWSH: here, a missing pwsh fails rather than skipping the Windows scripts.
       - name: Static checks
         env:

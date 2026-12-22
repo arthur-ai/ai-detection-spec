@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fail when a document states a catalog number that is no longer true.
 
-The generated pages cannot go stale -- docs/agents.md and the README badges are rebuilt and
-gated. PROSE CAN, and it did: CLAUDE.md claimed 40/40 coverage after the figure became
+The generated pages are not read here -- docs/agents.md, the README badge and the README line
+carrying agent_status.COUNTS_MARK are rewritten on main by docs.yml. PROSE CAN GO STALE, and it did: CLAUDE.md claimed 40/40 coverage after the figure became
 38/38, and the identifier lifecycle doc said 42 identifiers after two were removed. Both read
 perfectly; neither was true; nothing checked them.
 
@@ -32,6 +32,17 @@ DOCS = ["README.md", "osquery/README.md", "CLAUDE.md", "osquery/CLAUDE.md", "CON
 EXEMPT = "<!--fixed-number-->"
 
 
+def status_module():
+    """tools/agent_status.py as a module. It owns the coverage formula and the marker of
+    README's generated line, and neither is repeated here."""
+    loader = importlib.machinery.SourceFileLoader(
+        "agent_status", str(ROOT / "tools" / "agent_status.py"))
+    spec = importlib.util.spec_from_loader("agent_status", loader)
+    status_mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(status_mod)
+    return status_mod
+
+
 def truth():
     cat = yaml.safe_load((ROOT / "catalog" / "catalog.yaml").read_text())
     # A broken agent_status is a finding, not a traceback to re-raise: this gate runs in
@@ -53,11 +64,7 @@ def truth():
     #
     # That is the five-copies-that-must-agree shape, one copy short of the `ext` bug. One
     # definition, imported from the module that owns it.
-    loader = importlib.machinery.SourceFileLoader(
-        "agent_status", str(ROOT / "tools" / "agent_status.py"))
-    spec = importlib.util.spec_from_loader("agent_status", loader)
-    status_mod = importlib.util.module_from_spec(spec)
-    loader.exec_module(status_mod)
+    status_mod = status_module()
     covered, coverable, _ = status_mod.badge_for(st)
     # Identifiers are one count over every list: each is proved the same way, and the badge
     # counts them together. The entry counts below stay apart.
@@ -168,6 +175,7 @@ def dangling_doc_links():
 
 def main():
     facts = truth()
+    generated = status_module().COUNTS_MARK
     bad = telemetry_fields() + dangling_doc_links()
     for name in DOCS:
         path = ROOT / name
@@ -177,7 +185,7 @@ def main():
             bad.append(f"{name}: listed in DOCS and does not exist, so its numbers go unchecked")
             continue
         for n, line in enumerate(path.read_text().splitlines(), 1):
-            if EXEMPT in line:
+            if EXEMPT in line or generated in line:
                 continue
             for rx, word in PATTERNS:
                 for m in rx.finditer(line):

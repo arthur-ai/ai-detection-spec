@@ -10,8 +10,8 @@ process serves all three. Steps 2 to 6 are the same for each; where a list diffe
 says so, and step 4 has a section per list.
 
 The gates already refuse the mechanical mistakes: an entry no scenario installs, a value two
-entries claim, an agent's value on an MCP server route, a stale `osquery/dist/` or
-`docs/agents.md`, a scenario in no CI matrix. This skill is for what they cannot see — which
+entries claim, an agent's value on an MCP server route, a stale `osquery/dist/`, a scenario
+in no CI matrix. This skill is for what they cannot see — which
 list it belongs on, whether every route is covered, whether each value came off a real
 install, and whether the scenario can tell a match from a lookalike.
 
@@ -243,20 +243,21 @@ in both `must_find` lists.
 ```console
 $ python3 osquery/tools/build.py                  # osquery/dist/, and the rendered match files if PyYAML is present
 $ python3 tools/scenarios.py --write      # each extension-ids.txt, for a Chrome extension
-$ python3 tools/agent_status.py --write   # docs/agents.md, docs/limits.md, README badge
 $ tools/gates.sh
 ```
 
 - **A framework reaches the endpoint through `osquery/dist/projects.sql`**, which `build.py`
   composes from the catalog, so a fleet finds it on redeploy. A stale composite fails lint.
-- **README's entry and identifier counts are prose**: `check_doc_numbers.py` names the line,
-  and you edit it by hand.
+- **Never commit `docs/agents.md`, `docs/limits.md`, or a change to README's badge or counts
+  line.** `docs.yml` writes them on main after the merge, and lint fails a pull request that
+  touches them (`agent_status.py --pages-untouched`). A copy committed here conflicts with
+  every other catalog pull request.
 - **Values only CI can produce show as pending**, not failed: lint runs the coverage gate with
   `--pending-ok`. That is not a pass: once the scenario has run, the coverage job re-checks
   the gate against the run's observations, merged across scenarios and platforms, and a
   value none of them produced fails there. The scenario itself fails only if the value is the
   sole witness or `must_contain_text` names it. `tools/gates.sh`'s strict check stays red on
-  them until main records the run.
+  them until main records the run, and on the pages above until main rewrites them.
 - `osquery/test/test_match_sql.py` needs `osqueryi` and SKIPs without it. CI runs it for real.
 
 ## 6. Commit

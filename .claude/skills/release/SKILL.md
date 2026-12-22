@@ -224,21 +224,22 @@ $ gh run list --workflow=scenarios.yml --branch=main --limit=6 \
     --jq '.[] | "\(.databaseId) \(.headSha[0:7]) \(.event) \(.conclusion)"'
 ```
 
-Waiting for a run at the `collect` commit deadlocks. What resolves it is that `collect` commits
-**generated files only** — verify that, then tag on the strength of the run at the commit
-beneath it:
+Waiting for a run at the `collect` commit deadlocks. What resolves it is that `collect`, and
+`docs.yml` after each merge, commit **generated files only** — verify that, then tag on the
+strength of the run at the commit beneath them:
 
 ```console
-$ git diff --name-only <verified-sha> HEAD | grep -v 'observed.json\|docs/agents.md\|README.md'
-$ badge() { git show "$1:README.md" | sed -E \
-    's/identifiers_covered_by_a_CI_test-[0-9]+%2F[0-9]+-[0-9A-Fa-f]{6}/identifiers_covered_by_a_CI_test-N%2FN-C/'; }
-$ diff <(badge <verified-sha>) <(badge HEAD)
+$ git diff --name-only <verified-sha> HEAD | grep -v 'observed.json\|docs/agents.md\|docs/limits.md\|README.md'
+$ generated() { git show "$1:README.md" | sed -E \
+    -e 's/identifiers_covered_by_a_CI_test-[0-9]+%2F[0-9]+-[0-9A-Fa-f]{6}/identifiers_covered_by_a_CI_test-N%2FN-C/' \
+    -e '/<!--generated-counts-->/s/[0-9]+ (agent frameworks?|agents?|MCP servers?|identifiers?)/N \1/g'; }
+$ diff <(generated <verified-sha>) <(generated HEAD)
 ```
 
-`collect` rewrites README's coverage badge and README is also hand-edited, so the second line
-blanks exactly the fields `collect` writes (the `BADGE` pattern in `tools/agent_status.py`)
-before diffing. Both empty means the code, queries and catalog are byte-identical to what the
-suite ran on. Anything printed means this is not just a `collect` commit.
+The two write README's coverage badge and its counts line, and README is also hand-edited, so
+the second line blanks exactly the fields they write (the `BADGE` and `COUNTS` patterns in
+`tools/agent_status.py`) before diffing. Both empty means the code, queries and catalog are
+byte-identical to what the suite ran on. Anything printed means a person's commit is in there.
 
 ### Confirm the observations landed
 
