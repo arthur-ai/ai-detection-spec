@@ -172,7 +172,7 @@ import ast, pathlib, sys
 root = pathlib.Path(sys.argv[1])
 NEUTRAL = ["bin/classify", "tools/validate_catalog.py", "tools/agent_status.py",
            "tools/merge_observations.py", "tools/successor_candidates.py", "tools/export.py",
-           "tools/observations.py"]
+           "tools/observations.py", "tools/upstream_watch.py"]
 bad = []
 for name in NEUTRAL:
     tree = ast.parse((root / name).read_text())
@@ -201,6 +201,10 @@ BOUNDARY
 
 python3 "$HERE/../tools/validate_catalog.py" || fail=1
 python3 "$HERE/../test/test_matcher.py" >/dev/null || { echo "FAIL: matcher tests"; fail=1; }
+# The two that tell someone: the upstream watch and the report of a failed job on main.
+# Canned answers, never the network.
+python3 "$HERE/../test/test_upstream_watch.py" >/dev/null || { echo "FAIL: upstream watch tests"; fail=1; }
+python3 "$HERE/../test/test_ci_report.py" >/dev/null || { echo "FAIL: ci report tests"; fail=1; }
 python3 "$HERE/../test/test_telemetry.py" >/dev/null || { echo "FAIL: telemetry tests"; fail=1; }
 python3 "$HERE/../test/test_ci_scope.py" >/dev/null || { echo "FAIL: ci scope tests"; fail=1; }
 python3 "$HERE/../test/test_runs_on.py" >/dev/null || { echo "FAIL: runs-on route tests"; fail=1; }

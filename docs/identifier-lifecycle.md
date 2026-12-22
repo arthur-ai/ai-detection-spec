@@ -98,8 +98,11 @@ Render it in prose; never filter findings by it.
 | the shrink guard | a run proves fewer identifiers than the committed record; it refuses to record and names each loss | `tools/agent_status.py`, `record()` |
 | `tested-absent` | a CI scenario installed the agent and this identifier never showed up; `--check` fails | `tools/agent_status.py`, `collect()` |
 | an assertion | `must_contain_text` names the value and the row is gone | `tools/scenarios.py` |
+| the upstream watch | Homebrew or npm reports a value deprecated, disabled or gone; it opens an issue, ahead of the failure where the registry gives a date | `tools/upstream_watch.py` |
+| a job failing on main | a scenario job did not pass on main or on the schedule; it opens an issue, and closes it on a pass that tested what failed | `tools/ci_report.py` |
 
-A value under an alternation list fires none of them until its last alternative goes.
+A value under an alternation list fires none of them until its last alternative goes, except
+the upstream watch, which asks about each value on its own.
 
 ## Triage: why did it stop appearing
 

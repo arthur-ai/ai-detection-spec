@@ -971,3 +971,34 @@ jobs:
           done
           echo "::error::could not push the observations after 3 attempts. Re-run this job."
           exit 1
+
+  # TELL SOMEONE. A red run on main reached nobody: the scheduled run 50822640171 failed on
+  # 21-cli-agents-homebrew thirteen hours before a pull request met the same failure, and a
+  # scheduled run has no author to notify. tools/ci_report.py keeps one issue per job that
+  # did not pass, and closes it on a pass that tested what failed. For that it is told what
+  # the scope job handed out: a Linux image job that was handed three scenarios and passed
+  # has said nothing about a fourth.
+  #
+  # MAIN ONLY, which covers the schedule: a pull request's failures are its author's, and
+  # they are on the pull request. always(), or it would be skipped by the failure it reports.
+  # A scope job that did not succeed is reported too, when the runtime output is empty.
+  report:
+    name: An issue for each job that did not pass on main
+    needs: [scope, scenario, scenario-linux, scenario-linux-container, scenario-windows, collect]
+    if: >-
+      always() && github.ref == 'refs/heads/main'
+      && (needs.scope.result != 'success' || needs.scope.outputs.runtime == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # A job's permissions replace the workflow's. actions: read lists this run's jobs.
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open, update or close the issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCOPE: ${{ toJSON(needs.scope.outputs) }}
+        run: python3 tools/ci_report.py "${{ github.run_id }}" --scope "$SCOPE"
