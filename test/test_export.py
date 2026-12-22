@@ -14,7 +14,10 @@ What is held here:
   * a superseded identifier carries its record and its archived proof, a current one with
     no proof is what --strict refuses, and an observation without a run id proves nothing;
   * every identifier bin/classify finds on the fixtures is an identifier the export
-    publishes, so a consumer of the document can name what the matcher matched.
+    publishes, so a consumer of the document can name what the matcher matched;
+  * --sequence reaches `source` as the count it was given, needs --commit, and is refused
+    when it is not a count; and --strict's refusal exits with the number tools/build_site.py
+    reads from every commit's exporter, which no other failure uses.
 
 Schema validation needs jsonschema. Without it that part SKIPs loudly; CI passes
 --require-jsonschema.
@@ -33,6 +36,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "test"))
+import build_site  # noqa: E402
 import conformance  # noqa: E402
 import export  # noqa: E402
 import scenarios  # noqa: E402
@@ -186,6 +190,41 @@ def main():
                      message="does not say which produced a record"))
     finally:
         export.BINDINGS = _bindings
+
+    print("\nwhat the catalog channel reads")
+    tool = [sys.executable, str(ROOT / "tools" / "export.py")]
+
+    def cli(*args):
+        return subprocess.run([*tool, *args], capture_output=True, text=True)
+    numbered = cli("--commit", "test", "--sequence", "41")
+    check("--sequence reaches `source` as the count it was given, a string like its neighbours",
+          numbered.returncode == 0
+          and json.loads(numbered.stdout)["source"].get("sequence") == "41",
+          numbered.stderr.strip()[-200:])
+    check("a document exported without one carries none", "sequence" not in doc["source"])
+    check("--sequence without --commit is refused: it is that commit's count",
+          cli("--sequence", "41").returncode == 2)
+    for bad in ("0", "041", "4.1", "-1", "abc", ""):
+        check(f"--sequence {bad!r} is refused, so each count has one spelling",
+              cli("--commit", "test", "--sequence", bad).returncode == 2)
+    check("--strict's exit is the one tools/build_site.py reads from every commit",
+          export.PENDING == build_site.PENDING == 3, f"{export.PENDING} {build_site.PENDING}")
+    # In process, with one identifier called unproved: the real catalog is fully proved
+    # whenever main is, and then the command line could not show this exit.
+    _unproved, _argv = export.unproved, sys.argv
+    export.unproved, sys.argv = (lambda d: ["a: npm 'bare'"]), ["export.py", "--strict"]
+    _stderr, sys.stderr = sys.stderr, open(os.devnull, "w")
+    try:
+        export.main()
+        code = 0
+    except SystemExit as exc:
+        code = exc.code
+    finally:
+        sys.stderr.close()
+        export.unproved, sys.argv, sys.stderr = _unproved, _argv, _stderr
+    check("--strict exits PENDING when an identifier has no proof", code == export.PENDING, str(code))
+    check("a bad argument exits 2, which the build reads as a failure and not as pending",
+          cli("--strict", "--no-such-flag").returncode == 2)
 
     print("\nwhat the matcher matches, the document names")
     classify = export.agent_status.classify_mod

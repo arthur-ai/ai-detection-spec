@@ -92,12 +92,12 @@ files when they are rendered. CI holds the two to the same answer on the same ev
 
 ## What a release attaches
 
-**27 assets**: `discovery-darwin.sql`, `discovery-linux.sql`, `discovery-windows.sql`,
+**28 assets**: `discovery-darwin.sql`, `discovery-linux.sql`, `discovery-windows.sql`,
 `discovery-deep.sql`, `discovery-mcp.sql`, `ai-detection-spec.conf`, `identifiers.sql`, `agents-darwin.sql`,
 `agents-linux.sql`, `agents-windows.sql`, `projects.sql`, `fleet-policies.yml`, `discover`,
 `discover.ps1`, `container-scan`, `mcp-scan`, `classify`, `catalog.yaml`, `routes.yaml`,
-`catalog.json`, `catalog.schema.json`, `evidence.schema.json`, `ai-detection-spec-darwin.sh`,
-`ai-detection-spec-linux.sh`, `ai-detection-spec-darwin-mcp.sh`,
+`catalog.json`, `channel-public-key.pem`, `catalog.schema.json`, `evidence.schema.json`,
+`ai-detection-spec-darwin.sh`, `ai-detection-spec-linux.sh`, `ai-detection-spec-darwin-mcp.sh`,
 `ai-detection-spec-linux-mcp.sh`, `ai-detection-spec-windows.ps1`.
 
 Each asset runs on the endpoint or off it. The tables below group them that way, so take the
@@ -121,6 +121,7 @@ ones for the place you deploy to.
 | `classify` | The reference matcher: evidence in, and agents, agent frameworks and MCP servers out. Never runs on the endpoint |
 | `catalog.yaml`, `routes.yaml` | The catalog in this repository's authoring form, which `classify` reads by default. `routes.yaml` must sit beside `catalog.yaml` |
 | `catalog.json` | The catalog as the spec defines it ([SPEC.md §4](../SPEC.md#4-catalog)), which any conforming matcher reads, `classify --catalog catalog.json` included: every identifier with its status, its package URL where one exists, and the CI runs that proved it |
+| `channel-public-key.pem` | The key that checks the [catalog channel](../docs/catalog-channel.md), for a tool that pulls the newest catalog between releases. Take it from a release, never from the site it checks |
 | `catalog.schema.json`, `evidence.schema.json` | The spec's schemas. `classify` validates `catalog.json` against the first before reading it, which needs `jsonschema` |
 
 **On the endpoint: the match**, generated from `catalog.yaml`; redeploy them when it changes
