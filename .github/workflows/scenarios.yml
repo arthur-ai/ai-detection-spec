@@ -975,7 +975,9 @@ jobs:
   # TELL SOMEONE. A red run on main reached nobody: the scheduled run 50822640171 failed on
   # 21-cli-agents-homebrew thirteen hours before a pull request met the same failure, and a
   # scheduled run has no author to notify. tools/ci_report.py keeps one issue per job that
-  # did not pass, and closes it on the first run in which the job passes.
+  # did not pass, and closes it on a pass that tested what failed. For that it is told what
+  # the scope job handed out: a Linux image job that was handed three scenarios and passed
+  # has said nothing about a fourth.
   #
   # MAIN ONLY, which covers the schedule: a pull request's failures are its author's, and
   # they are on the pull request. always(), or it would be skipped by the failure it reports.
@@ -998,4 +1000,5 @@ jobs:
       - name: Open, update or close the issues
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/ci_report.py "${{ github.run_id }}"
+          SCOPE: ${{ toJSON(needs.scope.outputs) }}
+        run: python3 tools/ci_report.py "${{ github.run_id }}" --scope "$SCOPE"

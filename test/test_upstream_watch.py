@@ -4,6 +4,7 @@
 The word each answer earns, and above all the two that must not read as `ok`: a token
 Homebrew's API does not list, and a lookup that failed.
 """
+import http.client
 import io
 import pathlib
 import sys
@@ -123,6 +124,18 @@ try:
         check("fetch raises on an answer that is not JSON", False, "returned")
     except LookupError:
         check("fetch raises on an answer that is not JSON", True)
+
+    class CutShort(Answer):
+        def read(self, *a):
+            raise http.client.IncompleteRead(b"{")
+
+    watch.urllib.request.urlopen = lambda req, timeout=None: CutShort(b"")
+    try:
+        watch.fetch(URL, pause=0)
+        check("fetch raises on a response cut short", False, "returned")
+    except LookupError as said:
+        check("fetch raises on a response cut short, as a failed lookup",
+              str(said) == "IncompleteRead", str(said))
     watch.urllib.request.urlopen = lambda req, timeout=None: Answer(b'{"deprecated": false}')
     check("fetch returns the document on a 200", watch.fetch(URL) == (200, {"deprecated": False}))
 finally:

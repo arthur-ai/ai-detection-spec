@@ -14,6 +14,13 @@ on:
 permissions:
   contents: read
 
+# ONE AT A TIME. Two runs that overlap, the schedule and a dispatch, would each list the
+# issues before either opened one, and both would open it. A run left waiting may be
+# replaced by a later one, which loses nothing: it asks the same question.
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: false
+
 jobs:
   watch:
     name: Deprecated, disabled or withdrawn upstream

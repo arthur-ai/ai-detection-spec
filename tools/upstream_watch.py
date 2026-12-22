@@ -30,6 +30,7 @@ It runs in upstream-watch.yml and never in lint: it needs the network, and a reg
 day must not fail a pull request. test/test_upstream_watch.py feeds it canned answers.
 """
 import concurrent.futures
+import http.client
 import importlib.machinery
 import importlib.util
 import json
@@ -77,7 +78,10 @@ def fetch(url, tries=3, pause=3):
             if exc.code == 404:
                 return 404, None
             why = f"http {exc.code}"
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        # HTTPException: a response cut short raises IncompleteRead from the read, and it
+        # is none of the others. Uncaught, one bad response ended the whole watch.
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError,
+                ValueError) as exc:
             why = type(exc).__name__
         if attempt + 1 < tries:
             time.sleep(pause * (attempt + 1))
@@ -242,8 +246,12 @@ def main():
         for name, _ in plan(findings, ()):
             print(f"would open, unless an issue already carries the title: {name}")
     else:
-        have = [i["title"] for i in json.loads(gh("issue", "list", "--state", "all", "--limit",
-                                                  "5000", "--json", "title"))]
+        # PAGINATED TO THE END, open and closed. A list cut at any limit would open again a
+        # title somebody closed, once the repository outgrew the limit.
+        have = [json.loads(line)["title"] for line in gh(
+            "api", "--paginate", "repos/{owner}/{repo}/issues?state=all&per_page=100", "--jq",
+            ".[] | select(.pull_request | not) | select(.title | startswith("
+            + json.dumps(PREFIX) + ")) | {title}").splitlines() if line.strip()]
         for name, text in plan(findings, have):
             print(f"opening: {name}")
             gh("issue", "create", "--title", name, "--body", text)
