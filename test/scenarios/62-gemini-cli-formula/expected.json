@@ -1,0 +1,38 @@
+{
+  "description": "The Gemini CLI formula, poured from Homebrew's own bottle through a local tap, so the `gemini-cli` token is proved by a real install now that Homebrew refuses to install it.",
+  "platform": "darwin",
+  "counts": {
+    "app": ">=0",
+    "brew": ">=1",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "gemini-cli"
+    ],
+    "lookalikes": [
+      "gemini-code-assist",
+      "qwen-code"
+    ]
+  },
+  "why": "Homebrew disabled the formula on 2026-12-18, so 21-cli-agents-homebrew can no longer install it, and Macs that installed it earlier still carry the row. The token is Gemini CLI's only witness on this machine, so must_find fails if the value is wrong, and must_contain_text pins the brew row's id. must_not_contain_row asserts the npm package is absent: it also names gemini-cli, and with it installed must_find would pass on a wrong token. `qwen-code` is a lookalike because it is a fork of Gemini CLI.",
+  "must_contain_text": [
+    "\"id\": \"gemini-cli\""
+  ],
+  "must_not_contain_row": [
+    {
+      "kind": "npm",
+      "id": "@google/gemini-cli"
+    }
+  ]
+}

@@ -585,6 +585,8 @@ agents:
     name: Gemini CLI
     classification: Coding agent
     platforms: [darwin, linux, windows]
+    # Homebrew disabled the formula on 2026-12-18. The value is current, not superseded:
+    # 62-gemini-cli-formula still installs its bottle.
     homebrew: [gemini-cli]
     npm: ["@google/gemini-cli"]        # a vendor scope, missed by @anthropic-ai/@openai globs
 
