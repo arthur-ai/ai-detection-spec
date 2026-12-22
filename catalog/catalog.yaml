@@ -586,7 +586,9 @@ agents:
     classification: Coding agent
     platforms: [darwin, linux, windows]
     # Homebrew disabled the formula on 2026-12-18. The value is current, not superseded:
-    # 62-gemini-cli-formula still installs its bottle.
+    # 62-gemini-cli-formula still installs its bottle. Read off that scenario in CI run
+    # 50967638743 on 2026-12-22: formula gemini-cli 0.74.0 at
+    # /opt/homebrew/Cellar/gemini-cli, on macOS 26.6.2 arm64.
     homebrew: [gemini-cli]
     npm: ["@google/gemini-cli"]        # a vendor scope, missed by @anthropic-ai/@openai globs
 
