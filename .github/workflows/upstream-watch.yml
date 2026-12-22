@@ -1,0 +1,35 @@
+name: Upstream watch
+
+# ASKS THE REGISTRIES, DAILY, whether they still stand behind each value the catalog lists.
+# Homebrew published gemini-cli's disable date six months ahead and nothing here read it.
+# tools/upstream_watch.py has the vocabulary, and opens one issue per finding.
+#
+# A SCHEDULE AND A DISPATCH, never a pull request: it needs the network, and a registry's
+# bad day must not fail somebody's unrelated change.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    name: Deprecated, disabled or withdrawn upstream
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A job's permissions replace the workflow's.
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pyyaml
+        run: pip install --quiet pyyaml
+      # A dispatch on another branch looks and opens nothing.
+      - name: Ask Homebrew and npm about every value the catalog lists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY: ${{ github.ref != 'refs/heads/main' && '--dry-run' || '' }}
+        run: python3 tools/upstream_watch.py $DRY

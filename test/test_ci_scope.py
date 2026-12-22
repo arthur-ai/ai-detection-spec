@@ -324,6 +324,15 @@ check("tools/merge_observations.py and tools/observations.py scope the same way"
 # THE SCOPER RUNS NOTHING. No scenario calls it, this file proves it under lint, and a
 # matrix spent on a change to it proves nothing about it.
 check("tools/ci_scope.py runs nothing", scenarios(["tools/ci_scope.py"]) == set())
+# THE REPORTER RUNS NOTHING EITHER, and that rests on where it runs: in one job, which runs
+# no scenario and only on main. Run from a scenario job it would be a recorder.
+check("tools/ci_report.py runs nothing", scenarios([ci_scope.REPORTER]) == set())
+_reporting = sorted(n for n, j in _WF["jobs"].items()
+                    if any(ci_scope.REPORTER in str(s.get("run", "")) for s in j.get("steps", [])))
+check("one job runs the reporter, it runs no scenario, and only on main",
+      len(_reporting) == 1 and _reporting[0] not in ci_scope.job_scenarios(_WF)
+      and "github.ref == 'refs/heads/main'" in str(_WF["jobs"][_reporting[0]].get("if", "")),
+      str(_reporting))
 check("a recorder beside a catalog edit adds to it, never narrows it",
       scenarios(["tools/agent_status.py", ci_scope.CATALOG],
                 head=_with_agent("claude-code", name="edited"))

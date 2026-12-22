@@ -52,6 +52,8 @@ selected by every rule that would have consulted them. The rules, and what each 
                          run records, never what it finds.
   SCOPER                 nothing. This file decides what runs and runs in no scenario;
                          test/test_ci_scope.py proves it under lint, and a matrix cannot.
+  REPORTER               nothing. It runs on main after the scenario jobs and reads their
+                         conclusions from GitHub; test/test_ci_report.py proves it.
   catalog/catalog.yaml   the scenarios that must find a changed agent or framework
                          (must_find, as tools/scenarios.py derives it), name it among
                          their lookalikes, or observed it (observed.json); those carrying
@@ -155,6 +157,8 @@ INERT = frozenset({
     # The spec's vectors: test/test_conformance.py reads them under lint, and bin/classify
     # is held to them there, never on a runner.
     "conformance/vectors.json",
+    # The upstream watch runs in its own workflow, and the two tests under lint.
+    "tools/upstream_watch.py", "test/test_upstream_watch.py", "test/test_ci_report.py",
     "osquery/tools/check_no_catalog.py", "osquery/tools/check_output.py", "osquery/tools/check_pack.py",
     "tools/check_workflows.py", "tools/gates.sh", "tools/validate_catalog.py",
     "tools/runs_on.py", "test/test_runs_on.py",
@@ -204,6 +208,10 @@ RECORDERS = ("tools/agent_status.py", "tools/merge_observations.py", "tools/obse
 # proves nothing about it, since no scenario calls it -- and it forced the full matrix on
 # 8 of 39 pushes to main between 2026-10-20 and 11-03 for that nothing.
 SCOPER = "tools/ci_scope.py"
+# Run by scenarios.yml's report job alone: on main, after every scenario job, reading their
+# conclusions from GitHub and no file of theirs. No scenario on a pull request can prove a
+# change to it, and test/test_ci_report.py does, under lint.
+REPORTER = "tools/ci_report.py"
 
 # Read by no runtime job in ci.yml, directly or through anything those jobs run, so a
 # change to one decides `runtime` the way documentation does. NOT INERT: that set is what
@@ -221,6 +229,7 @@ RUNTIME_INERT = frozenset({
     "tools/check_workflows.py", "tools/validate_catalog.py", "tools/check_doc_numbers.py",
     "tools/gates.sh", "tools/scenarios.py", "tools/runs_on.py", "test/test_runs_on.py",
     "tools/build_site.py", "test/test_site.py",
+    REPORTER, "tools/upstream_watch.py", "test/test_upstream_watch.py", "test/test_ci_report.py",
     *(f for f in INERT if f.startswith("test/runner-host/")),
 })
 
@@ -502,6 +511,8 @@ class Scope:
                     "a recorder, run after every job's assertion: one scenario per job proves it")
         if path == SCOPER:
             return frozenset(), "the scoper itself, which no scenario runs; lint proves it"
+        if path == REPORTER:
+            return frozenset(), "the reporter, which runs on main after the scenario jobs; lint proves it"
         m = re.fullmatch(r"test/scenarios/([^/]+)/.+", path)
         if m:
             name = m.group(1)
