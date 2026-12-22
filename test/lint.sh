@@ -204,6 +204,8 @@ python3 "$HERE/../test/test_matcher.py" >/dev/null || { echo "FAIL: matcher test
 python3 "$HERE/../test/test_telemetry.py" >/dev/null || { echo "FAIL: telemetry tests"; fail=1; }
 python3 "$HERE/../test/test_ci_scope.py" >/dev/null || { echo "FAIL: ci scope tests"; fail=1; }
 python3 "$HERE/../test/test_runs_on.py" >/dev/null || { echo "FAIL: runs-on route tests"; fail=1; }
+# The pages main writes, and the check that a pull request leaves them alone.
+python3 "$HERE/../test/test_pages.py" >/dev/null || { echo "FAIL: generated-page tests"; fail=1; }
 python3 "$HERE/../test/test_site.py" >/dev/null || { echo "FAIL: spec site tests"; fail=1; }
 # The spec's vectors and schemas, and the export. Each SKIPs without jsonschema, and the SKIP
 # is printed: discarded, it read as a pass. CI requires jsonschema.
@@ -297,7 +299,10 @@ PYEOF
 # claims. What it defers is whether a claimed one appeared, which is settled by the
 # `coverage` job in scenarios.yml against that run's own observations. Both halves are
 # gates, neither is advisory, and tools/agent_status.py's _pending() carries the argument.
-python3 "$HERE/../tools/agent_status.py" --check --pending-ok || fail=1
+#
+# --pages-ok for the same reason: docs/agents.md, docs/limits.md and README's generated lines
+# are written on main, so on a branch that moves them they differ by construction.
+python3 "$HERE/../tools/agent_status.py" --check --pending-ok --pages-ok || fail=1
 # Nothing ships in the catalog without a real test.
 python3 "$HERE/../tools/agent_status.py" --gate --pending-ok || fail=1
 # Prose goes stale silently; generated pages cannot. This checks the numbers a human wrote.

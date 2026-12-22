@@ -53,6 +53,7 @@ run python3 test/test_matcher.py
 run python3 test/test_telemetry.py
 run python3 test/test_ci_scope.py
 run python3 test/test_runs_on.py
+run python3 test/test_pages.py
 run python3 test/test_conformance.py
 run python3 test/test_export.py
 run python3 test/test_site.py

@@ -19,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 
+import yaml
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import ci_scope  # noqa: E402
@@ -198,16 +200,23 @@ check("a rename lists the path it left as well as the one it took",
 check("so code renamed to a .md name still runs", runs(_moved))
 
 # The base is chosen in YAML, so the workflows are checked too: every one that calls
-# ci_scope.py on a pull request must pass the merge's first parent.
+# ci_scope.py on a pull request must pass the merge's first parent. A CALL IS A `run` STEP:
+# docs.yml names the file in its path filter and scopes nothing.
+_calling = []
 for _wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
     _text = _wf.read_text()
-    if "ci_scope.py" not in _text:
+    if not any("ci_scope.py" in str(_step.get("run", ""))
+               for _job in (yaml.safe_load(_text).get("jobs") or {}).values()
+               for _step in _job.get("steps") or []):
         continue
+    _calling.append(_wf.name)
     _base = re.search(r"BASE: \$\{\{(.*?)\}\}", _text, re.S)
     _expr = " ".join(_base.group(1).split()) if _base else ""
     check(f"{_wf.name} scopes a pull request against the merge's first parent",
           "format('{0}^1', github.sha)" in _expr and "base.sha" not in _expr,
           f"BASE is {_expr!r}")
+check("and the two that scope are among them, so the loop above held something",
+      {"ci.yml", "scenarios.yml"} <= set(_calling), str(_calling))
 
 # --- which scenarios ----------------------------------------------------------------------
 # The same rule as above: a scenario wrongly excluded is the failure, so each rule is
@@ -215,7 +224,6 @@ for _wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
 # tree makes it unambiguous.
 import copy  # noqa: E402
 import json  # noqa: E402
-import yaml  # noqa: E402
 
 _WF = yaml.safe_load((ROOT / ci_scope.SCENARIOS_WORKFLOW).read_text())
 _JOBS = ci_scope.job_scenarios(_WF)
