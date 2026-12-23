@@ -1612,6 +1612,21 @@ check("an MCP server row is reported as an MCP server row, unchanged",
 check("an MCP server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
+# npm's unscoped mcp-server-filesystem is another publisher's package, and shares its name with
+# the command @modelcontextprotocol/server-filesystem installs. The package is the value.
+_fs = {"kind": "npx", "id": "@modelcontextprotocol/server-filesystem", "ver": "",
+       "loc": "/home/dana/.npm/_npx", "extra": "", "perms": ""}
+r = classify_json([_fs])
+check("server-filesystem's npx row finds the MCP server, and no agent",
+      [s["id"] for s in r["mcp_servers"]] == ["mcp-filesystem"] and not r["findings"],
+      f"got {r['mcp_servers']}, {r['findings']}")
+r = classify_json([dict(_fs, id="mcp-server-filesystem"),
+                   dict(_fs, kind="npm", loc="/usr/local/lib/node_modules/" + _fs["id"])])
+check("...and the package named like its command, or a global install, claims nothing",
+      not r["findings"] and not r["mcp_servers"]
+      and {"mcp-server-filesystem", _fs["id"]} <= unmatched_ids(r),
+      f"got {r['findings']}, {r['mcp_servers']}, unmatched {unmatched_ids(r)}")
+
 # WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
 # found as well: a machine whose servers are all configured remote ones read, without it,
 # exactly as one with none.

@@ -2256,6 +2256,21 @@ mcp_servers:
     platforms: [darwin, linux]
     npx: ["@upstash/context7-mcp"]  # 4.9.4
     mcp_endpoints: [mcp.context7.com]
+  # https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem. The package's one
+  # command is the server. Its command's name, mcp-server-filesystem, is another publisher's
+  # package on npm, so it is not a value.
+  #
+  # NOT READ IN THE RUN ABOVE. Read 2026-12-23 at 2.5.0 on Linux x86_64 (Ubuntu 24.04, npm
+  # 10.9.9) off an npx fetch in an empty home,
+  # `npx -y -p @modelcontextprotocol/server-filesystem@2.5.0 -c true`,
+  # with install scripts off and the package not run: .bin/mcp-server-filesystem ->
+  # ../@modelcontextprotocol/server-filesystem/dist/index.js. macOS, and the value as osquery
+  # reads it, are pending CI: 61 and 128 fetch it.
+  # NOT YET READ: the image mcp/filesystem, which its README documents.
+  - id: mcp-filesystem
+    name: Filesystem MCP Server
+    platforms: [darwin, linux]
+    npx: ["@modelcontextprotocol/server-filesystem"]  # 2.5.0
   # https://github.com/modelcontextprotocol/servers/tree/main/src/fetch. 128 read
   # mcp_server_fetch-2026.11.27.dist-info/.
   - id: mcp-fetch
