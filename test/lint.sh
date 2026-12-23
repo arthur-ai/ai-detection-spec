@@ -205,6 +205,18 @@ python3 "$HERE/../test/test_telemetry.py" >/dev/null || { echo "FAIL: telemetry 
 python3 "$HERE/../test/test_ci_scope.py" >/dev/null || { echo "FAIL: ci scope tests"; fail=1; }
 python3 "$HERE/../test/test_runs_on.py" >/dev/null || { echo "FAIL: runs-on route tests"; fail=1; }
 python3 "$HERE/../test/test_site.py" >/dev/null || { echo "FAIL: spec site tests"; fail=1; }
+# The catalog channel's signature needs an openssl that knows Ed25519. Every Linux this runs
+# on ships OpenSSL 3, so there a missing one fails; macOS's LibreSSL has none, and the SKIP
+# is printed rather than read as a pass.
+_require_openssl=""
+[ "$(uname -s)" = Linux ] && _require_openssl="--require-openssl"
+if _out=$(python3 "$HERE/../test/test_sign_channel.py" $_require_openssl 2>&1); then
+  printf '%s\n' "$_out" | grep -E '^ *SKIP' || true
+else
+  echo "FAIL: catalog channel signature tests"
+  { printf '%s\n' "$_out" | grep -E '^ *FAIL' || printf '%s\n' "$_out" | tail -5; } | sed 's/^/      /' || true
+  fail=1
+fi
 # The spec's vectors and schemas, and the export. Each SKIPs without jsonschema, and the SKIP
 # is printed: discarded, it read as a pass. CI requires jsonschema.
 schema_test() {  # schema_test <label> <script>

@@ -1,0 +1,62 @@
+{
+  "scenario": "137-linux-capy",
+  "identifiers": [
+    {
+      "agent": "capy",
+      "route": "deb_packages",
+      "value": "capy",
+      "agent_version": "0.13.1",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "capy",
+      "route": "deb_packages",
+      "value": "capy",
+      "agent_version": "0.13.1",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "capy",
+      "route": "deb_packages",
+      "value": "capy",
+      "agent_version": "0.13.1",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "capy",
+      "route": "desktop_ids",
+      "value": "capy.desktop",
+      "platform": "linux",
+      "os": "debian-12",
+      "arch": "x86_64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "capy",
+      "route": "desktop_ids",
+      "value": "capy.desktop",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "aarch64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "capy",
+      "route": "desktop_ids",
+      "value": "capy.desktop",
+      "platform": "linux",
+      "os": "ubuntu-24.04",
+      "arch": "x86_64",
+      "run": "50959071427"
+    }
+  ]
+}
