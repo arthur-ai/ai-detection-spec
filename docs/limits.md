@@ -144,6 +144,7 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 143-windows-hark | Hark's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml). |
 | 144-windows-ruflo | claude-flow, Ruflo's former npm name, is not installed: its hnswlib-node native module did not build on windows-2025 (this scenario's header says why), so only 142-linux-ruflo reads it. |
 | 144-windows-ruflo | Ruflo's curl installer and its Claude Code plugin are not exercised on Windows. |
+| 145-linux-vibe-desktop | An AppImage that was downloaded and never started leaves no package record and no .desktop entry, so nothing a query reads names it; it is found from its first start. |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
 | 15-manus | Manus's Windows build is not installed anywhere. |
 | 16-hermes-desktop | Not launched, so running_apps is not exercised for Hermes, and what the app writes on first run is read only on the probe run the catalog cites. |
