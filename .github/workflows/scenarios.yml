@@ -292,6 +292,9 @@ jobs:
           - 35-hark
           - 37-pickle
           - 30-ide-agents
+          - 32-openworker-capy
+          - 33-dew
+          - 34-qoder-app
           - 36-decepticon
           - 40-browser
           - 45-claude-extension
@@ -301,6 +304,7 @@ jobs:
           - 57-clawdbot-era
           - 60-persistence
           - 61-mcp-servers
+          - 62-gemini-cli-formula
         # The scenarios this diff cannot move. The lists above stay the whole suite, which
         # is what tools/check_workflows.py checks and what the schedule runs.
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario || '[]') }}
@@ -531,6 +535,7 @@ jobs:
           - 131-linux-reasonix-studio
           - 133-linux-minimax-code-npm
           - 134-linux-minimax-code-installer
+          - 137-linux-capy
           - 140-linux-decepticon
           - 142-linux-ruflo
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
@@ -687,6 +692,8 @@ jobs:
           - 126-windows-antigravity-cli
           - 132-windows-reasonix
           - 135-windows-minimax-code
+          - 136-windows-openworker-capy
+          - 138-windows-qoder-ide
           - 141-windows-decepticon
           - 143-windows-hark
           - 144-windows-ruflo
