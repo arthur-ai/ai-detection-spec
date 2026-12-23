@@ -79,6 +79,11 @@ removed:
 #             completion engines; they suggest and the user accepts
 #   aws-toolkit, mintlify, sourcery, phind, genieai
 #             tooling, a doc writer, a reviewer and two chat panels; phind last shipped 2024-09
+#   OpenCodeReview (npm `@alibaba-group/open-code-review`, command `ocr`, alibaba/open-code-review)
+#             not from ai_tools: a reviewer, as sourcery is. Its model runs a tool loop, but the
+#             built-in tools only read, search and comment (internal/config/toolsconfig/
+#             tools.json at v1.15.1, read 2026-12-23), and its ROADMAP.md says "OCR is a review
+#             tool, not an auto-fix tool": "applying changes always requires human approval"
 #   Copilot in VS Code, JetBrains AI Assistant, Zed's agent panel
 #             bundled with the editor, so a finding would report the editor. The first is in
 #             docs/blind-spots.yaml with the measurement
@@ -2227,6 +2232,12 @@ agent_frameworks:
 #   mcp-remote, @modelcontextprotocol/inspector and its -cli, -client and -server packages
 #             a bridge to a remote server and a developer's tool, not servers. mcp-remote's
 #             server is the URL it is handed, which the extension does not report
+#   claude-mem
+#             memory for coding agents. The package runs its installer when given no command, and
+#             the server is one of its commands, `claude-mem mcp` (dist/npx-cli/cli.js at 17.19.0,
+#             read 2026-12-23). Its hosted server, cmem.ai/api/mcp, is on the host of the
+#             product's own site. Not an agent either: the model it runs beside the user's agent
+#             takes notes, with every tool denied (plugin/scripts/worker-service.cjs)
 #   awslabs.aws-diagram-mcp-server
 #             PyPI has yanked every release ("Superceeded by diagram agent skill in the
 #             deploy-on-aws plugin", read 2026-12-04), so no CI run can fetch it
