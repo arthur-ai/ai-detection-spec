@@ -2112,6 +2112,34 @@ check("Ruflo's two npm names resolve to it",
 check("...and its dependency and npm's unrelated `decepticon` claim nothing",
       {"@claude-flow/cli", "decepticon"} <= set(_u), f"got {_c}")
 
+# NANOBOT, 2026-12-14. HKUDS's agent is PyPI's `nanobot-ai`, whose command and home directory
+# are named `nanobot`. Two other projects share that name: PyPI's unhyphenated `nanobot`, a
+# robot-navigation library, and obot-platform's Go MCP host, Homebrew
+# `obot-platform/tap/nanobot`. So the launcher the installers write and every brew token are
+# evidence, never values.
+_c, _u = _claims(_kind("file", "/home/dana/.local/share/uv/tools/nanobot-ai/",
+                       "C:\\Users\\dana\\AppData\\Roaming\\uv\\tools\\nanobot-ai\\",
+                       "/home/dana/.nanobot/", "C:\\Users\\dana\\.nanobot\\",
+                       "/home/dana/.local/share/uv/tools/nanobot/",
+                       "/home/dana/.local/bin/nanobot",
+                       "C:\\Users\\dana\\.local\\bin\\nanobot.cmd",
+                       "/home/dana/.nanobot-original-1/"))
+check("nanobot-ai's tool directory and ~/.nanobot resolve to nanobot on Linux and Windows",
+      _c == {"/home/dana/.local/share/uv/tools/nanobot-ai/": "nanobot",
+             "C:\\Users\\dana\\AppData\\Roaming\\uv\\tools\\nanobot-ai\\": "nanobot",
+             "/home/dana/.nanobot/": "nanobot", "C:\\Users\\dana\\.nanobot\\": "nanobot"},
+      f"got {_c}")
+check("...and PyPI's unrelated `nanobot`, the launchers and a sibling directory claim nothing",
+      {"/home/dana/.local/share/uv/tools/nanobot/", "/home/dana/.local/bin/nanobot",
+       "C:\\Users\\dana\\.local\\bin\\nanobot.cmd",
+       "/home/dana/.nanobot-original-1/"} <= set(_u), f"got {_c}, unmatched {_u}")
+for _k, _who in (("brew", "obot-platform's formula"), ("pip", "PyPI's robot library")):
+    _c, _u = _claims(_kind(_k, "nanobot"))
+    check(f"a `nanobot` {_k} row, {_who}, claims nothing",
+          not _c and "nanobot" in _u, f"got {_c}, unmatched {_u}")
+_c, _u = _claims(_kind("pip", "nanobot-ai"))
+check("...while a `nanobot-ai` pip row is nanobot", _c == {"nanobot-ai": "nanobot"}, f"got {_c}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.
