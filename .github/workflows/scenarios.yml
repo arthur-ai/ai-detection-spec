@@ -289,6 +289,7 @@ jobs:
           - 28-antigravity-mise
           - 29-reasonix
           - 31-minimax-code
+          - 42-sakana-code
           - 35-hark
           - 30-ide-agents
           - 32-openworker-capy
@@ -537,6 +538,7 @@ jobs:
           - 137-linux-capy
           - 140-linux-decepticon
           - 142-linux-ruflo
+          - 149-linux-sakana-code
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
           # they are under the container job only. A scenario listed where it can never
           # run spends a runner on exiting 3; tools/check_workflows.py still fails one
