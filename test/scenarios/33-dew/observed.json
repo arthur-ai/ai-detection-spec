@@ -1,0 +1,25 @@
+{
+  "scenario": "33-dew",
+  "identifiers": [
+    {
+      "agent": "dew",
+      "route": "bundle_ids",
+      "value": "com.dewbrowser.macos",
+      "agent_version": "0.0.306",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "dew",
+      "route": "bundle_ids",
+      "value": "com.dewbrowser.macos",
+      "agent_version": "0.0.306",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "50959071427"
+    }
+  ]
+}

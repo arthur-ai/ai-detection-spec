@@ -15,7 +15,7 @@
 # some are formulae, which is not guessable from the product name:
 #
 #     codex        cask        copilot-cli      cask
-#     aider        formula     gemini-cli       formula
+#     aider        formula     gemini-cli       disabled 2026-12-18; 62-gemini-cli-formula has it
 #     hermes-agent formula     opencode         formula
 #     cursor-cli   cask        block-goose-cli  formula
 #     kiro-cli     cask, binary-only since 2026-10-31; 23-kiro-cli-app-era has its app
@@ -37,7 +37,7 @@ need_brew
 
 # WARN rather than exit: a download failing is a network fact, and the assertion is where a
 # missing agent should be reported, because it names WHICH one.
-for f in aider gemini-cli hermes-agent opencode block-goose-cli qwen-code mistral-vibe \
+for f in aider hermes-agent opencode block-goose-cli qwen-code mistral-vibe \
          kimi-code letta-code; do
   retry "brew install $f" brew install "$f" || true
 done
