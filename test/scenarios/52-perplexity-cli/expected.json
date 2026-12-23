@@ -1,0 +1,36 @@
+{
+  "description": "The Perplexity CLI through its curl installer on macOS, then `perplexity --version`.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=0",
+    "app": ">=0",
+    "npm": ">=0",
+    "file": ">=1",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0",
+    "npx": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "perplexity-desktop"
+    ],
+    "lookalikes": [
+      "perplexity-comet",
+      "claude-code",
+      "cursor"
+    ]
+  },
+  "why": "No app or cask is installed, so ~/.local/bin/perplexity is perplexity-desktop's only witness here and removing it from the catalog turns must_find red; must_not_contain_text holds the app's bundle id absent, and setup.sh exits 1 unless the link is there. perplexity-comet is the vendor's other entry, and claude-code and cursor are lookalikes because ~/.local/bin links are their route too.",
+  "must_contain_text": [
+    "/.local/bin/perplexity"
+  ],
+  "must_not_contain_text": [
+    "ai.perplexity.macv3"
+  ]
+}

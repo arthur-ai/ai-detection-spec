@@ -374,9 +374,27 @@ agents:
   - id: perplexity-desktop
     name: Perplexity
     classification: Desktop assistant
-    platforms: [darwin]
+    platforms: [darwin, linux]
     bundle_ids: [ai.perplexity.macv3]  # a separate product from Comet; do not conflate
     homebrew: [perplexity]
+    # THE PERPLEXITY CLI, the same agent without the app, as cursor-agent is Cursor's: its
+    # `connect` lets Perplexity Computer run commands, files and tools on this device, which
+    # the app also does, and `logout` says the app's connection is a separate one. A route
+    # here rather than an entry, for that reason. releases.perplexity.ai/install.sh links
+    # ~/.local/bin/perplexity to ~/.local/share/perplexity/cli/current/perplexity, a link into
+    # cli/versions/<version>/. Read off probe runs 50871365258 and 50872355121 on 2026-12-21,
+    # 2026.12.21.1797817295, on macOS 15 and 26, Ubuntu 24.04 x86_64 and arm64, Debian 12,
+    # Rocky 9 and Fedora 41. It needs no sign-in to install, and --version and --help write
+    # nothing more. 52-perplexity-cli and 158-linux-perplexity-cli install it.
+    #
+    # A KNOWN COLLISION, stated rather than hidden: PyPI's `pplx-cli` (a third party's notes
+    # and RAG client for Perplexity's API, 1.1.1) has a `perplexity` console script, so pipx
+    # or `uv tool install` writes this same path, and it is claimed here. Its tool directory,
+    # pplx-cli, is in the same scan and claims nothing, which is what tells them apart. Its
+    # state is under ~/.local/share/perplexity and ~/.config/perplexity too, so neither
+    # directory is a value. ~/.local/share/perplexity/cli/ is the vendor's own, but no
+    # enumeration reads that deep.
+    binaries: ["~/.local/bin/perplexity"]
 
   - id: windsurf
     name: Windsurf
