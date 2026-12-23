@@ -109,10 +109,11 @@ A value under an alternation list fires none of them until its last alternative 
 | the artifact exists only once the agent **runs** | a `state_dirs` value, and the scenario only installed | invoke the agent |
 | the identifier is **wrong** | **no committed observation has ever held it** | remove it. npm `mcp` (Mintlify's) and npm `aider` (a static-site component) were this |
 | the route cannot identify at all | it only matched when something else had already named the agent | remove the route; `ports` went for this |
+| Homebrew **disabled** the formula | `brew install` refuses, and names the date | install it with `--force`, in a scenario of its own so the others stay loud about the next one. Supersede it when Homebrew removes the formula, about a year later. A disabled cask has no such flag |
 | **it is right and no longer installable** | **a committed observation held it, and none does now** | supersede it |
 
-The third and fifth rows look identical in the report and take opposite actions. One command
-tells them apart:
+A wrong identifier and one that is right and no longer installable look identical in the
+report and take opposite actions. One command tells them apart:
 
 ```console
 $ grep -rl '"value": "<the value>"' test/scenarios/*/observed.json

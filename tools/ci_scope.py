@@ -160,6 +160,9 @@ INERT = frozenset({
     "tools/runs_on.py", "test/test_runs_on.py",
     # The spec site: pages.yml runs the build, and lint runs its test.
     "tools/build_site.py", "test/test_site.py",
+    # The catalog channel's signature: pages.yml signs with the tool and checks against the
+    # key, release.yml attaches the key, and lint runs the test.
+    "tools/sign_channel.py", "test/test_sign_channel.py", "catalog/channel-public-key.pem",
     # The runner HOST's scripts: they decide which machine a job lands on, run on that
     # machine and not in any job, and reach a host by hand (docs/macos-runners.md).
     *("test/runner-host/" + f for f in ("bake.sh", "bake-guest.sh", "common.sh",
@@ -221,6 +224,7 @@ RUNTIME_INERT = frozenset({
     "tools/check_workflows.py", "tools/validate_catalog.py", "tools/check_doc_numbers.py",
     "tools/gates.sh", "tools/scenarios.py", "tools/runs_on.py", "test/test_runs_on.py",
     "tools/build_site.py", "test/test_site.py",
+    "tools/sign_channel.py", "test/test_sign_channel.py", "catalog/channel-public-key.pem",
     *(f for f in INERT if f.startswith("test/runner-host/")),
 })
 

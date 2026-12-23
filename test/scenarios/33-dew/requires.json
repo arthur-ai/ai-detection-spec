@@ -1,0 +1,1 @@
+{ "min_macos": 15, "why": "Dew's appcast declares sparkle:minimumSystemVersion 15.0 and Dew.app's LSMinimumSystemVersion is 15.0, read in probe run 48375103651 on 2026-12-09 (0.0.243). Both runners in the matrix clear it; an Intel host exits 3 from setup.sh." }

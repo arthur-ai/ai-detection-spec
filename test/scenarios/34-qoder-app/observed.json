@@ -1,0 +1,85 @@
+{
+  "scenario": "34-qoder-app",
+  "identifiers": [
+    {
+      "agent": "qoder",
+      "route": "bundle_ids",
+      "value": "com.qoder.app",
+      "agent_version": "0.6.11",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "qoder",
+      "route": "bundle_ids",
+      "value": "com.qoder.app",
+      "agent_version": "0.6.11",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "qoder",
+      "route": "bundle_ids",
+      "value": "com.qodercn.app",
+      "agent_version": "0.6.11",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "qoder",
+      "route": "bundle_ids",
+      "value": "com.qodercn.app",
+      "agent_version": "0.6.11",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "qoder",
+      "route": "homebrew",
+      "value": "qoder",
+      "agent_version": "0.6.11",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "qoder",
+      "route": "homebrew",
+      "value": "qoder",
+      "agent_version": "0.6.11",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "qoder",
+      "route": "homebrew",
+      "value": "qoder-cn",
+      "agent_version": "0.6.11",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "qoder",
+      "route": "homebrew",
+      "value": "qoder-cn",
+      "agent_version": "0.6.11",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "50959071427"
+    }
+  ]
+}
