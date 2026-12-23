@@ -342,56 +342,6 @@
       "run": "46757754878"
     },
     {
-      "agent": "gemini-cli",
-      "route": "homebrew",
-      "value": "gemini-cli",
-      "agent_version": "0.74.0",
-      "platform": "darwin",
-      "os": "15.7.7",
-      "arch": "arm64",
-      "run": "50113062042"
-    },
-    {
-      "agent": "gemini-cli",
-      "route": "homebrew",
-      "value": "gemini-cli",
-      "agent_version": "0.46.0",
-      "platform": "darwin",
-      "os": "15.7.9",
-      "arch": "arm64",
-      "run": "40900003000"
-    },
-    {
-      "agent": "gemini-cli",
-      "route": "homebrew",
-      "value": "gemini-cli",
-      "agent_version": "0.71.1",
-      "platform": "darwin",
-      "os": "15.8.2",
-      "arch": "arm64",
-      "run": "46757754878"
-    },
-    {
-      "agent": "gemini-cli",
-      "route": "homebrew",
-      "value": "gemini-cli",
-      "agent_version": "0.74.0",
-      "platform": "darwin",
-      "os": "26.6.2",
-      "arch": "arm64",
-      "run": "50113062042"
-    },
-    {
-      "agent": "gemini-cli",
-      "route": "homebrew",
-      "value": "gemini-cli",
-      "agent_version": "0.71.1",
-      "platform": "darwin",
-      "os": "26.7.2",
-      "arch": "arm64",
-      "run": "46757754878"
-    },
-    {
       "agent": "goose",
       "route": "homebrew",
       "value": "block-goose-cli",

@@ -409,13 +409,13 @@ $ gh run list --workflow=release.yml --limit=1
 $ gh release view v<X.Y.Z> --json assets --jq '[.assets[].name]'
 ```
 
-**27 assets**, and a missing one is a broken release: `discovery-darwin.sql`,
+**28 assets**, and a missing one is a broken release: `discovery-darwin.sql`,
 `discovery-linux.sql`, `discovery-windows.sql`, `discovery-deep.sql`, `discovery-mcp.sql`,
 `ai-detection-spec.conf`,
 `identifiers.sql`, `agents-darwin.sql`, `agents-linux.sql`, `agents-windows.sql`,
 `projects.sql`, `fleet-policies.yml`, `discover`, `discover.ps1`, `container-scan`,
-`mcp-scan`, `classify`, `catalog.yaml`, `routes.yaml`, `catalog.json`, `catalog.schema.json`,
-`evidence.schema.json`, `ai-detection-spec-darwin.sh`, `ai-detection-spec-linux.sh`,
+`mcp-scan`, `classify`, `catalog.yaml`, `routes.yaml`, `catalog.json`,
+`channel-public-key.pem`, `catalog.schema.json`, `evidence.schema.json`, `ai-detection-spec-darwin.sh`, `ai-detection-spec-linux.sh`,
 `ai-detection-spec-darwin-mcp.sh`, `ai-detection-spec-linux-mcp.sh`,
 `ai-detection-spec-windows.ps1`.
 `tools/check_workflows.py` holds this list to `release.yml`'s upload step.
