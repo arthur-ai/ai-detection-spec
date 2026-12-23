@@ -1,0 +1,40 @@
+{
+  "description": "Shannon's npm CLI, @keygraph/shannon, by npm -g, run once as the user without credentials.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=1",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=1",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "shannon"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "Shannon has two witnesses here, the npm package and ~/.shannon, which its first `start` writes; must_contain_text names each, and test/test_matcher.py holds each value alone. claude-code and codex-cli are lookalikes because a top-level home directory is their route too, and Shannon can run on either one's subscription.",
+  "must_contain_text": [
+    "\"id\": \"@keygraph/shannon\"",
+    "/.shannon/"
+  ],
+  "known_gaps": [
+    "`npx @keygraph/shannon`, the vendor's route, is not exercised: no agent route reads npx's cache, so that install is found by ~/.shannon and the worker image alone.",
+    "No scan runs: it needs Docker, a provider key and a target, so the worker container and its processes are not read here. 79-linux-image pulls the image."
+  ]
+}

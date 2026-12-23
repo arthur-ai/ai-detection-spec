@@ -144,6 +144,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 143-windows-hark | Hark's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml). |
 | 144-windows-ruflo | claude-flow, Ruflo's former npm name, is not installed: its hnswlib-node native module did not build on windows-2025 (this scenario's header says why), so only 142-linux-ruflo reads it. |
 | 144-windows-ruflo | Ruflo's curl installer and its Claude Code plugin are not exercised on Windows. |
+| 148-linux-shannon | `npx @keygraph/shannon`, the vendor's route, is not exercised: no agent route reads npx's cache, so that install is found by ~/.shannon and the worker image alone. |
+| 148-linux-shannon | No scan runs: it needs Docker, a provider key and a target, so the worker container and its processes are not read here. 79-linux-image pulls the image. |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
 | 15-manus | Manus's Windows build is not installed anywhere. |
 | 16-hermes-desktop | Not launched, so running_apps is not exercised for Hermes, and what the app writes on first run is read only on the probe run the catalog cites. |
@@ -162,6 +164,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 34-qoder-app | Neither IDE is launched, so ~/.qoder-cn is read on Windows only, by 138. |
 | 35-hark | Hark is never launched on macOS, so no running-app value is read there. |
 | 36-decepticon | The service images the installer pulls are skipped, so no image value is read. |
+| 39-shannon | `npx @keygraph/shannon`, the vendor's route, is not exercised: no agent route reads npx's cache, so that install is found by ~/.shannon alone on macOS, where no scenario pulls the worker image. |
+| 39-shannon | No scan runs: it needs Docker, a provider key and a target. |
 | 40-browser | The planted extension is unreferenced by construction, so the sideloaded token is exercised only by 45-claude-extension. |
 | 45-claude-extension | Chrome for Testing registers the extension, because branded Chrome 137 and later refuse --load-extension. Branded Chrome's own install, update and ExtensionInstallForcelist paths are untested, and whether the policy needs an MDM-delivered profile on macOS is UNVERIFIED. |
 | 55-openclaw-npm | The gateway runs with --allow-unconfigured --auth none, which is not how a real deployment runs it: enough to open the listener and keep the process this scenario asserts running, with no channel connected and no model reachable. |

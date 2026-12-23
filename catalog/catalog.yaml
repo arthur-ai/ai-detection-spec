@@ -2002,6 +2002,38 @@ agents:
     # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
 
+  # Shannon (KeygraphHQ/shannon), Keygraph's autonomous pentester: it reads an application's
+  # source, then attacks the running application with a browser and command-line tools and
+  # reports only what it exploited. A Coding agent by deployment shape, as `decepticon` is:
+  # it operates on a repository with shell access. Its CLI, npm's `@keygraph/shannon`, runs
+  # each scan in a worker container it pulls from Docker Hub; the vendor's route is
+  # `npx @keygraph/shannon`, which no agent route reads (osquery/queries/mcp-servers.sql
+  # says why), so a fleet that used it is found by the directory and the image below.
+  #
+  # NOT HERE: Windows, where the CLI refuses to start ("Shannon does not run on native
+  # Windows", read off the 3.7.0 bundle's blockNativeWindows) and the vendor sends users to
+  # WSL2, which a Windows scan does not read; `shannon-worker`, the image a source checkout
+  # builds, a generic name; npm's unscoped `shannon`, another publisher's stream cipher,
+  # which test_matcher holds unclaimed; and the `.shannon` directory a scan writes inside
+  # the target repository, which is not in a home.
+  - id: shannon
+    name: Shannon
+    classification: Coding agent
+    platforms: [darwin, linux]
+    # npm -g: 148-linux-shannon on ubuntu-24.04 x86_64 and arm64 in run 49363233950, printing
+    # "shannon 3.7.0"; 39-shannon on macOS and 148 on the container images are pending.
+    npm: ["@keygraph/shannon"]
+    # Written by the first `shannon start`, which makes ~/.shannon/workspaces before it
+    # checks for credentials and then fails on none; `--version` and `--help` write nothing.
+    # Read locally on 2026-12-14 from 3.7.0 as a non-root user (it refuses root), and by 148
+    # as /home/dana/.shannon/ in run 49363233950, on the same two Ubuntu runners.
+    state_dirs: ["~/.shannon"]
+    # The worker image the npm CLI pulls, keygraph/shannon:<its version> (getWorkerImage in
+    # the 3.7.0 bundle). 79-linux-image pulled 3.7.0 on ubuntu-24.04 x86_64 and arm64 in run
+    # 49363233950. Its OCI `source` label is its base image's, chainguard-images' wolfi-base,
+    # so no image_labels value names Shannon.
+    images: [keygraph/shannon]
+
   # ---------------------------------------------------------------------------------------
   # FROM HERE, the discovery pass of 2026-12-09, read off probe run 48375541853 on that date:
   # Ubuntu 24.04 on x86_64 and arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux 2023,

@@ -35,6 +35,7 @@
       "open-webui",
       "codewhale",
       "octomind",
+      "shannon",
       "github-mcp"
     ],
     "lookalikes": [
@@ -63,6 +64,7 @@
     "ghcr.io/codewhale-hq/codewhale:latest",
     "ghcr.io/hmbown/codewhale:latest",
     "ghcr.io/muvon/octomind:latest",
+    "keygraph/shannon:3.7.0",
     "https://github.com/codewhale-hq/Codewhale",
     "https://github.com/Hmbown/Codewhale"
   ],

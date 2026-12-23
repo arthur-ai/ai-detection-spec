@@ -2112,6 +2112,21 @@ check("Ruflo's two npm names resolve to it",
 check("...and its dependency and npm's unrelated `decepticon` claim nothing",
       {"@claude-flow/cli", "decepticon"} <= set(_u), f"got {_c}")
 
+# SHANNON, added 2026-12-14. npm's unscoped `shannon` is another publisher's stream cipher,
+# `shannon-worker` is the image a source checkout builds, and a `.shannon` inside a
+# repository is what a scan writes into its target, none of them Shannon installed.
+_c, _u = _claims([*_kind("npm", "@keygraph/shannon", "shannon"),
+                  *_kind("file", "/home/dana/.shannon/", "/home/dana/target/.shannon/"),
+                  *_kind("image", "keygraph/shannon:3.7.0", "docker.io/keygraph/shannon:latest",
+                         "shannon-worker:latest", "keygraph/shannon-fork:latest")])
+check("Shannon's npm package, its home and its worker image resolve to it",
+      _c == {"@keygraph/shannon": "shannon", "/home/dana/.shannon/": "shannon",
+             "keygraph/shannon:3.7.0": "shannon",
+             "docker.io/keygraph/shannon:latest": "shannon"}, f"got {_c}")
+check("...and npm's `shannon`, a target's .shannon and the local and forked images claim nothing",
+      {"shannon", "/home/dana/target/.shannon/", "shannon-worker:latest",
+       "keygraph/shannon-fork:latest"} <= set(_u), f"got {_c}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.

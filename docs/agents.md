@@ -9,11 +9,11 @@
 Every AI agent, agent framework and MCP server this repo finds,
 every identifier it is matched on, and the CI test behind each one.
 
-![agents](https://img.shields.io/badge/agents-80-1D4E89)
+![agents](https://img.shields.io/badge/agents-81-1D4E89)
 ![agent frameworks](https://img.shields.io/badge/agent_frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-304-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F303-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-307-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F306-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-303-2E7D57)
 
 </div>
@@ -21,7 +21,7 @@ every identifier it is matched on, and the CI test behind each one.
 > **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 303 of 303. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**303 of 306 identifiers are proved by a real install in CI.** The other 3 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -34,7 +34,9 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-# Agents (80)
+> **This number is a floor.** `148-linux-shannon`, `39-shannon` are in the CI matrix and have recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once each has run.
+
+# Agents (81)
 
 Software that acts on the user's behalf. This is what the catalog is for.
 
@@ -95,6 +97,7 @@ Operates on a codebase, usually with shell access.
 | **Reasonix** | macOS, Linux, Windows | **`io.reasonix.studio`**, **`reasonix`**, **`reasonix`**, **`~/.reasonix`**, **`reasonix-studio`**, **`reasonix-studio`**, **`reasonix-studio-electron.desktop`**, **`21c8f645-6bff-5f13-9496-7c7b6ee3f3d9`** | 130-linux-reasonix-npm, 131-linux-reasonix-studio, 132-windows-reasonix, 29-reasonix |
 | **Roo Code** | macOS, Linux, Windows | **`rooveterinaryinc.roo-cline`** | 103-windows-vscode-agents, 30-ide-agents, 85-linux-vscode-agents |
 | **Ruflo** | Linux, Windows | **`ruflo`**, **`claude-flow`** | 142-linux-ruflo, 144-windows-ruflo |
+| **Shannon** | macOS, Linux | @keygraph/shannon ⚠, keygraph/shannon ⚠, ~/.shannon ⚠ | 148-linux-shannon, 39-shannon, 79-linux-image |
 | **SWE-agent** | Linux | **`sweagent/swe-agent`** | 79-linux-image |
 | **Trae** | macOS | **`com.trae.app`**, **`cn.trae.app`**, **`trae`**, **`trae-cn`** | 13-desktop-apps-more |
 | **Warp** | macOS, Linux, Windows | **`dev.warp.Warp-Stable`**, **`warp`**, **`warp-agent-cli`**, **`~/.local/bin/warp`**, **`~/AppData/Local/Warp/bin/warp.cmd`**, **`~/AppData/Local/warp/bin/warp.cmd`**, **`warp-terminal`**, **`warp-terminal`**, **`warp-agent-cli-stable_is1`**, **`warp-terminal-stable_is1`** | 110-windows-installers-more, 111-windows-warp-open-webui, 112-linux-warp-app, 22-cli-agents-homebrew-more, 24-warp-open-webui, 98-linux-installers-more |
@@ -185,6 +188,16 @@ Model Context Protocol servers an agent can reach, listed apart from the agents 
 | **Vanta MCP server** | macOS, Linux | **`mcp.vanta.com`** | 128-linux-mcp-servers, 61-mcp-servers |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
+
+## ⚠️ Identifiers that did not pass
+
+Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
+
+| agent | route | identifier | state | reached by |
+|---|---|---|---|---|
+| Shannon | npm | `@keygraph/shannon` | did not appear | 79-linux-image |
+| Shannon | image | `keygraph/shannon` | did not appear | 79-linux-image |
+| Shannon | state dir | `~/.shannon` | did not appear | 79-linux-image |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 
