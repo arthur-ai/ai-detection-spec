@@ -2291,3 +2291,17 @@ mcp_servers:
     name: Sentry MCP Server
     platforms: [darwin, linux]
     mcp_endpoints: [mcp.sentry.dev]
+  # https://github.com/bytebase/dbhub. The package's one command is the server. npm's unscoped
+  # dbhub is another publisher's package, not a value.
+  #
+  # NOT READ IN THE RUN ABOVE. Read 2026-12-23 at 2.4.0 on Linux x86_64 (Ubuntu 24.04, npm
+  # 10.9.9) off an npx fetch in an empty home,
+  # `npx -y -p @bytebase/dbhub@2.4.0 -c true`,
+  # with install scripts off and the package not run: .bin/dbhub ->
+  # ../@bytebase/dbhub/dist/index.js. macOS, and the value as osquery
+  # reads it, are pending CI: 61 and 128 fetch it.
+  # NOT YET READ: the Docker image its documentation describes.
+  - id: dbhub
+    name: DBHub
+    platforms: [darwin, linux]
+    npx: ["@bytebase/dbhub"]  # 2.4.0
