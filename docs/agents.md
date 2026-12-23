@@ -13,15 +13,15 @@ every identifier it is matched on, and the CI test behind each one.
 ![agent frameworks](https://img.shields.io/badge/agent_frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
 ![identifiers](https://img.shields.io/badge/identifiers-304-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-302%2F303-A26A16)
-![real install](https://img.shields.io/badge/by_real_install-302-2E7D57)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F303-2E7D57)
+![real install](https://img.shields.io/badge/by_real_install-303-2E7D57)
 
 </div>
 
 > **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**302 of 303 identifiers are proved by a real install in CI.** The other 1 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**Every identifier is proved by a real install in CI** — 303 of 303. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -33,8 +33,6 @@ review.
 Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
-
-> **This number is a floor.** `62-gemini-cli-formula` is in the CI matrix and has recorded nothing yet. Absence of an observation is not absence of a test, and the count corrects itself once it has run.
 
 # Agents (80)
 
@@ -69,7 +67,7 @@ Operates on a codebase, usually with shell access.
 | **DeepSeek Harness** | Linux | **`@deepseek-ai/dsh`** | 93-linux-cli-agents-more |
 | **Devin CLI** | macOS, Linux | **`devin-cli`**, **`devin`**, **`~/.local/bin/devin`** | 22-cli-agents-homebrew-more, 97-linux-cli-agents-npm-more, 98-linux-installers-more |
 | **Factory Droid** | macOS, Linux | **`droid`**, **`@factory/cli`**, **`droid`**, **`~/.factory`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
-| **Gemini CLI** | macOS, Linux, Windows | gemini-cli ⚠, **`@google/gemini-cli`** | 101-windows-cli-agents, 20-cli-agents, 62-gemini-cli-formula, 71-linux-cli-agents, 81-linux-bun |
+| **Gemini CLI** | macOS, Linux, Windows | **`gemini-cli`**, **`@google/gemini-cli`** | 101-windows-cli-agents, 20-cli-agents, 62-gemini-cli-formula, 71-linux-cli-agents, 81-linux-bun |
 | **Gemini Code Assist** | macOS, Linux | **`google.geminicodeassist`**, **`gemini`** | 30-ide-agents, 85-linux-vscode-agents, 86-linux-jetbrains-agents |
 | **goose** | macOS, Linux | **`com.electron.goose`**, **`block-goose-cli`**, **`block-goose`**, **`ghcr.io/block/goose`**, **`https://github.com/block/goose`**, **`~/.local/bin/goose`** | 13-desktop-apps-more, 21-cli-agents-homebrew, 79-linux-image, 84-linux-installers |
 | **Grok Build TUI** | macOS, Linux | **`~/.grok`** | 20-cli-agents, 84-linux-installers |
@@ -187,14 +185,6 @@ Model Context Protocol servers an agent can reach, listed apart from the agents 
 | **Vanta MCP server** | macOS, Linux | **`mcp.vanta.com`** | 128-linux-mcp-servers, 61-mcp-servers |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
-
-## ⚠️ Identifiers that did not pass
-
-Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
-
-| agent | route | identifier | state | reached by |
-|---|---|---|---|---|
-| Gemini CLI | homebrew | `gemini-cli` | did not appear | 20-cli-agents |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 
