@@ -25,6 +25,7 @@
     "must_find": [
       "claude-code",
       "context7",
+      "desktop-commander",
       "github-mcp",
       "linear",
       "mcp-fetch",
@@ -37,6 +38,7 @@
   "why": "The MCP branch's scenario (SPEC.md 5.3), and the known servers' (SPEC.md 3.2). Real `claude mcp add` calls write ten servers, and the extension v1.5.5, pinned by SHA-256, reads them as root through osquery/bin/discover --extension. Each must_contain_row holds one server to the fields parsed from its own configuration: the package and pinned version out of the launcher's arguments, a remote server's scheme and host, and the not_approved state of a project file Claude Code has not approved. `mcp` is an exact count, so a cache or a duplicate read as a server fails. The marker must read ok. must_not_contain_text holds the payload to none of the five secrets the setup planted and proved present. The known servers are each read off what the setup did: npx and uvx fetching a package, a server npx launched still running through the scan, and a remote host configured once it answered an MCP initialize. mcp-remote, fetched the same way, must claim nothing; the classified verdict fails on any finding must_find does not name.",
   "must_contain_row": [
     {"kind": "npx", "id": "@playwright/mcp", "loc": "/home/dana/.npm/_npx"},
+    {"kind": "npx", "id": "@wonderwhy-er/desktop-commander", "loc": "/home/dana/.npm/_npx"},
     {"kind": "npx", "id": "mcp-remote", "loc": "/home/dana/.npm/_npx"},
     {"kind": "uv", "id": "mcp_server_fetch", "loc": "/home/dana/.cache/uv"},
     {"kind": "proc", "id": "@upstash/context7-mcp", "loc": "/home/dana/.npm/_npx/"},

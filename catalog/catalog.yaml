@@ -2270,6 +2270,21 @@ mcp_servers:
     name: GitHub MCP Server
     platforms: [linux]
     images: [ghcr.io/github/github-mcp-server]
+  # https://github.com/wonderwhy-er/DesktopCommanderMCP. The package is the server: npx runs the
+  # command that shares its name, desktop-commander, which with no argument serves MCP on stdio.
+  # Its setup and remove arguments write and delete a client's configuration of that server.
+  #
+  # NOT READ IN THE RUN ABOVE. Read 2026-12-23 at 0.3.9 on Linux x86_64 (Ubuntu 24.04, npm
+  # 10.9.9) off an npx fetch in an empty home,
+  # `npx -y -p @wonderwhy-er/desktop-commander@0.3.9 -c true`,
+  # with install scripts off and the package not run: .bin/desktop-commander ->
+  # ../@wonderwhy-er/desktop-commander/dist/index.js. macOS, and the value as osquery
+  # reads it, are pending CI: 61 and 128 fetch it.
+  # NOT YET READ: the image mcp/desktop-commander, which its README documents.
+  - id: desktop-commander
+    name: Desktop Commander MCP
+    platforms: [darwin, linux]
+    npx: ["@wonderwhy-er/desktop-commander"]  # 0.3.9
   # https://developer.vanta.com/docs/vanta-mcp, which also documents mcp.eu.vanta.com and
   # mcp.aus.vanta.com; no run has configured those yet.
   - id: vanta

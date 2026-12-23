@@ -1612,6 +1612,21 @@ check("an MCP server row is reported as an MCP server row, unchanged",
 check("an MCP server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
+# Forks of Desktop Commander are published under other scopes with the same name after the slash
+# (@tokor/desktop-commander), and are not the vendor's package. Nor is a global install a fetch.
+_dc = {"kind": "npx", "id": "@wonderwhy-er/desktop-commander", "ver": "",
+       "loc": "/home/dana/.npm/_npx", "extra": "", "perms": ""}
+r = classify_json([_dc])
+check("Desktop Commander's npx row finds the MCP server, and no agent",
+      [s["id"] for s in r["mcp_servers"]] == ["desktop-commander"] and not r["findings"],
+      f"got {r['mcp_servers']}, {r['findings']}")
+r = classify_json([dict(_dc, id="@tokor/desktop-commander"),
+                   dict(_dc, kind="npm", loc="/usr/local/lib/node_modules/" + _dc["id"])])
+check("...and a fork under another scope, or a global install, claims nothing",
+      not r["findings"] and not r["mcp_servers"]
+      and {"@tokor/desktop-commander", _dc["id"]} <= unmatched_ids(r),
+      f"got {r['findings']}, {r['mcp_servers']}, unmatched {unmatched_ids(r)}")
+
 # WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
 # found as well: a machine whose servers are all configured remote ones read, without it,
 # exactly as one with none.
