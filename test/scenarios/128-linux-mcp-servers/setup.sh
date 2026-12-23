@@ -41,6 +41,17 @@ retry "npx @playwright/mcp" try_user "npx @playwright/mcp" \
   'npx -y @playwright/mcp@0.0.86 --help >/dev/null' || true
 retry "uvx mcp-server-fetch" try_user "uvx mcp-server-fetch" \
   '$HOME/.local/bin/uvx --python 3.12 mcp-server-fetch@2026.11.27 --help >/dev/null' || true
+# Fetched and never configured, so the npx row is its only witness here. The variable stops the
+# detached registry check it otherwise leaves running after --help exits.
+retry "npx chrome-devtools-mcp" try_user "npx chrome-devtools-mcp" \
+  'CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1 npx -y chrome-devtools-mcp@1.17.0 --help >/dev/null' || true
+# Its control: the same build under a second npm name, whose own command is a CLI, so it must
+# claim nothing. Fetched and not run. Checked here because must_contain_row matches by
+# substring, and chrome-devtools-mcp's row would satisfy it.
+retry "npx chrome-devtools" try_user "npx chrome-devtools" \
+  'npx -y -p chrome-devtools@1.17.0 -c true' || true
+as_user 'ls ~/.npm/_npx/*/node_modules/chrome-devtools/package.json >/dev/null' || {
+  echo "FAIL: the control chrome-devtools was not fetched, so declining it proves nothing"; exit 1; }
 try_user "npx mcp-remote" 'npx -y mcp-remote@0.17.4 --help >/dev/null 2>&1; true' || true
 # RUNNING, as a client runs one: its stdin held open by a sleep, and setsid so it outlives
 # this shell into the query step. --package names the package apart from the command, the

@@ -1612,6 +1612,21 @@ check("an MCP server row is reported as an MCP server row, unchanged",
 check("an MCP server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
+# chrome-devtools is chrome-devtools-mcp's build under a second npm name, whose own command is a
+# CLI: an id the server's id contains, and not the server. Nor is a global install of either.
+_cdm = {"kind": "npx", "id": "chrome-devtools-mcp", "ver": "", "loc": "/home/dana/.npm/_npx",
+        "extra": "", "perms": ""}
+r = classify_json([_cdm])
+check("chrome-devtools-mcp's npx row finds the MCP server, and no agent",
+      [s["id"] for s in r["mcp_servers"]] == ["chrome-devtools-mcp"] and not r["findings"],
+      f"got {r['mcp_servers']}, {r['findings']}")
+r = classify_json([dict(_cdm, id="chrome-devtools"),
+                   dict(_cdm, kind="npm", loc="/usr/local/lib/node_modules/chrome-devtools-mcp")])
+check("...and npx's chrome-devtools, or the same name installed globally, claims nothing",
+      not r["findings"] and not r["mcp_servers"]
+      and {"chrome-devtools", "chrome-devtools-mcp"} <= unmatched_ids(r),
+      f"got {r['findings']}, {r['mcp_servers']}, unmatched {unmatched_ids(r)}")
+
 # WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
 # found as well: a machine whose servers are all configured remote ones read, without it,
 # exactly as one with none.
