@@ -1,0 +1,36 @@
+{
+  "description": "jcode through its curl installer, jcode.sh/install, then `jcode --version`.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=1",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "jcode"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "The installer's link, ~/.local/bin/jcode, is jcode's only witness here, so removing it from the catalog turns must_find red; setup.sh exits 1 when the install fails. ~/.jcode, which the installer and `jcode --version` write, must claim nothing, because cnjack/jcode, another coding agent of the same name, writes ~/.jcode/config.json; test/test_matcher.py holds it. claude-code and codex-cli are lookalikes because ~/.local/bin and ~/ directories are their routes too.",
+  "must_contain_text": [
+    "/.local/bin/jcode",
+    "/.jcode/"
+  ]
+}
