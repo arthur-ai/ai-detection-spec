@@ -41,6 +41,12 @@ retry "npx @playwright/mcp" try_user "npx @playwright/mcp" \
   'npx -y @playwright/mcp@0.0.86 --help >/dev/null' || true
 retry "uvx mcp-server-fetch" try_user "uvx mcp-server-fetch" \
   '$HOME/.local/bin/uvx --python 3.12 mcp-server-fetch@2026.11.27 --help >/dev/null' || true
+# Fetched and never configured, so the npx row is its only witness here.
+# Desktop Commander ignores --help and starts the server, which may never exit, so `-c true`
+# fetches the package and runs none of it. Install scripts are off because a dependency,
+# puppeteer, downloads a browser in its own.
+retry "npx @wonderwhy-er/desktop-commander" try_user "npx @wonderwhy-er/desktop-commander" \
+  'npm_config_ignore_scripts=true npx -y -p @wonderwhy-er/desktop-commander@0.3.9 -c true' || true
 try_user "npx mcp-remote" 'npx -y mcp-remote@0.17.4 --help >/dev/null 2>&1; true' || true
 # RUNNING, as a client runs one: its stdin held open by a sleep, and setsid so it outlives
 # this shell into the query step. --package names the package apart from the command, the
