@@ -1,0 +1,38 @@
+{
+  "description": "Freebuff through npm `freebuff`, not run.",
+  "platform": "linux",
+  "counts": {
+    "deb": ">=0",
+    "deb+rpm": ">=1",
+    "desktop": ">=0",
+    "ext": ">=0",
+    "file": ">=0",
+    "jbplugin": ">=0",
+    "nmh": ">=0",
+    "npm": ">=1",
+    "npx": ">=0",
+    "port": ">=0",
+    "proc": ">=0",
+    "rpm": ">=0",
+    "scan": ">=1",
+    "unit": ">=0",
+    "uv": ">=0",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "freebuff"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "The npm package is Freebuff's only witness here, so removing `freebuff` from the catalog turns must_find red. must_not_contain_text holds Codebuff's package absent, which 58-freebuff proves, so a match on it cannot stand in. claude-code and codex-cli are lookalikes because npm globals are their route too.",
+  "must_contain_text": [
+    "\"id\": \"freebuff\""
+  ],
+  "must_not_contain_text": [
+    "\"id\": \"codebuff\""
+  ]
+}

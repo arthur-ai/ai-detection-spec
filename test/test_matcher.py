@@ -2112,6 +2112,21 @@ check("Ruflo's two npm names resolve to it",
 check("...and its dependency and npm's unrelated `decepticon` claim nothing",
       {"@claude-flow/cli", "decepticon"} <= set(_u), f"got {_c}")
 
+# FREEBUFF, the pass of 2026-12-21, and Codebuff, the name it replaced. npm's `manicode` is
+# Codebuff's first name, which no run installs, `codebuff-cli` is someone else's package, and
+# @codebuff/sdk is a library an agent is built with. The app's id is exact, so a helper that
+# extends it claims nothing.
+_c, _u = _claims(_kind("npm", "freebuff", "codebuff", "manicode", "codebuff-cli",
+                       "@codebuff/sdk"))
+check("Freebuff's and Codebuff's npm names resolve to Freebuff",
+      _c == {"freebuff": "freebuff", "codebuff": "freebuff"}, f"got {_c}")
+check("...and Codebuff's first name, a third party's codebuff-cli and the SDK claim nothing",
+      {"manicode", "codebuff-cli", "@codebuff/sdk"} <= set(_u), f"got {_c}, unmatched {_u}")
+_c, _u = _claims(_kind("app", "com.freebuff.desktop", "com.freebuff.desktop.helper"))
+check("Freebuff's desktop app resolves by its bundle id, and an id extending it does not",
+      _c == {"com.freebuff.desktop": "freebuff"}
+      and "com.freebuff.desktop.helper" in _u, f"got {_c}, unmatched {_u}")
+
 # MANUS AND ATLAS, read off CI run 40914014884. Atlas is not an agent (the considered block
 # in catalog.yaml) and shares ChatGPT's com.openai. namespace, and each app's helpers extend
 # its id, so exact means Atlas, its helper and Manus's helper claim nothing.

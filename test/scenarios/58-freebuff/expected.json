@@ -1,0 +1,36 @@
+{
+  "description": "Freebuff's desktop app from freebuff.com's dmg, not launched, and Codebuff's npm package.",
+  "platform": "darwin",
+  "counts": {
+    "app": ">=1",
+    "brew": ">=0",
+    "npm": ">=1",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "freebuff"
+    ],
+    "lookalikes": [
+      "claude-code",
+      "codex-cli"
+    ]
+  },
+  "why": "Two values of one entry on one host, so must_find alone would pass with either broken; must_contain_text names the bundle id and the npm package each, closing the quote so a longer id does not satisfy it. Freebuff's own npm package is 163's and is not installed here. claude-code and codex-cli are lookalikes because npm globals are their route too.",
+  "must_contain_text": [
+    "\"id\": \"com.freebuff.desktop\"",
+    "\"id\": \"codebuff\""
+  ],
+  "must_not_contain_text": [
+    "\"id\": \"freebuff\""
+  ]
+}

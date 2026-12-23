@@ -301,6 +301,7 @@ jobs:
           - 55-openclaw-npm
           - 56-openclaw-retired-names
           - 57-clawdbot-era
+          - 58-freebuff
           - 60-persistence
           - 61-mcp-servers
           - 62-gemini-cli-formula
@@ -537,6 +538,7 @@ jobs:
           - 137-linux-capy
           - 140-linux-decepticon
           - 142-linux-ruflo
+          - 163-linux-freebuff-npm
           # 77-linux-rpm and 91-linux-claude-rpm need dnf, which no ubuntu label has, so
           # they are under the container job only. A scenario listed where it can never
           # run spends a runner on exiting 3; tools/check_workflows.py still fails one
