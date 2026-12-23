@@ -1,0 +1,38 @@
+{
+  "description": "The Qoder IDE from its global and China casks on macOS, installed and not run.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=2",
+    "app": ">=2",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "qoder"
+    ],
+    "lookalikes": [
+      "trae",
+      "cursor",
+      "windsurf",
+      "codebuddy"
+    ]
+  },
+  "why": "Four values name Qoder here, two bundle ids and two cask tokens, so must_find would pass with any three broken; must_contain_text names both bundle ids for 13's reason, and test_matcher resolves each value. The other VS Code-family coding IDEs are lookalikes, Trae's com.trae.app and cn.trae.app editions above all, which share Qoder's shape of id.",
+  "must_contain_text": [
+    "com.qoder.app",
+    "com.qodercn.app"
+  ],
+  "known_gaps": [
+    "Neither IDE is launched, so ~/.qoder-cn is read on Windows only, by 138."
+  ]
+}

@@ -79,6 +79,25 @@ and the record's provenance is checked against an archived observation, so it ca
 The lifecycle page's `NOT BUILT: naming the successor with a model` marks where design begins;
 do not write code against what is below it, or widen the claim above it.
 
+**The catalog channel publishes main's newest proved catalog for each spec minor**, on the
+spec site, signed. [`docs/catalog-channel.md`](docs/catalog-channel.md) is the consumer's
+contract, and `tools/build_site.py` holds the derivation and its reasons. What breaks it:
+
+- **`tools/export.py`'s arguments and its `PENDING` exit are read from older commits.** The
+  build runs each candidate commit's own exporter, so `--strict`, `--commit`, `--sequence`,
+  `--out` and exit 3 are frozen. Add to them; never rename or renumber.
+- **A tree without `catalog/channel-public-key.pem` predates the channel**, and the walk back
+  along main ends there. Moving or removing the file ends every format's channel at that
+  commit.
+- **A schema change inside a spec minor fails the deploy**: a catalog from main's head is
+  validated against the schema the minor's tag published, which is the one consumers hold.
+- **The deploy follows the scenario run through `workflow_run`.** The collect commit that
+  proves a catalog carries the marker that skips push workflows, so a push trigger never
+  sees it.
+- **The private key exists only as the `catalog-channel` environment's secret**, which
+  admits main only. The job that signs runs no older commit's code. Replacing the key
+  strands every consumer on the catalog it holds until it takes a release with the new one.
+
 The **10s EA timeout** and the **30KB EA value cap** are this project's conventions, not Jamf
 limits. Jamf documents neither.
 
