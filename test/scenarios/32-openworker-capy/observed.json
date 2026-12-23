@@ -1,0 +1,85 @@
+{
+  "scenario": "32-openworker-capy",
+  "identifiers": [
+    {
+      "agent": "capy",
+      "route": "bundle_ids",
+      "value": "ai.capy.desktop",
+      "agent_version": "0.13.1",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "capy",
+      "route": "bundle_ids",
+      "value": "ai.capy.desktop",
+      "agent_version": "0.13.1",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "capy",
+      "route": "homebrew",
+      "value": "capy",
+      "agent_version": "0.13.1",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "capy",
+      "route": "homebrew",
+      "value": "capy",
+      "agent_version": "0.13.1",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "openworker",
+      "route": "bundle_ids",
+      "value": "com.openworker.desktop",
+      "agent_version": "0.3.1",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "openworker",
+      "route": "bundle_ids",
+      "value": "com.openworker.desktop",
+      "agent_version": "0.3.1",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "openworker",
+      "route": "homebrew",
+      "value": "openworker",
+      "agent_version": "0.3.1",
+      "platform": "darwin",
+      "os": "15.7.7",
+      "arch": "arm64",
+      "run": "50959071427"
+    },
+    {
+      "agent": "openworker",
+      "route": "homebrew",
+      "value": "openworker",
+      "agent_version": "0.3.1",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "50959071427"
+    }
+  ]
+}
