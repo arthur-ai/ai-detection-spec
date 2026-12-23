@@ -2082,9 +2082,23 @@ check("~/.reasonix and ~/.minimax-code resolve to their agents on Linux and Wind
       _c == {"/home/dana/.reasonix/": "reasonix", "C:\\Users\\dana\\.reasonix\\": "reasonix",
              "/home/dana/.minimax-code/": "minimax-code",
              "C:\\Users\\dana\\.minimax-code\\": "minimax-code"}, f"got {_c}")
-check("...and the installer's log directory and MiniMax's unwritten data directory do not",
+check("...and the installer's log directory and MiniMax's data directory do not",
       {"/home/dana/.minimax-code-install-logs/", "/home/dana/.minimax/",
        "/home/dana/.reasonix-studio/"} <= set(_u), f"got {_c}")
+# MINIMAX CODE'S DESKTOP APP, read off probe runs 49363289264 and 49363220424. Its bundle id
+# is MiniMax Agent's, matched exactly, so its helpers' ids and another MiniMax app's claim
+# nothing; the Windows key is the UUIDv5 the loop below derives, and the display name is not
+# a key.
+_c, _u = _claims(_kind("app", "com.minimax.agent", "com.minimax.agent.helper",
+                       "com.minimax.design")
+                 + _kind("uninstall", "c3ad25b6-f8e2-5011-aa9b-70457ab9e042", "MiniMax Code",
+                         "MiniMax Code 3.1.26"))
+check("MiniMax Code's app is its bundle id and its NSIS key",
+      _c == {"com.minimax.agent": "minimax-code",
+             "c3ad25b6-f8e2-5011-aa9b-70457ab9e042": "minimax-code"}, f"got {_c}")
+check("...and a helper's id, another MiniMax app and the display name claim nothing",
+      {"com.minimax.agent.helper", "com.minimax.design", "MiniMax Code",
+       "MiniMax Code 3.1.26"} <= set(_u), f"got {_c}, unmatched {_u}")
 import uuid as _uuid_rx
 _rx = next(a for a in _cat["agents"] if a["id"] == "reasonix")
 check("Reasonix Studio's key is electron-builder's UUIDv5 of its appId, io.reasonix.studio",
@@ -2217,7 +2231,7 @@ check("...while the TUI's grok-build cask is not, and homebrew-core's grok claim
 # key moves only when the bundle id does. Each key against ANY bundle id listed, because a
 # superseded bundle id stays on its route beside the new one.
 import uuid as _uuid
-for _eb in ("grok-bot", "craft-agents", "capy"):
+for _eb in ("grok-bot", "craft-agents", "capy", "minimax-code"):
     _gb = next(a for a in _cat["agents"] if a["id"] == _eb)
     check(f"{_eb}'s Uninstall key is electron-builder's UUIDv5 of a bundle id it lists",
           set(_gb["uninstall_keys"]) <= {

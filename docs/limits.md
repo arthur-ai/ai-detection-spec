@@ -144,6 +144,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 143-windows-hark | Hark's key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml). |
 | 144-windows-ruflo | claude-flow, Ruflo's former npm name, is not installed: its hnswlib-node native module did not build on windows-2025 (this scenario's header says why), so only 142-linux-ruflo reads it. |
 | 144-windows-ruflo | Ruflo's curl installer and its Claude Code plugin are not exercised on Windows. |
+| 146-windows-minimax-code-desktop | The install is found through its per-user key, which is read only while its user is signed in (docs/blind-spots.yaml). |
+| 146-windows-minimax-code-desktop | The app is never launched here, so the ~\.minimax and ~\.mavis directories its first launch writes are not read, and neither is catalogued. |
 | 15-manus | Manus is never launched: its computer-use and capture helpers, which its cask's uninstall stanza names as launchd jobs, are never registered, so no launchd value is read. |
 | 15-manus | Manus's Windows build is not installed anywhere. |
 | 16-hermes-desktop | Not launched, so running_apps is not exercised for Hermes, and what the app writes on first run is read only on the probe run the catalog cites. |
@@ -162,6 +164,7 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 34-qoder-app | Neither IDE is launched, so ~/.qoder-cn is read on Windows only, by 138. |
 | 35-hark | Hark is never launched on macOS, so no running-app value is read there. |
 | 36-decepticon | The service images the installer pulls are skipped, so no image value is read. |
+| 38-minimax-code-desktop | The app is never launched here, so the ~/.minimax and ~/.mavis directories its first launch writes are not read, and neither is catalogued. |
 | 40-browser | The planted extension is unreferenced by construction, so the sideloaded token is exercised only by 45-claude-extension. |
 | 45-claude-extension | Chrome for Testing registers the extension, because branded Chrome 137 and later refuse --load-extension. Branded Chrome's own install, update and ExtensionInstallForcelist paths are untested, and whether the policy needs an MDM-delivered profile on macOS is UNVERIFIED. |
 | 55-openclaw-npm | The gateway runs with --allow-unconfigured --auth none, which is not how a real deployment runs it: enough to open the listener and keep the process this scenario asserts running, with no channel connected and no model reachable. |
