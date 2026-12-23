@@ -1,0 +1,36 @@
+{
+  "description": "Moonshot's Kimi desktop app, which carries Kimi Work, through Homebrew's `kimi` cask, not launched.",
+  "platform": "darwin",
+  "counts": {
+    "app": ">=1",
+    "brew": ">=1",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "kimi-desktop"
+    ],
+    "lookalikes": [
+      "kimi-code"
+    ]
+  },
+  "why": "One cask install writes both values, so must_find alone would pass with either broken; must_contain_text names the bundle id and the cask's token each, closing the quote so that the installer's longer id and kimi-code's token do not satisfy them. kimi-code is a lookalike because Moonshot names its CLI's formula and directories `kimi` too.",
+  "must_contain_text": [
+    "\"id\": \"com.moonshot.kimichat\"",
+    "\"id\": \"kimi\""
+  ],
+  "known_gaps": [
+    "A match says the Kimi app is installed, not that Kimi Work was used: a build from before Kimi Work carries the same ids.",
+    "Kimi is never launched on macOS, so ~/.kimi-work, which the Windows app writes on first launch, is not read here."
+  ]
+}

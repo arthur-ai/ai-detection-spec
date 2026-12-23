@@ -1,0 +1,33 @@
+{
+  "description": "Moonshot's Kimi desktop app, which carries Kimi Work, through the vendor's latest NSIS setup, launched.",
+  "platform": "windows",
+  "counts": {
+    "ext": ">=0",
+    "file": ">=1",
+    "msix": ">=0",
+    "nmh": ">=0",
+    "npm": ">=0",
+    "proc": ">=1",
+    "scan": ">=1",
+    "uninstall": ">=1",
+    "vscodeext": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "kimi-desktop"
+    ],
+    "lookalikes": [
+      "kimi-code"
+    ]
+  },
+  "must_contain_row": [
+    {"kind": "uninstall", "id": "01d4acb0-867c-5bbe-9589-216e6e9d5452", "loc": "HKEY_USERS\\", "extra": "Kimi"},
+    {"kind": "proc", "id": "\\AppData\\Local\\Programs\\Kimi\\"},
+    {"kind": "file", "id": "\\.kimi-work\\"}
+  ],
+  "why": "One install writes all three values, so must_find alone would pass with any two broken; must_contain_row names the per-user Uninstall key, the running Kimi.exe and ~\\.kimi-work each. The key is per user, so its row is under HKEY_USERS. kimi-code is a lookalike because its state directories are ~\\.kimi-code and ~\\.kimi.",
+  "known_gaps": [
+    "A match says the Kimi app is installed, not that Kimi Work was used: a build from before Kimi Work carries the same key and path.",
+    "The key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml); ~\\.kimi-work is read either way."
+  ]
+}

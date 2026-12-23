@@ -1364,6 +1364,41 @@ agents:
     # arm64. Kimi Code 2.4.1 did not write it.
     state_dirs: ["~/.kimi-code", "~/.kimi"]
 
+  # Moonshot AI's Kimi desktop app, which carries Kimi Work, its local desktop agent: 3.2.33's
+  # app.asar names Kimi Work throughout, ships a KimiWorkShare.appex, runs commands through
+  # child_process and node-pty, and bundles a WebBridge that drives the browser. THIS IS THE
+  # HOST APP, as chatgpt-desktop is: a match says Kimi is installed, never that Work mode was
+  # used, and an older build that predates Kimi Work carries the same ids. Separate from
+  # kimi-code, the CLI, and from Moonshot's Kimi Code desktop app (winget
+  # MoonshotAI.KimiCodeDesktop), which no run installs.
+  #
+  # NOT HERE: com.moonshot.kimichat.installer, the Kimi Installer.app the dmg holds, which the
+  # cask unwraps and a user runs once; ~/.kimi-webbridge, which the app's WebBridge daemon
+  # writes beside ~/.kimi-work on Windows, and which nothing here shows to be Kimi Desktop's
+  # alone; the KimiShareTarget sparse package the first launch registers on Windows; and on
+  # macOS ~/.kimi-work, which a 60-second launch did not write.
+  - id: kimi-desktop
+    name: Kimi Desktop
+    classification: Desktop assistant
+    platforms: [darwin, windows]
+    # The app inside the dmg's Kimi Installer.app/Contents/Helpers, signed "Beijing Moonshot
+    # Technology Co., Ltd (2J9472RW75)". Probe run 50871740595 read CFBundleIdentifier
+    # com.moonshot.kimichat off 3.2.34 (the cask's dmg) and 3.2.35 (the vendor's latest), and
+    # osquery's apps row off the cask's 3.2.33 on macos-26 (26.7.3 arm64). 59-kimi-desktop.
+    bundle_ids: [com.moonshot.kimichat]
+    # Homebrew's `kimi` cask, which installs that app; the same run installed 3.2.33. 59.
+    homebrew: [kimi]
+    # WINDOWS, the vendor's latest setup (appsupport.moonshot.cn redirects to
+    # kimi_3.2.35.exe), /S on windows-2025 in the same run: an electron-builder NSIS per-user
+    # install, signed by Moonshot's Beijing company, under HKCU (DisplayName "Kimi", 3.2.35):
+    # UUIDv5 of the appId com.moonshot.kimichat, which test_matcher derives.
+    # 164-windows-kimi-desktop.
+    uninstall_keys: [01d4acb0-867c-5bbe-9589-216e6e9d5452]
+    # Where that setup puts Kimi.exe, read in `processes` by the same probe, launched.
+    process_paths: ["~/AppData/Local/Programs/Kimi/"]
+    # Written on that first launch, holding bin/. 164 launches it.
+    state_dirs: ["~/.kimi-work"]
+
   # Tencent's CodeBuddy: the CodeBuddy Code CLI and the CodeBuddy IDE. One entry, as Qoder is
   # one, because the two share ~/.codebuddy: the IDE's product.json sets `dataFolderName` to
   # `.codebuddy`, the folder a VS Code build keeps its extensions in, so the folder cannot say

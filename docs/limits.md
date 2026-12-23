@@ -148,6 +148,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 15-manus | Manus's Windows build is not installed anywhere. |
 | 16-hermes-desktop | Not launched, so running_apps is not exercised for Hermes, and what the app writes on first run is read only on the probe run the catalog cites. |
 | 16-hermes-desktop | The source-built desktop (`hermes desktop`, bundle id com.nousresearch.hermes) and the remote-only Light client are other bundle ids, and neither is installed here. |
+| 164-windows-kimi-desktop | A match says the Kimi app is installed, not that Kimi Work was used: a build from before Kimi Work carries the same key and path. |
+| 164-windows-kimi-desktop | The key is per user, under HKEY_USERS, so it is read only while that user is signed in (docs/blind-spots.yaml); ~\.kimi-work is read either way. |
 | 17-grok-bot | Grok Bot is never launched, so no running-app value is read on macOS. |
 | 18-opera-neon | Stopped before the query, so running_apps is not exercised for Opera Neon. |
 | 18-opera-neon | Opera's 2017 concept browser, also called Neon, may carry the same bundle id. No run has installed one, and a match on it would read as this agent. |
@@ -168,6 +170,8 @@ The install succeeded and the identifier matched. These are the ways it still fa
 | 56-openclaw-retired-names | The npm names only. The macOS side of this lineage is 57-clawdbot-era, which installs the Clawdbot-era app and proves its bundle id. |
 | 57-clawdbot-era | The bundle id only. com.clawdbot. as a launchd prefix is NOT asserted: the binary contains com.clawdbot.gateway, but a LaunchAgent is registered when the app RUNS and this scenario only installs. Unverified, so not in the catalog either. |
 | 57-clawdbot-era | Clawdis, the generation before this one, ships its own macOS app and is not covered. Its bundle id has not been read off the artifact, so nothing is claimed about it. |
+| 59-kimi-desktop | A match says the Kimi app is installed, not that Kimi Work was used: a build from before Kimi Work carries the same ids. |
+| 59-kimi-desktop | Kimi is never launched on macOS, so ~/.kimi-work, which the Windows app writes on first launch, is not read here. |
 | 61-mcp-servers | A CI runner is not a managed Mac, and this scenario does not show what macOS privacy protection does to a scan. Measured instead, in a macOS 26.6.2 VM with SIP on: a root LaunchDaemon without the grant had a .mcp.json in ~/Documents refused, the extension reported it as a warning row, and the marker read unhealthy:incomplete. osquery/test/test_mcp_sql.py holds that row's case. |
 | 69-linux-grok-bot | The AppImage, the feed's own download, leaves no package record and no .desktop file unless the user integrates it. |
 | 70-linux-baseline | Runs on whatever base image the job uses, so it proves nothing about a loaded desktop. 00-baseline has the same limitation on macOS. |

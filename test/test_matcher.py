@@ -1815,6 +1815,39 @@ check("...while agy-old, the generic `kimi` and `qoder`, PyPI's unrelated `kimi`
        "/home/dana/.local/share/uv/tools/codebuddy/",
        "/home/dana/.local/share/uv/tools/letta-client/"} <= set(_u),
       f"got {_c}")
+# KIMI DESKTOP, the app that carries Kimi Work, added 2026-12-21. Its installer app and its
+# share extension extend its bundle id; Homebrew's `kimis` is someone else's; Kimi Code keeps
+# `kimi-code` and ~/.kimi; and ~/.kimi-webbridge, which the app's WebBridge writes, is not a
+# value. Each route in its own call, because _claims keys by id.
+_c, _u = _claims(_kind("app", "com.moonshot.kimichat", "com.moonshot.kimichat.installer",
+                       "com.moonshot.kimichat.share"))
+check("Kimi Desktop resolves by its bundle id, and its installer and share extension do not",
+      _c == {"com.moonshot.kimichat": "kimi-desktop"}
+      and {"com.moonshot.kimichat.installer", "com.moonshot.kimichat.share"} <= set(_u),
+      f"got {_c}, unmatched {_u}")
+_c, _u = _claims(_kind("brew", "kimi", "kimi-code", "kimis"))
+check("Homebrew's `kimi` cask is Kimi Desktop, `kimi-code` stays Kimi Code, `kimis` neither",
+      _c == {"kimi": "kimi-desktop", "kimi-code": "kimi-code"} and "kimis" in _u,
+      f"got {_c}, unmatched {_u}")
+_c, _u = _claims(_kind("file", "/Users/dana/.kimi-work/", "C:\\Users\\dana\\.kimi-work\\",
+                       "C:\\Users\\dana\\.kimi\\", "C:\\Users\\dana\\.kimi-webbridge\\"))
+check("~/.kimi-work resolves to Kimi Desktop on macOS and Windows, ~/.kimi stays Kimi Code",
+      _c == {"/Users/dana/.kimi-work/": "kimi-desktop",
+             "C:\\Users\\dana\\.kimi-work\\": "kimi-desktop",
+             "C:\\Users\\dana\\.kimi\\": "kimi-code"}, f"got {_c}")
+check("...and ~/.kimi-webbridge claims nothing",
+      "C:\\Users\\dana\\.kimi-webbridge\\" in _u, f"got {_c}, unmatched {_u}")
+_c, _u = _claims(_kind("proc", "C:\\Users\\dana\\AppData\\Local\\Programs\\Kimi\\Kimi.exe",
+                       "C:\\Users\\dana\\AppData\\Local\\Programs\\Kimi Code\\Kimi Code.exe"))
+check("a running Kimi.exe under Programs\\Kimi is Kimi Desktop, and Programs\\Kimi Code is not",
+      _c == {"C:\\Users\\dana\\AppData\\Local\\Programs\\Kimi\\Kimi.exe": "kimi-desktop"},
+      f"got {_c}, unmatched {_u}")
+import uuid as _uuid_kimi
+_kd = next(a for a in _cat["agents"] if a["id"] == "kimi-desktop")
+check("Kimi's key is electron-builder's UUIDv5 of its appId, com.moonshot.kimichat",
+      _kd["uninstall_keys"] == [str(_uuid_kimi.uuid5(
+          _uuid_kimi.UUID("50e065bc-3134-11e6-9bab-38c9862bdaf3"), "com.moonshot.kimichat"))],
+      f"got {_kd['uninstall_keys']}")
 # Letta's two repositories, and Docker Hub's neatlyhealth/letta, a fork of the server under
 # someone else's name: the route compares whole repository names, so it is declined. The
 # 2024 repository names only the server, so it lands on the server's own entry.
