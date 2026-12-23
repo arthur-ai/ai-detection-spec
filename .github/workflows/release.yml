@@ -93,8 +93,20 @@ jobs:
       # classifier: every identifier with its status, its package URL and the runs that
       # proved it. Built here and never committed, because its proof changes with every
       # collect. --strict refuses a release with a current identifier no run has proved.
+      #
+      # --sequence IS THE TAGGED COMMIT'S PLACE IN HISTORY. A consumer of the catalog channel
+      # (docs/catalog-channel.md) holds this file as its floor and compares the number with
+      # the channel's, which tools/build_site.py counts the same way. Counted here because
+      # the exporter reads no history, and refused on a shallow clone, which would count a
+      # plausible smaller number; the checkout above fetches everything.
       - name: Export the catalog as an ai-detection-spec catalog document
-        run: python3 tools/export.py --strict --commit "$GITHUB_SHA" --out artifacts/catalog.json
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" != false ]; then
+            echo "::error::this checkout is shallow, so the commit's sequence cannot be counted"
+            exit 1
+          fi
+          python3 tools/export.py --strict --commit "$GITHUB_SHA" \
+            --sequence "$(git rev-list --count "$GITHUB_SHA")" --out artifacts/catalog.json
 
       # THE FILE ATTACHED IS THE FILE VALIDATED. CI validates the exporter's output on every
       # pull request; this validates the document this tag uploads, against the schema it
@@ -144,6 +156,10 @@ jobs:
       # catalog/routes.yaml is required alongside it: it is the route registry the matcher
       # derives its whole vocabulary from.
       #
+      # THE CHANNEL'S PUBLIC KEY SHIPS HERE AND IS TRUSTED FROM HERE. A consumer that pulls
+      # the newest catalog from the spec site checks the site's index against this key, so it
+      # takes the key from the release it already vendors, never from the site.
+      #
       # Deployment glue for a particular MDM is deliberately not here, and the bundles are
       # not an exception to that: they carry no output path, no wire format and no size
       # budget, because none of those is a fact about osquery. A consumer who needs them
@@ -164,6 +180,7 @@ jobs:
             osquery/bin/discover osquery/bin/discover.ps1 osquery/bin/container-scan \
             osquery/bin/mcp-scan bin/classify \
             catalog/catalog.yaml catalog/routes.yaml artifacts/catalog.json \
+            catalog/channel-public-key.pem \
             schema/catalog.schema.json schema/evidence.schema.json \
             artifacts/ai-detection-spec-darwin.sh artifacts/ai-detection-spec-linux.sh \
             artifacts/ai-detection-spec-darwin-mcp.sh artifacts/ai-detection-spec-linux-mcp.sh \

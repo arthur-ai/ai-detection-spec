@@ -9,19 +9,19 @@
 Every AI agent, agent framework and MCP server this repo finds,
 every identifier it is matched on, and the CI test behind each one.
 
-![agents](https://img.shields.io/badge/agents-77-1D4E89)
+![agents](https://img.shields.io/badge/agents-80-1D4E89)
 ![agent frameworks](https://img.shields.io/badge/agent_frameworks-10-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-288-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-286%2F287-A26A16)
-![real install](https://img.shields.io/badge/by_real_install-286-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-305-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F304-A26A16)
+![real install](https://img.shields.io/badge/by_real_install-303-2E7D57)
 
 </div>
 
 > **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**286 of 287 identifiers are proved by a real install in CI.** The other 1 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**303 of 304 identifiers are proved by a real install in CI.** The other 1 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -34,7 +34,7 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-# Agents (77)
+# Agents (80)
 
 Software that acts on the user's behalf. This is what the catalog is for.
 
@@ -50,6 +50,7 @@ Operates on a codebase, usually with shell access.
 | **Google Antigravity** | macOS, Linux, Windows | **`com.google.antigravity`**, **`com.google.antigravity-ide`**, **`antigravity`**, **`antigravity-ide`**, **`antigravity-cli`**, **`~/.local/bin/agy`**, **`~/AppData/Local/agy/bin/agy.exe`**, **`~/.local/share/mise/installs/antigravity-cli`**, **`~/.local/share/mise/installs/agy`**, **`Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe`** | 10-desktop-apps, 126-windows-antigravity-cli, 127-linux-antigravity-mise, 21-cli-agents-homebrew, 28-antigravity-mise, 84-linux-installers |
 | **Augment Code** | macOS, Linux | **`@augmentcode/auggie`**, **`augment.vscode-augment`** | 20-cli-agents, 71-linux-cli-agents, 85-linux-vscode-agents |
 | **BLACKBOX AI** | macOS, Linux | **`blackboxapp.blackbox`**, **`blackboxapp.blackboxagent`** | 30-ide-agents, 85-linux-vscode-agents |
+| **Capy** | macOS, Linux, Windows | **`ai.capy.desktop`**, **`capy`**, **`~/.capy`**, **`capy`**, **`capy.desktop`**, **`d89e4b24-4483-56ca-99a8-66fce4abd5aa`** | 136-windows-openworker-capy, 137-linux-capy, 32-openworker-capy |
 | **Claude Code** | macOS, Linux, Windows | **`@anthropic-ai/claude-code`**, **`anthropic.claude-code`**, **`~/.claude`**, **`~/.local/bin/claude`**, **`~/.local/bin/claude.exe`**, **`~/.local/share/claude/versions/`**, **`~/.local/bin/claude.exe`**, **`claude-code`**, **`claude-code`** | 101-windows-cli-agents, 102-windows-claude-native, 103-windows-vscode-agents, 128-linux-mcp-servers, 20-cli-agents, 21-cli-agents-homebrew, 61-mcp-servers, 71-linux-cli-agents, 83-linux-claude-running, 85-linux-vscode-agents, 89-linux-claude-deb, 91-linux-claude-rpm |
 | **Cline** | macOS, Linux, Windows | **`cline`**, **`saoudrizwan.claude-dev`**, **`cline`** | 103-windows-vscode-agents, 20-cli-agents, 71-linux-cli-agents, 78-linux-vscode, 80-linux-jetbrains |
 | **CodeBuddy** | Linux | **`@tencent-ai/codebuddy-code`**, **`~/.codebuddy`** | 96-linux-cli-agents-npm |
@@ -66,7 +67,7 @@ Operates on a codebase, usually with shell access.
 | **DeepSeek Harness** | Linux | **`@deepseek-ai/dsh`** | 93-linux-cli-agents-more |
 | **Devin CLI** | macOS, Linux | **`devin-cli`**, **`devin`**, **`~/.local/bin/devin`** | 22-cli-agents-homebrew-more, 97-linux-cli-agents-npm-more, 98-linux-installers-more |
 | **Factory Droid** | macOS, Linux | **`droid`**, **`@factory/cli`**, **`droid`**, **`~/.factory`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
-| **Gemini CLI** | macOS, Linux, Windows | **`gemini-cli`**, **`@google/gemini-cli`** | 101-windows-cli-agents, 20-cli-agents, 21-cli-agents-homebrew, 71-linux-cli-agents, 81-linux-bun |
+| **Gemini CLI** | macOS, Linux, Windows | **`gemini-cli`**, **`@google/gemini-cli`** | 101-windows-cli-agents, 20-cli-agents, 62-gemini-cli-formula, 71-linux-cli-agents, 81-linux-bun |
 | **Gemini Code Assist** | macOS, Linux | **`google.geminicodeassist`**, **`gemini`** | 30-ide-agents, 85-linux-vscode-agents, 86-linux-jetbrains-agents |
 | **goose** | macOS, Linux | **`com.electron.goose`**, **`block-goose-cli`**, **`block-goose`**, **`ghcr.io/block/goose`**, **`https://github.com/block/goose`**, **`~/.local/bin/goose`** | 13-desktop-apps-more, 21-cli-agents-homebrew, 79-linux-image, 84-linux-installers |
 | **Grok Build TUI** | macOS, Linux | **`~/.grok`** | 20-cli-agents, 84-linux-installers |
@@ -89,7 +90,7 @@ Operates on a codebase, usually with shell access.
 | **OpenHands** | Linux | **`ghcr.io/openhands/openhands`**, **`ghcr.io/all-hands-ai/openhands`**, **`https://github.com/OpenHands/OpenHands`** | 79-linux-image |
 | **Pi** | macOS, Linux | **`@earendil-works/pi-coding-agent`**, **`@mariozechner/pi-coding-agent`**, **`~/.pi`** | 20-cli-agents, 84-linux-installers, 87-linux-pi, 88-linux-pi-legacy |
 | **Prime Agent** | Linux | **`~/.local/bin/prime-agent`** | 99-linux-prime-agent |
-| **Qoder** | Linux | **`@qoder-ai/qodercli`**, **`~/.qoder`**, **`~/.local/bin/qodercli`** | 84-linux-installers, 96-linux-cli-agents-npm |
+| **Qoder** | macOS, Linux, Windows | **`com.qoder.app`**, **`com.qodercn.app`**, **`qoder`**, **`qoder-cn`**, **`@qoder-ai/qodercli`**, **`~/.qoder`**, **`~/.qoder-cn`**, **`~/.local/bin/qodercli`**, **`{943D6004-554E-4B49-A1D5-52F999A1B3C9}_is1`**, **`{5D8EA147-6C69-472E-B958-C37C7EFE95A2}_is1`** | 138-windows-qoder-ide, 34-qoder-app, 84-linux-installers, 96-linux-cli-agents-npm |
 | **Qwen Code** | macOS, Linux | **`qwen-code`**, **`@qwen-code/qwen-code`**, **`~/.qwen`** | 21-cli-agents-homebrew, 93-linux-cli-agents-more |
 | **Reasonix** | macOS, Linux, Windows | **`io.reasonix.studio`**, **`reasonix`**, **`reasonix`**, **`~/.reasonix`**, **`reasonix-studio`**, **`reasonix-studio`**, **`reasonix-studio-electron.desktop`**, **`21c8f645-6bff-5f13-9496-7c7b6ee3f3d9`** | 130-linux-reasonix-npm, 131-linux-reasonix-studio, 132-windows-reasonix, 29-reasonix |
 | **Roo Code** | macOS, Linux, Windows | **`rooveterinaryinc.roo-cline`** | 103-windows-vscode-agents, 30-ide-agents, 85-linux-vscode-agents |
@@ -113,6 +114,7 @@ General-purpose, and often bridged to messaging.
 | **Manus** | macOS | **`im.manus.desktop`**, **`manus`** | 15-manus |
 | **Muse for Mac** | macOS | **`com.meta.endo`** | 14-meta-muse |
 | **OpenClaw** | macOS, Linux | **`ai.openclaw.mac`**, **`com.clawdbot.mac`**, **`openclaw`**, **`ai.openclaw.`**, **`openclaw`**, **`clawdbot`**, **`moltbot`**, **`~/.openclaw`** | 50-autonomous, 55-openclaw-npm, 56-openclaw-retired-names, 57-clawdbot-era, 60-persistence, 82-linux-running |
+| **OpenWorker** | macOS, Windows | **`com.openworker.desktop`**, **`openworker`**, **`OpenWorker`** | 136-windows-openworker-capy, 32-openworker-capy |
 | **Pinvou Agent** | macOS, Linux, Windows | **`com.pinvou.pinvou3`**, **`~/.pinvou3`**, **`pinvou3`**, **`pinvou3.desktop`**, **`pinvou3`** | 124-windows-pinvou-agent, 125-linux-pinvou-agent, 27-pinvou-agent |
 
 ## AI browser
@@ -121,6 +123,7 @@ A browser whose AI features are the product.
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
+| **Dew** | macOS | **`com.dewbrowser.macos`** | 33-dew |
 | **Dia** | macOS | **`company.thebrowser.dia`**, **`thebrowsercompany-dia`** | 13-desktop-apps-more |
 | **Opera Neon** | macOS, Windows | **`com.operasoftware.OperaNeon`**, **`~/AppData/Local/Programs/Opera Neon/opera.exe`**, **`~/AppData/Local/Programs/Opera Neon/`** | 117-windows-opera-neon, 118-windows-opera-neon-idle, 18-opera-neon |
 | **Orion** | macOS | **`com.kagi.kagimacOS`**, **`orion`** | 10-desktop-apps |
