@@ -29,11 +29,16 @@ for n in 1111 2222 3333 4444 5555; do
 done
 
 # KNOWN SERVERS (SPEC.md 3.2), as in 128-linux-mcp-servers, which says why each step is there.
-need_node || echo "WARN: no npm"
+need_node 22.12.0 || echo "WARN: no npm"  # chrome-devtools-mcp 1.17.0's engines.node
 need_brew
 brew install uv || echo "WARN: uv did not install"
 retry "npx @playwright/mcp" npx -y @playwright/mcp@0.0.86 --help >/dev/null || true
 retry "uvx mcp-server-fetch" uvx --python 3.12 mcp-server-fetch@2026.11.27 --help >/dev/null || true
+retry "npx chrome-devtools-mcp" env CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1 \
+  npx -y chrome-devtools-mcp@1.17.0 --help >/dev/null || true
+retry "npx chrome-devtools" npx -y -p chrome-devtools@1.17.0 -c true || true
+ls "$HOME"/.npm/_npx/*/node_modules/chrome-devtools/package.json >/dev/null || {
+  echo "FAIL: the control chrome-devtools was not fetched, so declining it proves nothing"; exit 1; }
 npx -y mcp-remote@0.17.4 --help >/dev/null 2>&1 || true
 # Running through the scan: zsh's `&!` disowns it, as 50-autonomous does OpenClaw.
 sh -c "sleep 1800 | npx -y --package=@upstash/context7-mcp@4.9.4 context7-mcp" \

@@ -2234,6 +2234,10 @@ agent_frameworks:
 #             its documentation page answered 404 on 2026-12-04; the host is unverified
 #   api.githubcopilot.com
 #             GitHub's remote server, on a host GitHub's other APIs share
+#   chrome-devtools
+#             chrome-devtools-mcp's build under a second npm name (1.17.0 of each, fetched
+#             2026-12-23, differ only in package.json's name and the README). The command npx
+#             runs for this name is the CLI, not the server
 mcp_servers:
   # Every package and image value below read off CI run 47909791047 on 2026-12-07, at the
   # version beside it, which the setup pins: 128-linux-mcp-servers on Ubuntu 24.04 x86_64
@@ -2248,6 +2252,19 @@ mcp_servers:
     name: Playwright MCP
     platforms: [darwin, linux]
     npx: ["@playwright/mcp"]  # 0.0.86
+  # https://github.com/ChromeDevTools/chrome-devtools-mcp. The package is the server: npx runs
+  # the command that shares the package's name, chrome-devtools-mcp, which serves MCP on stdio.
+  # Its second command, chrome-devtools, is a CLI that drives the same server as a daemon.
+  #
+  # NOT READ IN THE RUN ABOVE. Read 2026-12-23 at 1.17.0 on Linux x86_64 (Ubuntu 24.04, npm
+  # 10.9.9) off an npx fetch in an empty home, `npx -y -p chrome-devtools-mcp@1.17.0 -c true`,
+  # with install scripts off and the package not run: .bin/chrome-devtools-mcp ->
+  # ../chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js. macOS, and the
+  # value as osquery reads it, are pending CI: 61 and 128 fetch it.
+  - id: chrome-devtools-mcp
+    name: Chrome DevTools for agents
+    platforms: [darwin, linux]
+    npx: [chrome-devtools-mcp]  # 1.17.0
   # https://github.com/upstash/context7, which documents both the package and the host. 128
   # read .bin/context7-mcp -> ../@upstash/context7-mcp/dist/index.js, running as
   # `node ~/.npm/_npx/5315e100bd41edd5/node_modules/.bin/context7-mcp` on both platforms.
