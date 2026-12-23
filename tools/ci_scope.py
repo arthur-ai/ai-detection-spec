@@ -102,6 +102,13 @@ the job skips, green, a scenario its runner cannot host. The org's
 plan allows five macOS jobs at once, and on 2026-11-03 a catalog pull request's two
 macOS jobs waited 35 minutes behind full matrices for about a minute of work each.
 
+NOTHING ON A DRAFT PULL REQUEST, passed as `--draft true`: the selection is made and
+reported, and none of it runs. Marking the pull request ready for review sends an event of
+its own, `ready_for_review`, and scenarios.yml must list it or the scenarios wait for the
+next push; tools/check_workflows.py holds the flag and the event together. A draft cannot
+be merged, and leaving draft starts the run. A dispatch on the branch runs scenarios while
+the pull request is still a draft.
+
 WHAT THIS FORM CANNOT SEE, and the one thing it gives up: a changed identifier that matches
 rows -- in the classifier or in the rendered SQL its parity check compares against -- in a
 scenario with no link to its agent. Nothing on a pull request asserts on that scenario, so
@@ -691,12 +698,13 @@ class Scope:
         return total, lines
 
 
-def scenarios_outputs(paths, read, only=None, event=None):
+def scenarios_outputs(paths, read, only=None, event=None, draft=False):
     """(GITHUB_OUTPUT lines, report lines). Raises ImportError without PyYAML, which the
     workflow turns into a red scope job rather than a guess. `only` is a dispatch that
     named its scenarios: exactly those run, and a name no job lists is an error rather
     than a run of nothing. `event` is GitHub's event name; a pull request runs one macOS
-    label (see the module docstring), and every other event every label."""
+    label (see the module docstring), and every other event every label. `draft` is a
+    draft pull request, which runs nothing."""
     import yaml
     scope = Scope(paths or [], read, yaml)
     every_because = named = None
@@ -713,12 +721,18 @@ def scenarios_outputs(paths, read, only=None, event=None):
     else:
         total, lines = scope.select()
     run = scope.listed if total is EVERY else total & scope.listed
+    # A DRAFT RUNS NONE OF IT. Emptied after the selection, not instead of it, so the
+    # report still says what each path selects and how much waits in each job.
+    ready, run = run, (frozenset() if draft else run)
     out = [f"runtime={'true' if run else 'false'}"]
     report = []
+    if draft:
+        report.append("a draft pull request runs no scenario: they start when it is marked "
+                      "ready for review, and a dispatch on the branch runs them sooner")
     if named:
         report.append(named)
     if every_because:
-        report.append(f"every scenario runs: {every_because}")
+        report.append(f"every scenario {'is selected' if draft else 'runs'}: {every_because}")
     for path, sel, why in lines:
         what = "every scenario" if sel is EVERY else (", ".join(sorted(sel)) or "nothing")
         report.append(f"{path}: {why} -> {what}")
@@ -740,8 +754,10 @@ def scenarios_outputs(paths, read, only=None, event=None):
                               f"{scope.macos_labels(job)[0]}; {', '.join(spare)} "
                               f"runs on the push to main")
             out.append(f"{output_key('exclude', job)}={json.dumps(drop, separators=(',', ':'))}")
+        held = sum(n in ready for n in names) if draft else 0
         report.append(f"{job}: runs {len(keep)} of {len(names)}"
-                      + (f": {', '.join(keep)}" if keep and len(keep) < len(names) else ""))
+                      + (f": {', '.join(keep)}" if keep and len(keep) < len(names) else "")
+                      + (f", and {held} once ready for review" if held else ""))
     return out, report
 
 
@@ -788,12 +804,18 @@ def main():
                     help="with --scenarios: run exactly these, as a dispatch that named them")
     ap.add_argument("--event", help="with --scenarios: GitHub's event name; a pull request "
                                     "runs one macOS label")
+    # Exactly GitHub's two words. Anything else is a red scope job, never a guess at
+    # whether the suite runs.
+    ap.add_argument("--draft", choices=("true", "false"),
+                    help="with --scenarios: the pull request's `draft`; true runs no scenario")
     ap.add_argument("--self-hosted", nargs="*", metavar="SCENARIO",
                     help="say which macOS scenarios run on our own Macs under "
                          "MACOS_SCENARIO_RUNNERS=split: exactly these")
     args = ap.parse_args()
     if args.only is not None and not args.scenarios:
         ap.error("--only needs --scenarios")
+    if args.draft is not None and not args.scenarios:
+        ap.error("--draft needs --scenarios")
     if args.self_hosted is not None:
         if args.scenarios:
             ap.error("--self-hosted is its own form; it reads no diff")
@@ -816,7 +838,8 @@ def main():
     # diff at all.
     read = (git_reader(None, None) if args.paths is not None or args.only is not None
             else git_reader(args.base, args.head))
-    out, report = scenarios_outputs(paths, read, only=args.only, event=args.event)
+    out, report = scenarios_outputs(paths, read, only=args.only, event=args.event,
+                                    draft=args.draft == "true")
     print("\n".join(out))
     print("\n".join(report), file=sys.stderr)
     if args.summary:

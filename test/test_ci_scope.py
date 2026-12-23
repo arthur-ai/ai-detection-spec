@@ -363,6 +363,47 @@ check("the scenario exclusions are unchanged beside the label",
       scenarios(["test/scenarios/00-baseline/setup.sh"]) == {"00-baseline"})
 
 print()
+print("a draft pull request runs nothing, and says what waits")
+# THE DIFF ABOVE, WHICH A READY PULL REQUEST RUNS 00-baseline FOR. A diff that selects
+# nothing would pass every line below with the draft rule deleted.
+_P = ["test/scenarios/00-baseline/setup.sh"]
+
+
+def _drafted(paths):
+    out, report = ci_scope.scenarios_outputs(paths, _reader(), event="pull_request", draft=True)
+    return dict(l.split("=", 1) for l in out), report
+
+
+_dd, _dr = _drafted(_P)
+check("a draft says runtime=false", _dd["runtime"] == "false", str(_dd["runtime"]))
+check("and skips every scenario job",
+      all(_dd[ci_scope.output_key("skip", j)] == "true" for j in _JOBS), str(_dd))
+check("the report opens with why, and with what starts the scenarios",
+      "draft" in _dr[0] and "ready for review" in _dr[0], _dr[0])
+check("it still says what the path selects",
+      any(r.startswith(_P[0]) and r.endswith("-> 00-baseline") for r in _dr), str(_dr))
+check("and how many wait, in the job that lists it and in no other",
+      [r.split(":")[0] for r in _dr if "once ready for review" in r]
+      == [j for j, n in sorted(_JOBS.items()) if "00-baseline" in n]
+      and any("runs 0 of" in r and "and 1 once ready for review" in r for r in _dr), str(_dr))
+# NO DIFF MEANS RUN, and a draft is the one answer that outranks it: nothing runs because
+# somebody said so, not because a diff read as empty. The report keeps the two apart.
+_nd_, _nr_ = _drafted(None)
+check("a draft whose diff cannot be read runs nothing either",
+      _nd_["runtime"] == "false"
+      and all(_nd_[ci_scope.output_key("skip", j)] == "true" for j in _JOBS), str(_nd_))
+# Asked of this diff because it selects Linux scenarios; the one above selects none, and a
+# harness handed no names runs its whole tree.
+check("and hands a harness job no names beside its skip",
+      _HARNESS and all(_nd_[ci_scope.output_key("run", j)] == "" for j in _HARNESS), str(_nd_))
+check("and reports every scenario as selected, not as run",
+      any("every scenario is selected" in r for r in _nr_)
+      and not any("every scenario runs" in r for r in _nr_), str(_nr_))
+check("a ready pull request is the same call without the flag",
+      ci_scope.scenarios_outputs(_P, _reader(), event="pull_request", draft=False)
+      == ci_scope.scenarios_outputs(_P, _reader(), event="pull_request"))
+
+print()
 print("which scenarios -- as the workflow calls it, reading both sides through git")
 # Every case above reads the working tree. This is the path CI takes: `git show rev:path`
 # on each side of a real diff, in a repository built to hold two scenarios and one change.
@@ -913,6 +954,29 @@ check("--scenarios writes only GITHUB_OUTPUT lines",
       and all(re.fullmatch(r"(skip|exclude|run)_\w+=.*", l) for l in _lines[1:]), out.stdout)
 check("one skip and one exclude or run list per scenario job", len(_lines) == 1 + 2 * len(_JOBS),
       str(len(_lines)))
+
+
+def _cli_draft(*flags, scenarios_form=True):
+    return subprocess.run([sys.executable, "tools/ci_scope.py",
+                           *(["--scenarios"] if scenarios_form else []), "--paths",
+                           "test/scenarios/00-baseline/setup.sh", *flags],
+                          capture_output=True, text=True, cwd=ROOT)
+
+
+out = _cli_draft("--draft", "true")
+check("--draft true writes runtime=false and the same lines",
+      out.returncode == 0 and out.stdout.splitlines()[0] == "runtime=false"
+      and len(out.stdout.splitlines()) == len(_lines), out.stdout)
+check("--draft false is the run above", _cli_draft("--draft", "false").stdout.splitlines() == _lines)
+# GitHub's two words and no other. An expression that came out empty, or `True`, must not
+# decide whether the suite runs: it fails the scope job with nothing written.
+for _bad in ("", "True", "1"):
+    out = _cli_draft("--draft", _bad)
+    check(f"--draft {_bad!r} is refused, with no verdict written",
+          out.returncode != 0 and out.stdout == "", repr((out.returncode, out.stdout)))
+out = _cli_draft("--draft", "true", scenarios_form=False)
+check("--draft without --scenarios is refused, not ignored",
+      out.returncode != 0 and out.stdout == "", repr((out.returncode, out.stdout)))
 
 print()
 if failures:
