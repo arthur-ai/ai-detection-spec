@@ -694,6 +694,7 @@ jobs:
           - 136-windows-openworker-capy
           - 138-windows-qoder-ide
           - 141-windows-decepticon
+          - 160-windows-lumo-code
           - 143-windows-hark
           - 144-windows-ruflo
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}

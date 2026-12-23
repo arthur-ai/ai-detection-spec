@@ -2288,6 +2288,26 @@ check("...while the bare id, a versioned or longer key, a neighbouring directory
       and "hark" not in _c,  # both registry rows are id `hark`, so one unmatched hides the other
       f"got {_c}, unmatched {_u}")
 
+# LUMO CODE, read off probe run 50871806284: Windows only. Its macOS and Linux paths are PyPI
+# `lumo`'s too (its console script, its home directory), and its tap formula and Proton's Lumo
+# desktop cask are both `lumo` in homebrew_packages. The Windows path is case-sensitive.
+_c, _u = _claims(_kind("file", "C:\\Users\\dana\\AppData\\Local\\Programs\\lumo\\lumo.exe",
+                       "C:\\Users\\dana\\AppData\\Local\\Programs\\Lumo\\Lumo.exe",
+                       "C:\\Users\\dana\\.local\\bin\\lumo.exe", "C:\\Users\\dana\\.lumo\\",
+                       "/home/dana/.local/bin/lumo", "/Users/dana/.local/bin/lumo",
+                       "/home/dana/.lumo/", "/Users/dana/.lumo/")
+                 + _kind("brew", "lumo", extra="formula") + _kind("brew", "lumo", extra="cask")
+                 + _kind("app", "me.proton.lumo-app") + _kind("pip", "lumo"))
+check("Lumo Code is install.ps1's ~\\AppData\\Local\\Programs\\lumo\\lumo.exe",
+      _c == {"C:\\Users\\dana\\AppData\\Local\\Programs\\lumo\\lumo.exe": "lumo-code"},
+      f"got {_c}")
+check("...while ~/.local/bin/lumo, ~/.lumo, brew's `lumo`, the desktop app and PyPI's `lumo` "
+      "claim nothing",
+      {"C:\\Users\\dana\\AppData\\Local\\Programs\\Lumo\\Lumo.exe",
+       "C:\\Users\\dana\\.local\\bin\\lumo.exe", "C:\\Users\\dana\\.lumo\\",
+       "/home/dana/.local/bin/lumo", "/Users/dana/.local/bin/lumo", "/home/dana/.lumo/",
+       "/Users/dana/.lumo/", "lumo", "me.proton.lumo-app"} <= set(_u), f"got {_c}, unmatched {_u}")
+
 # META'S TWO MUSE PRODUCTS, read off real installs on 2026-10-19 and told apart by route: a
 # bundle id for the desktop agent, a ~/.local/bin launcher for the coding agent. The launcher
 # fetches the binary beside it under a versioned name, and the launcher alone finds it.
