@@ -1,0 +1,15 @@
+{
+  "scenario": "62-gemini-cli-formula",
+  "identifiers": [
+    {
+      "agent": "gemini-cli",
+      "route": "homebrew",
+      "value": "gemini-cli",
+      "agent_version": "0.74.0",
+      "platform": "darwin",
+      "os": "26.6.2",
+      "arch": "arm64",
+      "run": "51096429300"
+    }
+  ]
+}
