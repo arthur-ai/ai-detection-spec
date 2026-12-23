@@ -11,9 +11,9 @@ every identifier it is matched on, and the CI test behind each one.
 
 ![agents](https://img.shields.io/badge/agents-80-1D4E89)
 ![agent frameworks](https://img.shields.io/badge/agent_frameworks-9-1D4E89)
-![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-304-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F303-2E7D57)
+![MCP servers](https://img.shields.io/badge/MCP_servers-9-1D4E89)
+![identifiers](https://img.shields.io/badge/identifiers-305-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F304-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-303-2E7D57)
 
 </div>
@@ -21,7 +21,7 @@ every identifier it is matched on, and the CI test behind each one.
 > **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 303 of 303. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**303 of 304 identifiers are proved by a real install in CI.** The other 1 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -169,13 +169,14 @@ Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](
 | **smolagents** | macOS, Linux | **`smolagents`** | 129-linux-agent-frameworks, 25-python-agents |
 | **Vercel AI SDK** | macOS, Linux | **`ai`** | 129-linux-agent-frameworks, 20-cli-agents |
 
-# MCP servers (8)
+# MCP servers (9)
 
 Model Context Protocol servers an agent can reach, listed apart from the agents ([SPEC.md §3.2](../SPEC.md#32-mcp-servers)). A finding says the server is configured, running or fetched on a machine, and which; it never says an agent is there. Each identifier is proved the same way an agent's is.
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
 | **Context7** | macOS, Linux | **`@upstash/context7-mcp`**, **`mcp.context7.com`** | 128-linux-mcp-servers, 61-mcp-servers |
+| **DBHub** | macOS, Linux | @bytebase/dbhub ⚠ | 128-linux-mcp-servers, 61-mcp-servers |
 | **GitHub MCP Server** | Linux | **`ghcr.io/github/github-mcp-server`** | 128-linux-mcp-servers, 61-mcp-servers, 79-linux-image |
 | **Linear MCP server** | macOS, Linux | **`mcp.linear.app`** | 128-linux-mcp-servers, 61-mcp-servers |
 | **Fetch MCP Server** | macOS, Linux | **`mcp-server-fetch`** | 128-linux-mcp-servers, 61-mcp-servers |
@@ -185,6 +186,14 @@ Model Context Protocol servers an agent can reach, listed apart from the agents 
 | **Vanta MCP server** | macOS, Linux | **`mcp.vanta.com`** | 128-linux-mcp-servers, 61-mcp-servers |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
+
+## ⚠️ Identifiers that did not pass
+
+Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
+
+| agent | route | identifier | state | reached by |
+|---|---|---|---|---|
+| DBHub | npx | `@bytebase/dbhub` | did not appear | 128-linux-mcp-servers, 61-mcp-servers |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 
