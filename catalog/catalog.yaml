@@ -2002,6 +2002,40 @@ agents:
     # 47890840351 read the same layout on macos-26.
     state_dirs: ["~/.minimax-code"]
 
+  # Paradev (paradevai/paradev, MIT), named Superset until its 2026 rename and unrelated to
+  # Apache Superset: an Electron desktop app that runs coding agents (Claude Code, Codex,
+  # OpenCode and others) in parallel git worktrees, with a `paradev` CLI, an SDK and an MCP
+  # server. Listed, unlike herdr (the considered block above), because it is not only a
+  # terminal host: its desktop app ships its own chat agent runtime (packages/chat-runtime,
+  # on the Claude Agent SDK), which runs the agent loop from the app and acts on the
+  # worktree, where herdr runs no loop and acts on nothing itself. Each agent it launches in
+  # a pane is still found by that agent's own values. A Coding agent by deployment shape.
+  # 2.0.19 below.
+  #
+  # NOT HERE: ~/.superset, the app home before the rename and a symlink to ~/.paradev after
+  # it, because Apache Superset's default SUPERSET_HOME is the same directory; the tap's
+  # `superset` formula, an alias of `paradev` whose name is Apache Superset's too; the
+  # bundle's executable, Contents/MacOS/Superset, kept from before the rename; the CLI's curl
+  # installer, which unpacks a tarball into ~/superset (not a dot directory, so nothing
+  # enumerates it) and writes ~/.paradev only once signed in (docs/blind-spots.yaml has the
+  # tarball case); the AppImage, which the Linux cask installs and which writes no .desktop
+  # entry; superset.desktop, the deb's entry, named for the legacy executable; and npm's
+  # `paradev`, someone else's package. No Windows build is released.
+  - id: paradev
+    name: Paradev
+    classification: Coding agent
+    platforms: [darwin, linux]
+    # The cask `paradev` in homebrew-cask, whose Paradev.app carries electron-builder's appId,
+    # unchanged by the rename. 47-paradev, installed and not run; PENDING the PR's CI run.
+    bundle_ids: [com.superset.desktop]
+    homebrew: [paradev]
+    # The app home, created by the desktop app's main process when it starts, before sign-in.
+    # 48-paradev-launched starts the cask's app and holds it; PENDING the PR's CI run.
+    state_dirs: ["~/.paradev"]
+    # The release's .deb, package `paradev` (it Provides and Replaces `superset`), x86_64
+    # only. 156-linux-paradev-deb, installed and not run; PENDING the PR's CI run.
+    deb_packages: [paradev]
+
   # ---------------------------------------------------------------------------------------
   # FROM HERE, the discovery pass of 2026-12-09, read off probe run 48375541853 on that date:
   # Ubuntu 24.04 on x86_64 and arm64, Debian 12, Rocky 9, Fedora 41 and Amazon Linux 2023,
