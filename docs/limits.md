@@ -225,4 +225,4 @@ The install succeeded and the identifier matched. These are the ways it still fa
 
 `11-perplexity-desktop`, `33-dew`, `57-clawdbot-era` need macOS 15 or newer, so CI skips them on older runners rather than failing them. Each scenario's `requires.json` carries the reason.
 
-`50-autonomous` needs macOS 26 or newer, so CI skips it on older runners rather than failing it. Its `requires.json` carries the reason.
+`49-raycast-agents`, `50-autonomous` need macOS 26 or newer, so CI skips them on older runners rather than failing them. Each scenario's `requires.json` carries the reason.

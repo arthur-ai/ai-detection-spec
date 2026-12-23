@@ -297,6 +297,7 @@ jobs:
           - 36-decepticon
           - 40-browser
           - 45-claude-extension
+          - 49-raycast-agents
           - 50-autonomous
           - 55-openclaw-npm
           - 56-openclaw-retired-names
