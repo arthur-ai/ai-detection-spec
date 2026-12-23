@@ -49,6 +49,7 @@ to lie"**, and the answer shapes what we treat as severe:
 | A query that reads something outside its stated scope, such as file contents or credentials | **High.** Breaks the promise [osquery/README.md](osquery/README.md#what-it-collects-and-what-it-does-not) makes |
 | A query that stalls long enough to be dropped by its caller, reporting nothing | **High.** Silence reads as a clean machine |
 | Telemetry carrying anything beyond the counts `docs/telemetry.md` lists — a path, a hostname, an identifier, an exception message | **High.** That page is the promise, and `test/test_telemetry.py` is what keeps it |
+| A catalog on the [catalog channel](docs/catalog-channel.md) that CI did not prove, or an index that verifies without the channel's key having signed it | **High.** A consumer that pulls the channel matches with whatever it serves |
 | A missing identifier for a known agent | Ordinary issue, not a vulnerability |
 
 The third row is the one people underrate: to whatever consumes the output, a scan that timed
@@ -57,4 +58,5 @@ out and one that found nothing look identical, so a performance regression is a 
 ## Supported versions
 
 The latest tagged release. Identifiers change weekly, so pin a version and update deliberately
-rather than tracking `main`.
+rather than tracking `main`. The [catalog channel](docs/catalog-channel.md) is the supported
+way to follow the catalog alone between releases.
