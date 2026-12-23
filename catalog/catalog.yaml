@@ -1583,6 +1583,37 @@ agents:
     # ~\AppData\Local\Hark\hark-desktop.exe in run 48675072156 and read it in `processes`.
     process_paths: ["~/AppData/Local/Hark/"]
 
+  # PICKLE, from Pickle, Inc. (pickle.com, Homebrew's cask desc "Personal AI agent"): an agent
+  # that runs errands such as bookings, calls and orders through a cloud browser, and asks the
+  # user to approve before it pays. The desktop app is the client that starts and steers it,
+  # so this is grok-bot's and hark's case: a match says the app is installed, never that a
+  # task ran or that the account is in use. No route reads either.
+  #
+  # NOT THIS ENTRY: homebrew-core's `pickle` formula is FriendsOfPHP's PHP extension
+  # installer; test_matcher asserts it claims nothing. Neither launch below wrote anything a
+  # route reads: macOS's cask zap stanza names ~/Library/Application Support/com.pickle.desktop
+  # and a group container for team Z4W7D32JN6, and probe run 49361001141 found no new
+  # directory there after a 30s launch. No winget manifest names Pickle (winget-pkgs at
+  # 663f37f, 2026-12-14); pickle.com/download/windows serves the MSIX directly.
+  - id: pickle
+    name: Pickle
+    classification: Personal agent
+    platforms: [darwin, windows]
+    # Read off probe run 49361001141 (2026-12-14) on macos-15 (15.7.7 arm64): cask pickle-app
+    # 1.1.6,202612132140 installed /Applications/Pickle.app, CFBundleIdentifier
+    # com.pickle.desktop, LSMinimumSystemVersion 15.0, signed "Developer ID Application:
+    # Pickle, Inc. (Z4W7D32JN6)". osquery 5.23.1 read the apps row with that id and the
+    # homebrew_packages row pickle-app, type cask; launched, the process ran from
+    # /Applications/Pickle.app/Contents/MacOS/Pickle. 37-pickle installs the cask.
+    bundle_ids: [com.pickle.desktop]
+    homebrew: [pickle-app]
+    # WINDOWS, from the same run on windows-2025: pickle.com/download/windows redirects to
+    # downloads.pickle.com/prod/windows/x64/<build>/Pickle.Desktop_<ver>_x64.msix, and
+    # Add-AppxPackage installed Pickle.Desktop 2026.1213.2132.0, publisher CN="Pickle, Inc.",
+    # family Pickle.Desktop_kjx22g8qze1fg. PENDING the PR's 147-windows-pickle run for the
+    # `programs` row osquery reads.
+    msix_families: [Pickle.Desktop_kjx22g8qze1fg]
+
   # ---------------------------------------------------------------------------------------
   # FROM HERE, terminal coding agents added 2026-11-02, the ones herdr (a terminal
   # multiplexer, in the considered block above) lists as agents it runs and this catalog did

@@ -290,6 +290,7 @@ jobs:
           - 29-reasonix
           - 31-minimax-code
           - 35-hark
+          - 37-pickle
           - 30-ide-agents
           - 32-openworker-capy
           - 33-dew
@@ -696,6 +697,7 @@ jobs:
           - 141-windows-decepticon
           - 143-windows-hark
           - 144-windows-ruflo
+          - 147-windows-pickle
         exclude: ${{ fromJSON(needs.scope.outputs.exclude_scenario_windows || '[]') }}
     steps:
       - uses: actions/checkout@v4

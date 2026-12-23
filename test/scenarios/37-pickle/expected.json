@@ -1,0 +1,33 @@
+{
+  "description": "Pickle's desktop app through its cask.",
+  "platform": "darwin",
+  "counts": {
+    "app": ">=1",
+    "brew": ">=1",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "pickle"
+    ]
+  },
+  "why": "Pickle matches on two routes here, so must_find would pass with either value broken. must_contain_text names the app row and the cask row each, with the quote closed so that a longer id does not satisfy it.",
+  "must_contain_text": [
+    "\"id\": \"com.pickle.desktop\"",
+    "\"id\": \"pickle-app\""
+  ],
+  "known_gaps": [
+    "A match says the Pickle app is installed, not that Pickle ran an errand or that the account is in use.",
+    "Pickle is never launched, so no running-app value is read on macOS."
+  ]
+}
