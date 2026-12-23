@@ -8,7 +8,7 @@ runs on osquery today.**
 
 [![CI](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/ci.yml)
 [![Scenarios](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml/badge.svg)](https://github.com/arthur-ai/ai-detection-spec/actions/workflows/scenarios.yml)
-[![Coverage](https://img.shields.io/badge/identifiers_covered_by_a_CI_test-286%2F289-A26A16)](docs/agents.md)
+[![Coverage](https://img.shields.io/badge/identifiers_covered_by_a_CI_test-302%2F306-A26A16)](docs/agents.md)
 [![osquery](https://img.shields.io/badge/osquery-5.23.1-1D4E89)](https://osquery.io)
 [![macOS](https://img.shields.io/badge/macOS-shipping-2E7D57)](osquery/README.md#requirements)
 [![Linux](https://img.shields.io/badge/Linux-shipping-2E7D57)](osquery/README.md#requirements)
@@ -26,7 +26,7 @@ Three things. Each can be taken on its own.
 | | What it is | Who takes it |
 |---|---|---|
 | **The spec** [`SPEC.md`](SPEC.md), [`schema/`](schema), [`conformance/`](conformance) | The contract between a catalog, a collector and a matcher, [defined below](#what-the-spec-is). [`bin/classify`](bin/classify) is the reference matcher | People building it into an MDM, an EDR or an inventory tool |
-| **The catalog** [`catalog/`](catalog) | **78 agents, 9 agent frameworks, 8 MCP servers and 290 identifiers**, written to the spec. CI must see each identifier on a real install, in a job called a scenario, and [the coverage page](docs/agents.md) is generated from what those jobs recorded | Anyone who needs the facts |
+| **The catalog** [`catalog/`](catalog) | **81 agents, 9 agent frameworks, 8 MCP servers and 307 identifiers**, written to the spec. CI must see each identifier on a real install, in a job called a scenario, and [the coverage page](docs/agents.md) is generated from what those jobs recorded | Anyone who needs the facts |
 | **The osquery implementation** [`osquery/`](osquery) | The catalog rendered as queries for macOS, Linux and Windows, and the scripts that run them. The spec calls a collector a *binding*, and this is the first one | Security and IT teams who want to run it on a fleet this week |
 
 ## Run it
@@ -197,7 +197,9 @@ one you need.
   that validates against [`schema/catalog.schema.json`](schema/catalog.schema.json), with each
   identifier's status, package URL and the CI runs that proved it. The YAML files under
   `catalog/` are the source this repository edits; `tools/export.py` renders them into
-  `catalog.json`.
+  `catalog.json`. To get the newest catalog between releases, pull it from the
+  [catalog channel](docs/catalog-channel.md), which publishes it for each version of the
+  spec and signs what it publishes.
 
 If something in the spec stops you adopting it, [open an
 issue](https://github.com/arthur-ai/ai-detection-spec/issues): that is a defect in the spec.
