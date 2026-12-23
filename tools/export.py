@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the catalog as an ai-detection-spec catalog document (SPEC.md section 4).
 
-    tools/export.py [--strict] [--commit SHA] [--out PATH]
+    tools/export.py [--strict] [--commit SHA --sequence N] [--out PATH]
 
 catalog/catalog.yaml and catalog/routes.yaml are this repository's authoring form. A tool
 elsewhere reads this document instead: every route with its bindings, every agent, and every
@@ -16,7 +16,15 @@ test/test_export.py holds the unproved values to the ones tools/agent_status.py 
 
 --strict fails when a current identifier has no proof with a run id. SPEC.md 7.2 requires one
 in a catalog distributed for others to use, and an observation without a run id cannot be
-traced to an execution, so it is left out of the proof rather than published as one.
+traced to an execution, so it is left out of the proof rather than published as one. It exits
+PENDING for that and for nothing else, so tools/build_site.py can tell a catalog that is not
+proved yet from an exporter that broke.
+
+--sequence is how many commits --commit has behind it, itself included (`git rev-list
+--count`). It only grows along main, so a reader holding two documents can tell the older one
+without the repository, which a commit hash cannot say. The caller counts, because this file
+runs where there is no history to count: a shallow clone would give a plausible, smaller
+number.
 """
 import argparse
 import hashlib
@@ -36,6 +44,10 @@ from validate_catalog import BINDINGS  # noqa: E402
 
 # The matcher agent_status loaded, for the catalog's lists (classify.LISTS).
 classify = agent_status.classify_mod
+
+# --strict's exit when a current identifier has no proof. FROZEN: tools/build_site.py runs the
+# exporter of older commits on main and reads this number from each of them.
+PENDING = 3
 
 # THE BINDING A PROOF NAMES. observed.json records no binding, because every harness that
 # writes it runs osquery. That holds only while osquery is the one binding, so document()
@@ -182,25 +194,40 @@ def unproved(doc):
             for i in a["identifiers"] if i["status"] == "current" and not i.get("proof")]
 
 
+def _sequence(text):
+    """A count as git prints it. `source` holds strings (schema/catalog.schema.json), and a
+    reader compares this one as a number, so one spelling of each number is accepted."""
+    if not re.fullmatch(r"[1-9][0-9]*", text):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a commit count")
+    return text
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--strict", action="store_true",
                     help="fail when a current identifier has no proof")
     ap.add_argument("--commit", help="the commit the document was built from")
+    ap.add_argument("--sequence", type=_sequence,
+                    help="how many commits --commit has behind it, itself included")
     ap.add_argument("--out", help="write here instead of stdout")
     args = ap.parse_args()
+    if args.sequence and not args.commit:
+        ap.error("--sequence counts --commit's history, so it needs --commit")
 
     catalog_path, routes_path = ROOT / "catalog" / "catalog.yaml", ROOT / "catalog" / "routes.yaml"
     catalog = yaml.safe_load(catalog_path.read_text())
     routes = yaml.safe_load(routes_path.read_text())
     live, archived = agent_status.observations()
-    doc = document(catalog, routes, live, archived, args.commit,
-                   {"catalog_sha256": _sha(catalog_path), "routes_sha256": _sha(routes_path)})
+    shas = {"catalog_sha256": _sha(catalog_path), "routes_sha256": _sha(routes_path)}
+    if args.sequence:
+        shas["sequence"] = args.sequence
+    doc = document(catalog, routes, live, archived, args.commit, shas)
     if args.strict:
         missing = unproved(doc)
         if missing:
-            sys.exit("export: --strict, and these current identifiers have no proof with a run "
-                     "id:\n  " + "\n  ".join(missing))
+            print("export: --strict, and these current identifiers have no proof with a run "
+                  "id:\n  " + "\n  ".join(missing), file=sys.stderr)
+            sys.exit(PENDING)
     text = json.dumps(doc, indent=2) + "\n"
     if args.out:
         pathlib.Path(args.out).parent.mkdir(parents=True, exist_ok=True)
