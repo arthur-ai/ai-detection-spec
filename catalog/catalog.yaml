@@ -796,6 +796,37 @@ agents:
     # backend the agent runs commands in, not the agent, and is left out for that reason.
     images: [nousresearch/hermes-agent]
 
+  # QwenPaw (github.com/agentscope-ai/QwenPaw), Alibaba AgentScope's personal agent, called
+  # CoPaw until 2026-04. OpenClaw's shape: a gateway fronting chat channels (DingTalk, Feishu,
+  # Discord, iMessage), with memory, scheduled tasks and tools it runs on the machine.
+  #
+  # ROUTES, read off pyproject.toml and scripts/ at 287dde1 and the 2.3.1 wheel: PyPI
+  # `qwenpaw`, whose commands are `qwenpaw`, `copaw` and `qwenpawmail-mcp`; install.sh and
+  # install.ps1 on qwenpaw.agentscope.io, which make a uv venv at ~/.qwenpaw/venv and a
+  # wrapper in ~/.qwenpaw/bin; a Tauri desktop app (beta, macOS zip, Windows setup, .deb);
+  # and the image agentscope/qwenpaw.
+  #
+  # NOT YET HERE, each needing a scenario of its own: the desktop app, whose tauri.conf.json
+  # names io.agentscope.qwenpaw.desktop (a lead, not read off an install; whether a launch
+  # creates ~/.qwenpaw is unread), its .deb and its Windows setup; the image; and ~/.copaw,
+  # which the agent still uses as its home when it exists (src/qwenpaw/constant.py) and which
+  # nothing here has read. The commands are not values: a uv or pipx install is found by its
+  # tool directory, and `qwenpawmail-mcp` is an MCP server the agent package ships, which
+  # SPEC.md 3.2 does not list by the package. test_matcher holds them unclaimed.
+  - id: qwenpaw
+    name: QwenPaw
+    classification: Personal agent
+    platforms: [darwin, linux, windows]
+    # The uv tool directory named for the package, installed and never run: 43-qwenpaw on
+    # macOS. The 2.3.1 wheel's METADATA reads `Name: qwenpaw` (PyPI, 2026-12-16). PENDING CI:
+    # the directory has not yet been read off an install.
+    pypi: [qwenpaw]
+    # WORKING_DIR (src/qwenpaw/constant.py: $QWENPAW_WORKING_DIR, else ~/.copaw if it exists,
+    # else this). Both installers create it at install time, with the venv inside; a pip or
+    # uv install creates it on first run, which nothing here has read. PENDING CI:
+    # 152-linux-qwenpaw-installer and 153-windows-qwenpaw-installer.
+    state_dirs: ["~/.qwenpaw"]
+
   # ---------------------------------------------------------------------------------------
   # FROM HERE, the agents agentic-detector's `ai_tools` finds and this catalog did not, as of
   # 2026-10-07. ai_tools' entries are substring tokens and binary names, so each was a lead

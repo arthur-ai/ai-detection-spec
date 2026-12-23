@@ -297,6 +297,7 @@ jobs:
           - 36-decepticon
           - 40-browser
           - 45-claude-extension
+          - 43-qwenpaw
           - 50-autonomous
           - 55-openclaw-npm
           - 56-openclaw-retired-names
@@ -532,6 +533,7 @@ jobs:
           - 129-linux-agent-frameworks
           - 130-linux-reasonix-npm
           - 131-linux-reasonix-studio
+          - 152-linux-qwenpaw-installer
           - 133-linux-minimax-code-npm
           - 134-linux-minimax-code-installer
           - 137-linux-capy
@@ -690,6 +692,7 @@ jobs:
           - 124-windows-pinvou-agent
           - 126-windows-antigravity-cli
           - 132-windows-reasonix
+          - 153-windows-qwenpaw-installer
           - 135-windows-minimax-code
           - 136-windows-openworker-capy
           - 138-windows-qoder-ide

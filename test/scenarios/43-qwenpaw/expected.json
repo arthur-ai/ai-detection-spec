@@ -1,0 +1,37 @@
+{
+  "description": "QwenPaw from PyPI `qwenpaw` through uv on macOS, installed and never run.",
+  "platform": "darwin",
+  "counts": {
+    "brew": ">=0",
+    "app": ">=0",
+    "npm": ">=0",
+    "file": ">=1",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "proc": ">=0",
+    "npx": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "qwenpaw"
+    ],
+    "lookalikes": [
+      "aider",
+      "hermes",
+      "qwen-code"
+    ]
+  },
+  "must_contain_text": [
+    "/uv/tools/qwenpaw/",
+    "/.local/bin/qwenpaw"
+  ],
+  "must_not_contain_text": [
+    "/.qwenpaw/"
+  ],
+  "why": "Installed and never run, so the uv tool directory named for the package is qwenpaw's only witness here and removing `qwenpaw` from the catalog turns must_find red; setup.sh fails if ~/.qwenpaw exists, and must_not_contain_text holds it absent from the rows. The `qwenpaw` command uv writes into ~/.local/bin must be present and claims nothing, which test/test_matcher.py holds. aider and hermes are lookalikes because uv tool directories are their route too, and qwen-code because its ~/.qwen is a prefix of this agent's name."
+}
