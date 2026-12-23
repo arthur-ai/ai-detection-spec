@@ -2217,7 +2217,7 @@ check("...while the TUI's grok-build cask is not, and homebrew-core's grok claim
 # key moves only when the bundle id does. Each key against ANY bundle id listed, because a
 # superseded bundle id stays on its route beside the new one.
 import uuid as _uuid
-for _eb in ("grok-bot", "craft-agents", "capy"):
+for _eb in ("grok-bot", "craft-agents", "capy", "cowagent"):
     _gb = next(a for a in _cat["agents"] if a["id"] == _eb)
     check(f"{_eb}'s Uninstall key is electron-builder's UUIDv5 of a bundle id it lists",
           set(_gb["uninstall_keys"]) <= {
@@ -2287,6 +2287,20 @@ check("...while the bare id, a versioned or longer key, a neighbouring directory
        "C:\\Users\\dana\\AppData\\Local\\Harken\\harken.exe"} <= set(_u)
       and "hark" not in _c,  # both registry rows are id `hark`, so one unmatched hides the other
       f"got {_c}, unmatched {_u}")
+
+# COWAGENT, the pass of 2026-12-16. Its CLI is `cow`, PyPI's `cowagent` is a 0.0.1 upload the
+# entry does not list, and the bare product name is the DisplayName, never the key.
+_c, _u = _claims(_kind("app", "com.cowagent.desktop", "com.cowagent")
+                 + _kind("uninstall", "777f4b22-cd2b-5e44-9194-a7a5e8532d54", "CowAgent",
+                         "CowAgent 2.3.1")
+                 + _kind("pip", "cowagent") + _kind("file", "/Users/dana/.cow/"))
+check("CowAgent is its bundle id and its electron-builder Uninstall key",
+      _c == {"com.cowagent.desktop": "cowagent",
+             "777f4b22-cd2b-5e44-9194-a7a5e8532d54": "cowagent"}, f"got {_c}")
+check("...while a shorter id, the product name as a key, PyPI's `cowagent` and ~/.cow claim "
+      "nothing",
+      {"com.cowagent", "CowAgent", "CowAgent 2.3.1", "cowagent", "/Users/dana/.cow/"}
+      <= set(_u), f"got {_c}, unmatched {_u}")
 
 # META'S TWO MUSE PRODUCTS, read off real installs on 2026-10-19 and told apart by route: a
 # bundle id for the desktop agent, a ~/.local/bin launcher for the coding agent. The launcher

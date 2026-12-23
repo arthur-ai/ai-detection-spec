@@ -1,0 +1,32 @@
+{
+  "description": "CowAgent's desktop app from the 2.3.1 GitHub release dmg.",
+  "platform": "darwin",
+  "counts": {
+    "app": ">=1",
+    "brew": ">=0",
+    "npm": ">=0",
+    "file": ">=0",
+    "ext": ">=0",
+    "nmh": ">=0",
+    "daemon": ">=0",
+    "port": ">=0",
+    "vscodeext": ">=0",
+    "jbplugin": ">=0",
+    "npx": ">=0",
+    "proc": ">=0",
+    "uv": ">=0"
+  },
+  "classified": {
+    "must_find": [
+      "cowagent"
+    ]
+  },
+  "why": "The bundle id is CowAgent's only witness on this host, so removing it turns must_find red. must_contain_text closes the quote so that a longer id does not satisfy it.",
+  "must_contain_text": [
+    "\"id\": \"com.cowagent.desktop\""
+  ],
+  "known_gaps": [
+    "A match says the CowAgent app is installed, not that its agent ran a task or that a channel is connected.",
+    "CowAgent is never launched, so ~/.cow, which the app writes on first run, is not read; the catalog does not list it."
+  ]
+}
