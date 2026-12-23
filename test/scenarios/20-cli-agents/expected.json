@@ -42,7 +42,8 @@
       "langchain",
       "langgraph",
       "mastra",
-      "openai-agents"
+      "openai-agents",
+      "openworker-harness-sdk"
     ],
     "lookalikes": [
       "openclaw"
