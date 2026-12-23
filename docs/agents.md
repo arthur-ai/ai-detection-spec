@@ -10,10 +10,10 @@ Every AI agent, agent framework and MCP server this repo finds,
 every identifier it is matched on, and the CI test behind each one.
 
 ![agents](https://img.shields.io/badge/agents-80-1D4E89)
-![agent frameworks](https://img.shields.io/badge/agent_frameworks-9-1D4E89)
+![agent frameworks](https://img.shields.io/badge/agent_frameworks-14-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-304-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F303-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-313-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F312-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-303-2E7D57)
 
 </div>
@@ -21,7 +21,7 @@ every identifier it is matched on, and the CI test behind each one.
 > **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 303 of 303. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**303 of 312 identifiers are proved by a real install in CI.** The other 9 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -153,20 +153,25 @@ A chat client that can run tools on the machine, for example through MCP.
 | **Open WebUI** | macOS, Linux, Windows | **`com.openwebui.desktop`**, **`open-webui`**, **`open-webui`**, **`ghcr.io/open-webui/open-webui`**, **`https://github.com/open-webui/open-webui`**, **`open-webui`**, **`9ff447fd-c978-5e9a-bd5b-350e7a68afc0`** | 111-windows-warp-open-webui, 113-linux-open-webui-desktop, 24-warp-open-webui, 79-linux-image |
 | **Perplexity** | macOS | **`ai.perplexity.macv3`**, **`perplexity`** | 11-perplexity-desktop |
 
-# Agent frameworks (9)
+# Agent frameworks (14)
 
 Libraries an agent is built with, listed apart from the agents ([SPEC.md §3.1](../SPEC.md#31-agent-frameworks)). One present on a machine says an agent may be built or run there, never that one is. Each identifier is proved the same way an agent's is.
 
 | name | platforms | identifiers | scenarios |
 |---|---|---|---|
+| **Agno** | macOS, Linux | agno ⚠ | 129-linux-agent-frameworks, 25-python-agents |
 | **AutoGen** | macOS, Linux | **`autogen-agentchat`** | 129-linux-agent-frameworks, 25-python-agents |
+| **Claude Agent SDK** | macOS, Linux | @anthropic-ai/claude-agent-sdk ⚠, claude-agent-sdk ⚠ | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
 | **CrewAI** | macOS, Linux | **`crewai`** | 129-linux-agent-frameworks, 25-python-agents, 72-linux-python-agents |
+| **Agent Development Kit** | macOS, Linux | @google/adk ⚠, google-adk ⚠ | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
 | **LangChain** | macOS, Linux | **`langchain`**, **`langchain`** | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
 | **LangGraph** | macOS, Linux | **`@langchain/langgraph`**, **`langgraph`** | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
 | **Mastra** | macOS, Linux | **`@mastra/core`** | 129-linux-agent-frameworks, 20-cli-agents |
+| **Microsoft Agent Framework** | macOS, Linux | agent-framework ⚠, agent-framework-core ⚠ | 129-linux-agent-frameworks, 25-python-agents |
 | **OpenAI Agents SDK** | macOS, Linux | **`@openai/agents`**, **`openai-agents`** | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
 | **Pydantic AI** | macOS, Linux | **`pydantic-ai`**, **`pydantic-ai-slim`** | 129-linux-agent-frameworks, 25-python-agents |
 | **smolagents** | macOS, Linux | **`smolagents`** | 129-linux-agent-frameworks, 25-python-agents |
+| **Strands Agents** | macOS, Linux | @strands-agents/sdk ⚠, strands-agents ⚠ | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
 | **Vercel AI SDK** | macOS, Linux | **`ai`** | 129-linux-agent-frameworks, 20-cli-agents |
 
 # MCP servers (8)
@@ -185,6 +190,22 @@ Model Context Protocol servers an agent can reach, listed apart from the agents 
 | **Vanta MCP server** | macOS, Linux | **`mcp.vanta.com`** | 128-linux-mcp-servers, 61-mcp-servers |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
+
+## ⚠️ Identifiers that did not pass
+
+Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
+
+| agent | route | identifier | state | reached by |
+|---|---|---|---|---|
+| Agno | PyPI | `agno` | did not appear | 129-linux-agent-frameworks, 25-python-agents |
+| Claude Agent SDK | npm | `@anthropic-ai/claude-agent-sdk` | did not appear | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| Claude Agent SDK | PyPI | `claude-agent-sdk` | did not appear | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| Agent Development Kit | npm | `@google/adk` | did not appear | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| Agent Development Kit | PyPI | `google-adk` | did not appear | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| Microsoft Agent Framework | PyPI | `agent-framework` | did not appear | 129-linux-agent-frameworks, 25-python-agents |
+| Microsoft Agent Framework | PyPI | `agent-framework-core` | did not appear | 129-linux-agent-frameworks, 25-python-agents |
+| Strands Agents | npm | `@strands-agents/sdk` | did not appear | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
+| Strands Agents | PyPI | `strands-agents` | did not appear | 129-linux-agent-frameworks, 20-cli-agents, 25-python-agents |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 

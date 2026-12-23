@@ -60,10 +60,19 @@ command -v codex >/dev/null 2>&1 && (codex --version >/dev/null 2>&1 || true)
 # (osquery/queries/projects.sql), so this scenario is `scheduled: true` and asserts on what
 # bin/discover --write writes: every npm framework 129-linux-agent-frameworks installs, in a
 # project's node_modules and in no global, so each is proved on darwin as well as Linux.
-mkdir -p "$HOME/proj/web"
+# @strands-agents/sdk is a project of its own, as in 129, whose header says why.
+mkdir -p "$HOME/proj/web" "$HOME/proj/web3"
 agent_frameworks_once() {
   ( cd "$HOME/proj/web" && npm init -y >/dev/null && npm install --no-audit --no-fund \
-      langchain @langchain/langgraph @mastra/core @openai/agents ai )
+      langchain @langchain/langgraph @mastra/core @openai/agents ai \
+      @anthropic-ai/claude-agent-sdk @google/adk )
 }
 retry "the npm frameworks project install" agent_frameworks_once || true
+# --before a day ago: the AWS SDK it depends on releases most weekdays, one package at a time, and
+# 129's setup has the ETARGET that caused.
+strands_once() {
+  ( cd "$HOME/proj/web3" && npm init -y >/dev/null && npm install --no-audit --no-fund \
+      --before="$(node -p 'new Date(Date.now() - 864e5).toISOString()')" @strands-agents/sdk )
+}
+retry "the @strands-agents/sdk project install" strands_once || true
 ls "$HOME/proj/web/node_modules" 2>/dev/null | head -3 | sed 's/^/  node_modules: /'

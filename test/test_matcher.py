@@ -424,6 +424,28 @@ check("an agent in an interpreter's own site-packages is an agent finding, throu
 check("langchain-core and openai are declined, not dropped",
       {"langchain-core", "openai"} <= unmatched_ids(_rp) and not _rp.get("dropped"),
       f"unmatched={sorted(unmatched_ids(_rp))} dropped={_rp.get('dropped')}")
+# EACH FRAMEWORK BY ITS OWN PACKAGE, AND NOT BY A NEIGHBOUR'S: the platform binary the
+# Claude Agent SDK's npm package installs, the model clients ADK brings, Agno's own CLI, and
+# npm's unscoped `agno` and `strands`, which are other projects' packages.
+_nb = classify_json([_pip("claude-agent-sdk"), _pip("google-adk"), _pip("strands-agents"),
+                     _pip("agno"), _pip("agent-framework"), _pip("agent-framework-core"),
+                     _pip("google-genai"), _pip("agnoctl"), _pip("agent-framework-openai"),
+                     *_kind("npm", "@anthropic-ai/claude-agent-sdk", "@google/adk",
+                            "@strands-agents/sdk", "@anthropic-ai/claude-agent-sdk-darwin-arm64",
+                            "@google/genai", "agno", "strands", extra="project")])
+check("each new framework is found by its own package, and none among the agents",
+      {f["id"]: sorted(e["id"] for e in f["evidence"]) for f in _nb["agent_frameworks"]}
+      == {"claude-agent-sdk": ["@anthropic-ai/claude-agent-sdk", "claude-agent-sdk"],
+          "google-adk": ["@google/adk", "google-adk"],
+          "strands-agents": ["@strands-agents/sdk", "strands-agents"],
+          "agno": ["agno"],
+          "microsoft-agent-framework": ["agent-framework", "agent-framework-core"]}
+      and not _nb["findings"], str(_nb["agent_frameworks"]))
+check("...and their neighbours and namesakes are declined, not dropped",
+      {"google-genai", "agnoctl", "agent-framework-openai",
+       "@anthropic-ai/claude-agent-sdk-darwin-arm64", "@google/genai", "strands"}
+      <= unmatched_ids(_nb) and not _nb.get("dropped"),
+      f"unmatched={sorted(unmatched_ids(_nb))}")
 check("a pysite environment row is unmatched rather than dropped",
       any(r["kind"] == "pysite" for r in _rp["unmatched"]) and not _rp.get("dropped"))
 # A GLOBAL INSTALL SPEAKS BEFORE A PROJECT'S COPY, newer or not: the project depends on the
