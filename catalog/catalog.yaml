@@ -581,6 +581,32 @@ agents:
     # image_labels entry rather than a guessed one.
     images: [sweagent/swe-agent]
 
+  # ARTEX, an autonomous penetration-testing platform: a model breaks a goal into steps and
+  # workers run them with a shell and security tools. A Coding agent by deployment shape, for
+  # `decepticon`'s reason: the vocabulary has no security term.
+  #
+  # TWO PROJECTS PUBLISH IT, and nothing read shows the original author endorsing either.
+  # Autumn-27/ARTEX answers 404, and its author's profile, dated 2026-10-08, says it gets no
+  # more updates and goes closed source. BaaRai/ARTEX (0.7.2, 2026-12-14) calls itself the
+  # community continuation; RuoJi6/ARTEX (0.3.44, 2026-12-25) is a fork.
+  #
+  # NOT HERE, all read 2026-12-26: `artex:local`, which BaaRai's default docker-compose.yml
+  # builds, because a bare name is shaped like anyone's local build; the `artex` binary in
+  # each project's release zips, which runs from wherever it was unpacked
+  # (docs/blind-spots.yaml); the helper images (-runner, -worker, -egress-proxy, -gateway,
+  # -sandbox), which only serve the main one; Docker Hub's `tomicdd/artex`, a trojanized copy
+  # (github.com/darkfibr/artex-forensics) that now answers 404, so no scenario can pull it and
+  # a machine still holding it is not reported; Docker Hub's `jmencius/artex`, an unrelated
+  # image; and PyPI's `artex-ai`, which names no project. test_matcher holds these unclaimed.
+  - id: artex
+    name: ARTEX
+    classification: Coding agent
+    platforms: [linux]  # as openhands: image routes only, which no macOS runner can prove
+    # BOTH PENDING CI: no docker_images row has been read for either. The first is named by
+    # BaaRai's docker-compose.ghcr.yml, the second by RuoJi6's docker-compose.yml.
+    # 79-linux-image pulls both, asserts each by name, and starts neither.
+    images: [ghcr.io/baarai/artex, ruoji6/artex]
+
   - id: gemini-cli
     name: Gemini CLI
     classification: Coding agent

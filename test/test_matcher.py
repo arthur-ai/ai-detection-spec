@@ -1994,6 +1994,23 @@ check("...while a local build, repositories a value prefixes and Octomind's repo
        "ghcr.io/muvon/octomind-tap:latest", "https://github.com/muvon/octomind"} <= set(_u),
       f"got {_c}")
 
+# ARTEX: one value per project that publishes it. Not claimed: BaaRai's local build, a
+# stranger's bare name, the helper images each value prefixes, an unrelated Docker Hub
+# repository, a trojanized copy, and PyPI's `artex-ai`.
+_c, _u = _claims([*_kind("image", "ghcr.io/baarai/artex:latest", "ruoji6/artex:v0.3.44",
+                         "artex:local", "artex:latest", "jmencius/artex:latest",
+                         "tomicdd/artex:latest", "ghcr.io/baarai/artex-runner:0.7.1",
+                         "ruoji6/artex-gateway:latest"),
+                  *_kind("uv", "artex-ai")])
+check("ARTEX's two repositories resolve to it",
+      _c == {"ghcr.io/baarai/artex:latest": "artex", "ruoji6/artex:v0.3.44": "artex"},
+      f"got {_c}")
+check("...while a bare `artex`, other publishers' copies, the helper images and PyPI's "
+      "artex-ai claim nothing",
+      {"artex:local", "artex:latest", "jmencius/artex:latest", "tomicdd/artex:latest",
+       "ghcr.io/baarai/artex-runner:0.7.1", "ruoji6/artex-gateway:latest",
+       "artex-ai"} <= set(_u), f"got {_c}")
+
 # THE 2026-11-30 DISCOVERY PASS, read off probe runs 46485669897 and 46487616191. Vibe
 # Desktop's cask sits beside the CLI's formula and keeps Le Chat's bundle id; winget's keys
 # carry the package and its source, and the ACP package's id extends the CLI's. Pinvou's

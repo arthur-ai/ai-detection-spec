@@ -117,9 +117,14 @@ for repo in ghcr.io/codewhale-hq/codewhale:latest ghcr.io/hmbown/codewhale:lates
             ghcr.io/muvon/octomind:latest; do
   retry "pull $repo" try "pull $repo" docker pull "$repo" || true
 done
+# ARTEX'S TWO REPOSITORIES, one per project that publishes it. PULLED AND NEVER STARTED: it is
+# a penetration-testing agent, and a trojanized copy of it has been on Docker Hub.
+for repo in ghcr.io/baarai/artex:latest ruoji6/artex:latest; do
+  retry "pull $repo" try "pull $repo" docker pull "$repo" || true
+done
 echo "--- pulled agent images:"
 docker images --format '  {{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}' \
-  | grep -Ei 'openhands|goose|swe-agent|aider|letta|hermes|open-webui|codewhale|octomind' || true
+  | grep -Ei 'openhands|goose|swe-agent|aider|letta|hermes|open-webui|codewhale|octomind|artex' || true
 
 # --- A RUNNING CONTAINER, which is a different row and a different claim ---------------
 #
