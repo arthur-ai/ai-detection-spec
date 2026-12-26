@@ -9,11 +9,11 @@
 Every AI agent, agent framework and MCP server this repo finds,
 every identifier it is matched on, and the CI test behind each one.
 
-![agents](https://img.shields.io/badge/agents-80-1D4E89)
+![agents](https://img.shields.io/badge/agents-81-1D4E89)
 ![agent frameworks](https://img.shields.io/badge/agent_frameworks-9-1D4E89)
 ![MCP servers](https://img.shields.io/badge/MCP_servers-8-1D4E89)
-![identifiers](https://img.shields.io/badge/identifiers-304-1D4E89)
-![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F303-2E7D57)
+![identifiers](https://img.shields.io/badge/identifiers-306-1D4E89)
+![covered](https://img.shields.io/badge/covered_by_a_CI_test-303%2F305-A26A16)
 ![real install](https://img.shields.io/badge/by_real_install-303-2E7D57)
 
 </div>
@@ -21,7 +21,7 @@ every identifier it is matched on, and the CI test behind each one.
 > **Generated** from `catalog/catalog.yaml`, `catalog/routes.yaml`, the fixtures and
 > what each CI scenario actually matched. Lint fails when it drifts.
 
-**Every identifier is proved by a real install in CI** — 303 of 303. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. Anything below complete is a red build, so there is no partial number to read here. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
+**303 of 305 identifiers are proved by a real install in CI.** The other 2 are not yet proved by a real install: observations are recorded only on main, so an identifier a change adds is counted once its scenario runs there, and a scenario run that does not produce it fails the build. 1 superseded identifier(s) are excluded: the release that produced them is gone, and each names the run that last did. An agent with no test that installs it cannot be added to the catalog at all, nor listed on a platform where no CI install has produced any of its identifiers; the build rejects both.
 
 ## 🧪 Why a real install is the bar
 
@@ -34,7 +34,7 @@ Proof is counted **per identifier**, not per agent. Installing an agent vouches
 only for the identifiers that run actually matched, so a sibling identifier on the
 same agent is not covered by association.
 
-# Agents (80)
+# Agents (81)
 
 Software that acts on the user's behalf. This is what the catalog is for.
 
@@ -48,6 +48,7 @@ Operates on a codebase, usually with shell access.
 | **Amazon Q Developer** | macOS, Linux | **`amazonwebservices.amazon-q-vscode`**, **`plugin-amazonq`** | 30-ide-agents, 85-linux-vscode-agents, 86-linux-jetbrains-agents |
 | **Amp** | Linux | **`@ampcode/cli`**, **`@sourcegraph/amp`** | 93-linux-cli-agents-more, 94-linux-cli-agents-legacy |
 | **Google Antigravity** | macOS, Linux, Windows | **`com.google.antigravity`**, **`com.google.antigravity-ide`**, **`antigravity`**, **`antigravity-ide`**, **`antigravity-cli`**, **`~/.local/bin/agy`**, **`~/AppData/Local/agy/bin/agy.exe`**, **`~/.local/share/mise/installs/antigravity-cli`**, **`~/.local/share/mise/installs/agy`**, **`Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe`** | 10-desktop-apps, 126-windows-antigravity-cli, 127-linux-antigravity-mise, 21-cli-agents-homebrew, 28-antigravity-mise, 84-linux-installers |
+| **ARTEX** | Linux | ghcr.io/baarai/artex ⚠, ruoji6/artex ⚠ | 79-linux-image |
 | **Augment Code** | macOS, Linux | **`@augmentcode/auggie`**, **`augment.vscode-augment`** | 20-cli-agents, 71-linux-cli-agents, 85-linux-vscode-agents |
 | **BLACKBOX AI** | macOS, Linux | **`blackboxapp.blackbox`**, **`blackboxapp.blackboxagent`** | 30-ide-agents, 85-linux-vscode-agents |
 | **Capy** | macOS, Linux, Windows | **`ai.capy.desktop`**, **`capy`**, **`~/.capy`**, **`capy`**, **`capy.desktop`**, **`d89e4b24-4483-56ca-99a8-66fce4abd5aa`** | 136-windows-openworker-capy, 137-linux-capy, 32-openworker-capy |
@@ -185,6 +186,15 @@ Model Context Protocol servers an agent can reach, listed apart from the agents 
 | **Vanta MCP server** | macOS, Linux | **`mcp.vanta.com`** | 128-linux-mcp-servers, 61-mcp-servers |
 
 > **`bold`** = CI installs it for real. `code` = CI fixture only. ~~`struck`~~ = superseded: a run proved it and the current release no longer emits it. ∅ = no CI runner for its platform. ⚠ = a scenario installed this agent and the identifier did not appear. plain = nothing tests it.
+
+## ⚠️ Identifiers that did not pass
+
+Each one needs work, and the state column says what kind. **did not appear** means a scenario installed the agent and this identifier never showed up — the suite reached it and it did not reproduce, usually because the scenario installs by a different route, or because the artifact only exists once the agent has run.
+
+| agent | route | identifier | state | reached by |
+|---|---|---|---|---|
+| ARTEX | image | `ghcr.io/baarai/artex` | did not appear | 79-linux-image |
+| ARTEX | image | `ruoji6/artex` | did not appear | 79-linux-image |
 
 **What it cannot see is a separate page.** [`docs/limits.md`](limits.md) carries what osquery cannot see on any machine and what each scenario leaves unproved after its install succeeds -- rendered from the same inputs, gated the same way.
 
