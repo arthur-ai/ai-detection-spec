@@ -122,6 +122,10 @@ removed:
 #             not from ai_tools: a virtual machine manager an agent drives over MCP. Its
 #             README, read 2026-12-09: "Let an AI agent drive them." What an agent USES, as
 #             agent-desktop is
+#   NemesIIS (CVE-2026-142748)
+#             not from ai_tools: a remote code execution vulnerability in ASP.NET, whose name a
+#             worm exploiting it also uses (Microsoft Security Blog, 2026-12-11, read
+#             2026-12-26). A flaw, not a tool anyone installs
 
 # THE DEFINITIONS ARE DATA, not comments, because a catalog read by someone else's tool has
 # to explain its own words. Every one acts on the user's behalf; what does not is in
