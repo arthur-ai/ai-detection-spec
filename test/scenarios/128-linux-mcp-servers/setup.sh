@@ -41,6 +41,13 @@ retry "npx @playwright/mcp" try_user "npx @playwright/mcp" \
   'npx -y @playwright/mcp@0.0.86 --help >/dev/null' || true
 retry "uvx mcp-server-fetch" try_user "uvx mcp-server-fetch" \
   '$HOME/.local/bin/uvx --python 3.12 mcp-server-fetch@2026.11.27 --help >/dev/null' || true
+# Both names MongoDB has published it under, fetched and never configured, so each npx row is its
+# value's only witness here. `-c true` runs none of the package: the old one has no --help and
+# starts the server. Install scripts are off because optional dependencies build native addons.
+for pkg in mongodb-mcp-server@3.6.0 @mongodb-js/mongodb-mcp-server@0.0.3; do
+  retry "npx $pkg" try_user "npx $pkg" \
+    "npm_config_ignore_scripts=true npx -y -p $pkg -c true" || true
+done
 try_user "npx mcp-remote" 'npx -y mcp-remote@0.17.4 --help >/dev/null 2>&1; true' || true
 # RUNNING, as a client runs one: its stdin held open by a sleep, and setsid so it outlives
 # this shell into the query step. --package names the package apart from the command, the

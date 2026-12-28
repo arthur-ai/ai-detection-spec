@@ -1612,6 +1612,23 @@ check("an MCP server row is reported as an MCP server row, unchanged",
 check("an MCP server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
+# MongoDB's server under both of its npm names. PyPI's mongodb-mcp-server is another publisher's,
+# for another cloud, and npm's mongodb-mcp a third party's whose name MongoDB's contains.
+_mdb = {"kind": "npx", "id": "mongodb-mcp-server", "ver": "", "loc": "/home/dana/.npm/_npx",
+        "extra": "", "perms": ""}
+for _name in ("mongodb-mcp-server", "@mongodb-js/mongodb-mcp-server"):
+    r = classify_json([dict(_mdb, id=_name)])
+    check(f"{_name}'s npx row finds the MCP server, and no agent",
+          [s["id"] for s in r["mcp_servers"]] == ["mongodb"] and not r["findings"],
+          f"got {r['mcp_servers']}, {r['findings']}")
+r = classify_json([dict(_mdb, kind="uv", id="mongodb_mcp_server", loc="/home/dana/.cache/uv"),
+                   dict(_mdb, id="mongodb-mcp"),
+                   dict(_mdb, kind="npm", loc="/usr/local/lib/node_modules/mongodb-mcp-server")])
+check("...and PyPI's package of that name, npm's mongodb-mcp, or a global install, claims nothing",
+      not r["findings"] and not r["mcp_servers"]
+      and {"mongodb_mcp_server", "mongodb-mcp", "mongodb-mcp-server"} <= unmatched_ids(r),
+      f"got {r['findings']}, {r['mcp_servers']}, unmatched {unmatched_ids(r)}")
+
 # WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
 # found as well: a machine whose servers are all configured remote ones read, without it,
 # exactly as one with none.
