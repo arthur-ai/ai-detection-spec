@@ -109,7 +109,7 @@ venv_with() {
   { [ -x "$dir/.venv/bin/python" ] || uv venv --python 3.12 "$dir/.venv"; } \
     && uv pip install -p "$dir/.venv/bin/python" "$@"
 }
-retry "the frameworks venv" venv_with "$HOME/proj/agent" langchain langgraph crewai \
+retry "the frameworks venv" venv_with "$HOME/proj/agent" langchain langgraph deepagents crewai \
   autogen-agentchat pydantic-ai smolagents openai-agents || true
 retry "the langchain-openai venv" venv_with "$HOME/proj/plain" langchain-openai || true
 uv pip show -p "$HOME/proj/plain/.venv/bin/python" langchain-core >/dev/null \

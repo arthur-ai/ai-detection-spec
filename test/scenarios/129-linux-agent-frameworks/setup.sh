@@ -41,11 +41,11 @@ retry "a project venv" try_user "a project venv" \
   "mkdir -p \$HOME/proj/agents && { test -x \$HOME/proj/agents/.venv/bin/python || \$HOME/.local/bin/uv venv --python 3.12 \$HOME/proj/agents/.venv; }" || true
 retry "uv pip install of every Python framework" \
   try_user "uv pip install of every Python framework, plus openai and mcp as controls" \
-  "\$HOME/.local/bin/uv pip install -p \$HOME/proj/agents/.venv/bin/python langchain langgraph crewai autogen-agentchat pydantic-ai smolagents openai-agents openai mcp" || true
+  "\$HOME/.local/bin/uv pip install -p \$HOME/proj/agents/.venv/bin/python langchain langgraph deepagents crewai autogen-agentchat pydantic-ai smolagents openai-agents openai mcp" || true
 need_node 22
 retry "an npm project with every npm framework" \
   try_user "an npm project with every npm framework" \
-  "mkdir -p \$HOME/proj/web && cd \$HOME/proj/web && npm init -y >/dev/null && npm install --no-audit --no-fund langchain @langchain/langgraph @mastra/core @openai/agents ai" || true
+  "mkdir -p \$HOME/proj/web && cd \$HOME/proj/web && npm init -y >/dev/null && npm install --no-audit --no-fund langchain @langchain/langgraph deepagents @mastra/core @openai/agents ai" || true
 retry "a second npm project with only @langchain/openai" \
   try_user "a second project with only @langchain/openai, so @langchain/core arrives alone" \
   "mkdir -p \$HOME/proj/web2 && cd \$HOME/proj/web2 && npm init -y >/dev/null && npm install --no-audit --no-fund @langchain/openai" || true

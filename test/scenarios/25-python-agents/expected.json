@@ -32,6 +32,7 @@
       "smolagents",
       "langchain",
       "langgraph",
+      "deepagents",
       "crewai",
       "autogen",
       "pydantic-ai",

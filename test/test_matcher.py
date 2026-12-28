@@ -424,6 +424,23 @@ check("an agent in an interpreter's own site-packages is an agent finding, throu
 check("langchain-core and openai are declined, not dropped",
       {"langchain-core", "openai"} <= unmatched_ids(_rp) and not _rp.get("dropped"),
       f"unmatched={sorted(unmatched_ids(_rp))} dropped={_rp.get('dropped')}")
+# DEEP AGENTS BY ITS OWN PACKAGE, AND NOT BY A NAME THAT CONTAINS IT: its ACP server, its
+# coding agent (a uv tool, as `dcode` installs), and npm's @deepagents scope, another project's.
+_DCODE = "/Users/x/.local/share/uv/tools/deepagents-code/"
+_da = classify_json([_pip("deepagents"), _pip("deepagents-acp"), _pip("deepagents-code"),
+                     *({"kind": "npm", "id": n, "ver": "1.0", "extra": "project", "perms": "",
+                        "loc": f"/Users/x/proj/web/node_modules/{n}/package.json"}
+                       for n in ("deepagents", "deepagents-acp", "@deepagents/agent")),
+                     {"kind": "file", "id": _DCODE, "ver": "", "loc": _DCODE, "extra": "",
+                      "perms": ""}])
+check("Deep Agents is a framework finding by its two packages, and never an agent",
+      [(f["id"], sorted((e["kind"], e["id"]) for e in f["evidence"]))
+       for f in _da["agent_frameworks"]]
+      == [("deepagents", [("npm", "deepagents"), ("pip", "deepagents")])]
+      and not _da["findings"], str(_da["agent_frameworks"]))
+check("...and the packages whose names contain it are declined, not dropped",
+      {"deepagents-acp", "deepagents-code", "@deepagents/agent", _DCODE} <= unmatched_ids(_da)
+      and not _da.get("dropped"), f"unmatched={sorted(unmatched_ids(_da))}")
 check("a pysite environment row is unmatched rather than dropped",
       any(r["kind"] == "pysite" for r in _rp["unmatched"]) and not _rp.get("dropped"))
 # A GLOBAL INSTALL SPEAKS BEFORE A PROJECT'S COPY, newer or not: the project depends on the
