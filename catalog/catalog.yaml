@@ -2262,6 +2262,19 @@ mcp_servers:
     name: Fetch MCP Server
     platforms: [darwin, linux]
     uv: [mcp-server-fetch]  # 2026.11.27
+  # https://github.com/modelcontextprotocol/servers/tree/main/src/git. The package's one command is
+  # the server. npm's mcp-server-git is a placeholder npm holds, so it is not a value.
+  #
+  # NOT READ IN THE RUN ABOVE. Read 2026-12-28 at 2026.12.25 on Linux x86_64 (Ubuntu 24.04, uv
+  # 0.11.32) off a uvx fetch in an empty home, wheels only and the package not run,
+  # `uvx --no-build --python 3.12 --from mcp-server-git==2026.12.25 python -c pass`:
+  # mcp_server_git-2026.12.25.dist-info/. macOS, and the value as osquery reads it, are pending
+  # CI: 61 and 128 fetch it.
+  # NOT YET READ: the image mcp/git, which its README documents.
+  - id: mcp-git
+    name: Git MCP Server
+    platforms: [darwin, linux]
+    uv: [mcp-server-git]  # 2026.12.25
   # https://github.com/github/github-mcp-server. The image is the server; Linux alone,
   # because only Linux runners pull images. 79-linux-image pulled
   # ghcr.io/github/github-mcp-server:latest in the same run, on Ubuntu 24.04 x86_64 and
