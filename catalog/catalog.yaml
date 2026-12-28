@@ -2174,6 +2174,25 @@ agent_frameworks:
     platforms: [darwin, linux]
     pypi: [langgraph]  # 1.2.25
     npm: ["@langchain/langgraph"]  # 1.7.7
+  # LangChain's agent harness. create_deep_agent (npm: createDeepAgent) hands LangChain's
+  # create_agent its own file, shell and sub-agent tools and returns the agent, whose loop is
+  # LangGraph's, as langchain's own is. PyPI requires langchain and langgraph, and npm installs
+  # both as peers, so the three are found together; this one says which harness.
+  #
+  # PENDING CI, so not from the run above: read off one local install on 2026-12-28 (Linux
+  # x86_64, uv 0.11.32 with Python 3.12, npm 10.9.9 on Node 22), as the METADATA `Name:` and
+  # the package.json `name`, beside every other framework 129 installs.
+  #
+  # NOT VALUES: deepagents-acp and langchain-quickjs, add-ons that bring this package;
+  # deepagents-cli, on PyPI a deprecated deployment tool; and npm's @deepagents/<name>, another
+  # project's scope. deepagents-code (`dcode`), a terminal coding agent on PyPI, has an agent's
+  # shape and is not judged here. As a uv tool it is a directory of its own name, which this
+  # value does not claim, and the walk skips ~/.local, so the deepagents inside is not read.
+  - id: deepagents
+    name: Deep Agents
+    platforms: [darwin, linux]
+    pypi: [deepagents]  # 0.7.58
+    npm: [deepagents]  # 1.18.0
   - id: mastra
     name: Mastra
     platforms: [darwin, linux]
