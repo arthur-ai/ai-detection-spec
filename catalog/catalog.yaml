@@ -2256,6 +2256,23 @@ mcp_servers:
     platforms: [darwin, linux]
     npx: ["@upstash/context7-mcp"]  # 4.9.4
     mcp_endpoints: [mcp.context7.com]
+  # https://github.com/mongodb-js/mongodb-mcp-server. The package is the server: npx runs its one
+  # command, which with no argument serves MCP on stdio; `setup` configures a client. MongoDB
+  # published it first as @mongodb-js/mongodb-mcp-server, which npm still serves, marked
+  # "renamed to mongodb-mcp-server". PyPI's mongodb-mcp-server is Volcengine's, for its own
+  # cloud, so it is not a value.
+  #
+  # NOT READ IN THE RUN ABOVE. Both read 2026-12-28 on Linux x86_64 (Ubuntu 24.04, npm 10.9.9)
+  # off an npx fetch in an empty home, `npx -y -p <package>@<version> -c true`, with install
+  # scripts off and the package not run: .bin/mongodb-mcp-server ->
+  # ../mongodb-mcp-server/dist/esm/index.js, and for the old name
+  # ../@mongodb-js/mongodb-mcp-server/dist/index.js. macOS, and the values as osquery reads
+  # them, are pending CI: 61 and 128 fetch both.
+  # NOT YET READ: the image mongodb/mongodb-mcp-server, which its README documents.
+  - id: mongodb
+    name: MongoDB MCP Server
+    platforms: [darwin, linux]
+    npx: [mongodb-mcp-server, "@mongodb-js/mongodb-mcp-server"]  # 3.6.0; 0.0.3
   # https://github.com/modelcontextprotocol/servers/tree/main/src/fetch. 128 read
   # mcp_server_fetch-2026.11.27.dist-info/.
   - id: mcp-fetch
