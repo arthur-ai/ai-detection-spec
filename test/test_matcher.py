@@ -1612,6 +1612,23 @@ check("an MCP server row is reported as an MCP server row, unchanged",
 check("an MCP server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
+# sooperset's mcp-atlassian is a PyPI package and an image. npm's mcp-atlassian is another
+# publisher's, and PyPI's mcp-atlassian-extended a third party's whose name contains it.
+_atl = {"kind": "uv", "id": "mcp_atlassian", "ver": "", "loc": "/home/dana/.cache/uv",
+        "extra": "", "perms": ""}
+for _row in (_atl, dict(_atl, kind="image", id="ghcr.io/sooperset/mcp-atlassian:latest", loc="")):
+    r = classify_json([_row])
+    check(f"mcp-atlassian's {_row['kind']} row finds the MCP server, and no agent",
+          [s["id"] for s in r["mcp_servers"]] == ["mcp-atlassian"] and not r["findings"],
+          f"got {r['mcp_servers']}, {r['findings']}")
+r = classify_json([dict(_atl, kind="npx", id="mcp-atlassian", loc="/home/dana/.npm/_npx"),
+                   dict(_atl, id="mcp_atlassian_extended"),
+                   dict(_atl, kind="image", id="mcp-atlassian:latest", loc="")])
+check("...and npm's package of that name, mcp-atlassian-extended, or a local build, claims nothing",
+      not r["findings"] and not r["mcp_servers"]
+      and {"mcp-atlassian", "mcp_atlassian_extended", "mcp-atlassian:latest"} <= unmatched_ids(r),
+      f"got {r['findings']}, {r['mcp_servers']}, unmatched {unmatched_ids(r)}")
+
 # WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
 # found as well: a machine whose servers are all configured remote ones read, without it,
 # exactly as one with none.

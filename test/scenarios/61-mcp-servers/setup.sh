@@ -34,6 +34,7 @@ need_brew
 brew install uv || echo "WARN: uv did not install"
 retry "npx @playwright/mcp" npx -y @playwright/mcp@0.0.86 --help >/dev/null || true
 retry "uvx mcp-server-fetch" uvx --python 3.12 mcp-server-fetch@2026.11.27 --help >/dev/null || true
+retry "uvx mcp-atlassian" uvx --python 3.12 mcp-atlassian@0.25.2 --help >/dev/null || true
 npx -y mcp-remote@0.17.4 --help >/dev/null 2>&1 || true
 # Running through the scan: zsh's `&!` disowns it, as 50-autonomous does OpenClaw.
 sh -c "sleep 1800 | npx -y --package=@upstash/context7-mcp@4.9.4 context7-mcp" \
