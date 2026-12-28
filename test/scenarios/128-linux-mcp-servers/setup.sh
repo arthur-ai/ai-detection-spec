@@ -41,6 +41,11 @@ retry "npx @playwright/mcp" try_user "npx @playwright/mcp" \
   'npx -y @playwright/mcp@0.0.86 --help >/dev/null' || true
 retry "uvx mcp-server-fetch" try_user "uvx mcp-server-fetch" \
   '$HOME/.local/bin/uvx --python 3.12 mcp-server-fetch@2026.11.27 --help >/dev/null' || true
+# Fetched and never configured, so the uv row is its only witness here. Not --help: the server
+# imports GitPython, which exits 1 on a host with no git, and retry would take that for a failed
+# fetch. `python -c pass` builds the same environment and runs none of the package.
+retry "uvx mcp-server-git" try_user "uvx mcp-server-git" \
+  '$HOME/.local/bin/uvx --python 3.12 --from mcp-server-git==2026.12.25 python -c pass' || true
 try_user "npx mcp-remote" 'npx -y mcp-remote@0.17.4 --help >/dev/null 2>&1; true' || true
 # RUNNING, as a client runs one: its stdin held open by a sleep, and setsid so it outlives
 # this shell into the query step. --package names the package apart from the command, the

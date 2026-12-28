@@ -1612,6 +1612,21 @@ check("an MCP server row is reported as an MCP server row, unchanged",
 check("an MCP server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
+# npm's mcp-server-git is a placeholder npm holds, and PyPI's git-mcp-server another publisher's
+# server. mcp-server-github shares a prefix with it.
+_git = {"kind": "uv", "id": "mcp_server_git", "ver": "", "loc": "/home/dana/.cache/uv",
+        "extra": "", "perms": ""}
+r = classify_json([_git])
+check("mcp-server-git's uv row finds the MCP server, and no agent",
+      [s["id"] for s in r["mcp_servers"]] == ["mcp-git"] and not r["findings"],
+      f"got {r['mcp_servers']}, {r['findings']}")
+r = classify_json([dict(_git, kind="npx", id="mcp-server-git", loc="/home/dana/.npm/_npx"),
+                   dict(_git, id="git_mcp_server"), dict(_git, id="mcp_server_github")])
+check("...and npm's package of that name, git-mcp-server, or mcp-server-github, claims nothing",
+      not r["findings"] and not r["mcp_servers"]
+      and {"mcp-server-git", "git_mcp_server", "mcp_server_github"} <= unmatched_ids(r),
+      f"got {r['findings']}, {r['mcp_servers']}, unmatched {unmatched_ids(r)}")
+
 # WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
 # found as well: a machine whose servers are all configured remote ones read, without it,
 # exactly as one with none.
