@@ -118,6 +118,13 @@ removed:
 #             own Claude Code or Codex"; T3 Code's: "It drives the agents you are already
 #             signed in to." Neither runs a model of its own; each agent it drives is found
 #             by that agent's own values
+#   OpenBot (openbot-hub/openbot, app.openbot.desktop)
+#             not from ai_tools: a host for other agents, as Orca and T3 Code are. Its README
+#             (read 2026-12-28 at 3db3f8d) lists what it runs: Codex App Server, Claude Code, and
+#             OpenCode, Gemini, Cursor, Cline, GitHub Copilot and others over ACP. A custom model
+#             endpoint runs through OpenCode or Pi (CUSTOM_PROVIDER_HARNESSES), Pi as a process in
+#             `--mode rpc` (src/backend/pi-client.ts). It gives those agents tools and schedules
+#             them, and no model loop of its own was found in its source
 #   OSMates (cask `osmates`, osmates/osmates)
 #             not from ai_tools: a virtual machine manager an agent drives over MCP. Its
 #             README, read 2026-12-09: "Let an AI agent drive them." What an agent USES, as
@@ -2230,8 +2237,12 @@ agent_frameworks:
 #   awslabs.aws-diagram-mcp-server
 #             PyPI has yanked every release ("Superceeded by diagram agent skill in the
 #             deploy-on-aws plugin", read 2026-12-04), so no CI run can fetch it
-#   Atlassian's remote server
-#             its documentation page answered 404 on 2026-12-04; the host is unverified
+#   mcp.atlassian.com
+#             a host three of Atlassian's MCP servers share, and an MCP server row keeps the host
+#             and not the path, so it would not say which (read 2026-12-28): the Atlassian MCP
+#             Server at /v2/mcp (https://github.com/atlassian/atlassian-mcp-server), and the
+#             Forge one at /v1/forge/mcp and the Atlassian Design System one at
+#             /v1/ads/public/mcp (both in https://github.com/atlassian/forge-skills, .mcp.json)
 #   api.githubcopilot.com
 #             GitHub's remote server, on a host GitHub's other APIs share
 mcp_servers:
