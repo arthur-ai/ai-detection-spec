@@ -2291,3 +2291,13 @@ mcp_servers:
     name: Sentry MCP Server
     platforms: [darwin, linux]
     mcp_endpoints: [mcp.sentry.dev]
+  # https://github.com/slackapi/slack-skills-plugin, read 2026-12-28: Slack's own plugin, whose
+  # README says it connects to "Slack's hosted MCP server" and whose .mcp.json gives the URL,
+  # https://mcp.slack.com/mcp. The README has no heading of its own for the server, so the name
+  # is what its first sentence calls it. The documentation page it links,
+  # https://docs.slack.dev/ai/mcp-server/, has not been read. PENDING CI on both platforms: no
+  # run has had the host's answer yet.
+  - id: slack
+    name: Slack MCP Server
+    platforms: [darwin, linux]
+    mcp_endpoints: [mcp.slack.com]
