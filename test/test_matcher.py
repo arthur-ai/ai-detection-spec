@@ -1612,6 +1612,23 @@ check("an MCP server row is reported as an MCP server row, unchanged",
 check("an MCP server row is neither unmatched nor dropped",
       not r.get("unmatched") and "dropped" not in r, f"got {r}")
 
+# A HOST NAMES ITS MCP SERVER BY THE ROW'S ENDPOINT, never by the name a client gave it, and
+# Slack's other hosts serve other things: slack.com is its Web API.
+def _slack_row(name, host):
+    return dict(_mcp_server, id=name, extra=json.dumps(
+        {"client": "claude_code", "transport": "http", "endpoint": f"https://{host}"}))
+
+
+r = classify_json([_slack_row("chat", "mcp.slack.com")])
+check("a client configured with mcp.slack.com finds the Slack MCP server, and no agent",
+      [s["id"] for s in r["mcp_servers"]] == ["slack"] and not r["findings"],
+      f"got {r['mcp_servers']}, {r['findings']}")
+_near = [_slack_row("slack", h) for h in ("slack.com", "mcp.slack.com.example.net")]
+r = classify_json(_near)
+check("...and a server named slack on another host claims nothing, and is still reported",
+      not r["findings"] and not r["mcp_servers"] and r["mcp_server_rows"] == _near,
+      f"got {r['findings']}, {r['mcp_servers']}, {r['mcp_server_rows']}")
+
 # WITHOUT THE EXTENSION'S MARKER, THE TEXT SAYS NO CONFIGURATION WAS READ, with no server
 # found as well: a machine whose servers are all configured remote ones read, without it,
 # exactly as one with none.

@@ -48,7 +48,7 @@ osqueryi --json "SELECT pid, parent, substr(cmdline, 1, 120) AS cmd FROM process
 mcp_probe="$(cd "$(dirname "$0")/../../lib" && pwd)/mcp-initialize.sh"
 for pair in vanta=https://mcp.vanta.com/mcp linear=https://mcp.linear.app/mcp \
             notion=https://mcp.notion.com/mcp sentry=https://mcp.sentry.dev/mcp \
-            context7=https://mcp.context7.com/mcp; do
+            context7=https://mcp.context7.com/mcp slack=https://mcp.slack.com/mcp; do
   retry "an MCP answer from ${pair#*=}" "$mcp_probe" "${pair#*=}" || {
     echo "FAIL: ${pair#*=} did not answer as an MCP server; its value is not a fact"; exit 1; }
   "$C" mcp add --scope user --transport http "${pair%%=*}" "${pair#*=}" </dev/null
