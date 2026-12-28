@@ -109,6 +109,11 @@ retry "pull ghcr.io/open-webui/open-webui:main-slim" \
 retry "pull ghcr.io/github/github-mcp-server:latest" \
   try "pull ghcr.io/github/github-mcp-server:latest" \
   docker pull ghcr.io/github/github-mcp-server:latest || true
+# SOOPERSET'S ATLASSIAN MCP SERVER, not an agent either: its installation page runs this image
+# with `docker run -i`. Unpacked, 232MB on amd64.
+retry "pull ghcr.io/sooperset/mcp-atlassian:latest" \
+  try "pull ghcr.io/sooperset/mcp-atlassian:latest" \
+  docker pull ghcr.io/sooperset/mcp-atlassian:latest || true
 # CODEWHALE'S TWO REPOSITORIES AND OCTOMIND'S, read by probe run 45468880057. Codewhale
 # publishes under codewhale-hq, and ghcr.io/hmbown/codewhale still serves 0.10.0; each
 # carries its own OCI `source` label. Octomind's image sets no label, so its tag is its

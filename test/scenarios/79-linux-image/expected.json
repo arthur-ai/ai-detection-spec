@@ -35,7 +35,8 @@
       "open-webui",
       "codewhale",
       "octomind",
-      "github-mcp"
+      "github-mcp",
+      "mcp-atlassian"
     ],
     "lookalikes": [
       "claude-code",
@@ -56,6 +57,7 @@
     "nousresearch/hermes-agent:latest",
     "ghcr.io/open-webui/open-webui:main-slim",
     "ghcr.io/github/github-mcp-server:latest",
+    "ghcr.io/sooperset/mcp-atlassian:latest",
     "https://github.com/OpenHands/OpenHands",
     "https://github.com/block/goose",
     "https://github.com/letta-ai/letta-code",

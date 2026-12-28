@@ -2262,6 +2262,22 @@ mcp_servers:
     name: Fetch MCP Server
     platforms: [darwin, linux]
     uv: [mcp-server-fetch]  # 2026.11.27
+  # https://github.com/sooperset/mcp-atlassian, a community server for Jira and Confluence, and
+  # not Atlassian's own remote server: its heading is "MCP Atlassian", and `name` adds the
+  # publisher to tell the two apart. The package's one command is the server. npm's mcp-atlassian
+  # is another publisher's, so it is not a value.
+  #
+  # NOT READ IN THE RUN ABOVE. Both read 2026-12-28 at 0.25.2 on Linux x86_64 (Ubuntu 24.04):
+  # the package off a uvx fetch in an empty home (uv 0.11.32), wheels only and not run,
+  # `uvx --no-build --python 3.12 --from mcp-atlassian==0.25.2 python -c pass`:
+  # mcp_atlassian-0.25.2.dist-info/; the image off a pull of :latest (Docker 29.10.2), whose
+  # daemon listed ghcr.io/sooperset/mcp-atlassian:latest. macOS, and the values as osquery
+  # reads them, are pending CI: 61 and 128 fetch the package and 79 pulls the image.
+  - id: mcp-atlassian
+    name: MCP Atlassian (sooperset)
+    platforms: [darwin, linux]
+    uv: [mcp-atlassian]  # 0.25.2
+    images: [ghcr.io/sooperset/mcp-atlassian]  # 0.25.2
   # https://github.com/github/github-mcp-server. The image is the server; Linux alone,
   # because only Linux runners pull images. 79-linux-image pulled
   # ghcr.io/github/github-mcp-server:latest in the same run, on Ubuntu 24.04 x86_64 and
